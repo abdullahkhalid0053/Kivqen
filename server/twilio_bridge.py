@@ -1354,6 +1354,20 @@ def create_app(
             return JSONResponse({"error": "forbidden"}, status_code=403)
         return JSONResponse(_status_payload())
 
+    async def web_manifest(_request: Request) -> JSONResponse:
+        return JSONResponse(
+            {
+                "name": "NUVOS 3D Call & Mobile Control",
+                "short_name": "NUVOS",
+                "start_url": "/call?mode=owner_command",
+                "display": "standalone",
+                "background_color": "#040713",
+                "theme_color": "#040713",
+                "description": "Talk live with NUVOS 3D & control your mobile phone hands-free.",
+            },
+            media_type="application/manifest+json",
+        )
+
     async def api_mobile_command(request: Request) -> JSONResponse:
         if not _request_trusted(request):
             return JSONResponse({"error": "forbidden"}, status_code=403)
@@ -1544,6 +1558,7 @@ def create_app(
         routes=[
             Route("/", dashboard, methods=["GET"]),
             Route("/dashboard", dashboard, methods=["GET"]),
+            Route("/manifest.webmanifest", web_manifest, methods=["GET"]),
             Route("/health", health, methods=["GET"]),
             Route("/api/status", api_status, methods=["GET"]),
             Route("/api/mobile/command", api_mobile_command, methods=["POST"]),

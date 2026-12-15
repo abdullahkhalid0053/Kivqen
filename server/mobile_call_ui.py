@@ -35,6 +35,10 @@ def render_mobile_call_html(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#040713" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="NUVOS" />
+  <link rel="manifest" href="/manifest.webmanifest" />
   <title>NUVOS Call • 3D Mobile Control</title>
   <style>
     :root {{

@@ -313,6 +313,18 @@ def run_gui(
         wait_for_mcp=False,
     )
 
+    def _start_phone_bridge_safe() -> None:
+        try:
+            orchestrator.phone_bridge.ensure_running()
+        except Exception:
+            logging.getLogger("nuvos.main").exception("Embedded 3D bridge startup failed")
+
+    threading.Thread(
+        target=_start_phone_bridge_safe,
+        name="nuvos-boot-phone-bridge",
+        daemon=True,
+    ).start()
+
     return app.exec()
 
 
