@@ -162,34 +162,6 @@ def render_mobile_call_html(
       border: none;
       cursor: pointer;
     }}
-    .captions {{
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px;
-      max-height: 165px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      font-size: 12.5px;
-      line-height: 1.4;
-    }}
-    .cap-line {{
-      padding: 7px 10px;
-      border-radius: 10px;
-      max-width: 92%;
-    }}
-    .cap-nuvos {{
-      align-self: flex-start;
-      background: rgba(30, 41, 59, 0.9);
-      border: 1px solid rgba(129, 140, 248, 0.35);
-    }}
-    .cap-caller {{
-      align-self: flex-end;
-      background: rgba(14, 116, 144, 0.55);
-      border: 1px solid rgba(34, 211, 238, 0.45);
-    }}
     .controls {{
       display: flex;
       flex-direction: column;
@@ -240,7 +212,7 @@ def render_mobile_call_html(
   <main class="phone-shell">
     <div class="top-bar">
       <span class="brand">NUVOS</span>
-      <span class="timer-pill" id="timerPill">Ready</span>
+      <span class="timer-pill hidden" id="timerPill">00:00</span>
     </div>
 
     <section class="caller-stage">
@@ -252,8 +224,6 @@ def render_mobile_call_html(
       <p class="status-sub" id="statusText">{safe_status}</p>
       <div id="mobActionHost" class="hidden" style="text-align:center;"></div>
     </section>
-
-    <section class="captions hidden" id="captions"></section>
 
     <section class="controls">
       <button class="ctrl answer" id="startBtn">Start Call</button>
@@ -289,7 +259,6 @@ def render_mobile_call_html(
     const hangupBtn = document.getElementById("hangupBtn");
     const statusText = document.getElementById("statusText");
     const timerPill = document.getElementById("timerPill");
-    const captions = document.getElementById("captions");
     const mobActionHost = document.getElementById("mobActionHost");
 
     let ws = null;
@@ -309,16 +278,6 @@ def render_mobile_call_html(
     let startEpoch = 0;
     let audioEnergy = 0.0;
     let callLive = false;
-
-    function addCaption(speaker, text) {{
-      if (!text || !text.trim()) return;
-      captions.classList.remove("hidden");
-      const div = document.createElement("div");
-      div.className = "cap-line " + (speaker === "caller" ? "cap-caller" : "cap-nuvos");
-      div.textContent = (speaker === "caller" ? "You: " : "NUVOS: ") + text.trim();
-      captions.appendChild(div);
-      captions.scrollTop = captions.scrollHeight;
-    }}
 
     function showLaunchPill(label, uri) {{
       mobActionHost.innerHTML = "";
@@ -526,6 +485,8 @@ def render_mobile_call_html(
           startBtn.classList.add("hidden");
           inCallRow.classList.remove("hidden");
           startEpoch = Date.now();
+          timerPill.textContent = "00:00";
+          timerPill.classList.remove("hidden");
           callTimer = setInterval(updateTimer, 1000);
           pushBatteryTelemetry();
           telemetryTimer = setInterval(pushBatteryTelemetry, 15000);
@@ -539,13 +500,10 @@ def render_mobile_call_html(
               statusText.textContent = "Listening...";
             }} else if (msg.type === "clear") {{
               clearPlayback();
-            }} else if (msg.type === "transcript") {{
-              addCaption(msg.speaker, msg.text);
             }} else if (msg.type === "mobile_command") {{
               handleMobileCommand(msg);
             }} else if (msg.type === "mobile_confirm_prompt") {{
               statusText.textContent = "Say 'Confirm' to continue";
-              addCaption("nuvos", "Say 'Confirm' to execute: " + (msg.reason || "mobile action"));
             }} else if (msg.type === "error") {{
               statusText.textContent = msg.message || "Call error";
             }}
@@ -585,8 +543,8 @@ def render_mobile_call_html(
       inCallRow.classList.add("hidden");
       startBtn.classList.remove("hidden");
       startBtn.disabled = false;
-      timerPill.textContent = "Ended";
-      statusText.textContent = "Call ended. Tap Start Call to talk.";
+      timerPill.classList.add("hidden");
+      statusText.textContent = "Tap Start Call to talk";
     }}
 
     startBtn.addEventListener("click", startCall);
