@@ -155,6 +155,26 @@ class ToolRegistry:
             "get_top_processes",
             "check_network_status",
         },
+        "openjarvis": {
+            "jarvis_ask",
+            "jarvis_agents",
+            "jarvis_memory",
+            "jarvis_skills",
+            "jarvis_telemetry",
+            "jarvis_digest",
+            "jarvis_doctor",
+            "jarvis_launch_gui",
+            "freellmapi_status",
+        },
+        "mobile": {
+            "mobile_open_app",
+            "mobile_hardware_control",
+            "mobile_send_whatsapp",
+            "mobile_dial_or_sms",
+            "mobile_navigate",
+            "mobile_touch_input",
+            "mobile_get_status",
+        },
     }
 
     _GROUP_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -355,6 +375,52 @@ class ToolRegistry:
             ),
         ),
         (
+            "openjarvis",
+            (
+                "jarvis",
+                "openjarvis",
+                "open jarvis",
+                "deep research",
+                "research agent",
+                "knowledge store",
+                "index docs",
+                "freellmapi",
+                "free llm",
+                "free router",
+                "local router",
+                "agent template",
+                "jarvis gui",
+                "jarvis doctor",
+                "jarvis memory",
+                "skill",
+                "skills",
+                "telemetry",
+                "intelligence per watt",
+                "morning digest",
+                "daily digest",
+            ),
+        ),
+        (
+            "mobile",
+            (
+                "my phone",
+                "my mobile",
+                "my mob",
+                "on phone",
+                "on mobile",
+                "on my phone",
+                "on my mobile",
+                "flashlight",
+                "torch",
+                "adb",
+                "vibrate phone",
+                "phone battery",
+                "navigate on phone",
+                "send sms",
+                "text on phone",
+            ),
+        ),
+        (
             "windows_mcp",
             (
                 "open ",
@@ -446,6 +512,7 @@ class ToolRegistry:
                         "vision",
                         "scheduler",
                         "diagnostics",
+                        "openjarvis",
                     }
                 )
                 extra_tool_names.add("win_App")

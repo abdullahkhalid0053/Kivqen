@@ -49,6 +49,12 @@ _WAKE_VARIANTS = (
     "penguins",
     "پینگوئن",
     "पेंगुइन",
+    "hey jarvis",
+    "yo jarvis",
+    "ok jarvis",
+    "okay jarvis",
+    "jarvis",
+    "جاروس",
 )
 
 _LEADING_FILLERS = {

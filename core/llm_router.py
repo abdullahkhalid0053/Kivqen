@@ -1,20 +1,23 @@
-"""Fast tool-calling LLM router supporting Gemini (primary) and Ollama (local)."""
+"""Fast tool-calling LLM router supporting Gemini (primary), FreeLLMAPI, and Ollama (local)."""
 
 from __future__ import annotations
 
+import asyncio
+import base64
 from dataclasses import dataclass, field
 import copy
 import json
 import logging
 import time
-from typing import Any, Callable, Literal
+from typing import Any, Callable
 import uuid
 
 import httpx
 from google import genai
 from google.genai import types
 
-from config.settings import NuvosSettings
+from config.settings import LLMProvider, NuvosSettings
+from core.unified_runtime import build_openjarvis_env, strip_ansi
 
 logger = logging.getLogger("nuvos.llm")
 
@@ -170,17 +173,44 @@ def sanitize_schema_for_gemini(schema: dict[str, Any] | None) -> dict[str, Any]:
     return out
 
 
+def _freellmapi_chat_url(base_url: str) -> str:
+    """Normalize a FreeLLMAPI base URL to its /v1/chat/completions endpoint."""
+    clean = (base_url or "http://localhost:3001/v1").strip().rstrip("/")
+    if clean.lower().endswith("/chat/completions"):
+        return clean
+    if clean.lower().endswith("/v1"):
+        return f"{clean}/chat/completions"
+    return f"{clean}/v1/chat/completions"
+
+
+def _extract_openai_text(content: Any) -> str:
+    """Extract plain text from OpenAI string or structured content-part payloads."""
+    if isinstance(content, str):
+        return content.strip()
+    if isinstance(content, list):
+        parts: list[str] = []
+        for item in content:
+            if isinstance(item, str) and item.strip():
+                parts.append(item.strip())
+            elif isinstance(item, dict) and isinstance(item.get("text"), str):
+                parts.append(item["text"].strip())
+        return "\n".join(p for p in parts if p).strip()
+    return ""
+
+
 class LLMRouter:
-    """Routes multi-turn tool-calling requests to Gemini or local Ollama."""
+    """Routes multi-turn tool-calling requests to Gemini, FreeLLMAPI, or local Ollama."""
 
     def __init__(self, settings: NuvosSettings) -> None:
         self.settings = settings
-        self.provider: Literal["gemini", "ollama"] = settings.llm_provider
+        self.provider: LLMProvider = settings.llm_provider
         self._gemini_client: genai.Client | None = None
         self.active_gemini_model: str = settings.gemini_model
+        self.active_freellmapi_model: str = settings.freellmapi_model
+        self.active_openjarvis_model: str = f"{settings.openjarvis_engine}/{settings.openjarvis_model}"
         self._model_cooldown_until: dict[str, float] = {}
 
-    def set_provider(self, provider: Literal["gemini", "ollama"]) -> None:
+    def set_provider(self, provider: LLMProvider) -> None:
         self.provider = provider
         logger.info("LLM provider switched to: %s", provider)
 
@@ -276,6 +306,73 @@ class LLMRouter:
             )
         return ollama_tools
 
+    @staticmethod
+    def build_openai_tools(tools: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Convert NUVOS tool schemas into OpenAI-compatible function tool definitions."""
+        openai_tools: list[dict[str, Any]] = []
+        for t in tools:
+            raw_params = t.get("parameters")
+            params = dict(raw_params) if isinstance(raw_params, dict) else {}
+            params.setdefault("type", "object")
+            if not isinstance(params.get("properties"), dict):
+                params["properties"] = {}
+            openai_tools.append(
+                {
+                    "type": "function",
+                    "function": {
+                        "name": t["name"],
+                        "description": str(t.get("description") or t["name"])[:1024],
+                        "parameters": params,
+                    },
+                }
+            )
+        return openai_tools
+
+    @staticmethod
+    def _to_openai_messages(
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+    ) -> list[dict[str, Any]]:
+        """Convert NUVOS conversation history into OpenAI chat completions messages."""
+        openai_messages: list[dict[str, Any]] = []
+        if system_prompt:
+            openai_messages.append({"role": "system", "content": system_prompt})
+        for msg in messages:
+            role = msg.get("role")
+            if role == "user":
+                openai_messages.append(
+                    {"role": "user", "content": str(msg.get("content", ""))}
+                )
+            elif role == "assistant":
+                entry: dict[str, Any] = {
+                    "role": "assistant",
+                    "content": str(msg.get("content") or ""),
+                }
+                if msg.get("tool_calls"):
+                    entry["tool_calls"] = [
+                        {
+                            "id": str(tc.get("id") or f"call_{idx}_{uuid.uuid4().hex[:6]}"),
+                            "type": "function",
+                            "function": {
+                                "name": str(tc["name"]),
+                                "arguments": json.dumps(tc.get("arguments") or {}),
+                            },
+                        }
+                        for idx, tc in enumerate(msg["tool_calls"])
+                    ]
+                openai_messages.append(entry)
+            elif role == "tool_results":
+                for idx, tr in enumerate(msg.get("results", [])):
+                    openai_messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": str(tr.get("id") or f"call_{idx}_{tr['name']}"),
+                            "name": str(tr["name"]),
+                            "content": str(tr.get("output", "")),
+                        }
+                    )
+        return openai_messages
+
     async def chat_turn(
         self,
         system_prompt: str,
@@ -288,9 +385,45 @@ class LLMRouter:
             if on_text_chunk is not None and resp.text:
                 on_text_chunk(resp.text)
             return resp
-        return await self._chat_gemini(
-            system_prompt, messages, tools, on_text_chunk=on_text_chunk
-        )
+        if self.provider == "freellmapi":
+            return await self._chat_freellmapi(
+                system_prompt, messages, tools, on_text_chunk=on_text_chunk
+            )
+        if self.provider == "openjarvis":
+            return await self._chat_openjarvis(
+                system_prompt, messages, tools, on_text_chunk=on_text_chunk
+            )
+
+        streamed_any = False
+
+        def _tracked_chunk(chunk: str) -> None:
+            nonlocal streamed_any
+            streamed_any = True
+            if on_text_chunk is not None:
+                on_text_chunk(chunk)
+
+        try:
+            return await self._chat_gemini(
+                system_prompt,
+                messages,
+                tools,
+                on_text_chunk=_tracked_chunk if on_text_chunk is not None else None,
+            )
+        except Exception as exc:
+            if (
+                streamed_any
+                or not self.settings.freellmapi_fallback
+                or not self.settings.freellmapi_api_key
+            ):
+                raise
+            logger.warning(
+                "Gemini failed (%s); falling back to FreeLLMAPI (%s).",
+                (str(exc).splitlines() or [exc.__class__.__name__])[0][:140],
+                self.settings.freellmapi_base_url,
+            )
+            return await self._chat_freellmapi(
+                system_prompt, messages, tools, on_text_chunk=on_text_chunk
+            )
 
     @staticmethod
     def _collect_parts(
@@ -560,22 +693,181 @@ class LLMRouter:
 
         return LLMResponse(text=text, tool_calls=tool_calls, raw_content=msg_obj)
 
-    async def analyze_image(
+    async def _post_freellmapi(self, payload: dict[str, Any]) -> tuple[dict[str, Any], str]:
+        """Send an OpenAI-compatible chat completion request to FreeLLMAPI."""
+        if not self.settings.freellmapi_api_key:
+            raise RuntimeError(
+                "FREELLMAPI_API_KEY is not set. Add it to .env or paste your FreeLLMAPI unified key."
+            )
+        url = _freellmapi_chat_url(self.settings.freellmapi_base_url)
+        headers = {
+            "Authorization": f"Bearer {self.settings.freellmapi_api_key}",
+            "Content-Type": "application/json",
+        }
+        async with httpx.AsyncClient(timeout=90.0) as client:
+            resp = await client.post(url, json=payload, headers=headers)
+            resp.raise_for_status()
+            data = resp.json()
+            routed_via = (resp.headers.get("x-routed-via") or "").strip()
+        if routed_via:
+            self.active_freellmapi_model = routed_via
+        elif isinstance(data, dict) and data.get("model"):
+            self.active_freellmapi_model = str(data["model"])
+        return data, routed_via
+
+    async def _chat_freellmapi(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        on_text_chunk: Callable[[str], None] | None = None,
+    ) -> LLMResponse:
+        """Execute one chat/tool-calling turn via the local FreeLLMAPI OpenAI endpoint."""
+        payload: dict[str, Any] = {
+            "model": self.settings.freellmapi_model or "auto",
+            "messages": self._to_openai_messages(system_prompt, messages),
+            "temperature": 0.2,
+            "stream": False,
+        }
+        if tools:
+            payload["tools"] = self.build_openai_tools(tools)
+
+        data, _routed_via = await self._post_freellmapi(payload)
+        choices = data.get("choices") or []
+        msg_obj = (choices[0].get("message") if choices else None) or {}
+        text = _extract_openai_text(msg_obj.get("content"))
+
+        tool_calls: list[ToolCall] = []
+        for idx, tc in enumerate(msg_obj.get("tool_calls") or []):
+            fn = tc.get("function") or {}
+            raw_args = fn.get("arguments")
+            args: dict[str, Any]
+            if isinstance(raw_args, dict):
+                args = dict(raw_args)
+            elif isinstance(raw_args, str) and raw_args.strip():
+                try:
+                    parsed_args = json.loads(raw_args)
+                    args = dict(parsed_args) if isinstance(parsed_args, dict) else {"raw": raw_args}
+                except json.JSONDecodeError:
+                    args = {"raw": raw_args}
+            else:
+                args = {}
+            tool_calls.append(
+                ToolCall(
+                    id=str(tc.get("id") or f"freellmapi_{idx}_{uuid.uuid4().hex[:6]}"),
+                    name=str(fn.get("name") or ""),
+                    arguments=args,
+                )
+            )
+
+        if on_text_chunk is not None and text:
+            on_text_chunk(text)
+        return LLMResponse(text=text, tool_calls=tool_calls, raw_content=msg_obj)
+
+    async def _chat_openjarvis(
+        self,
+        system_prompt: str,
+        messages: list[dict[str, Any]],
+        tools: list[dict[str, Any]],
+        on_text_chunk: Callable[[str], None] | None = None,
+    ) -> LLMResponse:
+        """Route a chat turn through the local OpenJarvis CLI backed by FreeLLMAPI."""
+        exe = self.settings.openjarvis_executable
+        if not exe.exists():
+            raise RuntimeError(f"OpenJarvis executable not found at {exe}.")
+
+        history_lines: list[str] = []
+        for msg in messages[-6:]:
+            role = msg.get("role")
+            if role == "user":
+                history_lines.append(f"User: {str(msg.get('content', '')).strip()}")
+            elif role == "assistant" and msg.get("content"):
+                history_lines.append(f"Assistant: {str(msg['content']).strip()}")
+        prompt_parts: list[str] = []
+        if system_prompt.strip():
+            prompt_parts.append(f"Instructions: {system_prompt.strip()[:1200]}")
+        if history_lines:
+            prompt_parts.append("\n".join(history_lines))
+        prompt_text = "\n\n".join(prompt_parts).strip() or "Hello"
+
+        cmd = [str(exe), "ask", "--no-stream", "--agent="]
+        if self.settings.openjarvis_engine:
+            cmd.extend(["-e", self.settings.openjarvis_engine])
+        if self.settings.openjarvis_model:
+            cmd.extend(["-m", self.settings.openjarvis_model])
+        cmd.append(prompt_text)
+
+        proc = await asyncio.create_subprocess_exec(
+            *cmd,
+            cwd=str(self.settings.openjarvis_dir),
+            env=build_openjarvis_env(self.settings),
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout_b, stderr_b = await asyncio.wait_for(proc.communicate(), timeout=90.0)
+        except asyncio.TimeoutError:
+            proc.kill()
+            await proc.wait()
+            raise TimeoutError("OpenJarvis chat turn timed out after 90s.")
+
+        out = strip_ansi(stdout_b.decode("utf-8", errors="replace"))
+        err = strip_ansi(stderr_b.decode("utf-8", errors="replace"))
+        if int(proc.returncode or 0) != 0:
+            raise RuntimeError(err or out or f"OpenJarvis exited with code {proc.returncode}")
+
+        text = out or err or "Done."
+        if on_text_chunk is not None and text:
+            on_text_chunk(text)
+        return LLMResponse(text=text, tool_calls=[], raw_content={"provider": "openjarvis"})
+
+    async def _analyze_image_freellmapi(
         self,
         image_bytes: bytes,
         prompt: str,
         mime_type: str = "image/png",
         system_prompt: str = "",
     ) -> str:
-        """Analyze an image or screen capture using Gemini multimodal vision."""
-        if not image_bytes:
-            return "Error: No image data provided to analyze."
-        if self.provider == "ollama":
-            return (
-                "Screen vision requires Gemini mode right now. "
-                "Switch Brain to Gemini in the sidebar to analyze your screen."
-            )
+        """Analyze an image or screen capture using FreeLLMAPI's OpenAI vision payload."""
+        b64 = base64.b64encode(image_bytes).decode("ascii")
+        messages: list[dict[str, Any]] = []
+        if system_prompt.strip():
+            messages.append({"role": "system", "content": system_prompt.strip()})
+        messages.append(
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "text",
+                        "text": (prompt or "Describe what is on this screen concisely.").strip(),
+                    },
+                    {
+                        "type": "image_url",
+                        "image_url": {"url": f"data:{mime_type};base64,{b64}"},
+                    },
+                ],
+            }
+        )
+        data, _routed_via = await self._post_freellmapi(
+            {
+                "model": self.settings.freellmapi_model or "auto",
+                "messages": messages,
+                "temperature": 0.2,
+                "stream": False,
+            }
+        )
+        choices = data.get("choices") or []
+        msg_obj = (choices[0].get("message") if choices else None) or {}
+        text = _extract_openai_text(msg_obj.get("content"))
+        return text or "I captured your screen, but received an empty visual summary."
 
+    async def _analyze_image_gemini(
+        self,
+        image_bytes: bytes,
+        prompt: str,
+        mime_type: str = "image/png",
+        system_prompt: str = "",
+    ) -> str:
         client = self._get_gemini_client()
         contents = [
             types.Content(
@@ -633,3 +925,38 @@ class LLMRouter:
         if last_exc is not None:
             raise last_exc
         raise RuntimeError("No Gemini model candidates configured.")
+
+    async def analyze_image(
+        self,
+        image_bytes: bytes,
+        prompt: str,
+        mime_type: str = "image/png",
+        system_prompt: str = "",
+    ) -> str:
+        """Analyze an image or screen capture using Gemini or FreeLLMAPI vision."""
+        if not image_bytes:
+            return "Error: No image data provided to analyze."
+        if self.provider == "ollama":
+            return (
+                "Screen vision requires Gemini or FreeLLMAPI mode right now. "
+                "Switch Brain to Gemini or FreeLLMAPI to analyze your screen."
+            )
+        if self.provider in {"freellmapi", "openjarvis"}:
+            return await self._analyze_image_freellmapi(
+                image_bytes, prompt, mime_type=mime_type, system_prompt=system_prompt
+            )
+
+        try:
+            return await self._analyze_image_gemini(
+                image_bytes, prompt, mime_type=mime_type, system_prompt=system_prompt
+            )
+        except Exception as exc:
+            if not self.settings.freellmapi_fallback or not self.settings.freellmapi_api_key:
+                raise
+            logger.warning(
+                "Gemini vision failed (%s); falling back to FreeLLMAPI.",
+                (str(exc).splitlines() or [exc.__class__.__name__])[0][:140],
+            )
+            return await self._analyze_image_freellmapi(
+                image_bytes, prompt, mime_type=mime_type, system_prompt=system_prompt
+            )

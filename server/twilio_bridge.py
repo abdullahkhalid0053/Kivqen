@@ -4,6 +4,9 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import dataclasses
+import hmac
+import ipaddress
 import json
 import logging
 import os
@@ -31,7 +34,10 @@ import uvicorn
 
 from config.settings import NuvosSettings, get_settings
 from core.memory import MemoryStore
+from core.mobile_controller import MobileController
+from core.openjarvis_bridge import OpenJarvisBridge
 from server.mobile_call_ui import render_mobile_call_html
+from server.web_dashboard_3d import render_dashboard_3d_html
 from server.phone_prompts import (
     CallMode,
     CallSessionContext,
@@ -40,6 +46,38 @@ from server.phone_prompts import (
 )
 
 logger = logging.getLogger("nuvos.phone_bridge")
+
+_PROXY_HEADERS = ("cf-connecting-ip", "x-forwarded-for", "forwarded", "x-real-ip")
+
+
+def is_trusted_connection(
+    headers: dict[str, str],
+    client_host: str,
+    configured_secret: str,
+    provided_secret: str,
+) -> bool:
+    """Decide whether a request/socket may use owner-only device control.
+
+    Trusted when the pairing secret matches, or when the connection is a direct
+    loopback (or, without a configured secret, private LAN) client that did not
+    arrive through a public tunnel/proxy.
+    """
+    secret = (configured_secret or "").strip()
+    if secret and provided_secret and hmac.compare_digest(secret, provided_secret):
+        return True
+    lowered = {str(k).lower() for k in (headers or {})}
+    if any(h in lowered for h in _PROXY_HEADERS):
+        return False
+    host = (client_host or "").strip()
+    if host in {"testclient", "localhost"}:
+        return True
+    try:
+        addr = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    if addr.is_loopback:
+        return True
+    return addr.is_private and not secret
 
 WARM_LIVE_VOICES = {
     "Zephyr",
@@ -146,8 +184,137 @@ class CallContextStore:
             self._by_token.pop(tok, None)
 
 
-def _phone_tool_declarations() -> list[types.FunctionDeclaration]:
-    """In-call Gemini Live tools for saving messages, urgent alerts, and checking live status."""
+OWNER_CONTROL_MODES = {CallMode.OUTBOUND_OWNER, CallMode.OWNER_COMMAND}
+SENSITIVE_MOBILE_TOOLS = {"mobile_send_whatsapp", "mobile_dial_or_sms", "mobile_touch_input"}
+MOBILE_TOOL_NAMES = {
+    "mobile_open_app",
+    "mobile_hardware_control",
+    "mobile_send_whatsapp",
+    "mobile_dial_or_sms",
+    "mobile_navigate",
+    "mobile_touch_input",
+    "mobile_get_status",
+    "jarvis_ask_live",
+}
+
+
+def _owner_control_declarations() -> list[types.FunctionDeclaration]:
+    """Owner-only mobile device control + OpenJarvis declarations (never exposed to strangers)."""
+    confirmed = {
+        "type": "BOOLEAN",
+        "description": "Set true ONLY after the owner verbally confirmed this sensitive action.",
+    }
+    return [
+        types.FunctionDeclaration(
+            name="mobile_open_app",
+            description="Open an app or URL on the owner's phone (YouTube, WhatsApp, Spotify, Maps, Camera...).",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "app_name": {"type": "STRING", "description": "App name, e.g. youtube."},
+                    "url": {"type": "STRING", "description": "Optional URL to open."},
+                },
+                "required": ["app_name"],
+            },
+        ),
+        types.FunctionDeclaration(
+            name="mobile_hardware_control",
+            description="Control phone flashlight/torch, vibrate, volume, media, brightness, wifi, bluetooth, dnd or screen keys.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "feature": {"type": "STRING", "description": "flashlight|vibrate|volume|media|brightness|wifi|bluetooth|dnd|screen"},
+                    "state": {"type": "STRING", "description": "on|off|toggle|up|down|mute|play_pause|next|previous"},
+                    "value": {"type": "INTEGER", "description": "Optional numeric level."},
+                    "confirmed": confirmed,
+                },
+                "required": ["feature"],
+            },
+        ),
+        types.FunctionDeclaration(
+            name="mobile_send_whatsapp",
+            description="Open/send a WhatsApp message from the owner's phone. Requires verbal confirmation.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "recipient": {"type": "STRING"},
+                    "message": {"type": "STRING"},
+                    "phone_number": {"type": "STRING"},
+                    "confirmed": confirmed,
+                },
+                "required": ["recipient", "message"],
+            },
+        ),
+        types.FunctionDeclaration(
+            name="mobile_dial_or_sms",
+            description="Open the dialer or compose an SMS on the owner's phone. Requires verbal confirmation.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "mode": {"type": "STRING", "description": "dial or sms"},
+                    "recipient": {"type": "STRING"},
+                    "phone_number": {"type": "STRING"},
+                    "message": {"type": "STRING"},
+                    "confirmed": confirmed,
+                },
+            },
+        ),
+        types.FunctionDeclaration(
+            name="mobile_navigate",
+            description="Start Google Maps navigation on the owner's phone.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {"destination": {"type": "STRING"}},
+                "required": ["destination"],
+            },
+        ),
+        types.FunctionDeclaration(
+            name="mobile_touch_input",
+            description="Tap/swipe/type/keyevent on the Android phone via ADB. Requires verbal confirmation.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "gesture": {"type": "STRING", "description": "tap|swipe|text|key"},
+                    "x": {"type": "INTEGER"},
+                    "y": {"type": "INTEGER"},
+                    "x2": {"type": "INTEGER"},
+                    "y2": {"type": "INTEGER"},
+                    "text": {"type": "STRING"},
+                    "keycode": {"type": "STRING"},
+                    "confirmed": confirmed,
+                },
+                "required": ["gesture"],
+            },
+        ),
+        types.FunctionDeclaration(
+            name="mobile_get_status",
+            description="Check phone control transports and battery telemetry.",
+            parameters={"type": "OBJECT", "properties": {}},
+        ),
+        types.FunctionDeclaration(
+            name="jarvis_ask_live",
+            description="Ask the local OpenJarvis agent a question and get a short answer.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {"query": {"type": "STRING"}},
+                "required": ["query"],
+            },
+        ),
+    ]
+
+
+def _phone_tool_declarations(
+    ctx: CallSessionContext | None = None,
+) -> list[types.FunctionDeclaration]:
+    """In-call Gemini Live tools; mobile control only for owner-authenticated call modes."""
+    decls = _base_phone_tool_declarations()
+    if ctx is not None and ctx.mode in OWNER_CONTROL_MODES:
+        decls.extend(_owner_control_declarations())
+    return decls
+
+
+def _base_phone_tool_declarations() -> list[types.FunctionDeclaration]:
+    """Public in-call tools for saving messages, urgent alerts, and checking live status."""
     return [
         types.FunctionDeclaration(
             name="save_caller_message",
@@ -285,7 +452,7 @@ def build_live_config(
         ),
         "session_resumption": types.SessionResumptionConfig(handle=resume_handle),
         "system_instruction": build_phone_system_prompt(ctx),
-        "tools": [types.Tool(function_declarations=_phone_tool_declarations())],
+        "tools": [types.Tool(function_declarations=_phone_tool_declarations(ctx))],
     }
     if is_4_model:
         config_kwargs["thinking_config"] = types.ThinkingConfig(thinking_level="MINIMAL")
@@ -389,6 +556,97 @@ def execute_phone_tool(
     return {"ok": False, "error": f"Unknown tool: {name}"}
 
 
+def _needs_owner_confirmation(name: str, args: dict[str, Any]) -> bool:
+    """Return True for mobile actions that must be verbally confirmed by the owner."""
+    if name in SENSITIVE_MOBILE_TOOLS:
+        if name == "mobile_send_whatsapp":
+            rec = str(args.get("recipient") or "").strip().lower()
+            return rec not in {"", "me", "myself", "my phone", "self"}
+        return True
+    if name == "mobile_hardware_control":
+        feat = str(args.get("feature") or "").strip().lower()
+        state = str(args.get("state") or "").strip().lower()
+        return feat in {"wifi", "bluetooth"} and state == "off"
+    return False
+
+
+async def execute_phone_tool_async(
+    name: str,
+    args: dict[str, Any],
+    memory: MemoryStore,
+    ctx: CallSessionContext,
+    record: _ActiveCallRecord,
+    *,
+    mobile_controller: MobileController | None = None,
+    openjarvis_bridge: OpenJarvisBridge | None = None,
+    notify_phone: Callable[[dict[str, Any]], Any] | None = None,
+) -> dict[str, Any]:
+    """Execute an in-call tool, including owner-only mobile control with a voice confirmation gate."""
+    if name not in MOBILE_TOOL_NAMES:
+        return execute_phone_tool(name, args, memory, ctx, record)
+
+    # Defense in depth: strangers can never reach device control, even if a tool call is forged.
+    if ctx.mode not in OWNER_CONTROL_MODES:
+        logger.warning("Blocked %s in %s call mode.", name, ctx.mode.value)
+        return {"ok": False, "error": "Device control is only available to the owner."}
+
+    clean_args = {k: v for k, v in dict(args or {}).items() if k != "confirmed"}
+
+    if name == "jarvis_ask_live":
+        if openjarvis_bridge is None or not openjarvis_bridge.is_available:
+            return {"ok": False, "error": "OpenJarvis is not available on this machine."}
+        query = str(clean_args.get("query") or "").strip()
+        if not query:
+            return {"ok": False, "error": "Query is required."}
+        rc, out = await openjarvis_bridge.run_cli(
+            ["ask", "--no-stream", query], timeout=60.0, limit=700
+        )
+        return {"ok": rc == 0, "answer": out}
+
+    if mobile_controller is None:
+        return {"ok": False, "error": "Mobile controller is not available."}
+
+    if name == "mobile_get_status":
+        return {"ok": True, "status": mobile_controller.get_status_snapshot()}
+
+    if _needs_owner_confirmation(name, args) and not bool(args.get("confirmed")):
+        if notify_phone is not None:
+            try:
+                res = notify_phone(
+                    {
+                        "type": "mobile_confirm_prompt",
+                        "tool": name,
+                        "reason": f"{name} {json.dumps(clean_args)[:160]}",
+                    }
+                )
+                if asyncio.iscoroutine(res):
+                    await res
+            except Exception:
+                pass
+        return {
+            "ok": False,
+            "needs_confirmation": True,
+            "instruction": (
+                "Ask the owner verbally to confirm, then call this tool again with confirmed=true."
+            ),
+        }
+
+    action_map = {
+        "mobile_open_app": "open_app",
+        "mobile_hardware_control": "hardware",
+        "mobile_send_whatsapp": "send_whatsapp",
+        "mobile_dial_or_sms": "dial_or_sms",
+        "mobile_navigate": "navigate",
+        "mobile_touch_input": "touch",
+    }
+    action = action_map.get(name)
+    if not action:
+        return {"ok": False, "error": f"Unknown mobile tool: {name}"}
+    result = await mobile_controller.execute_action(action, clean_args)
+    record.summary = record.summary or f"Mobile control: {result.get('label', action)}"
+    return result
+
+
 class _BaseGeminiLiveSession:
     """Shared Gemini Live session lifecycle, resumption, go_away reconnect, and tool handling."""
 
@@ -412,6 +670,12 @@ class _BaseGeminiLiveSession:
         self._go_away_requested = False
         self._live_cm: Any = None
         self._gemini_session: Any = None
+        self.mobile_controller: MobileController | None = None
+        self.openjarvis_bridge: OpenJarvisBridge | None = None
+
+    async def _notify_phone(self, packet: dict[str, Any]) -> None:
+        """Push a JSON packet to the phone UI (overridden for mobile call sessions)."""
+        return None
 
     def _default_session_cm(self, model: str, config: types.LiveConnectConfig) -> Any:
         if not self.settings.gemini_api_key:
@@ -496,8 +760,15 @@ class _BaseGeminiLiveSession:
             if fn_id is not None and str(fn_id) in self._cancelled_tool_ids:
                 logger.info("Skipping cancelled tool call %s (%s).", fn_name, fn_id)
                 continue
-            result = execute_phone_tool(
-                fn_name, fn_args, self.memory, self.ctx, self.record
+            result = await execute_phone_tool_async(
+                fn_name,
+                fn_args,
+                self.memory,
+                self.ctx,
+                self.record,
+                mobile_controller=self.mobile_controller,
+                openjarvis_bridge=self.openjarvis_bridge,
+                notify_phone=self._notify_phone,
             )
             responses.append(
                 _build_function_response(
@@ -567,6 +838,10 @@ class TwilioGeminiBridgeSession(_BaseGeminiLiveSession):
 
         if start_obj.get("callSid") and not ctx.call_sid:
             ctx.call_sid = str(start_obj["callSid"])
+
+        # Stream parameters are untrusted: never grant owner device control without a stored token.
+        if stored is None and ctx.mode in OWNER_CONTROL_MODES:
+            ctx = dataclasses.replace(ctx, mode=CallMode.INBOUND_BUSY)
 
         # Always refresh live memory context at the moment the call connects
         ctx.live_context = self.memory.build_phone_context(
@@ -753,10 +1028,16 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
         )
         self.session_id = uuid.uuid4().hex[:12]
         self._started = False
+        self._token_auth = False
+        self._ws_registered = False
+
+    async def _notify_phone(self, packet: dict[str, Any]) -> None:
+        await self.ws.send_json(packet)
 
     def _resolve_context(self, start_msg: dict[str, Any]) -> CallSessionContext:
         token = str(start_msg.get("token") or "").strip()
         stored = self.context_store.get(token) if token else None
+        self._token_auth = stored is not None
         if stored is not None:
             ctx = stored
         else:
@@ -777,12 +1058,28 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
         if not ctx.call_sid:
             ctx.call_sid = f"mobile-{self.session_id}"
 
+        # Owner-only device control: unauthenticated callers are downgraded to a stranger call.
+        if ctx.mode in OWNER_CONTROL_MODES and not self._owner_trusted(start_msg):
+            logger.warning("Owner control denied for untrusted mobile session %s.", self.session_id)
+            ctx = dataclasses.replace(ctx, mode=CallMode.INBOUND_BUSY)
+
         ctx.live_context = self.memory.build_phone_context(
             owner_name=ctx.owner_name or self.settings.owner_name,
             phone_number=ctx.phone_number,
             contact_name=ctx.contact_name,
         )
         return ctx
+
+    def _owner_trusted(self, start_msg: dict[str, Any]) -> bool:
+        if self._token_auth:
+            return True
+        client_host = getattr(getattr(self.ws, "client", None), "host", "") or ""
+        return is_trusted_connection(
+            dict(self.ws.headers),
+            client_host,
+            self.settings.mobile_companion_secret,
+            str(start_msg.get("secret") or ""),
+        )
 
     async def run(self) -> None:
         await self.ws.accept()
@@ -811,9 +1108,31 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                 payload = json.loads(raw_text)
                 msg_type = payload.get("type")
 
+                if msg_type == "mobile_telemetry" and self.mobile_controller is not None:
+                    self.mobile_controller.update_telemetry(
+                        self.session_id,
+                        {
+                            k: payload.get(k)
+                            for k in ("battery_pct", "charging", "platform", "torch_on")
+                            if k in payload
+                        },
+                    )
+                    continue
+                if msg_type == "mobile_action_ack":
+                    logger.info("Phone ack for %s ok=%s", payload.get("command_id"), payload.get("ok"))
+                    continue
+
                 if msg_type == "start" and not self._started:
                     self._started = True
                     self.ctx = self._resolve_context(payload)
+                    if (
+                        self.mobile_controller is not None
+                        and self.ctx.mode in OWNER_CONTROL_MODES
+                    ):
+                        self.mobile_controller.register_ws(
+                            self.session_id, self.ws.send_json, label="mobile_call"
+                        )
+                        self._ws_registered = True
                     gemini_session = await self._open_live_session()
 
                     await self.ws.send_json(
@@ -857,6 +1176,9 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                     pass
                 except Exception:
                     pass
+            if self._ws_registered and self.mobile_controller is not None:
+                self.mobile_controller.unregister_ws(self.session_id)
+                self._ws_registered = False
             await self._close_live_session()
             self._persist_call_log()
 
@@ -984,12 +1306,91 @@ def create_app(
     memory: MemoryStore | None = None,
     context_store: CallContextStore | None = None,
     session_factory: Callable[[str, types.LiveConnectConfig], Any] | None = None,
+    mobile_controller: MobileController | None = None,
+    openjarvis_bridge: OpenJarvisBridge | None = None,
 ) -> Starlette:
     """Create the Starlette ASGI app serving Twilio webhooks and Gemini Live media streams."""
     cfg = settings or get_settings()
     mem = memory or MemoryStore(cfg.memory_db)
     store = context_store or CallContextStore()
+    mobile = mobile_controller or MobileController(cfg, mem)
+    jarvis = openjarvis_bridge or OpenJarvisBridge(cfg)
     active_calls = {"count": 0}
+
+    def _request_trusted(request: Request) -> bool:
+        provided = request.headers.get("x-nuvos-secret") or request.query_params.get("secret") or ""
+        client_host = request.client.host if request.client else ""
+        return is_trusted_connection(
+            dict(request.headers), client_host, cfg.mobile_companion_secret, provided
+        )
+
+    def _status_payload() -> dict[str, Any]:
+        return {
+            "status": "ok",
+            "model": cfg.gemini_live_model,
+            "voice": cfg.gemini_live_voice,
+            "owner": cfg.owner_name,
+            "active_calls": active_calls["count"],
+            "openjarvis": jarvis.get_status_snapshot(),
+            "mobile": mobile.get_status_snapshot(),
+        }
+
+    async def dashboard(request: Request) -> Response:
+        if not _request_trusted(request):
+            return JSONResponse({"error": "Owner dashboard is private."}, status_code=403)
+        snap = _status_payload()
+        return HTMLResponse(
+            render_dashboard_3d_html(
+                owner_name=cfg.owner_name,
+                live_model=cfg.gemini_live_model,
+                live_voice=cfg.gemini_live_voice,
+                openjarvis_status=snap["openjarvis"],
+                mobile_status=snap["mobile"],
+            )
+        )
+
+    async def api_status(request: Request) -> JSONResponse:
+        if not _request_trusted(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        return JSONResponse(_status_payload())
+
+    async def api_mobile_command(request: Request) -> JSONResponse:
+        if not _request_trusted(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        data = await request.json()
+        action = str(data.get("action") or "").strip()
+        params = data.get("params") or {}
+        # Sensitive actions are never fired from the HTTP API; they need the live voice confirm gate.
+        if action in {"send_whatsapp", "dial_or_sms", "touch"}:
+            return JSONResponse(
+                {"ok": False, "error": "Sensitive actions require voice confirmation on a live call."},
+                status_code=400,
+            )
+        return JSONResponse(await mobile.execute_action(action, params))
+
+    async def api_openjarvis_execute(request: Request) -> JSONResponse:
+        if not _request_trusted(request):
+            return JSONResponse({"error": "forbidden"}, status_code=403)
+        data = await request.json()
+        command = str(data.get("command") or "status").strip().lower()
+        if command == "status":
+            snap = _status_payload()
+            return JSONResponse(
+                {
+                    "ok": True,
+                    "summary": (
+                        f"OpenJarvis {'online' if snap['openjarvis']['available'] else 'offline'}; "
+                        f"mobile ws={snap['mobile']['ws_connected_count']}, "
+                        f"adb={'ready' if snap['mobile']['adb_available'] else 'offline'}."
+                    ),
+                    "status": snap,
+                }
+            )
+        if command == "owner_status":
+            return JSONResponse({"ok": True, "owner_status": mem.get_owner_status()})
+        if command == "notes":
+            return JSONResponse({"ok": True, "notes": mem.get_recent_calls(limit=5)})
+        return JSONResponse({"ok": False, "error": f"Unsupported command '{command}'."}, status_code=400)
 
     async def health(_request: Request) -> JSONResponse:
         return JSONResponse(
@@ -1031,6 +1432,11 @@ def create_app(
             mode = CallMode(mode_str)
         except ValueError:
             mode = CallMode.OUTBOUND_OTHER
+        if mode in OWNER_CONTROL_MODES and not _request_trusted(request):
+            return JSONResponse(
+                {"error": "Owner-mode call tokens can only be registered by the owner."},
+                status_code=403,
+            )
         ctx = CallSessionContext(
             mode=mode,
             owner_name=str(data.get("owner_name") or cfg.owner_name),
@@ -1051,6 +1457,8 @@ def create_app(
                 context_store=store,
                 session_factory=session_factory,
             )
+            bridge.mobile_controller = mobile
+            bridge.openjarvis_bridge = jarvis
             await bridge.run()
         finally:
             active_calls["count"] = max(0, active_calls["count"] - 1)
@@ -1068,7 +1476,7 @@ def create_app(
                 voice=cfg.gemini_live_voice,
             )
         else:
-            mode = str(request.query_params.get("mode") or CallMode.OUTBOUND_OWNER.value).strip()
+            mode = str(request.query_params.get("mode") or CallMode.OWNER_COMMAND.value).strip()
             contact_name = str(request.query_params.get("contact_name") or "").strip()
             purpose = str(request.query_params.get("purpose") or "").strip()
             html_doc = render_mobile_call_html(
@@ -1091,24 +1499,69 @@ def create_app(
                 context_store=store,
                 session_factory=session_factory,
             )
+            bridge.mobile_controller = mobile
+            bridge.openjarvis_bridge = jarvis
             await bridge.run()
         finally:
             active_calls["count"] = max(0, active_calls["count"] - 1)
 
+    async def mobile_companion_ws(websocket: WebSocket) -> None:
+        """Lightweight pairing socket so a phone on a regular call can receive device commands."""
+        client_host = websocket.client.host if websocket.client else ""
+        provided = websocket.query_params.get("secret") or ""
+        await websocket.accept()
+        if not is_trusted_connection(
+            dict(websocket.headers), client_host, cfg.mobile_companion_secret, provided
+        ):
+            await websocket.send_json({"type": "error", "message": "Pairing not authorized."})
+            await websocket.close(code=4403)
+            return
+        session_id = f"companion-{uuid.uuid4().hex[:8]}"
+        mobile.register_ws(session_id, websocket.send_json, label="companion")
+        try:
+            await websocket.send_json({"type": "ready", "mode": "companion"})
+            while True:
+                text = await websocket.receive_text()
+                try:
+                    payload = json.loads(text)
+                except ValueError:
+                    continue
+                if payload.get("type") == "mobile_telemetry":
+                    mobile.update_telemetry(
+                        session_id,
+                        {
+                            k: payload.get(k)
+                            for k in ("battery_pct", "charging", "platform", "torch_on")
+                            if k in payload
+                        },
+                    )
+        except WebSocketDisconnect:
+            pass
+        finally:
+            mobile.unregister_ws(session_id)
+
     app = Starlette(
         routes=[
+            Route("/", dashboard, methods=["GET"]),
+            Route("/dashboard", dashboard, methods=["GET"]),
             Route("/health", health, methods=["GET"]),
+            Route("/api/status", api_status, methods=["GET"]),
+            Route("/api/mobile/command", api_mobile_command, methods=["POST"]),
+            Route("/api/openjarvis/execute", api_openjarvis_execute, methods=["POST"]),
             Route("/call", mobile_call_page, methods=["GET"]),
             Route("/twiml/inbound", twiml_inbound, methods=["POST"]),
             Route("/twiml/outbound", twiml_outbound, methods=["POST"]),
             Route("/calls/register", register_call, methods=["POST"]),
             WebSocketRoute("/ws/media-stream", media_stream_ws),
             WebSocketRoute("/ws/mobile-call", mobile_call_ws),
+            WebSocketRoute("/ws/mobile-companion", mobile_companion_ws),
         ]
     )
     app.state.settings = cfg
     app.state.memory = mem
     app.state.context_store = store
+    app.state.mobile_controller = mobile
+    app.state.openjarvis_bridge = jarvis
     return app
 
 

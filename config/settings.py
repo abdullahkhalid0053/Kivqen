@@ -15,8 +15,12 @@ CONFIG_DIR = ROOT_DIR / "config"
 DATA_DIR = ROOT_DIR / "data"
 LOGS_DIR = ROOT_DIR / "logs"
 VENDOR_MCP_DIR = ROOT_DIR / "vendor" / "Windows-MCP"
+DEFAULT_FREELLMAPI_DIR = Path(r"C:\Users\Admin\.gemini\antigravity\scratch\freellmapi")
+DEFAULT_OPENJARVIS_DIR = Path(r"C:\Users\Admin\.gemini\antigravity\scratch\OpenJarvis")
 MACROS_FILE = CONFIG_DIR / "macros.json"
 MEMORY_DB = DATA_DIR / "nuvos_memory.db"
+
+LLMProvider = Literal["gemini", "freellmapi", "openjarvis", "ollama"]
 
 
 def _as_bool(value: str | None, default: bool) -> bool:
@@ -56,7 +60,7 @@ class NuvosSettings:
     memory_db: Path = MEMORY_DB
 
     # LLM Router
-    llm_provider: Literal["gemini", "ollama"] = "gemini"
+    llm_provider: LLMProvider = "gemini"
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash"
     gemini_fallback_models: tuple[str, ...] = (
@@ -69,8 +73,19 @@ class NuvosSettings:
         "gemini-4-neon",
         "gemini-4-carbon",
     )
+    freellmapi_base_url: str = "http://localhost:3001/v1"
+    freellmapi_api_key: str = ""
+    freellmapi_model: str = "auto"
+    freellmapi_fallback: bool = True
+    freellmapi_auto_start: bool = True
+    freellmapi_dir: Path = DEFAULT_FREELLMAPI_DIR
     ollama_base_url: str = "http://localhost:11434"
     ollama_model: str = "qwen2.5:7b"
+
+    # OpenJarvis integration
+    openjarvis_dir: Path = DEFAULT_OPENJARVIS_DIR
+    openjarvis_engine: str = "vllm"
+    openjarvis_model: str = "auto"
 
     # Windows-MCP Backend
     windows_mcp_transport: Literal["stdio", "streamable-http"] = "stdio"
@@ -112,6 +127,11 @@ class NuvosSettings:
     ntfy_server: str = "https://ntfy.sh"
     ntfy_topic: str = ""
 
+    # Mobile Device Control (Live Call WS + Wireless ADB + Companion Secret)
+    adb_executable: str = ""
+    mobile_adb_target: str = ""
+    mobile_companion_secret: str = ""
+
     # Extra runtime limits
     max_tool_steps: int = 10
     history_turns: int = 12
@@ -130,6 +150,18 @@ class NuvosSettings:
     def cloudflared_executable(self) -> Path:
         return self.root_dir / "vendor" / "cloudflared.exe"
 
+    @property
+    def openjarvis_executable(self) -> Path:
+        return self.openjarvis_dir / ".venv" / "Scripts" / "jarvis.exe"
+
+    @property
+    def freellmapi_server_entry(self) -> Path:
+        return self.freellmapi_dir / "server" / "dist" / "index.js"
+
+    @property
+    def openjarvis_config_path(self) -> Path:
+        return Path.home() / ".openjarvis" / "config.toml"
+
 
 def reload_settings() -> NuvosSettings:
     """Reload settings from .env and process environment."""
@@ -140,7 +172,11 @@ def reload_settings() -> NuvosSettings:
         loaded_from = env_path
 
     provider_raw = (os.getenv("LLM_PROVIDER") or "gemini").strip().lower()
-    provider: Literal["gemini", "ollama"] = "ollama" if provider_raw == "ollama" else "gemini"
+    provider: LLMProvider = (
+        provider_raw
+        if provider_raw in {"gemini", "freellmapi", "openjarvis", "ollama"}
+        else "gemini"  # type: ignore[assignment]
+    )
 
     transport_raw = (os.getenv("WINDOWS_MCP_TRANSPORT") or "stdio").strip().lower()
     transport: Literal["stdio", "streamable-http"] = (
@@ -173,8 +209,23 @@ def reload_settings() -> NuvosSettings:
         gemini_api_key=gemini_key,
         gemini_model=(os.getenv("GEMINI_MODEL") or "gemini-3.5-flash").strip(),
         gemini_fallback_models=fallback_models,
+        freellmapi_base_url=(
+            os.getenv("FREELLMAPI_BASE_URL") or "http://localhost:3001/v1"
+        ).strip().rstrip("/"),
+        freellmapi_api_key=(os.getenv("FREELLMAPI_API_KEY") or "").strip(),
+        freellmapi_model=(os.getenv("FREELLMAPI_MODEL") or "auto").strip(),
+        freellmapi_fallback=_as_bool(os.getenv("FREELLMAPI_FALLBACK"), True),
+        freellmapi_auto_start=_as_bool(os.getenv("FREELLMAPI_AUTO_START"), True),
+        freellmapi_dir=Path(
+            (os.getenv("FREELLMAPI_DIR") or str(DEFAULT_FREELLMAPI_DIR)).strip()
+        ),
         ollama_base_url=(os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434").strip().rstrip("/"),
         ollama_model=(os.getenv("OLLAMA_MODEL") or "qwen2.5:7b").strip(),
+        openjarvis_dir=Path(
+            (os.getenv("OPENJARVIS_DIR") or str(DEFAULT_OPENJARVIS_DIR)).strip()
+        ),
+        openjarvis_engine=(os.getenv("OPENJARVIS_ENGINE") or "vllm").strip(),
+        openjarvis_model=(os.getenv("OPENJARVIS_MODEL") or "auto").strip(),
         windows_mcp_transport=transport,
         windows_mcp_http_url=(os.getenv("WINDOWS_MCP_HTTP_URL") or "http://localhost:8000/mcp/").strip(),
         windows_mcp_control=_as_bool(os.getenv("WINDOWS_MCP_CONTROL"), False),
@@ -203,6 +254,9 @@ def reload_settings() -> NuvosSettings:
         phone_bridge_port=_as_int(os.getenv("PHONE_BRIDGE_PORT"), 8080),
         ntfy_server=(os.getenv("NTFY_SERVER") or "https://ntfy.sh").strip().rstrip("/"),
         ntfy_topic=(os.getenv("NTFY_TOPIC") or "").strip(),
+        adb_executable=(os.getenv("ADB_EXECUTABLE") or "").strip(),
+        mobile_adb_target=(os.getenv("MOBILE_ADB_TARGET") or "").strip(),
+        mobile_companion_secret=(os.getenv("MOBILE_COMPANION_SECRET") or "").strip(),
         env_loaded_from=loaded_from,
     )
     settings.ensure_directories()

@@ -2,7 +2,7 @@
 setlocal enabledelayedexpansion
 
 cd /d "%~dp0"
-set "PATH=%USERPROFILE%\.local\bin;%PATH%"
+set "PATH=%USERPROFILE%\.local\bin;%LOCALAPPDATA%\Programs\nodejs;%PATH%"
 
 if not exist ".venv\Scripts\pythonw.exe" (
     echo [NUVOS] Virtual environment not found. Running uv sync...

@@ -234,6 +234,42 @@ class SafetyGate:
                     f"I'm about to call {rec} on WhatsApp. Say confirm or yes to call.",
                 )
 
+        if tool_name == "mobile_send_whatsapp":
+            rec = str(args.get("recipient") or "").strip()
+            if rec.lower() not in {"", "me", "myself", "my phone", "self"}:
+                return SafetyDecision(
+                    SafetyTier.DESTRUCTIVE,
+                    f"Send mobile WhatsApp message to {rec}.",
+                    f"I'm about to trigger a WhatsApp message to {rec} on your phone. Say confirm or yes to proceed.",
+                )
+
+        if tool_name == "mobile_dial_or_sms":
+            rec = str(args.get("recipient") or args.get("phone_number") or "that contact").strip()
+            mode = str(args.get("mode") or "dial").strip().lower()
+            verb = "send an SMS to" if mode == "sms" else "open dialer for"
+            return SafetyDecision(
+                SafetyTier.DESTRUCTIVE,
+                f"Mobile {mode} to {rec}.",
+                f"I'm about to {verb} {rec} on your phone. Say confirm or yes to proceed.",
+            )
+
+        if tool_name == "mobile_touch_input":
+            return SafetyDecision(
+                SafetyTier.DESTRUCTIVE,
+                f"Mobile screen input ({args.get('gesture', 'tap')}).",
+                "I'm about to send a touch or key input to your phone screen. Say confirm or yes to continue.",
+            )
+
+        if tool_name == "mobile_hardware_control":
+            feat = str(args.get("feature") or "").strip().lower()
+            st = str(args.get("state") or "").strip().lower()
+            if feat in {"wifi", "bluetooth"} and st == "off":
+                return SafetyDecision(
+                    SafetyTier.DESTRUCTIVE,
+                    f"Turn off mobile {feat}.",
+                    f"I'm about to turn off {feat} on your phone, which may drop the call. Say confirm or yes.",
+                )
+
         return SafetyDecision(SafetyTier.SAFE, "Safe action.")
 
     def request_confirmation(

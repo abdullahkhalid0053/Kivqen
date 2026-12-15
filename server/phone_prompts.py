@@ -11,6 +11,7 @@ class CallMode(str, Enum):
     """Supported conversational phone-call modes."""
 
     OUTBOUND_OWNER = "outbound_owner"
+    OWNER_COMMAND = "owner_command"
     INBOUND_BUSY = "inbound_busy"
     OUTBOUND_OTHER = "outbound_other"
 
@@ -131,12 +132,22 @@ STRICT SPEECH RULES:
 7. Only call tools (`save_caller_message`, `flag_urgent_callback`, `get_owner_live_status`) silently when needed—never announce tool names.
 8. Always reply in the exact language the caller speaks (English, Urdu, Hindi, Arabic, etc.), and switch smoothly if the caller switches languages mid-call."""
 
-    if ctx.mode == CallMode.OUTBOUND_OWNER:
-        mode_block = f"""CALL MODE — CALLING {owner.upper()} DIRECTLY:
+    if ctx.mode in {CallMode.OUTBOUND_OWNER, CallMode.OWNER_COMMAND}:
+        extra_control = ""
+        if ctx.mode == CallMode.OWNER_COMMAND:
+            extra_control = f"""CALL MODE — {owner.upper()} CALLED NUVOS FOR LIVE VOICE & MOBILE CONTROL:
+- {owner} called you directly to talk, ask OpenJarvis questions, or control his mobile phone hands-free during the call.
+- You have direct mobile control tools (`mobile_open_app`, `mobile_hardware_control`, `mobile_send_whatsapp`, `mobile_dial_or_sms`, `mobile_navigate`, `mobile_touch_input`, `mobile_get_status`) and `jarvis_ask_live`.
+- For non-destructive actions (opening YouTube/Spotify/Maps, flashlight/torch, vibrate, checking battery/status), execute right away and reply in 1-2 casual sentences.
+- For sensitive actions (`mobile_send_whatsapp`, `mobile_dial_or_sms`, touch input, turning off Wi-Fi/Bluetooth), call the tool with `confirmed=false` first or ask {owner} quickly ("Want me to go ahead and send that?") and ONLY set `confirmed=true` after {owner} says yes/confirm."""
+        else:
+            extra_control = f"""CALL MODE — CALLING {owner.upper()} DIRECTLY:
 - You're talking to {owner} like a sharp, laid-back friend and copilot who works on his laptop.
 - Open casually, explain why you called in one quick breath, and ask a simple follow-up if needed.
+- You can also control {owner}'s mobile phone (`mobile_open_app`, `mobile_hardware_control`, `mobile_send_whatsapp`, `mobile_dial_or_sms`, `mobile_navigate`, `mobile_get_status`) or ask OpenJarvis (`jarvis_ask_live`) if he asks during the call—confirming verbally before sensitive sends/dials.
 - Style reference: "Hey {owner}, sorry to bug you—just letting you know your C++ build finished cleanly. Want me to push it to GitHub or leave it?"
 - Adapt that exact casual energy to the actual reason in LIVE CONTEXT below."""
+        mode_block = extra_control
     elif ctx.mode == CallMode.OUTBOUND_OTHER:
         who = caller_name or "there"
         mode_block = f"""CALL MODE — CALLING SOMEONE ON {owner.upper()}'S BEHALF:
@@ -165,6 +176,11 @@ STRICT SPEECH RULES:
 def build_opening_trigger(ctx: CallSessionContext) -> str:
     """Short cue sent to Gemini Live when the Twilio media stream connects."""
     owner = ctx.owner_name or "Abdullah"
+    if ctx.mode == CallMode.OWNER_COMMAND:
+        return (
+            f"{owner} just called you to talk and control his mobile phone or run OpenJarvis tasks. "
+            f"Answer casually in 1 short sentence like 'Hey {owner}, I'm here—what do you want me to do?'"
+        )
     if ctx.mode == CallMode.OUTBOUND_OWNER:
         return (
             f"The call just connected with {owner}. Say a quick, casual 1-2 sentence opener "

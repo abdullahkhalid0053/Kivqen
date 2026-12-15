@@ -297,12 +297,20 @@ class NuvosHUD(QWidget):
         menu.addSeparator()
         llm_menu = menu.addMenu("LLM Provider")
         self.act_gemini = QAction("Gemini (Primary)", self, checkable=True)
+        self.act_freellmapi = QAction("FreeLLMAPI (Local Free Router)", self, checkable=True)
+        self.act_openjarvis = QAction("OpenJarvis (Unified Agent)", self, checkable=True)
         self.act_ollama = QAction("Ollama (Local / Free)", self, checkable=True)
         self.act_gemini.setChecked(initial_provider == "gemini")
+        self.act_freellmapi.setChecked(initial_provider == "freellmapi")
+        self.act_openjarvis.setChecked(initial_provider == "openjarvis")
         self.act_ollama.setChecked(initial_provider == "ollama")
         self.act_gemini.triggered.connect(lambda: self._select_llm("gemini"))
+        self.act_freellmapi.triggered.connect(lambda: self._select_llm("freellmapi"))
+        self.act_openjarvis.triggered.connect(lambda: self._select_llm("openjarvis"))
         self.act_ollama.triggered.connect(lambda: self._select_llm("ollama"))
         llm_menu.addAction(self.act_gemini)
+        llm_menu.addAction(self.act_freellmapi)
+        llm_menu.addAction(self.act_openjarvis)
         llm_menu.addAction(self.act_ollama)
 
         menu.addSeparator()
@@ -325,6 +333,8 @@ class NuvosHUD(QWidget):
     def _select_llm(self, provider: str) -> None:
         self._on_switch_llm(provider)
         self.act_gemini.setChecked(provider == "gemini")
+        self.act_freellmapi.setChecked(provider == "freellmapi")
+        self.act_openjarvis.setChecked(provider == "openjarvis")
         self.act_ollama.setChecked(provider == "ollama")
 
     def _open_text_prompt(self) -> None:

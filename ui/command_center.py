@@ -77,18 +77,56 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
 """
 
 
+def _build_icosahedron_geometry() -> tuple[list[tuple[float, float, float]], list[tuple[int, int]]]:
+    """Generate unit icosahedron vertices and unique edges for the 3D holographic core."""
+    phi = (1.0 + math.sqrt(5.0)) / 2.0
+    raw_verts = [
+        (-1, phi, 0), (1, phi, 0), (-1, -phi, 0), (1, -phi, 0),
+        (0, -1, phi), (0, 1, phi), (0, -1, -phi), (0, 1, -phi),
+        (phi, 0, -1), (phi, 0, 1), (-phi, 0, -1), (-phi, 0, 1),
+    ]
+    verts: list[tuple[float, float, float]] = []
+    for vx, vy, vz in raw_verts:
+        norm = math.sqrt(vx * vx + vy * vy + vz * vz)
+        verts.append((vx / norm, vy / norm, vz / norm))
+
+    edges: list[tuple[int, int]] = []
+    for i in range(len(verts)):
+        for j in range(i + 1, len(verts)):
+            dx = verts[i][0] - verts[j][0]
+            dy = verts[i][1] - verts[j][1]
+            dz = verts[i][2] - verts[j][2]
+            if dx * dx + dy * dy + dz * dz < 1.35:
+                edges.append((i, j))
+    return verts, edges
+
+
+_ICO_VERTS, _ICO_EDGES = _build_icosahedron_geometry()
+
+
 class NeuralOrbWidget(QWidget):
-    """Animated audio-reactive neural energy orb rendered with QPainter at 30 FPS."""
+    """3D perspective holographic icosahedron + gyroscopic rings + audio-reactive core."""
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.setFixedSize(148, 148)
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
         self._state = AgentState.IDLE
         self._level = 0.0
         self._smooth_level = 0.0
-        self._angle_a = 0.0
-        self._angle_b = 0.0
+        self._rot_x = 0.35
+        self._rot_y = 0.25
+        self._rot_z = 0.0
         self._pulse = 0.0
+        self._dragging = False
+        self._last_pos: QPoint | None = None
+
+        self._particles: list[tuple[float, float, float]] = []
+        for idx in range(18):
+            ang = idx * 2.39996
+            y_val = 1.0 - (idx / 17.0) * 2.0
+            rad = math.sqrt(max(0.0, 1.0 - y_val * y_val))
+            self._particles.append((math.cos(ang) * rad, y_val, math.sin(ang) * rad))
 
         self._timer = QTimer(self)
         self._timer.timeout.connect(self._tick)
@@ -101,6 +139,31 @@ class NeuralOrbWidget(QWidget):
     def set_audio_level(self, level: float) -> None:
         self._level = max(0.0, min(1.0, float(level)))
 
+    def mousePressEvent(self, event: object) -> None:
+        if event.button() == Qt.MouseButton.LeftButton:  # type: ignore[attr-defined]
+            self._dragging = True
+            self._last_pos = event.position().toPoint()  # type: ignore[attr-defined]
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            event.accept()  # type: ignore[attr-defined]
+
+    def mouseMoveEvent(self, event: object) -> None:
+        if self._dragging and self._last_pos is not None:
+            pos = event.position().toPoint()  # type: ignore[attr-defined]
+            dx = pos.x() - self._last_pos.x()
+            dy = pos.y() - self._last_pos.y()
+            self._rot_y += dx * 0.025
+            self._rot_x += dy * 0.025
+            self._last_pos = pos
+            self.update()
+            event.accept()  # type: ignore[attr-defined]
+
+    def mouseReleaseEvent(self, event: object) -> None:
+        if self._dragging:
+            self._dragging = False
+            self._last_pos = None
+            self.setCursor(Qt.CursorShape.OpenHandCursor)
+            event.accept()  # type: ignore[attr-defined]
+
     def _tick(self) -> None:
         speed = 1.0
         if self._state == AgentState.LISTENING:
@@ -110,12 +173,36 @@ class NeuralOrbWidget(QWidget):
         elif self._state == AgentState.SPEAKING:
             speed = 1.8
 
-        self._angle_a = (self._angle_a + 1.8 * speed) % 360.0
-        self._angle_b = (self._angle_b - 1.3 * speed) % 360.0
+        if not self._dragging:
+            self._rot_y = (self._rot_y + 0.032 * speed) % (math.pi * 2)
+            self._rot_x = (self._rot_x + 0.012 * speed) % (math.pi * 2)
+        self._rot_z = (self._rot_z - 0.018 * speed) % (math.pi * 2)
         self._pulse = (self._pulse + 0.09 * speed) % (math.pi * 2)
         self._smooth_level = self._smooth_level * 0.72 + self._level * 0.28
         self._level *= 0.88
         self.update()
+
+    @staticmethod
+    def _rotate_point(
+        x: float, y: float, z: float, rx: float, ry: float, rz: float
+    ) -> tuple[float, float, float]:
+        cy, sy = math.cos(ry), math.sin(ry)
+        x1 = x * cy + z * sy
+        z1 = -x * sy + z * cy
+        cx, sx = math.cos(rx), math.sin(rx)
+        y2 = y * cx - z1 * sx
+        z2 = y * sx + z1 * cx
+        cz, sz = math.cos(rz), math.sin(rz)
+        x3 = x1 * cz - y2 * sz
+        y3 = x1 * sz + y2 * cz
+        return x3, y3, z2
+
+    @staticmethod
+    def _project_3d(
+        x: float, y: float, z: float, cx: float, cy: float, radius: float, fov: float = 3.6
+    ) -> tuple[float, float, float]:
+        scale = fov / max(0.8, fov - z)
+        return cx + x * radius * scale, cy + y * radius * scale, z
 
     def paintEvent(self, event: object) -> None:
         painter = QPainter(self)
@@ -131,12 +218,12 @@ class NeuralOrbWidget(QWidget):
         audio_boost = self._smooth_level * 14.0
 
         # 1. Soft radial ambient glow halo
-        halo_r = 64.0 + breathe * 4.0 + audio_boost * 0.5
+        halo_r = 65.0 + breathe * 4.0 + audio_boost * 0.5
         halo = QRadialGradient(cx, cy, halo_r)
         g_inner = QColor(c1)
-        g_inner.setAlpha(75 + int(self._smooth_level * 70))
+        g_inner.setAlpha(78 + int(self._smooth_level * 72))
         g_mid = QColor(c2)
-        g_mid.setAlpha(28)
+        g_mid.setAlpha(30)
         g_out = QColor(c2)
         g_out.setAlpha(0)
         halo.setColorAt(0.0, g_inner)
@@ -146,38 +233,80 @@ class NeuralOrbWidget(QWidget):
         painter.setBrush(QBrush(halo))
         painter.drawEllipse(QRectF(cx - halo_r, cy - halo_r, halo_r * 2, halo_r * 2))
 
-        # 2. Audio-reactive outer pulse ring
-        pulse_r = 49.0 + breathe * 2.5 + audio_boost * 0.65
-        pulse_pen_col = QColor(c1)
-        pulse_pen_col.setAlpha(55 + int(self._smooth_level * 140))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.setPen(QPen(pulse_pen_col, 1.5))
-        painter.drawEllipse(QRectF(cx - pulse_r, cy - pulse_r, pulse_r * 2, pulse_r * 2))
+        # 2. Tilted 3D Gyroscopic Rings (projected 3D circles)
+        for ring_rx, ring_ry, ring_rad, col in (
+            (self._rot_x + 0.85, self._rot_y, 49.0 + audio_boost * 0.35, c1),
+            (self._rot_x - 0.65, -self._rot_z * 1.4, 43.0 + breathe * 1.5, c2),
+        ):
+            steps = 32
+            ring_pts: list[tuple[float, float, float]] = []
+            for s in range(steps):
+                a = (s / steps) * math.pi * 2
+                px, py, pz = self._rotate_point(
+                    math.cos(a), math.sin(a), 0.0, ring_rx, ring_ry, self._rot_z * 0.35
+                )
+                ring_pts.append(self._project_3d(px, py, pz, cx, cy, ring_rad))
+            for s in range(steps):
+                x0, y0, z0 = ring_pts[s]
+                x1, y1, z1 = ring_pts[(s + 1) % steps]
+                depth_t = max(0.15, min(1.0, ((z0 + z1) * 0.5 + 1.0) * 0.5))
+                rcol = QColor(col)
+                rcol.setAlpha(int(45 + depth_t * 175))
+                painter.setPen(QPen(rcol, 1.0 + depth_t * 1.1))
+                painter.drawLine(int(x0), int(y0), int(x1), int(y1))
 
-        # 3. Counter-rotating segmented orbital arcs
-        arc_r1 = 44.0
-        pen1 = QPen(c1, 2.2)
-        pen1.setCapStyle(Qt.PenCapStyle.RoundCap)
-        painter.setPen(pen1)
-        rect1 = QRectF(cx - arc_r1, cy - arc_r1, arc_r1 * 2, arc_r1 * 2)
-        painter.drawArc(rect1, int(self._angle_a * 16), 95 * 16)
-        painter.drawArc(rect1, int((self._angle_a + 180) * 16), 95 * 16)
+        # 3. 3D Holographic Icosahedron Mesh (audio-reactive radius + depth sort)
+        mesh_r = 39.0 + breathe * 1.6 + audio_boost * 0.45
+        proj_verts = [
+            self._project_3d(
+                *self._rotate_point(vx, vy, vz, self._rot_x, self._rot_y, self._rot_z),
+                cx,
+                cy,
+                mesh_r,
+            )
+            for vx, vy, vz in _ICO_VERTS
+        ]
+        sorted_edges = sorted(
+            _ICO_EDGES,
+            key=lambda e: (proj_verts[e[0]][2] + proj_verts[e[1]][2]) * 0.5,
+        )
+        for i, j in sorted_edges:
+            x0, y0, z0 = proj_verts[i]
+            x1, y1, z1 = proj_verts[j]
+            depth_t = max(0.1, min(1.0, ((z0 + z1) * 0.5 + 1.0) * 0.5))
+            ecol = QColor(c1 if depth_t > 0.5 else c2)
+            ecol.setAlpha(int(55 + depth_t * 185))
+            pen = QPen(ecol, 0.9 + depth_t * 1.25)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(pen)
+            painter.drawLine(int(x0), int(y0), int(x1), int(y1))
 
-        arc_r2 = 38.5
-        c2_ring = QColor(c2)
-        c2_ring.setAlpha(205)
-        pen2 = QPen(c2_ring, 1.8)
-        pen2.setCapStyle(Qt.PenCapStyle.RoundCap)
-        painter.setPen(pen2)
-        rect2 = QRectF(cx - arc_r2, cy - arc_r2, arc_r2 * 2, arc_r2 * 2)
-        painter.drawArc(rect2, int(self._angle_b * 16), 110 * 16)
-        painter.drawArc(rect2, int((self._angle_b + 180) * 16), 75 * 16)
+        # 4. Depth-sorted orbiting 3D neural particles
+        p_radius = 52.0 + audio_boost * 0.4
+        proj_parts = [
+            self._project_3d(
+                *self._rotate_point(px, py, pz, -self._rot_x * 0.5, self._rot_y * 1.3, self._rot_z),
+                cx,
+                cy,
+                p_radius,
+            )
+            for px, py, pz in self._particles
+        ]
+        proj_parts.sort(key=lambda item: item[2])
+        painter.setPen(Qt.PenStyle.NoPen)
+        for px, py, pz in proj_parts:
+            depth_t = max(0.15, min(1.0, (pz + 1.0) * 0.5))
+            pcol = QColor(c1 if depth_t > 0.55 else c2)
+            pcol.setAlpha(int(70 + depth_t * 175))
+            painter.setBrush(pcol)
+            dot_r = 1.4 + depth_t * 1.6
+            painter.drawEllipse(QRectF(px - dot_r, py - dot_r, dot_r * 2, dot_r * 2))
 
-        # 4. Luminous inner sphere with specular highlight
-        core_r = 30.0 + breathe * 1.4 + audio_boost * 0.25
+        # 5. Luminous inner 3D sphere + crisp N monogram
+        core_r = 21.0 + breathe * 1.0 + audio_boost * 0.2
         sphere = QRadialGradient(cx - core_r * 0.3, cy - core_r * 0.3, core_r * 1.35)
         hi = QColor("#E0F2FE")
-        hi.setAlpha(210)
+        hi.setAlpha(215)
         mid = QColor(c1)
         mid.setAlpha(220)
         deep = QColor("#0B132B")
@@ -188,13 +317,12 @@ class NeuralOrbWidget(QWidget):
 
         painter.setBrush(QBrush(sphere))
         border_col = QColor(c1)
-        border_col.setAlpha(200)
+        border_col.setAlpha(210)
         painter.setPen(QPen(border_col, 1.3))
         painter.drawEllipse(QRectF(cx - core_r, cy - core_r, core_r * 2, core_r * 2))
 
-        # 5. Crisp centered N monogram
         painter.setPen(QColor("#F8FAFC"))
-        painter.setFont(QFont("Segoe UI", 17, QFont.Weight.Bold))
+        painter.setFont(QFont("Segoe UI", 14, QFont.Weight.Bold))
         painter.drawText(
             QRectF(cx - core_r, cy - core_r, core_r * 2, core_r * 2),
             Qt.AlignmentFlag.AlignCenter,
@@ -496,6 +624,31 @@ class NuvosCommandCenter(QWidget):
         )
         sb.addWidget(ring_btn)
 
+        web_hub_btn = QPushButton("🌐  3D Web & Mobile Control Hub")
+        web_hub_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        web_hub_btn.clicked.connect(self._open_3d_web_hub)
+        web_hub_btn.setStyleSheet(
+            """
+            QPushButton {
+                color: #DDD6FE;
+                background-color: rgba(129, 140, 248, 32);
+                border: 1px solid rgba(167, 139, 250, 120);
+                border-radius: 10px;
+                padding: 7px 10px;
+                font-family: 'Segoe UI';
+                font-size: 11px;
+                font-weight: 700;
+                margin-top: 2px;
+            }
+            QPushButton:hover {
+                color: #F5F3FF;
+                background-color: rgba(129, 140, 248, 65);
+                border: 1px solid rgba(167, 139, 250, 210);
+            }
+            """
+        )
+        sb.addWidget(web_hub_btn)
+
         qa_row = QHBoxLayout()
         qa_row.setSpacing(6)
         screen_btn = QPushButton("Analyze Screen")
@@ -538,6 +691,7 @@ class NuvosCommandCenter(QWidget):
             ("Study Mode", "Start study mode"),
             ("Meeting Mode", "Start meeting mode"),
             ("Chill Mode", "Start chill mode"),
+            ("OpenJarvis GUI", "open jarvis gui"),
         ]
         for label, prompt in macro_defs:
             mbtn = QPushButton(f"▸  {label}")
@@ -680,10 +834,17 @@ class NuvosCommandCenter(QWidget):
         tb.setSpacing(8)
 
         self.mcp_chip = QLabel("● Windows-MCP: Connecting...")
+        self.jarvis_chip = QLabel("● OpenJarvis")
         self.brain_chip = QLabel(f"● {self._provider.title()}")
         self.battery_chip = QLabel("● Battery: --")
         self.sys_chip = QLabel("● CPU -- · RAM --")
-        for chip in (self.mcp_chip, self.brain_chip, self.battery_chip, self.sys_chip):
+        for chip in (
+            self.mcp_chip,
+            self.jarvis_chip,
+            self.brain_chip,
+            self.battery_chip,
+            self.sys_chip,
+        ):
             chip.setStyleSheet(
                 """
                 QLabel {
@@ -1148,7 +1309,13 @@ class NuvosCommandCenter(QWidget):
         )
 
     def _refresh_brain_btn(self) -> None:
-        label = "Gemini" if self._provider == "gemini" else "Ollama (Local)"
+        labels = {
+            "gemini": "Gemini",
+            "freellmapi": "FreeLLMAPI",
+            "openjarvis": "OpenJarvis",
+            "ollama": "Ollama (Local)",
+        }
+        label = labels.get(self._provider, self._provider.title())
         self.brain_btn.setText(f"Brain: {label}")
         self.brain_btn.setStyleSheet(
             """
@@ -1175,7 +1342,9 @@ class NuvosCommandCenter(QWidget):
         self._refresh_wake_btn()
 
     def _handle_toggle_brain(self) -> None:
-        self._provider = "ollama" if self._provider == "gemini" else "gemini"
+        order = ("gemini", "freellmapi", "openjarvis", "ollama")
+        idx = order.index(self._provider) if self._provider in order else 0
+        self._provider = order[(idx + 1) % len(order)]
         self._on_switch_llm(self._provider)
         self._refresh_brain_btn()
         self._refresh_telemetry()
@@ -1300,6 +1469,10 @@ class NuvosCommandCenter(QWidget):
         self.input_edit.clear()
         self._submit_prompt(text)
 
+    def _open_3d_web_hub(self) -> None:
+        self._submit_prompt("Start phone bridge")
+        webbrowser.open("http://127.0.0.1:8080/")
+
     def _submit_prompt(self, text: str) -> None:
         self._on_submit_text(text)
 
@@ -1320,10 +1493,31 @@ class NuvosCommandCenter(QWidget):
         else:
             self.mcp_chip.setText("● Windows-MCP: Connecting...")
 
+        if info.get("openjarvis_ready"):
+            self.jarvis_chip.setText("● OpenJarvis (Ready)")
+            self.jarvis_chip.setStyleSheet(
+                "QLabel { color: #34D399; background-color: rgba(16, 185, 129, 24); "
+                "border: 1px solid rgba(52, 211, 153, 85); border-radius: 10px; "
+                "padding: 3px 9px; font-family: 'Segoe UI'; font-size: 11px; font-weight: 600; }"
+            )
+        else:
+            self.jarvis_chip.setText("● OpenJarvis")
+            self.jarvis_chip.setStyleSheet(
+                "QLabel { color: #94A3B8; background-color: rgba(15, 23, 42, 210); "
+                "border: 1px solid rgba(51, 65, 85, 140); border-radius: 10px; "
+                "padding: 3px 9px; font-family: 'Segoe UI'; font-size: 11px; font-weight: 600; }"
+            )
+
         prov = str(info.get("provider") or self._provider)
         self._provider = prov
         model = str(info.get("model") or "")
-        brain_txt = f"● {prov.title()}" + (f" ({model})" if model else "")
+        prov_label = {
+            "gemini": "Gemini",
+            "freellmapi": "FreeLLMAPI",
+            "openjarvis": "OpenJarvis",
+            "ollama": "Ollama",
+        }.get(prov, prov.title())
+        brain_txt = f"● {prov_label}" + (f" ({model})" if model else "")
         self.brain_chip.setText(brain_txt)
         self._refresh_brain_btn()
         if "wake_enabled" in info:

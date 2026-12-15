@@ -10,9 +10,9 @@ import re
 import threading
 import time
 import uuid
-from typing import Any, Callable, Literal
+from typing import Any, Callable
 
-from config.settings import NuvosSettings
+from config.settings import LLMProvider, NuvosSettings
 from config.system_prompt import build_system_prompt
 from core.clipboard_history import ClipboardHistoryMonitor
 from core.events import ActivityEvent, AgentState, EventBus
@@ -20,13 +20,18 @@ from core.fast_path import match_fast_path
 from core.llm_router import LLMRouter
 from core.mcp_bridge import WindowsMCPBridge
 from core.memory import MemoryStore
+from core.mobile_controller import MobileController
+from core.openjarvis_bridge import OpenJarvisBridge
 from core.safety import SafetyGate, SafetyTier
 from core.scheduler import ReminderScheduler
 from core.stt import LocalSTT
 from core.tts import NeuralTTS, SentenceStreamSpeaker
+from core.unified_runtime import UnifiedRuntime
 from core.wake_word import WakeWordListener
 from tools.macros import MacroEngine, build_macro_tools
 from tools.memory_tools import build_memory_tools
+from tools.mobile_control_tools import build_mobile_control_tools
+from tools.openjarvis_tools import build_openjarvis_tools
 from tools.phone_agent import PhoneBridgeManager, build_phone_tools
 from tools.registry import ToolRegistry
 from tools.clipboard_tools import build_clipboard_tools
@@ -72,10 +77,14 @@ def _format_friendly_error(exc: Exception) -> str:
     """Convert raw API exceptions into concise, speakable status messages."""
     raw = str(exc or "").strip()
     low = raw.lower()
+    if "freellmapi_api_key" in low:
+        return "FreeLLMAPI key is not configured yet. Add FREELLMAPI_API_KEY to .env or switch to Gemini or Ollama."
+    if any(tok in low for tok in ("localhost:3001", "127.0.0.1:3001", "connection refused", "connecterror")):
+        return "Local FreeLLMAPI server on port 3001 is offline. Ask me to start FreeLLMAPI or switch Brain to Gemini or Ollama."
     if any(tok in low for tok in ("503", "unavailable", "high demand", "overloaded")):
-        return "Gemini is temporarily overloaded right now. Please try again in a moment, or switch to Ollama."
+        return "Gemini is temporarily overloaded right now. Please try again in a moment, or switch to FreeLLMAPI or Ollama."
     if any(tok in low for tok in ("429", "resource_exhausted", "quota")):
-        return "Gemini quota limit was reached right now. Please try again shortly, or switch to Ollama."
+        return "Gemini quota limit was reached right now. Please try again shortly, or switch to FreeLLMAPI or Ollama."
     if "timeout" in low or "timed out" in low or isinstance(exc, TimeoutError):
         return "The AI model timed out. Please try again."
     first_line = raw.splitlines()[0] if raw else exc.__class__.__name__
@@ -94,11 +103,19 @@ class NuvosOrchestrator:
         self.memory = MemoryStore(settings.memory_db)
         self.mcp = WindowsMCPBridge(settings)
         self.router = LLMRouter(settings)
+        self.unified_runtime = UnifiedRuntime(settings)
         self.safety = SafetyGate()
         self.stt = LocalSTT(settings, events)
         self.tts = NeuralTTS(settings, events)
         self.macros = MacroEngine(settings.macros_file)
-        self.phone_bridge = PhoneBridgeManager(settings, self.memory)
+        self.openjarvis = OpenJarvisBridge(settings)
+        self.mobile_controller = MobileController(settings, self.memory)
+        self.phone_bridge = PhoneBridgeManager(
+            settings,
+            self.memory,
+            mobile_controller=self.mobile_controller,
+            openjarvis_bridge=self.openjarvis,
+        )
         self.registry = ToolRegistry()
         self.scheduler = ReminderScheduler(
             memory=self.memory,
@@ -174,8 +191,29 @@ class NuvosOrchestrator:
 
         self.scheduler.start()
         self.clipboard_monitor.start()
+        if self.settings.freellmapi_auto_start:
+            threading.Thread(
+                target=self._ensure_unified_runtime_async,
+                name="nuvos-unified-runtime",
+                daemon=True,
+            ).start()
         self._started = True
         self.events.set_state(AgentState.IDLE, detail="NUVOS • Idle")
+
+    def _ensure_unified_runtime_async(self) -> None:
+        ok, msg = self.unified_runtime.ensure_freellmapi_running()
+        jarvis_ok = self.unified_runtime.openjarvis_ready()
+        if ok or jarvis_ok:
+            self.events.emit_activity(
+                ActivityEvent(
+                    kind="system",
+                    title="Unified Stack Ready",
+                    body=(
+                        f"{msg} OpenJarvis: {'ready' if jarvis_ok else 'not configured'}."
+                    ),
+                    status="ok" if ok else "info",
+                )
+            )
 
     def shutdown(self) -> None:
         """Cleanly stop wake word, audio, Windows-MCP, and asyncio loop."""
@@ -207,6 +245,8 @@ class NuvosOrchestrator:
         self.registry.register_many(build_clipboard_tools(self.memory))
         self.registry.register_many(build_web_tools(mcp_bridge=self.mcp))
         self.registry.register_many(build_memory_tools(self.memory))
+        self.registry.register_many(build_openjarvis_tools(self.settings))
+        self.registry.register_many(build_mobile_control_tools(self.mobile_controller))
         self.registry.register_many(
             build_phone_tools(self.settings, self.memory, bridge_manager=self.phone_bridge)
         )
@@ -259,14 +299,21 @@ class NuvosOrchestrator:
                 )
             )
 
-    def set_llm_provider(self, provider: Literal["gemini", "ollama"]) -> None:
+    def set_llm_provider(self, provider: LLMProvider) -> None:
         self.router.set_provider(provider)
-        self.events.emit_log(f"Switched LLM provider to {provider}.")
+        labels = {
+            "gemini": "Gemini",
+            "freellmapi": "FreeLLMAPI",
+            "openjarvis": "OpenJarvis",
+            "ollama": "Ollama",
+        }
+        label = labels.get(provider, provider.title())
+        self.events.emit_log(f"Switched LLM provider to {label}.")
         self.events.emit_activity(
             ActivityEvent(
                 kind="system",
                 title="Brain Switched",
-                body=f"Active LLM provider set to {provider.title()}.",
+                body=f"Active LLM provider set to {label}.",
                 status="ok",
             )
         )
@@ -339,17 +386,27 @@ class NuvosOrchestrator:
         """Return live telemetry snapshot for the Command Center UI."""
         mcp_count = len(self.mcp.tools) if self.mcp.is_connected else 0
         total_count = len(self.registry.tools)
-        model_name = (
-            self.settings.ollama_model
-            if self.router.provider == "ollama"
-            else self.router.active_gemini_model
-        )
+        if self.router.provider == "ollama":
+            model_name = self.settings.ollama_model
+        elif self.router.provider == "freellmapi":
+            model_name = self.router.active_freellmapi_model
+        elif self.router.provider == "openjarvis":
+            model_name = self.router.active_openjarvis_model
+        else:
+            model_name = self.router.active_gemini_model
+        runtime_snap = self.unified_runtime.status_snapshot()
         return {
             "mcp_connected": self.mcp.is_connected,
             "mcp_tool_count": mcp_count,
             "total_tool_count": total_count,
             "provider": self.router.provider,
             "model": model_name,
+            "freellmapi_configured": bool(self.settings.freellmapi_api_key),
+            "freellmapi_online": runtime_snap["freellmapi_online"],
+            "openjarvis_available": self.openjarvis.is_available,
+            "openjarvis_ready": runtime_snap["openjarvis_ready"],
+            "openjarvis_status": self.openjarvis.get_status_snapshot(),
+            "mobile_status": self.mobile_controller.get_status_snapshot(),
             "owner_name": self.settings.owner_name,
             "owner_status": self.memory.get_owner_status(),
             "wake_enabled": self.wake_word.is_enabled,

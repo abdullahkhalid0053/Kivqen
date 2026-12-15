@@ -35,9 +35,18 @@ class PhoneBridgeManager:
 
     _TRYCLOUDFLARE_RE = re.compile(r"(https://[a-zA-Z0-9-]+\.trycloudflare\.com)")
 
-    def __init__(self, settings: NuvosSettings, memory: MemoryStore) -> None:
+    def __init__(
+        self,
+        settings: NuvosSettings,
+        memory: MemoryStore,
+        *,
+        mobile_controller: Any = None,
+        openjarvis_bridge: Any = None,
+    ) -> None:
         self.settings = settings
         self.memory = memory
+        self.mobile_controller = mobile_controller
+        self.openjarvis_bridge = openjarvis_bridge
         self.context_store = CallContextStore()
         self._lock = threading.Lock()
         self._server: uvicorn.Server | None = None
@@ -75,6 +84,8 @@ class PhoneBridgeManager:
                 settings=self.settings,
                 memory=self.memory,
                 context_store=self.context_store,
+                mobile_controller=self.mobile_controller,
+                openjarvis_bridge=self.openjarvis_bridge,
             )
             config = uvicorn.Config(
                 app,

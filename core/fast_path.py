@@ -184,6 +184,30 @@ _NETWORK_STATUS_QUERIES = {
     "internet status",
     "check ping",
 }
+_JARVIS_DOCTOR_QUERIES = {
+    "jarvis doctor",
+    "check jarvis",
+    "openjarvis doctor",
+}
+_JARVIS_AGENTS_QUERIES = {
+    "jarvis agents",
+    "list jarvis agents",
+}
+_JARVIS_TEMPLATES_QUERIES = {
+    "jarvis templates",
+    "jarvis agent templates",
+    "show jarvis agent templates",
+}
+_JARVIS_GUI_QUERIES = {
+    "open jarvis gui",
+    "launch jarvis gui",
+    "start jarvis gui",
+}
+_FREELLMAPI_STATUS_QUERIES = {
+    "freellmapi status",
+    "check freellmapi",
+    "start freellmapi",
+}
 
 
 def match_fast_path(
@@ -312,5 +336,38 @@ def match_fast_path(
 
     if low in _NETWORK_STATUS_QUERIES and _has("check_network_status"):
         return FastPathPlan(tool_calls=[("check_network_status", {})])
+
+    m_jarvis_research = re.match(
+        r"^(?:jarvis\s+research|deep\s+research)\s+(.+)$", raw, flags=re.IGNORECASE
+    )
+    if m_jarvis_research and _has("jarvis_ask"):
+        return FastPathPlan(
+            tool_calls=[
+                ("jarvis_ask", {"query": m_jarvis_research.group(1).strip(), "research": True})
+            ]
+        )
+
+    m_jarvis_ask = re.match(
+        r"^(?:ask\s+jarvis|jarvis\s+ask)\s+(.+)$", raw, flags=re.IGNORECASE
+    )
+    if m_jarvis_ask and _has("jarvis_ask"):
+        return FastPathPlan(
+            tool_calls=[("jarvis_ask", {"query": m_jarvis_ask.group(1).strip()})]
+        )
+
+    if low in _JARVIS_DOCTOR_QUERIES and _has("jarvis_doctor"):
+        return FastPathPlan(tool_calls=[("jarvis_doctor", {})])
+
+    if low in _JARVIS_AGENTS_QUERIES and _has("jarvis_agents"):
+        return FastPathPlan(tool_calls=[("jarvis_agents", {"action": "list"})])
+
+    if low in _JARVIS_TEMPLATES_QUERIES and _has("jarvis_agents"):
+        return FastPathPlan(tool_calls=[("jarvis_agents", {"action": "templates"})])
+
+    if low in _JARVIS_GUI_QUERIES and _has("jarvis_launch_gui"):
+        return FastPathPlan(tool_calls=[("jarvis_launch_gui", {})])
+
+    if low in _FREELLMAPI_STATUS_QUERIES and _has("freellmapi_status"):
+        return FastPathPlan(tool_calls=[("freellmapi_status", {"auto_start": True})])
 
     return None

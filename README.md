@@ -1,6 +1,6 @@
 # NUVOS — Voice-Controlled Windows AI Agent
 
-NUVOS is a multilingual, voice-controlled Windows 11 desktop, WhatsApp, and phone AI agent powered by [CursorTouch/Windows-MCP](https://github.com/CursorTouch/Windows-MCP) (`21` OS automation tools + `50` custom tools = **`71` unified tools**), Gemini (`gemini-3.5-flash` + automatic multi-model fallback) or local `Ollama` (`qwen2.5:7b`), local `faster-whisper` multilingual STT (`base`), natural neural `edge-tts` voices (`en-US-AndrewMultilingualNeural`, `ur-PK-AsadNeural`, `hi-IN-MadhurNeural`, `ar-SA-HamedNeural`), and a modern dark glassmorphic PyQt6 Command Center UI.
+NUVOS is a multilingual, voice-controlled Windows 11 desktop, WhatsApp, and phone AI agent powered by [CursorTouch/Windows-MCP](https://github.com/CursorTouch/Windows-MCP) (`21` OS automation tools + `56` custom tools = **`77` unified tools**), Gemini (`gemini-3.5-flash` + automatic multi-model & FreeLLMAPI fallback), local `FreeLLMAPI` (`http://localhost:3001/v1`), or local `Ollama` (`qwen2.5:7b`), [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) deep-research/agents/memory integration, local `faster-whisper` multilingual STT (`base`), natural neural `edge-tts` voices (`en-US-AndrewMultilingualNeural`, `ur-PK-AsadNeural`, `hi-IN-MadhurNeural`, `ar-SA-HamedNeural`), and a modern dark glassmorphic PyQt6 Command Center UI.
 
 ## Key Highlights
 
@@ -12,6 +12,9 @@ NUVOS is a multilingual, voice-controlled Windows 11 desktop, WhatsApp, and phon
 - **Zero-Latency Fast-Path & Smart Tool Pruning:** Instant local responses for common triggers plus query-scoped tool selection (`core/fast_path.py`, `tools/registry.py`).
 - **Multilingual Voice & Spoken Urdu Routing:** Auto-detects spoken languages via `faster-whisper` (`base`) and replies natively in the same language (including Urdu script spoken via `ur-PK-AsadNeural`), with Urdu/Roman-Urdu safety confirmations.
 - **Always-On Background Wake Words (`NUVOS` / `Penguin`):** Silero VAD + speech-confidence filtering (`strict_speech`) catches start-of-phrase wake triggers cleanly and pops NUVOS up in Full Screen.
+- **3D Holographic Core & Web Command Deck (`ui/command_center.py`, `server/web_dashboard_3d.py`):** Interactive 3D perspective icosahedron orb in the PyQt6 desktop app plus a Three.js 3D Dual-Core Web Command Deck (`/` and `/dashboard`) unifying NUVOS and OpenJarvis.
+- **Bidirectional OpenJarvis Attachment (`core/openjarvis_bridge.py`, `tools/openjarvis_tools.py`):** Deep-research agents, skills (`jarvis_skills`), Intelligence-Per-Watt telemetry (`jarvis_telemetry`), memory (`jarvis_memory`), digest (`jarvis_digest`), and reverse localhost bridge (`/api/openjarvis/execute`).
+- **Live Phone-Call Mobile Control (`core/mobile_controller.py`, `tools/mobile_control_tools.py`, `server/mobile_call_ui.py`):** Call NUVOS from your phone at `/call?mode=owner_command` to control apps (WhatsApp, YouTube, Spotify, Maps, Camera), hardware (flashlight/torch, vibrate, volume, media, Wi-Fi/Bluetooth), and Android ADB actions hands-free with an owner-only voice `"Confirm"` safety gate.
 - **WhatsApp Desktop & Full-Duplex Phone Engine:** Open chats, message, read recent messages, or place WhatsApp calls (`tools/whatsapp_tools.py`), plus full-duplex `gemini-4-live` mobile calling over `ntfy` + Cloudflare Quick Tunnel (`server/twilio_bridge.py`).
 
 ## Project Structure
@@ -29,7 +32,7 @@ nuvos/
 │   ├── com_audio.py            # Persistent STA COM thread for Windows CoreAudio
 │   ├── events.py               # AgentState, ActivityEvent & thread-safe EventBus
 │   ├── fast_path.py            # Zero-LLM local fast-path router
-│   ├── llm_router.py           # Gemini streaming/vision + multi-model fallback + Ollama
+│   ├── llm_router.py           # Gemini streaming/vision + FreeLLMAPI fallback + Ollama
 │   ├── logging_setup.py        # Rotating file & console logging
 │   ├── mcp_bridge.py           # Async Windows-MCP client (stdio / streamable-http)
 │   ├── memory.py               # SQLite prefs, contacts, calls, reminders & clipboard history
@@ -49,6 +52,7 @@ nuvos/
 │   ├── install_shortcut.py     # Generates assets/nuvos.ico & Start Menu / Startup shortcuts
 │   ├── macros.py               # Macro engine & tools
 │   ├── memory_tools.py         # Persistent memory, live status & contact tools
+│   ├── openjarvis_tools.py     # OpenJarvis deep research, agents, memory & FreeLLMAPI status
 │   ├── phone_agent.py          # Mobile ring (ntfy + cloudflared) & Twilio phone tools
 │   ├── registry.py             # Unified custom + Windows-MCP tool registry & pruning
 │   ├── scheduler_tools.py      # Reminder, timer, and Pomodoro session tools
@@ -62,7 +66,8 @@ nuvos/
 │   └── hud.py                  # Bottom-center Mini Pill HUD + System Tray
 ├── tests/
 │   ├── verify_advanced_features.py # Vision, scheduler, diagnostics, clipboard & UI suite
-│   ├── verify_nuvos.py         # 11-subsystem NUVOS verification suite (71 tools)
+│   ├── verify_integrations.py  # FreeLLMAPI router/fallback & OpenJarvis tool integration suite
+│   ├── verify_nuvos.py         # 11-subsystem NUVOS verification suite
 │   └── verify_phone_engine.py  # 8-check phone & mobile live call verification suite
 ├── .env.example
 ├── main.py
