@@ -31,6 +31,7 @@ def render_mobile_call_html(
     safe_title = html.escape(contact_name) if contact_name else "NUVOS"
     safe_status = html.escape(purpose) if purpose else "Tap Start Call to talk"
     safe_manifest = html.escape(manifest_href or "/manifest.webmanifest")
+    icon_prefix = "./" if safe_manifest.startswith("./") else "/"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -40,6 +41,8 @@ def render_mobile_call_html(
   <meta name="theme-color" content="#040713" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="NUVOS" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{icon_prefix}apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{icon_prefix}icon-192.png" />
   <link rel="manifest" href="{safe_manifest}" />
   <title>NUVOS</title>
   <style>
@@ -470,31 +473,134 @@ def render_mobile_call_html(
     }}
     collectUserLocation(false);
 
-    async function resolveWsUrl() {{
+    let activeTransport = "ws";
+    let activeEdgeUrl = "";
+
+    function arrayBufferToBase64(buf) {{
+      const bytes = new Uint8Array(buf);
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {{
+        bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }}
+      return btoa(bin);
+    }}
+
+    function base64ToArrayBuffer(b64) {{
+      const bin = atob(b64);
+      const out = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+      return out.buffer;
+    }}
+
+    function collectUserLocationPromise(interactive = false) {{
+      cachedLocation.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      cachedLocation.local_time = new Date().toLocaleTimeString([], {{ hour: "2-digit", minute: "2-digit" }});
+      if (!navigator.geolocation) {{
+        return Promise.resolve({{ ...cachedLocation }});
+      }}
+      return new Promise((resolve) => {{
+        const runGeo = () => navigator.geolocation.getCurrentPosition(
+          (pos) => {{
+            cachedLocation.lat = Number(pos.coords.latitude.toFixed(5));
+            cachedLocation.lon = Number(pos.coords.longitude.toFixed(5));
+            cachedLocation.denied = false;
+            if (activeTransport === "ws") sendUserLocationOverWs();
+            resolve({{ ...cachedLocation }});
+          }},
+          () => {{
+            cachedLocation.denied = true;
+            if (activeTransport === "ws") sendUserLocationOverWs();
+            resolve({{ ...cachedLocation }});
+          }},
+          {{ enableHighAccuracy: false, timeout: 4000, maximumAge: 300000 }}
+        );
+        if (interactive) {{
+          runGeo();
+        }} else if (navigator.permissions && navigator.permissions.query) {{
+          navigator.permissions.query({{ name: "geolocation" }}).then((p) => {{
+            if (p.state === "granted") runGeo();
+            else resolve({{ ...cachedLocation }});
+          }}).catch(() => resolve({{ ...cachedLocation }}));
+        }} else {{
+          resolve({{ ...cachedLocation }});
+        }}
+      }});
+    }}
+
+    async function callEdgeTool(sessionUrl, tool, args) {{
+      const r = await fetch(`${{sessionUrl}}/api/tool`, {{
+        method: "POST",
+        headers: {{ "Content-Type": "application/json" }},
+        body: JSON.stringify({{ tool, args: args || {{}}, location: cachedLocation }}),
+      }});
+      return r.json();
+    }}
+
+    async function handleEdgeFunctionCalls(sessionUrl, functionCalls) {{
+      const responses = [];
+      for (const fc of functionCalls) {{
+        const name = fc.name || "";
+        const args = fc.args || {{}};
+        let result = {{ ok: false, error: "Tool unavailable" }};
+        try {{
+          if (name === "get_user_location") {{
+            if (!Number.isFinite(cachedLocation.lat)) {{
+              await collectUserLocationPromise(true);
+            }}
+            if (Number.isFinite(cachedLocation.lat) && !cachedLocation.city) {{
+              const geo = await callEdgeTool(sessionUrl, "reverse_geocode", cachedLocation);
+              if (geo.ok && geo.location) Object.assign(cachedLocation, geo.location);
+            }}
+            result = {{ ok: Boolean(cachedLocation.lat || cachedLocation.city), location: cachedLocation }};
+          }} else if (name === "get_live_weather") {{
+            if (!(args.city || "").trim() && !Number.isFinite(cachedLocation.lat)) {{
+              await collectUserLocationPromise(true);
+            }}
+            result = await callEdgeTool(sessionUrl, "get_live_weather", args);
+          }} else if (name === "lookup_live_info") {{
+            result = await callEdgeTool(sessionUrl, "lookup_live_info", args);
+          }}
+        }} catch (err) {{
+          result = {{ ok: false, error: err ? err.message : "Tool failed" }};
+        }}
+        responses.push({{ id: fc.id, name, response: result }});
+      }}
+      if (ws && ws.readyState === WebSocket.OPEN && responses.length) {{
+        ws.send(JSON.stringify({{ toolResponse: {{ functionResponses: responses }} }}));
+      }}
+    }}
+
+    async function resolveEndpoint() {{
       const qBackend = new URLSearchParams(location.search).get("backend") || "";
-      let base = (qBackend || INITIAL_CFG.backendUrl || "").trim();
-      if (base === "auto" || (!base && location.hostname.endsWith("github.io"))) {{
+      let wsBase = (qBackend || INITIAL_CFG.backendUrl || "").trim();
+      let sessionUrl = "";
+      if (wsBase === "auto" || (!wsBase && location.hostname.endsWith("github.io"))) {{
         try {{
           const r = await fetch(`./backend.json?t=${{Date.now()}}`, {{ cache: "no-store" }});
           if (r.ok) {{
             const cfg = await r.json();
-            base = String(cfg.backend_url || "").trim();
+            sessionUrl = String(cfg.session_url || "").trim().replace(new RegExp("/+$"), "");
+            wsBase = String(cfg.backend_url || "").trim();
           }}
         }} catch (_) {{
-          base = "";
+          wsBase = "";
         }}
       }}
-      if (base && base !== "auto") {{
-        const clean = base.replace(new RegExp("/+$"), "");
-        if (clean.startsWith("https://")) return "wss://" + clean.slice(8) + "/ws/mobile-call";
-        if (clean.startsWith("http://")) return "ws://" + clean.slice(7) + "/ws/mobile-call";
-        if (clean.startsWith("wss://") || clean.startsWith("ws://")) return clean + "/ws/mobile-call";
+      if (sessionUrl) {{
+        return {{ type: "edge", sessionUrl }};
+      }}
+      if (wsBase && wsBase !== "auto") {{
+        const clean = wsBase.replace(new RegExp("/+$"), "");
+        if (clean.startsWith("https://")) return {{ type: "ws", wsUrl: "wss://" + clean.slice(8) + "/ws/mobile-call" }};
+        if (clean.startsWith("http://")) return {{ type: "ws", wsUrl: "ws://" + clean.slice(7) + "/ws/mobile-call" }};
+        if (clean.startsWith("wss://") || clean.startsWith("ws://")) return {{ type: "ws", wsUrl: clean + "/ws/mobile-call" }};
       }}
       if (location.hostname.endsWith("github.io")) {{
-        return "";
+        return null;
       }}
       const proto = location.protocol === "https:" ? "wss:" : "ws:";
-      return `${{proto}}//${{location.host}}/ws/mobile-call`;
+      return {{ type: "ws", wsUrl: `${{proto}}//${{location.host}}/ws/mobile-call` }};
     }}
 
     async function startCall() {{
@@ -513,13 +619,16 @@ def render_mobile_call_html(
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 64;
 
-        const wsUrl = await resolveWsUrl();
-        if (!wsUrl) {{
+        const endpoint = await resolveEndpoint();
+        if (!endpoint) {{
           statusText.textContent = "NUVOS server is offline right now. Try again shortly.";
           startBtn.disabled = false;
           return;
         }}
+        activeTransport = endpoint.type;
+        activeEdgeUrl = endpoint.sessionUrl || "";
 
+        await collectUserLocationPromise(false);
         micStream = await navigator.mediaDevices.getUserMedia({{
           audio: {{
             echoCancellation: true,
@@ -529,20 +638,39 @@ def render_mobile_call_html(
           }},
         }});
 
-        collectUserLocation(false);
+        let wsUrl = endpoint.wsUrl || "";
+        let edgeModel = "";
+        if (activeTransport === "edge") {{
+          const sResp = await fetch(`${{activeEdgeUrl}}/api/session`, {{
+            method: "POST",
+            headers: {{ "Content-Type": "application/json" }},
+            body: JSON.stringify({{ location: cachedLocation }}),
+          }});
+          if (!sResp.ok) throw new Error("Unable to initialize voice session");
+          const sData = await sResp.json();
+          if (!sData.ok || !sData.ws_url) throw new Error(sData.error || "Unable to initialize voice session");
+          wsUrl = sData.ws_url;
+          edgeModel = sData.model || "";
+          if (sData.location) Object.assign(cachedLocation, sData.location);
+        }}
+
         ws = new WebSocket(wsUrl);
         ws.binaryType = "arraybuffer";
 
         ws.onopen = () => {{
-          ws.send(JSON.stringify({{
-            type: "start",
-            token: INITIAL_CFG.token || "",
-            mode: selectedMode,
-            contact_name: INITIAL_CFG.contactName || "",
-            purpose: INITIAL_CFG.purpose || "",
-            secret: getMobileSecret(),
-            location: cachedLocation,
-          }}));
+          if (activeTransport === "edge") {{
+            ws.send(JSON.stringify({{ setup: {{ model: edgeModel }} }}));
+          }} else {{
+            ws.send(JSON.stringify({{
+              type: "start",
+              token: INITIAL_CFG.token || "",
+              mode: selectedMode,
+              contact_name: INITIAL_CFG.contactName || "",
+              purpose: INITIAL_CFG.purpose || "",
+              secret: getMobileSecret(),
+              location: cachedLocation,
+            }}));
+          }}
 
           const source = audioCtx.createMediaStreamSource(micStream);
           processorNode = audioCtx.createScriptProcessor(2048, 1, 1);
@@ -555,7 +683,15 @@ def render_mobile_call_html(
             for (let i = 0; i < input.length; i += 8) sum += input[i] * input[i];
             audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, Math.sqrt(sum / (input.length / 8)) * 5));
             const pcmBuf = resampleTo16kInt16(input, audioCtx.sampleRate);
-            ws.send(pcmBuf);
+            if (activeTransport === "edge") {{
+              ws.send(JSON.stringify({{
+                realtimeInput: {{
+                  audio: {{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcmBuf) }},
+                }},
+              }}));
+            }} else {{
+              ws.send(pcmBuf);
+            }}
           }};
           source.connect(processorNode);
           processorNode.connect(silentGain);
@@ -568,11 +704,48 @@ def render_mobile_call_html(
           timerPill.textContent = "00:00";
           timerPill.classList.remove("hidden");
           callTimer = setInterval(updateTimer, 1000);
-          pushBatteryTelemetry();
-          telemetryTimer = setInterval(pushBatteryTelemetry, 15000);
+          if (activeTransport === "ws") {{
+            pushBatteryTelemetry();
+            telemetryTimer = setInterval(pushBatteryTelemetry, 15000);
+          }}
         }};
 
         ws.onmessage = (ev) => {{
+          if (activeTransport === "edge") {{
+            const rawText = typeof ev.data === "string"
+              ? ev.data
+              : new TextDecoder().decode(ev.data);
+            const msg = JSON.parse(rawText);
+            if (msg.setupComplete) {{
+              sessionReady = true;
+              statusText.textContent = "Listening...";
+              ws.send(JSON.stringify({{
+                clientContent: {{
+                  turns: [{{
+                    role: "user",
+                    parts: [{{ text: "A user just connected to NUVOS. Greet them naturally in 1 short sentence like 'Hey! I'm NUVOS, what can I help you with?' Never mention any owner name." }}],
+                  }}],
+                  turnComplete: true,
+                }},
+              }}));
+              return;
+            }}
+            const sc = msg.serverContent;
+            if (sc) {{
+              if (sc.interrupted) clearPlayback();
+              const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
+              for (const p of parts) {{
+                if (p.inlineData && p.inlineData.data) {{
+                  playPcm24kChunk(base64ToArrayBuffer(p.inlineData.data));
+                }}
+              }}
+            }}
+            if (msg.toolCall && Array.isArray(msg.toolCall.functionCalls)) {{
+              handleEdgeFunctionCalls(activeEdgeUrl, msg.toolCall.functionCalls);
+            }}
+            return;
+          }}
+
           if (typeof ev.data === "string") {{
             const msg = JSON.parse(ev.data);
             if (msg.type === "ready") {{
@@ -615,7 +788,7 @@ def render_mobile_call_html(
       if (silentGain) {{ try {{ silentGain.disconnect(); }} catch (_) {{}} silentGain = null; }}
       if (micStream) {{ micStream.getTracks().forEach(t => t.stop()); micStream = null; }}
       if (ws) {{
-        if (sendStop && ws.readyState === WebSocket.OPEN) {{
+        if (sendStop && activeTransport === "ws" && ws.readyState === WebSocket.OPEN) {{
           try {{ ws.send(JSON.stringify({{ type: "stop" }})); }} catch (_) {{}}
         }}
         try {{ ws.close(); }} catch (_) {{}}

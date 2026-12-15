@@ -32,7 +32,7 @@ from starlette.applications import Starlette
 from starlette.middleware import Middleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
-from starlette.responses import HTMLResponse, JSONResponse, Response
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from starlette.routing import Route, WebSocketRoute
 from starlette.websockets import WebSocket, WebSocketDisconnect
 import uvicorn
@@ -786,7 +786,12 @@ async def _lookup_live_info(
             prompt_parts.append(f"Reference snippet: {ddg_snippet}")
 
         client = genai.Client(api_key=settings.gemini_api_key)
-        for backend_model in ("gemini-2.5-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"):
+        for backend_model in (
+            "gemini-3.5-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-3.6-flash",
+            "gemini-3.1-flash-lite",
+        ):
             try:
                 resp = await client.aio.models.generate_content(
                     model=backend_model,
@@ -1762,9 +1767,32 @@ def create_app(
                 "background_color": "#040713",
                 "theme_color": "#040713",
                 "description": "Talk live with NUVOS.",
+                "icons": [
+                    {
+                        "src": "/icon-192.png",
+                        "sizes": "192x192",
+                        "type": "image/png",
+                        "purpose": "any maskable",
+                    },
+                    {
+                        "src": "/icon-512.png",
+                        "sizes": "512x512",
+                        "type": "image/png",
+                        "purpose": "any maskable",
+                    },
+                ],
             },
             media_type="application/manifest+json",
         )
+
+    async def serve_icon(request: Request) -> Response:
+        filename = request.url.path.lstrip("/")
+        if filename not in {"apple-touch-icon.png", "icon-192.png", "icon-512.png"}:
+            return Response(status_code=404)
+        icon_path = cfg.root_dir / "assets" / filename
+        if not icon_path.exists():
+            return Response(status_code=404)
+        return FileResponse(icon_path, media_type="image/png")
 
     async def api_mobile_command(request: Request) -> JSONResponse:
         if not _request_trusted(request):
@@ -1959,6 +1987,9 @@ def create_app(
             Route("/", dashboard, methods=["GET"]),
             Route("/dashboard", dashboard, methods=["GET"]),
             Route("/manifest.webmanifest", web_manifest, methods=["GET"]),
+            Route("/apple-touch-icon.png", serve_icon, methods=["GET"]),
+            Route("/icon-192.png", serve_icon, methods=["GET"]),
+            Route("/icon-512.png", serve_icon, methods=["GET"]),
             Route("/health", health, methods=["GET"]),
             Route("/api/status", api_status, methods=["GET"]),
             Route("/api/mobile/command", api_mobile_command, methods=["POST"]),
