@@ -361,6 +361,22 @@ def render_mobile_call_html(
     }}));
     syncModeButtons();
 
+    const _urlSecret = new URLSearchParams(location.search).get("secret") || "";
+    if (_urlSecret) {{
+      try {{ localStorage.setItem("nuvos_mobile_secret", _urlSecret); }} catch (_) {{}}
+    }}
+    function getMobileSecret() {{
+      try {{
+        return _urlSecret || localStorage.getItem("nuvos_mobile_secret") || "";
+      }} catch (_) {{
+        return _urlSecret;
+      }}
+    }}
+    const _deckLink = document.querySelector('a[href="/"]');
+    if (_deckLink && getMobileSecret()) {{
+      _deckLink.href = "/?secret=" + encodeURIComponent(getMobileSecret());
+    }}
+
     const startBtn = document.getElementById("startBtn");
     const inCallRow = document.getElementById("inCallRow");
     const muteBtn = document.getElementById("muteBtn");
@@ -576,7 +592,7 @@ def render_mobile_call_html(
             mode: selectedMode,
             contact_name: INITIAL_CFG.contactName || "",
             purpose: INITIAL_CFG.purpose || "",
-            secret: new URLSearchParams(location.search).get("secret") || "",
+            secret: getMobileSecret(),
           }}));
 
           const source = audioCtx.createMediaStreamSource(micStream);
