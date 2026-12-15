@@ -1,4 +1,4 @@
-"""3D Mobile-first Web Audio API live phone call + mobile device control screen (/call)."""
+"""Minimalist 3D Mobile Web Audio live phone call + mobile device control screen (/call)."""
 
 from __future__ import annotations
 
@@ -14,7 +14,7 @@ def render_mobile_call_html(
     purpose: str = "",
     voice: str = "Puck",
 ) -> str:
-    """Render standalone 3D mobile call UI connecting via WebSocket to /ws/mobile-call."""
+    """Render minimalist standalone 3D mobile call UI connecting via WebSocket to /ws/mobile-call."""
     cfg_json = json.dumps(
         {
             "token": token,
@@ -25,10 +25,8 @@ def render_mobile_call_html(
             "voice": voice,
         }
     )
-    safe_owner = html.escape(owner_name or "Abdullah")
-    safe_contact = html.escape(contact_name or "NUVOS")
-    safe_purpose = html.escape(purpose or "Live 3D voice & mobile device control")
-    has_token = "true" if token else "false"
+    safe_title = html.escape(contact_name) if contact_name else "NUVOS"
+    safe_status = html.escape(purpose) if purpose else "Tap Start Call to talk"
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -39,7 +37,7 @@ def render_mobile_call_html(
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="NUVOS" />
   <link rel="manifest" href="/manifest.webmanifest" />
-  <title>NUVOS Call • 3D Mobile Control</title>
+  <title>NUVOS</title>
   <style>
     :root {{
       --bg: #040713;
@@ -58,20 +56,22 @@ def render_mobile_call_html(
       margin: 0;
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% 14%, rgba(34,211,238,0.18), transparent 52%),
+      background: radial-gradient(circle at 50% 18%, rgba(34,211,238,0.18), transparent 52%),
                   radial-gradient(circle at 82% 82%, rgba(129,140,248,0.16), transparent 55%),
                   var(--bg);
       color: var(--text);
       display: flex;
       justify-content: center;
-      padding: 16px 14px 24px;
+      padding: 18px 16px 24px;
     }}
     .phone-shell {{
       width: 100%;
       max-width: 440px;
+      min-height: calc(100dvh - 36px);
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      justify-content: space-between;
+      gap: 14px;
     }}
     .top-bar {{
       display: flex;
@@ -81,14 +81,9 @@ def render_mobile_call_html(
     }}
     .brand {{
       font-weight: 800;
-      letter-spacing: 2.2px;
-      font-size: 12px;
+      letter-spacing: 2.4px;
+      font-size: 13px;
       color: var(--cyan);
-    }}
-    .top-pills {{
-      display: flex;
-      gap: 6px;
-      align-items: center;
     }}
     .timer-pill {{
       font-size: 11px;
@@ -100,16 +95,18 @@ def render_mobile_call_html(
       border-radius: 999px;
     }}
     .caller-stage {{
+      flex: 1;
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       text-align: center;
-      gap: 8px;
+      gap: 10px;
     }}
     .orb-3d-wrap {{
       position: relative;
-      width: 190px;
-      height: 190px;
+      width: 210px;
+      height: 210px;
       border-radius: 50%;
       display: flex;
       align-items: center;
@@ -125,92 +122,41 @@ def render_mobile_call_html(
     }}
     .orb-fallback {{
       position: absolute;
-      width: 96px;
-      height: 96px;
+      width: 104px;
+      height: 104px;
       border-radius: 50%;
       border: 2px solid var(--cyan);
       background: radial-gradient(circle at 30% 30%, #bae6fd, #0891b2 48%, #0f172a 95%);
       display: none;
       align-items: center;
       justify-content: center;
-      font-size: 32px;
+      font-size: 34px;
       font-weight: 800;
       box-shadow: 0 0 32px rgba(34,211,238,0.38);
     }}
     .caller-title {{
-      font-size: 21px;
+      font-size: 24px;
       font-weight: 700;
       margin: 0;
+      letter-spacing: 0.5px;
     }}
     .status-sub {{
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--muted);
       margin: 0;
-      max-width: 94%;
-    }}
-    .mode-card {{
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      backdrop-filter: blur(10px);
-    }}
-    .mode-row {{
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }}
-    .mode-btn {{
-      background: rgba(30, 41, 59, 0.85);
-      color: var(--muted);
-      border: 1px solid rgba(71, 85, 105, 0.6);
-      border-radius: 10px;
-      padding: 8px 6px;
-      font-size: 11.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }}
-    .mode-btn.active {{
-      color: #ecfeff;
-      background: rgba(14, 116, 144, 0.62);
-      border-color: var(--cyan);
-    }}
-    .mobile-hub {{
-      background: var(--card);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      border-radius: 16px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }}
-    .hub-head {{
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-      font-weight: 700;
-      color: #6ee7b7;
-      letter-spacing: 0.7px;
-    }}
-    .hub-log {{
-      font-size: 12px;
-      color: #e2e8f0;
-      line-height: 1.35;
+      max-width: 92%;
+      line-height: 1.4;
     }}
     .action-launch-btn {{
       display: inline-flex;
       align-items: center;
       justify-content: center;
       margin-top: 4px;
-      padding: 8px 12px;
-      border-radius: 10px;
+      padding: 9px 14px;
+      border-radius: 999px;
       background: linear-gradient(135deg, #10b981, #06b6d4);
       color: #03151d;
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 700;
       text-decoration: none;
       border: none;
@@ -221,7 +167,7 @@ def render_mobile_call_html(
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 11px;
-      height: 155px;
+      max-height: 165px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
@@ -257,8 +203,8 @@ def render_mobile_call_html(
     button.ctrl {{
       border: none;
       border-radius: 999px;
-      padding: 14px 12px;
-      font-size: 13.5px;
+      padding: 15px 12px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       color: #fff;
@@ -268,7 +214,7 @@ def render_mobile_call_html(
       color: #03151d;
       box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
       width: 100%;
-      font-size: 15px;
+      font-size: 15.5px;
     }}
     button.mute {{
       background: rgba(30, 41, 59, 0.95);
@@ -293,11 +239,8 @@ def render_mobile_call_html(
 <body>
   <main class="phone-shell">
     <div class="top-bar">
-      <span class="brand">NUVOS &bull; 3D CALL CONTROL</span>
-      <div class="top-pills">
-        <a href="/" class="timer-pill" style="text-decoration:none;color:#7dd3fc;">3D Deck</a>
-        <span class="timer-pill" id="timerPill">Ready</span>
-      </div>
+      <span class="brand">NUVOS</span>
+      <span class="timer-pill" id="timerPill">Ready</span>
     </div>
 
     <section class="caller-stage">
@@ -305,35 +248,15 @@ def render_mobile_call_html(
         <canvas id="nuvosCall3dCanvas"></canvas>
         <div class="orb-fallback" id="orbFallback">N</div>
       </div>
-      <h1 class="caller-title" id="callerTitle">{safe_contact if contact_name else f"NUVOS for {safe_owner}"}</h1>
-      <p class="status-sub" id="statusText">{safe_purpose}</p>
+      <h1 class="caller-title" id="callerTitle">{safe_title}</h1>
+      <p class="status-sub" id="statusText">{safe_status}</p>
+      <div id="mobActionHost" class="hidden" style="text-align:center;"></div>
     </section>
 
-    <section class="mode-card" id="modeCard">
-      <div style="font-size:10.5px;font-weight:700;color:#94a3b8;letter-spacing:0.8px;">CALL &amp; CONTROL MODE</div>
-      <div class="mode-row">
-        <button class="mode-btn" data-mode="owner_command">Control My Phone</button>
-        <button class="mode-btn" data-mode="outbound_owner">For {safe_owner}</button>
-        <button class="mode-btn" data-mode="inbound_busy">Busy Mode</button>
-        <button class="mode-btn" data-mode="outbound_other">On Behalf</button>
-      </div>
-    </section>
-
-    <section class="mobile-hub" id="mobileHub">
-      <div class="hub-head">
-        <span>MOBILE CONTROL BRIDGE</span>
-        <span id="mobBatTag">Live WS</span>
-      </div>
-      <div class="hub-log" id="mobHubLog">Call NUVOS and say &ldquo;open YouTube&rdquo;, &ldquo;turn on flashlight&rdquo;, &ldquo;navigate to campus&rdquo;, or &ldquo;message Hassan on WhatsApp&rdquo;.</div>
-      <div id="mobActionHost" class="hidden"></div>
-    </section>
-
-    <section class="captions" id="captions">
-      <div class="cap-line cap-nuvos">Tap Answer / Start Call to talk live with NUVOS &amp; control your phone hands-free.</div>
-    </section>
+    <section class="captions hidden" id="captions"></section>
 
     <section class="controls">
-      <button class="ctrl answer" id="startBtn">Answer / Start 3D Call</button>
+      <button class="ctrl answer" id="startBtn">Start Call</button>
       <div class="btn-row hidden" id="inCallRow">
         <button class="ctrl mute" id="muteBtn">Mute</button>
         <button class="ctrl interrupt" id="interruptBtn">Interrupt</button>
@@ -345,21 +268,7 @@ def render_mobile_call_html(
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
     const INITIAL_CFG = {cfg_json};
-    const HAS_TOKEN = {has_token};
     let selectedMode = INITIAL_CFG.mode || "owner_command";
-
-    const modeCard = document.getElementById("modeCard");
-    if (HAS_TOKEN) modeCard.classList.add("hidden");
-
-    const modeBtns = document.querySelectorAll(".mode-btn");
-    function syncModeButtons() {{
-      modeBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === selectedMode));
-    }}
-    modeBtns.forEach(b => b.addEventListener("click", () => {{
-      selectedMode = b.dataset.mode;
-      syncModeButtons();
-    }}));
-    syncModeButtons();
 
     const _urlSecret = new URLSearchParams(location.search).get("secret") || "";
     if (_urlSecret) {{
@@ -372,10 +281,6 @@ def render_mobile_call_html(
         return _urlSecret;
       }}
     }}
-    const _deckLink = document.querySelector('a[href="/"]');
-    if (_deckLink && getMobileSecret()) {{
-      _deckLink.href = "/?secret=" + encodeURIComponent(getMobileSecret());
-    }}
 
     const startBtn = document.getElementById("startBtn");
     const inCallRow = document.getElementById("inCallRow");
@@ -385,18 +290,18 @@ def render_mobile_call_html(
     const statusText = document.getElementById("statusText");
     const timerPill = document.getElementById("timerPill");
     const captions = document.getElementById("captions");
-    const mobHubLog = document.getElementById("mobHubLog");
     const mobActionHost = document.getElementById("mobActionHost");
-    const mobBatTag = document.getElementById("mobBatTag");
 
     let ws = null;
     let audioCtx = null;
     let analyserNode = null;
     let micStream = null;
     let processorNode = null;
+    let silentGain = null;
     let torchTrack = null;
     let torchOn = false;
     let isMuted = false;
+    let sessionReady = false;
     let nextPlayTime = 0;
     let activeSources = [];
     let callTimer = null;
@@ -407,6 +312,7 @@ def render_mobile_call_html(
 
     function addCaption(speaker, text) {{
       if (!text || !text.trim()) return;
+      captions.classList.remove("hidden");
       const div = document.createElement("div");
       div.className = "cap-line " + (speaker === "caller" ? "cap-caller" : "cap-nuvos");
       div.textContent = (speaker === "caller" ? "You: " : "NUVOS: ") + text.trim();
@@ -456,7 +362,7 @@ def render_mobile_call_html(
       const action = cmd.action || "";
       const label = cmd.label || action;
       const uri = cmd.uri || "";
-      mobHubLog.textContent = "Executed: " + label;
+      statusText.textContent = label || "Action executed";
 
       if (action === "hardware") {{
         const feat = (cmd.feature || "").toLowerCase();
@@ -497,7 +403,6 @@ def render_mobile_call_html(
           const bat = await navigator.getBattery();
           payload.battery_pct = Math.round((bat.level || 0) * 100);
           payload.charging = !!bat.charging;
-          mobBatTag.textContent = "Bat " + payload.battery_pct + "%";
         }}
       }} catch (_) {{}}
       try {{ ws.send(JSON.stringify(payload)); }} catch (_) {{}}
@@ -563,11 +468,16 @@ def render_mobile_call_html(
 
     async function startCall() {{
       startBtn.disabled = true;
-      statusText.textContent = "Connecting 3D Neural Core & Gemini Live...";
-
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {{
+        statusText.textContent = "Microphone requires HTTPS on iPhone. Open the https:// link.";
+        startBtn.disabled = false;
+        return;
+      }}
+      statusText.textContent = "Connecting...";
+      sessionReady = false;
       try {{
-        const AudioContextCls = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContextCls();
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtx();
         if (audioCtx.state === "suspended") await audioCtx.resume();
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 64;
@@ -597,8 +507,10 @@ def render_mobile_call_html(
 
           const source = audioCtx.createMediaStreamSource(micStream);
           processorNode = audioCtx.createScriptProcessor(2048, 1, 1);
+          silentGain = audioCtx.createGain();
+          silentGain.gain.value = 0;
           processorNode.onaudioprocess = (ev) => {{
-            if (!ws || ws.readyState !== WebSocket.OPEN || isMuted) return;
+            if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted) return;
             const input = ev.inputBuffer.getChannelData(0);
             let sum = 0;
             for (let i = 0; i < input.length; i += 8) sum += input[i] * input[i];
@@ -607,7 +519,8 @@ def render_mobile_call_html(
             ws.send(pcmBuf);
           }};
           source.connect(processorNode);
-          processorNode.connect(audioCtx.destination);
+          processorNode.connect(silentGain);
+          silentGain.connect(audioCtx.destination);
 
           callLive = true;
           startBtn.classList.add("hidden");
@@ -622,7 +535,8 @@ def render_mobile_call_html(
           if (typeof ev.data === "string") {{
             const msg = JSON.parse(ev.data);
             if (msg.type === "ready") {{
-              statusText.textContent = `Connected (${{msg.voice || "Puck"}} • ${{msg.mode || selectedMode}})`;
+              sessionReady = true;
+              statusText.textContent = "Listening...";
             }} else if (msg.type === "clear") {{
               clearPlayback();
             }} else if (msg.type === "transcript") {{
@@ -630,7 +544,8 @@ def render_mobile_call_html(
             }} else if (msg.type === "mobile_command") {{
               handleMobileCommand(msg);
             }} else if (msg.type === "mobile_confirm_prompt") {{
-              mobHubLog.textContent = "Say 'Confirm' to execute: " + (msg.reason || "mobile action");
+              statusText.textContent = "Say 'Confirm' to continue";
+              addCaption("nuvos", "Say 'Confirm' to execute: " + (msg.reason || "mobile action"));
             }} else if (msg.type === "error") {{
               statusText.textContent = msg.message || "Call error";
             }}
@@ -652,11 +567,13 @@ def render_mobile_call_html(
 
     function endCall(sendStop = true) {{
       callLive = false;
+      sessionReady = false;
       clearPlayback();
       if (callTimer) {{ clearInterval(callTimer); callTimer = null; }}
       if (telemetryTimer) {{ clearInterval(telemetryTimer); telemetryTimer = null; }}
       if (torchTrack) {{ try {{ torchTrack.stop(); }} catch (_) {{}} torchTrack = null; torchOn = false; }}
       if (processorNode) {{ try {{ processorNode.disconnect(); }} catch (_) {{}} processorNode = null; }}
+      if (silentGain) {{ try {{ silentGain.disconnect(); }} catch (_) {{}} silentGain = null; }}
       if (micStream) {{ micStream.getTracks().forEach(t => t.stop()); micStream = null; }}
       if (ws) {{
         if (sendStop && ws.readyState === WebSocket.OPEN) {{
@@ -669,7 +586,7 @@ def render_mobile_call_html(
       startBtn.classList.remove("hidden");
       startBtn.disabled = false;
       timerPill.textContent = "Ended";
-      statusText.textContent = "Call ended. Tap to call again.";
+      statusText.textContent = "Call ended. Tap Start Call to talk.";
     }}
 
     startBtn.addEventListener("click", startCall);
@@ -692,7 +609,7 @@ def render_mobile_call_html(
       try {{
         const renderer = new THREE.WebGLRenderer({{ canvas, alpha: true, antialias: true }});
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(190, 190, false);
+        renderer.setSize(210, 210, false);
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
         camera.position.set(0, 0, 4.6);

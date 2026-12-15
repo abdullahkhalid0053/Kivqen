@@ -1357,13 +1357,13 @@ def create_app(
     async def web_manifest(_request: Request) -> JSONResponse:
         return JSONResponse(
             {
-                "name": "NUVOS 3D Call & Mobile Control",
+                "name": "NUVOS",
                 "short_name": "NUVOS",
                 "start_url": "/call?mode=owner_command",
                 "display": "standalone",
                 "background_color": "#040713",
                 "theme_color": "#040713",
-                "description": "Talk live with NUVOS 3D & control your mobile phone hands-free.",
+                "description": "Talk live with NUVOS.",
             },
             media_type="application/manifest+json",
         )
