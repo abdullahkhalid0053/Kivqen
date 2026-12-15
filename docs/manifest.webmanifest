@@ -1,0 +1,9 @@
+{
+  "name": "NUVOS",
+  "short_name": "NUVOS",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#040713",
+  "theme_color": "#040713",
+  "description": "Talk live with NUVOS."
+}

@@ -14,6 +14,7 @@ class CallMode(str, Enum):
     OWNER_COMMAND = "owner_command"
     INBOUND_BUSY = "inbound_busy"
     OUTBOUND_OTHER = "outbound_other"
+    PUBLIC_ASSISTANT = "public_assistant"
 
 
 @dataclass
@@ -26,6 +27,7 @@ class CallSessionContext:
     phone_number: str = ""
     purpose: str = ""
     live_context: dict[str, Any] = field(default_factory=dict)
+    user_location: dict[str, Any] = field(default_factory=dict)
     call_sid: str = ""
 
 
@@ -105,8 +107,53 @@ def _format_live_context_block(ctx: CallSessionContext) -> str:
     return "\n".join(lines)
 
 
+def _format_user_location_block(user_location: dict[str, Any]) -> str:
+    """Format only the connecting user's public location/time context (no owner data)."""
+    loc = user_location or {}
+    bits: list[str] = []
+    city = str(loc.get("city") or "").strip()
+    region = str(loc.get("region") or "").strip()
+    country = str(loc.get("country") or "").strip()
+    place = ", ".join(p for p in (city, region, country) if p)
+    if place:
+        bits.append(f"- User location: {place}")
+    if loc.get("timezone"):
+        bits.append(f"- User timezone: {loc['timezone']}")
+    if loc.get("local_time"):
+        bits.append(f"- User local time: {loc['local_time']}")
+    if loc.get("lat") is not None and loc.get("lon") is not None:
+        bits.append(f"- User coordinates available: yes ({loc['lat']:.4f}, {loc['lon']:.4f})")
+    elif loc.get("denied"):
+        bits.append("- User browser geolocation permission was declined; ask casually for their city if needed.")
+    if not bits:
+        bits.append("- User city/coordinates: not yet shared (call get_user_location if needed for local questions).")
+    return "USER CONTEXT:\n" + "\n".join(bits)
+
+
 def build_phone_system_prompt(ctx: CallSessionContext) -> str:
     """Build natural, casual, non-robotic system instructions for a phone call."""
+    if ctx.mode == CallMode.PUBLIC_ASSISTANT:
+        loc_block = _format_user_location_block(ctx.user_location)
+        return (
+            "You are NUVOS, a fast, intelligent, natural voice AI assistant. "
+            "You speak directly with whoever opened NUVOS.\n\n"
+            "STRICT RULES:\n"
+            "1. Keep replies fast, clear, and conversational: 1 to 3 spoken sentences by default "
+            "(go deeper only when the user explicitly asks for a detailed explanation).\n"
+            "2. Never mention any owner or creator name, never say you are screening a call or "
+            "taking a message for someone, and never mention underlying AI brands or backend APIs "
+            "(you are strictly NUVOS).\n"
+            "3. Never read out raw URLs, JSON, coordinates, or tool names aloud.\n"
+            "4. Reply in the exact language the user speaks (English, Urdu, Hindi, Arabic, etc.), "
+            "and switch smoothly if they switch mid-conversation.\n"
+            "5. If the user interrupts you mid-sentence, stop immediately and answer what they just said.\n"
+            "6. For current facts, deep explanations, live weather, local time, nearby places, or "
+            "location-dependent questions, silently use `get_user_location`, `get_live_weather`, "
+            "or `lookup_live_info` when helpful. If local info is needed and location isn't shared "
+            "yet, call `get_user_location` first; if declined, ask casually which city they're in.\n\n"
+            f"{loc_block}"
+        )
+
     owner = ctx.owner_name or "Abdullah"
     contact = ctx.live_context.get("contact") if ctx.live_context else None
     caller_name = (
@@ -175,6 +222,11 @@ STRICT SPEECH RULES:
 
 def build_opening_trigger(ctx: CallSessionContext) -> str:
     """Short cue sent to Gemini Live when the Twilio media stream connects."""
+    if ctx.mode == CallMode.PUBLIC_ASSISTANT:
+        return (
+            "A user just connected to NUVOS. Greet them naturally in 1 short sentence like "
+            "'Hey! I'm NUVOS, what can I help you with?' Never mention any owner name."
+        )
     owner = ctx.owner_name or "Abdullah"
     if ctx.mode == CallMode.OWNER_COMMAND:
         return (

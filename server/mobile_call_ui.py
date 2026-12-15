@@ -13,20 +13,24 @@ def render_mobile_call_html(
     contact_name: str = "",
     purpose: str = "",
     voice: str = "Puck",
+    backend_url: str = "",
+    manifest_href: str = "/manifest.webmanifest",
 ) -> str:
     """Render minimalist standalone 3D mobile call UI connecting via WebSocket to /ws/mobile-call."""
     cfg_json = json.dumps(
         {
             "token": token,
             "mode": mode,
-            "ownerName": owner_name,
+            "ownerName": "" if mode == "public_assistant" else owner_name,
             "contactName": contact_name,
             "purpose": purpose,
             "voice": voice,
+            "backendUrl": backend_url,
         }
     )
     safe_title = html.escape(contact_name) if contact_name else "NUVOS"
     safe_status = html.escape(purpose) if purpose else "Tap Start Call to talk"
+    safe_manifest = html.escape(manifest_href or "/manifest.webmanifest")
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -36,7 +40,7 @@ def render_mobile_call_html(
   <meta name="theme-color" content="#040713" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="NUVOS" />
-  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="manifest" href="{safe_manifest}" />
   <title>NUVOS</title>
   <style>
     :root {{
@@ -425,10 +429,78 @@ def render_mobile_call_html(
       timerPill.textContent = mm + ":" + ss;
     }}
 
+    let cachedLocation = {{
+      timezone: (Intl.DateTimeFormat().resolvedOptions().timeZone || ""),
+      local_time: new Date().toLocaleTimeString([], {{ hour: "2-digit", minute: "2-digit" }}),
+    }};
+
+    function sendUserLocationOverWs() {{
+      if (ws && ws.readyState === WebSocket.OPEN) {{
+        try {{ ws.send(JSON.stringify({{ type: "user_location", ...cachedLocation }})); }} catch (_) {{}}
+      }}
+    }}
+
+    function collectUserLocation(interactive = false) {{
+      cachedLocation.timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      cachedLocation.local_time = new Date().toLocaleTimeString([], {{ hour: "2-digit", minute: "2-digit" }});
+      if (!navigator.geolocation) {{
+        if (interactive) sendUserLocationOverWs();
+        return;
+      }}
+      const runGeo = () => navigator.geolocation.getCurrentPosition(
+        (pos) => {{
+          cachedLocation.lat = Number(pos.coords.latitude.toFixed(5));
+          cachedLocation.lon = Number(pos.coords.longitude.toFixed(5));
+          cachedLocation.denied = false;
+          sendUserLocationOverWs();
+        }},
+        () => {{
+          cachedLocation.denied = true;
+          sendUserLocationOverWs();
+        }},
+        {{ enableHighAccuracy: false, timeout: 4000, maximumAge: 300000 }}
+      );
+      if (interactive) {{
+        runGeo();
+      }} else if (navigator.permissions && navigator.permissions.query) {{
+        navigator.permissions.query({{ name: "geolocation" }}).then((p) => {{
+          if (p.state === "granted") runGeo();
+        }}).catch(() => {{}});
+      }}
+    }}
+    collectUserLocation(false);
+
+    async function resolveWsUrl() {{
+      const qBackend = new URLSearchParams(location.search).get("backend") || "";
+      let base = (qBackend || INITIAL_CFG.backendUrl || "").trim();
+      if (base === "auto" || (!base && location.hostname.endsWith("github.io"))) {{
+        try {{
+          const r = await fetch(`./backend.json?t=${{Date.now()}}`, {{ cache: "no-store" }});
+          if (r.ok) {{
+            const cfg = await r.json();
+            base = String(cfg.backend_url || "").trim();
+          }}
+        }} catch (_) {{
+          base = "";
+        }}
+      }}
+      if (base && base !== "auto") {{
+        const clean = base.replace(new RegExp("/+$"), "");
+        if (clean.startsWith("https://")) return "wss://" + clean.slice(8) + "/ws/mobile-call";
+        if (clean.startsWith("http://")) return "ws://" + clean.slice(7) + "/ws/mobile-call";
+        if (clean.startsWith("wss://") || clean.startsWith("ws://")) return clean + "/ws/mobile-call";
+      }}
+      if (location.hostname.endsWith("github.io")) {{
+        return "";
+      }}
+      const proto = location.protocol === "https:" ? "wss:" : "ws:";
+      return `${{proto}}//${{location.host}}/ws/mobile-call`;
+    }}
+
     async function startCall() {{
       startBtn.disabled = true;
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {{
-        statusText.textContent = "Microphone requires HTTPS on iPhone. Open the https:// link.";
+        statusText.textContent = "Microphone requires HTTPS on mobile browsers.";
         startBtn.disabled = false;
         return;
       }}
@@ -441,6 +513,13 @@ def render_mobile_call_html(
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 64;
 
+        const wsUrl = await resolveWsUrl();
+        if (!wsUrl) {{
+          statusText.textContent = "NUVOS server is offline right now. Try again shortly.";
+          startBtn.disabled = false;
+          return;
+        }}
+
         micStream = await navigator.mediaDevices.getUserMedia({{
           audio: {{
             echoCancellation: true,
@@ -450,8 +529,8 @@ def render_mobile_call_html(
           }},
         }});
 
-        const proto = location.protocol === "https:" ? "wss:" : "ws:";
-        ws = new WebSocket(`${{proto}}//${{location.host}}/ws/mobile-call`);
+        collectUserLocation(false);
+        ws = new WebSocket(wsUrl);
         ws.binaryType = "arraybuffer";
 
         ws.onopen = () => {{
@@ -462,6 +541,7 @@ def render_mobile_call_html(
             contact_name: INITIAL_CFG.contactName || "",
             purpose: INITIAL_CFG.purpose || "",
             secret: getMobileSecret(),
+            location: cachedLocation,
           }}));
 
           const source = audioCtx.createMediaStreamSource(micStream);
@@ -500,6 +580,8 @@ def render_mobile_call_html(
               statusText.textContent = "Listening...";
             }} else if (msg.type === "clear") {{
               clearPlayback();
+            }} else if (msg.type === "request_location") {{
+              collectUserLocation(true);
             }} else if (msg.type === "mobile_command") {{
               handleMobileCommand(msg);
             }} else if (msg.type === "mobile_confirm_prompt") {{
@@ -512,10 +594,9 @@ def render_mobile_call_html(
           }}
         }};
 
-        ws.onclose = () => endCall(false);
+        ws.onclose = () => endCall(false, sessionReady ? "Tap Start Call to talk" : "NUVOS server is offline right now. Try again shortly.");
         ws.onerror = () => {{
-          statusText.textContent = "Connection error.";
-          endCall(false);
+          endCall(false, "NUVOS server is offline right now. Try again shortly.");
         }};
       }} catch (err) {{
         statusText.textContent = "Mic or connection blocked: " + err.message;
@@ -523,7 +604,7 @@ def render_mobile_call_html(
       }}
     }}
 
-    function endCall(sendStop = true) {{
+    function endCall(sendStop = true, endStatus = "Tap Start Call to talk") {{
       callLive = false;
       sessionReady = false;
       clearPlayback();
@@ -544,7 +625,7 @@ def render_mobile_call_html(
       startBtn.classList.remove("hidden");
       startBtn.disabled = false;
       timerPill.classList.add("hidden");
-      statusText.textContent = "Tap Start Call to talk";
+      statusText.textContent = endStatus || "Tap Start Call to talk";
     }}
 
     startBtn.addEventListener("click", startCall);

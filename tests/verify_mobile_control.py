@@ -231,6 +231,18 @@ async def verify_mobile_control_async() -> None:
             mobile_controller=controller,
         )
         assert blocked["ok"] is False
+
+        from server.phone_prompts import build_phone_system_prompt
+        public_ctx = CallSessionContext(
+            mode=CallMode.PUBLIC_ASSISTANT,
+            owner_name="",
+            user_location={"city": "Lahore", "country": "Pakistan", "timezone": "Asia/Karachi"},
+        )
+        public_prompt = build_phone_system_prompt(public_ctx)
+        assert "NUVOS" in public_prompt and "Abdullah" not in public_prompt and "Gemini" not in public_prompt
+        public_tools = {d.name for d in _phone_tool_declarations(public_ctx)}
+        assert {"get_user_location", "get_live_weather", "lookup_live_info"}.issubset(public_tools)
+        assert not ({"mobile_open_app", "save_caller_message", "jarvis_ask_live"} & public_tools)
         print("OK: Owner-only tool isolation & SafetyGate rules verified.")
 
         print("\n=== 4. Live /ws/mobile-call Device Control + Voice Confirm Gate + 3D Web Deck ===")

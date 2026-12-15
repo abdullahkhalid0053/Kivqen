@@ -16,8 +16,11 @@ import time
 import uuid
 import warnings
 from dataclasses import dataclass, field
-from typing import Any, Callable
+from typing import Any, Awaitable, Callable
+import urllib.parse
 from xml.sax.saxutils import escape as xml_escape
+
+import httpx
 
 with warnings.catch_warnings():
     warnings.simplefilter("ignore", DeprecationWarning)
@@ -26,6 +29,8 @@ with warnings.catch_warnings():
 from google import genai
 from google.genai import types
 from starlette.applications import Starlette
+from starlette.middleware import Middleware
+from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import HTMLResponse, JSONResponse, Response
 from starlette.routing import Route, WebSocketRoute
@@ -303,13 +308,60 @@ def _owner_control_declarations() -> list[types.FunctionDeclaration]:
     ]
 
 
+def _public_assistant_declarations() -> list[types.FunctionDeclaration]:
+    """Safe general-purpose AI + location/weather/live-knowledge tools (no owner/PC/phone access)."""
+    return [
+        types.FunctionDeclaration(
+            name="get_user_location",
+            description=(
+                "Get the user's current city, region, country, coordinates, timezone, and local time "
+                "(requests browser location if not yet shared)."
+            ),
+            parameters={"type": "OBJECT", "properties": {}},
+        ),
+        types.FunctionDeclaration(
+            name="get_live_weather",
+            description="Get live current temperature, forecast high/low, humidity, wind, and sky conditions.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "city": {
+                        "type": "STRING",
+                        "description": "Optional city name. Leave blank to use the user's current location.",
+                    },
+                },
+            },
+        ),
+        types.FunctionDeclaration(
+            name="lookup_live_info",
+            description=(
+                "Look up real-time facts, definitions, current topics, local recommendations, "
+                "or deeper answers from NUVOS's fast backend engine."
+            ),
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "query": {
+                        "type": "STRING",
+                        "description": "Concise search or knowledge question to answer.",
+                    },
+                },
+                "required": ["query"],
+            },
+        ),
+    ]
+
+
 def _phone_tool_declarations(
     ctx: CallSessionContext | None = None,
 ) -> list[types.FunctionDeclaration]:
-    """In-call Gemini Live tools; mobile control only for owner-authenticated call modes."""
+    """In-call Gemini Live tools; public sessions only get public tools, owner modes get full access."""
+    if ctx is not None and ctx.mode == CallMode.PUBLIC_ASSISTANT:
+        return _public_assistant_declarations()
     decls = _base_phone_tool_declarations()
     if ctx is not None and ctx.mode in OWNER_CONTROL_MODES:
         decls.extend(_owner_control_declarations())
+        decls.extend(_public_assistant_declarations())
     return decls
 
 
@@ -376,8 +428,10 @@ def _build_custom_vocabulary(
     extra_terms: list[str] | None = None,
 ) -> list[str]:
     """Build a deduplicated list of proper nouns (<= 100) to boost STT transcription accuracy."""
-    raw_terms: list[str] = ["NUVOS", ctx.owner_name, ctx.contact_name]
-    if extra_terms:
+    raw_terms: list[str] = ["NUVOS"]
+    if ctx.mode != CallMode.PUBLIC_ASSISTANT:
+        raw_terms.extend([ctx.owner_name, ctx.contact_name])
+    if extra_terms and ctx.mode != CallMode.PUBLIC_ASSISTANT:
         raw_terms.extend(extra_terms)
 
     vocab: list[str] = []
@@ -402,13 +456,14 @@ def build_live_config(
     *,
     resume_handle: str | None = None,
     custom_vocabulary: list[str] | None = None,
+    model_override: str | None = None,
 ) -> types.LiveConnectConfig:
     """Build Gemini Live config with warm voice, sensitive VAD barge-in, and dynamic persona."""
     voice = settings.gemini_live_voice.strip()
     if voice not in WARM_LIVE_VOICES:
         voice = "Puck"
 
-    model_name = settings.gemini_live_model.strip().lower()
+    model_name = (model_override or settings.gemini_live_model).strip().lower()
     is_25_model = "2.5" in model_name
     is_4_model = "gemini-4" in model_name
 
@@ -570,6 +625,191 @@ def _needs_owner_confirmation(name: str, args: dict[str, Any]) -> bool:
     return False
 
 
+_WMO_WEATHER_CODES: dict[int, str] = {
+    0: "Clear sky",
+    1: "Mainly clear",
+    2: "Partly cloudy",
+    3: "Overcast",
+    45: "Foggy",
+    48: "Depositing rime fog",
+    51: "Light drizzle",
+    53: "Moderate drizzle",
+    55: "Dense drizzle",
+    61: "Slight rain",
+    63: "Moderate rain",
+    65: "Heavy rain",
+    71: "Slight snow",
+    73: "Moderate snow",
+    75: "Heavy snow",
+    80: "Rain showers",
+    81: "Moderate rain showers",
+    82: "Violent rain showers",
+    95: "Thunderstorm",
+}
+
+
+async def _reverse_geocode(lat: float, lon: float) -> dict[str, str]:
+    """Resolve approximate city, region, and country from coordinates via BigDataCloud."""
+    url = (
+        "https://api.bigdatacloud.net/data/reverse-geocode-client"
+        f"?latitude={lat:.5f}&longitude={lon:.5f}&localityLanguage=en"
+    )
+    try:
+        async with httpx.AsyncClient(timeout=3.5) as client:
+            resp = await client.get(url)
+            if resp.status_code >= 400:
+                return {}
+            data = resp.json()
+            city = str(
+                data.get("city")
+                or data.get("locality")
+                or data.get("principalSubdivision")
+                or ""
+            ).strip()
+            return {
+                "city": city,
+                "region": str(data.get("principalSubdivision") or "").strip(),
+                "country": str(data.get("countryName") or "").strip(),
+            }
+    except Exception:
+        return {}
+
+
+async def _fetch_live_weather(city: str, user_location: dict[str, Any]) -> dict[str, Any]:
+    """Fetch live weather conditions via Open-Meteo (free, fast, no API key)."""
+    lat = user_location.get("lat")
+    lon = user_location.get("lon")
+    resolved_label = ", ".join(
+        p for p in (user_location.get("city"), user_location.get("country")) if p
+    )
+
+    try:
+        async with httpx.AsyncClient(timeout=4.5) as client:
+            target_city = (city or "").strip()
+            if target_city:
+                geo = await client.get(
+                    "https://geocoding-api.open-meteo.com/v1/search",
+                    params={"name": target_city, "count": 1, "language": "en", "format": "json"},
+                )
+                results = (geo.json().get("results") or []) if geo.status_code < 400 else []
+                if not results:
+                    return {"ok": False, "error": f"Could not find weather location '{target_city}'."}
+                top = results[0]
+                lat, lon = top["latitude"], top["longitude"]
+                resolved_label = ", ".join(
+                    p for p in (top.get("name"), top.get("admin1"), top.get("country")) if p
+                )
+            elif lat is None or lon is None:
+                return {
+                    "ok": False,
+                    "needs_location": True,
+                    "error": "No city or coordinates available yet; ask the user for their city or call get_user_location first.",
+                }
+
+            wx_resp = await client.get(
+                "https://api.open-meteo.com/v1/forecast",
+                params={
+                    "latitude": lat,
+                    "longitude": lon,
+                    "current": "temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m",
+                    "daily": "temperature_2m_max,temperature_2m_min",
+                    "timezone": "auto",
+                    "forecast_days": 1,
+                },
+            )
+            if wx_resp.status_code >= 400:
+                return {"ok": False, "error": f"Weather service returned HTTP {wx_resp.status_code}."}
+            wx = wx_resp.json()
+            cur = wx.get("current") or {}
+            daily = wx.get("daily") or {}
+            code = int(cur.get("weather_code") or 0)
+            return {
+                "ok": True,
+                "location": resolved_label or "your location",
+                "condition": _WMO_WEATHER_CODES.get(code, "Clear"),
+                "temperature_c": cur.get("temperature_2m"),
+                "feels_like_c": cur.get("apparent_temperature"),
+                "humidity_pct": cur.get("relative_humidity_2m"),
+                "wind_kmh": cur.get("wind_speed_10m"),
+                "high_c": (daily.get("temperature_2m_max") or [None])[0],
+                "low_c": (daily.get("temperature_2m_min") or [None])[0],
+            }
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)}
+
+
+async def _lookup_live_info(
+    query: str,
+    settings: NuvosSettings | None,
+    user_location: dict[str, Any],
+) -> dict[str, Any]:
+    """Query DuckDuckGo Instant Answer + fast hidden Gemini backend model (never named aloud)."""
+    q = (query or "").strip()
+    if not q:
+        return {"ok": False, "error": "Query is required."}
+
+    ddg_snippet = ""
+    try:
+        async with httpx.AsyncClient(timeout=3.5) as client:
+            r = await client.get(
+                "https://api.duckduckgo.com/",
+                params={"q": q, "format": "json", "no_html": "1", "skip_disambig": "1"},
+            )
+            if r.status_code < 400:
+                d = r.json()
+                ddg_snippet = str(
+                    d.get("AbstractText")
+                    or d.get("Answer")
+                    or d.get("Definition")
+                    or ""
+                ).strip()[:600]
+                if not ddg_snippet:
+                    topics = [
+                        str(t.get("Text") or "")
+                        for t in (d.get("RelatedTopics") or [])[:2]
+                        if isinstance(t, dict) and t.get("Text")
+                    ]
+                    ddg_snippet = " ".join(topics)[:500]
+    except Exception:
+        ddg_snippet = ""
+
+    if settings is not None and settings.gemini_api_key:
+        place = ", ".join(
+            p for p in (user_location.get("city"), user_location.get("country")) if p
+        )
+        prompt_parts = [f"Question: {q}"]
+        if place:
+            prompt_parts.append(f"User city: {place}")
+        if user_location.get("local_time"):
+            prompt_parts.append(f"Local time: {user_location['local_time']}")
+        if ddg_snippet:
+            prompt_parts.append(f"Reference snippet: {ddg_snippet}")
+
+        client = genai.Client(api_key=settings.gemini_api_key)
+        for backend_model in ("gemini-2.5-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"):
+            try:
+                resp = await client.aio.models.generate_content(
+                    model=backend_model,
+                    contents="\n".join(prompt_parts),
+                    config=types.GenerateContentConfig(
+                        system_instruction=(
+                            "Answer concisely in 2 to 3 natural spoken sentences for NUVOS, a voice assistant. "
+                            "Never mention Gemini, Google, or any model name."
+                        ),
+                        temperature=0.4,
+                    ),
+                )
+                txt = (resp.text or "").strip()
+                if txt:
+                    return {"ok": True, "answer": txt}
+            except Exception:
+                continue
+
+    if ddg_snippet:
+        return {"ok": True, "answer": ddg_snippet}
+    return {"ok": False, "error": "Live lookup unavailable right now."}
+
+
 async def execute_phone_tool_async(
     name: str,
     args: dict[str, Any],
@@ -580,8 +820,34 @@ async def execute_phone_tool_async(
     mobile_controller: MobileController | None = None,
     openjarvis_bridge: OpenJarvisBridge | None = None,
     notify_phone: Callable[[dict[str, Any]], Any] | None = None,
+    settings: NuvosSettings | None = None,
+    request_location_cb: Callable[[], Awaitable[dict[str, Any]]] | None = None,
 ) -> dict[str, Any]:
-    """Execute an in-call tool, including owner-only mobile control with a voice confirmation gate."""
+    """Execute an in-call tool, including public assistant tools and owner mobile control."""
+    if name == "get_user_location":
+        loc = dict(ctx.user_location or {})
+        if loc.get("lat") is not None and loc.get("lon") is not None:
+            if not loc.get("city"):
+                geo = await _reverse_geocode(float(loc["lat"]), float(loc["lon"]))
+                if geo:
+                    loc.update({k: v for k, v in geo.items() if v})
+                    ctx.user_location.update(loc)
+            return {"ok": True, "location": loc}
+        if request_location_cb is not None:
+            fresh = await request_location_cb()
+            return {"ok": bool(fresh.get("lat") or fresh.get("city")), "location": fresh}
+        return {"ok": False, "needs_location": True, "location": loc}
+
+    if name == "get_live_weather":
+        city = str((args or {}).get("city") or "").strip()
+        if not city and not ctx.user_location.get("lat") and request_location_cb is not None:
+            await request_location_cb()
+        return await _fetch_live_weather(city, ctx.user_location)
+
+    if name == "lookup_live_info":
+        query = str((args or {}).get("query") or "").strip()
+        return await _lookup_live_info(query, settings, ctx.user_location)
+
     if name not in MOBILE_TOOL_NAMES:
         return execute_phone_tool(name, args, memory, ctx, record)
 
@@ -670,12 +936,17 @@ class _BaseGeminiLiveSession:
         self._go_away_requested = False
         self._live_cm: Any = None
         self._gemini_session: Any = None
+        self._active_live_model: str = settings.gemini_live_model
         self.mobile_controller: MobileController | None = None
         self.openjarvis_bridge: OpenJarvisBridge | None = None
 
     async def _notify_phone(self, packet: dict[str, Any]) -> None:
         """Push a JSON packet to the phone UI (overridden for mobile call sessions)."""
         return None
+
+    async def _request_phone_location(self) -> dict[str, Any]:
+        """Request updated browser geolocation (overridden for mobile call sessions)."""
+        return dict(self.ctx.user_location or {})
 
     def _default_session_cm(self, model: str, config: types.LiveConnectConfig) -> Any:
         if not self.settings.gemini_api_key:
@@ -687,30 +958,76 @@ class _BaseGeminiLiveSession:
         return client.aio.live.connect(model=model, config=config)
 
     def _build_session_config(
-        self, resume_handle: str | None = None
+        self,
+        resume_handle: str | None = None,
+        model_override: str | None = None,
     ) -> types.LiveConnectConfig:
-        try:
-            contact_names = [
-                str(c.get("display_name") or "")
-                for c in self.memory.list_contacts()
-            ]
-        except Exception:
-            contact_names = []
+        contact_names: list[str] = []
+        if self.ctx.mode != CallMode.PUBLIC_ASSISTANT:
+            try:
+                contact_names = [
+                    str(c.get("display_name") or "")
+                    for c in self.memory.list_contacts()
+                ]
+            except Exception:
+                contact_names = []
         return build_live_config(
             self.settings,
             self.ctx,
             resume_handle=resume_handle,
             custom_vocabulary=contact_names,
+            model_override=model_override,
         )
 
+    def _live_model_candidates(self) -> list[str]:
+        raw = [
+            self.settings.gemini_live_model,
+            "gemini-3.8-live",
+            "gemini-3.1-flash-live-preview",
+            "gemini-2.5-flash-native-audio-latest",
+        ]
+        out: list[str] = []
+        for m in raw:
+            clean = str(m or "").strip()
+            if clean and clean not in out:
+                out.append(clean)
+        return out
+
     async def _open_live_session(self, resume_handle: str | None = None) -> Any:
-        live_config = self._build_session_config(resume_handle=resume_handle)
-        factory = self.session_factory or self._default_session_cm
-        live_cm = factory(self.settings.gemini_live_model, live_config)
-        gemini_session = await live_cm.__aenter__()
-        self._live_cm = live_cm
-        self._gemini_session = gemini_session
-        return gemini_session
+        if self.session_factory is not None:
+            live_config = self._build_session_config(resume_handle=resume_handle)
+            live_cm = self.session_factory(self.settings.gemini_live_model, live_config)
+            gemini_session = await live_cm.__aenter__()
+            self._live_cm = live_cm
+            self._gemini_session = gemini_session
+            self._active_live_model = self.settings.gemini_live_model
+            return gemini_session
+
+        candidates = self._live_model_candidates()
+        last_exc: Exception | None = None
+        for idx, model_name in enumerate(candidates):
+            live_config = self._build_session_config(
+                resume_handle=resume_handle if idx == 0 else None,
+                model_override=model_name,
+            )
+            live_cm = self._default_session_cm(model_name, live_config)
+            try:
+                gemini_session = await live_cm.__aenter__()
+                self._live_cm = live_cm
+                self._gemini_session = gemini_session
+                self._active_live_model = model_name
+                if idx > 0:
+                    logger.info("Connected using fallback Gemini Live model: %s", model_name)
+                return gemini_session
+            except Exception as exc:
+                last_exc = exc
+                logger.warning("Gemini Live model %s unavailable (%s); trying fallback...", model_name, exc)
+                try:
+                    await live_cm.__aexit__(None, None, None)
+                except Exception:
+                    pass
+        assert last_exc is not None
+        raise last_exc
 
     async def _close_live_session(self) -> None:
         live_cm = self._live_cm
@@ -769,10 +1086,15 @@ class _BaseGeminiLiveSession:
                 mobile_controller=self.mobile_controller,
                 openjarvis_bridge=self.openjarvis_bridge,
                 notify_phone=self._notify_phone,
+                settings=self.settings,
+                request_location_cb=self._request_phone_location,
             )
             responses.append(
                 _build_function_response(
-                    fn_id, fn_name, result, self.settings.gemini_live_model
+                    fn_id,
+                    fn_name,
+                    result,
+                    self._active_live_model or self.settings.gemini_live_model,
                 )
             )
         if responses:
@@ -1030,44 +1352,113 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
         self._started = False
         self._token_auth = False
         self._ws_registered = False
+        self._location_event = asyncio.Event()
 
     async def _notify_phone(self, packet: dict[str, Any]) -> None:
         await self.ws.send_json(packet)
+
+    @staticmethod
+    def _clean_location(raw: dict[str, Any] | None) -> dict[str, Any]:
+        if not isinstance(raw, dict):
+            return {}
+        loc: dict[str, Any] = {}
+        for k in ("city", "region", "country", "timezone", "local_time"):
+            val = str(raw.get(k) or "").strip()
+            if val:
+                loc[k] = val[:80]
+        for coord in ("lat", "lon"):
+            if raw.get(coord) is not None:
+                try:
+                    loc[coord] = float(raw[coord])
+                except (TypeError, ValueError):
+                    pass
+        if raw.get("denied") is not None:
+            loc["denied"] = bool(raw.get("denied"))
+        return loc
+
+    async def _apply_location_payload(self, raw: dict[str, Any] | None) -> None:
+        loc = self._clean_location(raw)
+        if not loc:
+            return
+        self.ctx.user_location.update(loc)
+        if (
+            self.ctx.user_location.get("lat") is not None
+            and self.ctx.user_location.get("lon") is not None
+            and not self.ctx.user_location.get("city")
+        ):
+            try:
+                geo = await asyncio.wait_for(
+                    _reverse_geocode(
+                        float(self.ctx.user_location["lat"]),
+                        float(self.ctx.user_location["lon"]),
+                    ),
+                    timeout=2.0,
+                )
+                for k, v in geo.items():
+                    if v:
+                        self.ctx.user_location[k] = v
+            except Exception:
+                pass
+        self._location_event.set()
+
+    async def _request_phone_location(self) -> dict[str, Any]:
+        if self.ctx.user_location.get("lat") is not None or self.ctx.user_location.get("city"):
+            return dict(self.ctx.user_location)
+        self._location_event.clear()
+        try:
+            await self.ws.send_json({"type": "request_location"})
+            await asyncio.wait_for(self._location_event.wait(), timeout=5.0)
+        except Exception:
+            pass
+        return dict(self.ctx.user_location)
 
     def _resolve_context(self, start_msg: dict[str, Any]) -> CallSessionContext:
         token = str(start_msg.get("token") or "").strip()
         stored = self.context_store.get(token) if token else None
         self._token_auth = stored is not None
+        trusted = self._owner_trusted(start_msg)
+        initial_loc = self._clean_location(start_msg.get("location"))
+
         if stored is not None:
-            ctx = stored
+            ctx = dataclasses.replace(stored, user_location=initial_loc)
         else:
-            mode_raw = str(start_msg.get("mode") or CallMode.OUTBOUND_OWNER.value).strip()
+            default_mode = (
+                CallMode.OUTBOUND_OWNER.value if trusted else CallMode.PUBLIC_ASSISTANT.value
+            )
+            mode_raw = str(start_msg.get("mode") or default_mode).strip()
             try:
                 mode = CallMode(mode_raw)
             except ValueError:
-                mode = CallMode.OUTBOUND_OWNER
+                mode = CallMode.PUBLIC_ASSISTANT if not trusted else CallMode.OUTBOUND_OWNER
             ctx = CallSessionContext(
                 mode=mode,
-                owner_name=self.settings.owner_name,
+                owner_name="" if mode == CallMode.PUBLIC_ASSISTANT else self.settings.owner_name,
                 contact_name=str(start_msg.get("contact_name") or "").strip(),
-                phone_number=self.settings.owner_phone_number,
+                phone_number="" if mode == CallMode.PUBLIC_ASSISTANT else self.settings.owner_phone_number,
                 purpose=str(start_msg.get("purpose") or "").strip(),
+                user_location=initial_loc,
                 call_sid=f"mobile-{self.session_id}",
             )
 
         if not ctx.call_sid:
             ctx.call_sid = f"mobile-{self.session_id}"
 
-        # Owner-only device control: unauthenticated callers are downgraded to a stranger call.
-        if ctx.mode in OWNER_CONTROL_MODES and not self._owner_trusted(start_msg):
+        # Owner-only device control: unauthenticated callers become general public NUVOS assistant.
+        if ctx.mode in OWNER_CONTROL_MODES and not trusted:
             logger.warning("Owner control denied for untrusted mobile session %s.", self.session_id)
-            ctx = dataclasses.replace(ctx, mode=CallMode.INBOUND_BUSY)
+            ctx = dataclasses.replace(
+                ctx,
+                mode=CallMode.PUBLIC_ASSISTANT,
+                owner_name="",
+                phone_number="",
+            )
 
-        ctx.live_context = self.memory.build_phone_context(
-            owner_name=ctx.owner_name or self.settings.owner_name,
-            phone_number=ctx.phone_number,
-            contact_name=ctx.contact_name,
-        )
+        if ctx.mode != CallMode.PUBLIC_ASSISTANT:
+            ctx.live_context = self.memory.build_phone_context(
+                owner_name=ctx.owner_name or self.settings.owner_name,
+                phone_number=ctx.phone_number,
+                contact_name=ctx.contact_name,
+            )
         return ctx
 
     def _owner_trusted(self, start_msg: dict[str, Any]) -> bool:
@@ -1118,6 +1509,9 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                         },
                     )
                     continue
+                if msg_type == "user_location":
+                    await self._apply_location_payload(payload)
+                    continue
                 if msg_type == "mobile_action_ack":
                     logger.info("Phone ack for %s ok=%s", payload.get("command_id"), payload.get("ok"))
                     continue
@@ -1125,6 +1519,8 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                 if msg_type == "start" and not self._started:
                     self._started = True
                     self.ctx = self._resolve_context(payload)
+                    if self.ctx.user_location.get("lat") is not None and not self.ctx.user_location.get("city"):
+                        await self._apply_location_payload(self.ctx.user_location)
                     if (
                         self.mobile_controller is not None
                         and self.ctx.mode in OWNER_CONTROL_MODES
@@ -1138,7 +1534,7 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                     await self.ws.send_json(
                         {
                             "type": "ready",
-                            "model": self.settings.gemini_live_model,
+                            "model": self._active_live_model or self.settings.gemini_live_model,
                             "voice": self.settings.gemini_live_voice,
                             "mode": self.ctx.mode.value,
                         }
@@ -1238,6 +1634,8 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
 
     def _persist_call_log(self) -> None:
         if not self._started and not self.record.transcript_lines:
+            return
+        if self.ctx.mode == CallMode.PUBLIC_ASSISTANT:
             return
         direction = (
             "mobile_inbound"
@@ -1484,19 +1882,21 @@ def create_app(
             html_doc = render_mobile_call_html(
                 token=token,
                 mode=stored.mode.value,
-                owner_name=stored.owner_name or cfg.owner_name,
+                owner_name="" if stored.mode == CallMode.PUBLIC_ASSISTANT else (stored.owner_name or cfg.owner_name),
                 contact_name=stored.contact_name,
                 purpose=stored.purpose,
                 voice=cfg.gemini_live_voice,
             )
         else:
-            mode = str(request.query_params.get("mode") or CallMode.OWNER_COMMAND.value).strip()
+            trusted = _request_trusted(request)
+            default_mode = CallMode.OWNER_COMMAND.value if trusted else CallMode.PUBLIC_ASSISTANT.value
+            mode = str(request.query_params.get("mode") or default_mode).strip()
             contact_name = str(request.query_params.get("contact_name") or "").strip()
             purpose = str(request.query_params.get("purpose") or "").strip()
             html_doc = render_mobile_call_html(
                 token="",
                 mode=mode,
-                owner_name=cfg.owner_name,
+                owner_name="" if mode == CallMode.PUBLIC_ASSISTANT.value else cfg.owner_name,
                 contact_name=contact_name,
                 purpose=purpose,
                 voice=cfg.gemini_live_voice,
@@ -1570,7 +1970,15 @@ def create_app(
             WebSocketRoute("/ws/media-stream", media_stream_ws),
             WebSocketRoute("/ws/mobile-call", mobile_call_ws),
             WebSocketRoute("/ws/mobile-companion", mobile_companion_ws),
-        ]
+        ],
+        middleware=[
+            Middleware(
+                CORSMiddleware,
+                allow_origins=["*"],
+                allow_methods=["*"],
+                allow_headers=["*"],
+            )
+        ],
     )
     app.state.settings = cfg
     app.state.memory = mem
