@@ -4,6 +4,13 @@
   "main": "worker.js",
   "compatibility_date": "2025-12-01",
   "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "nuvos-auth-db",
+      "database_id": "01758162-2b17-4132-991d-69880ffc01bf"
+    }
+  ],
   "observability": {
     "enabled": true,
     "logs": {
@@ -15,5 +22,5 @@
       "head_sampling_rate": 0.1
     }
   }
-  // Secret GEMINI_API_KEY is bound via Cloudflare Worker secrets (never stored in repo).
+  // Secrets GEMINI_API_KEY, GOOGLE_CLIENT_ID, APPLE_CLIENT_ID are bound via Cloudflare Worker secrets (never stored in repo).
 }

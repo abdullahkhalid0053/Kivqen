@@ -1,8 +1,20 @@
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
+
+const LOCKOUT_THRESHOLD = 4;
+const LOCKOUT_DURATION_MS = 2 * 60 * 60 * 1000;
+const LOCKOUT_MESSAGE =
+  "Too many incorrect password attempts. Please try again after some time.";
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const PBKDF2_ITERATIONS = 100000;
+const DUMMY_SALT_HEX = "00112233445566778899aabbccddeeff";
+const LOGIN_ID_RE = /^[a-z0-9._@+-]{3,120}$/;
+
+const JWKS_CACHE = new Map();
+const JWKS_CACHE_TTL_MS = 60 * 60 * 1000;
 
 const WMO_WEATHER_CODES = {
   0: "Clear sky",
@@ -37,6 +49,599 @@ function jsonResponse(payload, status = 200) {
   });
 }
 
+async function readJsonBody(request) {
+  try {
+    const data = await request.json();
+    return data && typeof data === "object" ? data : {};
+  } catch {
+    return null;
+  }
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function hexToBytes(hex) {
+  const clean = String(hex || "").trim();
+  if (!clean || clean.length % 2 !== 0) return new Uint8Array(0);
+  const out = new Uint8Array(clean.length / 2);
+  for (let i = 0; i < out.length; i++) {
+    out[i] = parseInt(clean.slice(i * 2, i * 2 + 2), 16);
+  }
+  return out;
+}
+
+function bytesToBase64Url(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+function base64UrlToBytes(b64u) {
+  const b64 = String(b64u || "")
+    .replace(/-/g, "+")
+    .replace(/_/g, "/")
+    .padEnd(Math.ceil(String(b64u || "").length / 4) * 4, "=");
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+function decodeJwtPart(b64u) {
+  const jsonText = new TextDecoder().decode(base64UrlToBytes(b64u));
+  return JSON.parse(jsonText);
+}
+
+async function sha256Hex(str) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(String(str || ""))
+  );
+  return bytesToHex(new Uint8Array(digest));
+}
+
+function timingSafeEqual(aBytes, bBytes) {
+  if (!aBytes || !bBytes || aBytes.length !== bBytes.length) return false;
+  let diff = 0;
+  for (let i = 0; i < aBytes.length; i++) {
+    diff |= aBytes[i] ^ bBytes[i];
+  }
+  return diff === 0;
+}
+
+async function hashPassword(password, saltHex) {
+  let saltBytes;
+  let resolvedSaltHex = saltHex;
+  if (resolvedSaltHex) {
+    saltBytes = hexToBytes(resolvedSaltHex);
+  } else {
+    saltBytes = crypto.getRandomValues(new Uint8Array(16));
+    resolvedSaltHex = bytesToHex(saltBytes);
+  }
+  const keyMaterial = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(String(password || "")),
+    "PBKDF2",
+    false,
+    ["deriveBits"]
+  );
+  const bits = await crypto.subtle.deriveBits(
+    {
+      name: "PBKDF2",
+      salt: saltBytes,
+      iterations: PBKDF2_ITERATIONS,
+      hash: "SHA-256",
+    },
+    keyMaterial,
+    256
+  );
+  return {
+    hashHex: bytesToHex(new Uint8Array(bits)),
+    saltHex: resolvedSaltHex,
+  };
+}
+
+function normalizeLoginId(raw) {
+  const cleaned = String(raw || "").trim().toLowerCase();
+  if (!LOGIN_ID_RE.test(cleaned)) return "";
+  return cleaned;
+}
+
+function publicUserShape(row) {
+  return {
+    id: row.id,
+    login_id: row.login_id,
+    full_name: row.full_name || "",
+    provider: row.provider || "password",
+  };
+}
+
+async function createSession(env, userId) {
+  const now = Date.now();
+  const expiresAt = now + SESSION_TTL_MS;
+  const rawBytes = crypto.getRandomValues(new Uint8Array(32));
+  const token = bytesToBase64Url(rawBytes);
+  const tokenHash = await sha256Hex(token);
+
+  await env.DB.prepare(
+    "INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)"
+  )
+    .bind(tokenHash, userId, now, expiresAt)
+    .run();
+
+  try {
+    await env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?")
+      .bind(now)
+      .run();
+  } catch {
+    // Non-critical session cleanup failure
+  }
+
+  return token;
+}
+
+function extractBearerToken(request) {
+  const auth = String(request.headers.get("Authorization") || "").trim();
+  if (!auth.toLowerCase().startsWith("bearer ")) return "";
+  return auth.slice(7).trim();
+}
+
+async function requireAuth(request, env) {
+  if (!env.DB) return null;
+  const token = extractBearerToken(request);
+  if (!token) return null;
+  const tokenHash = await sha256Hex(token);
+  const now = Date.now();
+  const row = await env.DB.prepare(
+    "SELECT u.id AS id, u.login_id AS login_id, u.full_name AS full_name, u.provider AS provider, s.token_hash AS token_hash " +
+      "FROM sessions s INNER JOIN users u ON u.id = s.user_id " +
+      "WHERE s.token_hash = ? AND s.expires_at > ?"
+  )
+    .bind(tokenHash, now)
+    .first();
+  if (!row) return null;
+  return {
+    user: publicUserShape(row),
+    tokenHash: row.token_hash,
+  };
+}
+
+async function fetchJwksKeys(jwksUrl, forceRefresh = false) {
+  const now = Date.now();
+  const cached = JWKS_CACHE.get(jwksUrl);
+  if (!forceRefresh && cached && now < cached.expiresAt) {
+    return cached.keys;
+  }
+  const resp = await fetch(jwksUrl, { signal: AbortSignal.timeout(5000) });
+  if (!resp.ok) {
+    throw new Error("JWKS fetch failed (" + resp.status + ")");
+  }
+  const data = await resp.json();
+  const keys = Array.isArray(data.keys) ? data.keys : [];
+  JWKS_CACHE.set(jwksUrl, { keys, expiresAt: now + JWKS_CACHE_TTL_MS });
+  return keys;
+}
+
+async function verifyOidcJwt(idToken, { jwksUrl, validIssuers, expectedAud }) {
+  const parts = String(idToken || "").trim().split(".");
+  if (parts.length !== 3) {
+    throw new Error("Invalid token format.");
+  }
+  const header = decodeJwtPart(parts[0]);
+  const payload = decodeJwtPart(parts[1]);
+
+  if (header.alg !== "RS256" || !header.kid) {
+    throw new Error("Unsupported token algorithm.");
+  }
+
+  let keys = await fetchJwksKeys(jwksUrl, false);
+  let jwk = keys.find((k) => k.kid === header.kid);
+  if (!jwk) {
+    keys = await fetchJwksKeys(jwksUrl, true);
+    jwk = keys.find((k) => k.kid === header.kid);
+  }
+  if (!jwk) {
+    throw new Error("Signing key not found.");
+  }
+
+  const cryptoKey = await crypto.subtle.importKey(
+    "jwk",
+    jwk,
+    { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+    false,
+    ["verify"]
+  );
+  const signedData = new TextEncoder().encode(parts[0] + "." + parts[1]);
+  const signature = base64UrlToBytes(parts[2]);
+  const verified = await crypto.subtle.verify(
+    "RSASSA-PKCS1-v1_5",
+    cryptoKey,
+    signature,
+    signedData
+  );
+  if (!verified) {
+    throw new Error("Invalid token signature.");
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (!validIssuers.includes(String(payload.iss || ""))) {
+    throw new Error("Invalid token issuer.");
+  }
+  const audMatches = Array.isArray(payload.aud)
+    ? payload.aud.includes(expectedAud)
+    : payload.aud === expectedAud;
+  if (!expectedAud || !audMatches) {
+    throw new Error("Invalid token audience.");
+  }
+  if (!payload.exp || Number(payload.exp) <= nowSec) {
+    throw new Error("Token expired.");
+  }
+  if (!payload.sub) {
+    throw new Error("Missing subject claim.");
+  }
+  return payload;
+}
+
+async function upsertOAuthUser(env, { provider, sub, email, fullName }) {
+  const now = Date.now();
+  const cleanEmail = normalizeLoginId(email);
+  const fallbackId = normalizeLoginId(
+    provider + "_" + String(sub).replace(/[^a-z0-9._+-]/gi, "_")
+  );
+  const preferredLoginId = cleanEmail || fallbackId;
+  const displayName = String(fullName || "").trim().slice(0, 80);
+
+  let user = await env.DB.prepare(
+    "SELECT id, login_id, email, full_name, provider, provider_sub FROM users WHERE provider = ? AND provider_sub = ?"
+  )
+    .bind(provider, String(sub))
+    .first();
+
+  if (!user && cleanEmail) {
+    user = await env.DB.prepare(
+      "SELECT id, login_id, email, full_name, provider, provider_sub FROM users WHERE login_id = ?"
+    )
+      .bind(cleanEmail)
+      .first();
+    if (user) {
+      const nextName = user.full_name || displayName;
+      await env.DB.prepare(
+        "UPDATE users SET provider = ?, provider_sub = ?, email = COALESCE(email, ?), full_name = ?, updated_at = ? WHERE id = ?"
+      )
+        .bind(provider, String(sub), cleanEmail, nextName, now, user.id)
+        .run();
+      user = await env.DB.prepare(
+        "SELECT id, login_id, full_name, provider FROM users WHERE id = ?"
+      )
+        .bind(user.id)
+        .first();
+    }
+  }
+
+  if (!user) {
+    const userId = crypto.randomUUID();
+    await env.DB.prepare(
+      "INSERT INTO users (id, login_id, email, full_name, password_hash, password_salt, provider, provider_sub, created_at, updated_at) " +
+        "VALUES (?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?)"
+    )
+      .bind(
+        userId,
+        preferredLoginId,
+        cleanEmail || null,
+        displayName || "NUVOS User",
+        provider,
+        String(sub),
+        now,
+        now
+      )
+      .run();
+    user = {
+      id: userId,
+      login_id: preferredLoginId,
+      full_name: displayName || "NUVOS User",
+      provider,
+    };
+  }
+
+  return publicUserShape(user);
+}
+
+function handleAuthProviders(env) {
+  const googleClientId = String(env.GOOGLE_CLIENT_ID || "").trim();
+  const appleClientId = String(env.APPLE_CLIENT_ID || "").trim();
+  return jsonResponse({
+    ok: true,
+    google: {
+      enabled: Boolean(googleClientId),
+      client_id: googleClientId,
+    },
+    apple: {
+      enabled: Boolean(appleClientId),
+      client_id: appleClientId,
+    },
+  });
+}
+
+async function handleSignup(request, env) {
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: "Database binding missing." }, 500);
+  }
+  const body = await readJsonBody(request);
+  if (!body) {
+    return jsonResponse({ ok: false, error: "Invalid request payload." }, 400);
+  }
+
+  const fullName = String(body.full_name || "").trim();
+  const loginId = normalizeLoginId(body.login_id);
+  const password = String(body.password || "");
+
+  if (fullName.length < 1 || fullName.length > 80) {
+    return jsonResponse(
+      { ok: false, error: "Please enter your full name (1 to 80 characters)." },
+      400
+    );
+  }
+  if (!loginId) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: "Login ID must be 3-120 characters (letters, numbers, or email characters).",
+      },
+      400
+    );
+  }
+  if (password.length < 8 || password.length > 128) {
+    return jsonResponse(
+      { ok: false, error: "Password must be 8 to 128 characters long." },
+      400
+    );
+  }
+
+  const existing = await env.DB.prepare("SELECT id FROM users WHERE login_id = ?")
+    .bind(loginId)
+    .first();
+  if (existing) {
+    return jsonResponse(
+      {
+        ok: false,
+        error: "This login ID is already registered. Please log in instead.",
+      },
+      409
+    );
+  }
+
+  const now = Date.now();
+  const userId = crypto.randomUUID();
+  const email = loginId.includes("@") ? loginId : null;
+  const { hashHex, saltHex } = await hashPassword(password);
+
+  await env.DB.prepare(
+    "INSERT INTO users (id, login_id, email, full_name, password_hash, password_salt, provider, provider_sub, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, 'password', NULL, ?, ?)"
+  )
+    .bind(userId, loginId, email, fullName, hashHex, saltHex, now, now)
+    .run();
+
+  await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ?")
+    .bind(loginId)
+    .run();
+
+  const token = await createSession(env, userId);
+  return jsonResponse(
+    {
+      ok: true,
+      token,
+      user: {
+        id: userId,
+        login_id: loginId,
+        full_name: fullName,
+        provider: "password",
+      },
+    },
+    201
+  );
+}
+
+async function handleLogin(request, env) {
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: "Database binding missing." }, 500);
+  }
+  const body = await readJsonBody(request);
+  if (!body) {
+    return jsonResponse({ ok: false, error: "Invalid request payload." }, 400);
+  }
+
+  const loginId = normalizeLoginId(body.login_id);
+  const password = String(body.password || "");
+  if (!loginId || !password) {
+    return jsonResponse(
+      { ok: false, locked: false, error: "Please enter your login ID and password." },
+      400
+    );
+  }
+
+  const now = Date.now();
+  const attemptRow = await env.DB.prepare(
+    "SELECT failed_attempts, locked_until FROM login_attempts WHERE login_id = ?"
+  )
+    .bind(loginId)
+    .first();
+
+  if (attemptRow && attemptRow.locked_until && now < Number(attemptRow.locked_until)) {
+    return jsonResponse({ ok: false, locked: true, error: LOCKOUT_MESSAGE }, 429);
+  }
+
+  const user = await env.DB.prepare(
+    "SELECT id, login_id, full_name, password_hash, password_salt, provider FROM users WHERE login_id = ?"
+  )
+    .bind(loginId)
+    .first();
+
+  let passwordValid = false;
+  if (user && user.password_hash && user.password_salt) {
+    const derived = await hashPassword(password, user.password_salt);
+    passwordValid = timingSafeEqual(
+      hexToBytes(derived.hashHex),
+      hexToBytes(user.password_hash)
+    );
+  } else {
+    // Perform uniform PBKDF2 work to avoid user-enumeration timing leaks.
+    await hashPassword(password, DUMMY_SALT_HEX);
+  }
+
+  if (passwordValid && user) {
+    await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ?")
+      .bind(loginId)
+      .run();
+    const token = await createSession(env, user.id);
+    return jsonResponse({
+      ok: true,
+      token,
+      user: publicUserShape(user),
+    });
+  }
+
+  const prev =
+    attemptRow && (!attemptRow.locked_until || now >= Number(attemptRow.locked_until))
+      ? attemptRow.locked_until && now >= Number(attemptRow.locked_until)
+        ? 0
+        : Number(attemptRow.failed_attempts || 0)
+      : 0;
+  const nextAttempts = prev + 1;
+  const isNowLocked = nextAttempts >= LOCKOUT_THRESHOLD;
+  const nextLockedUntil = isNowLocked ? now + LOCKOUT_DURATION_MS : null;
+
+  await env.DB.prepare(
+    "INSERT INTO login_attempts (login_id, failed_attempts, locked_until, updated_at) " +
+      "VALUES (?, ?, ?, ?) " +
+      "ON CONFLICT(login_id) DO UPDATE SET failed_attempts = excluded.failed_attempts, locked_until = excluded.locked_until, updated_at = excluded.updated_at"
+  )
+    .bind(loginId, nextAttempts, nextLockedUntil, now)
+    .run();
+
+  if (isNowLocked) {
+    return jsonResponse({ ok: false, locked: true, error: LOCKOUT_MESSAGE }, 429);
+  }
+  return jsonResponse(
+    {
+      ok: false,
+      locked: false,
+      error: "Incorrect login ID or password. Please try again.",
+    },
+    401
+  );
+}
+
+async function handleGoogleAuth(request, env) {
+  const clientId = String(env.GOOGLE_CLIENT_ID || "").trim();
+  if (!clientId) {
+    return jsonResponse(
+      {
+        ok: false,
+        not_configured: true,
+        error: "Google Sign-In is not connected yet. Please use your Login ID and password.",
+      },
+      503
+    );
+  }
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: "Database binding missing." }, 500);
+  }
+
+  const body = await readJsonBody(request);
+  if (!body || !body.credential) {
+    return jsonResponse({ ok: false, error: "Missing Google credential." }, 400);
+  }
+
+  try {
+    const payload = await verifyOidcJwt(body.credential, {
+      jwksUrl: "https://www.googleapis.com/oauth2/v3/certs",
+      validIssuers: ["https://accounts.google.com", "accounts.google.com"],
+      expectedAud: clientId,
+    });
+    if (payload.email_verified !== true) {
+      return jsonResponse({ ok: false, error: "Google email is not verified." }, 401);
+    }
+    const user = await upsertOAuthUser(env, {
+      provider: "google",
+      sub: payload.sub,
+      email: payload.email || "",
+      fullName: payload.name || payload.given_name || "",
+    });
+    const token = await createSession(env, user.id);
+    return jsonResponse({ ok: true, token, user });
+  } catch (err) {
+    return jsonResponse(
+      { ok: false, error: err instanceof Error ? err.message : "Google Sign-In failed." },
+      401
+    );
+  }
+}
+
+async function handleAppleAuth(request, env) {
+  const clientId = String(env.APPLE_CLIENT_ID || "").trim();
+  if (!clientId) {
+    return jsonResponse(
+      {
+        ok: false,
+        not_configured: true,
+        error: "Apple Sign-In is not connected yet. Please use your Login ID and password.",
+      },
+      503
+    );
+  }
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: "Database binding missing." }, 500);
+  }
+
+  const body = await readJsonBody(request);
+  if (!body || !body.id_token) {
+    return jsonResponse({ ok: false, error: "Missing Apple ID token." }, 400);
+  }
+
+  try {
+    const payload = await verifyOidcJwt(body.id_token, {
+      jwksUrl: "https://appleid.apple.com/auth/keys",
+      validIssuers: ["https://appleid.apple.com"],
+      expectedAud: clientId,
+    });
+    const user = await upsertOAuthUser(env, {
+      provider: "apple",
+      sub: payload.sub,
+      email: payload.email || "",
+      fullName: body.full_name || "",
+    });
+    const token = await createSession(env, user.id);
+    return jsonResponse({ ok: true, token, user });
+  } catch (err) {
+    return jsonResponse(
+      { ok: false, error: err instanceof Error ? err.message : "Apple Sign-In failed." },
+      401
+    );
+  }
+}
+
+async function handleAuthMe(request, env) {
+  const auth = await requireAuth(request, env);
+  if (!auth) {
+    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+  }
+  return jsonResponse({ ok: true, user: auth.user });
+}
+
+async function handleLogout(request, env) {
+  const token = extractBearerToken(request);
+  if (token && env.DB) {
+    const tokenHash = await sha256Hex(token);
+    await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?")
+      .bind(tokenHash)
+      .run();
+  }
+  return jsonResponse({ ok: true });
+}
+
 function cleanLocation(raw) {
   if (!raw || typeof raw !== "object") return {};
   const loc = {};
@@ -56,8 +661,12 @@ function cleanLocation(raw) {
 
 async function reverseGeocode(lat, lon) {
   const url =
-    `https://api.bigdatacloud.net/data/reverse-geocode-client` +
-    `?latitude=${lat.toFixed(5)}&longitude=${lon.toFixed(5)}&localityLanguage=en`;
+    "https://api.bigdatacloud.net/data/reverse-geocode-client" +
+    "?latitude=" +
+    lat.toFixed(5) +
+    "&longitude=" +
+    lon.toFixed(5) +
+    "&localityLanguage=en";
   try {
     const resp = await fetch(url, { signal: AbortSignal.timeout(2500) });
     if (!resp.ok) return {};
@@ -78,12 +687,16 @@ async function reverseGeocode(lat, lon) {
 function buildPublicPrompt(loc) {
   const bits = [];
   const place = [loc.city, loc.region, loc.country].filter(Boolean).join(", ");
-  if (place) bits.push(`- User location: ${place}`);
-  if (loc.timezone) bits.push(`- User timezone: ${loc.timezone}`);
-  if (loc.local_time) bits.push(`- User local time: ${loc.local_time}`);
+  if (place) bits.push("- User location: " + place);
+  if (loc.timezone) bits.push("- User timezone: " + loc.timezone);
+  if (loc.local_time) bits.push("- User local time: " + loc.local_time);
   if (Number.isFinite(loc.lat) && Number.isFinite(loc.lon)) {
     bits.push(
-      `- User coordinates available: yes (${loc.lat.toFixed(4)}, ${loc.lon.toFixed(4)})`
+      "- User coordinates available: yes (" +
+        loc.lat.toFixed(4) +
+        ", " +
+        loc.lon.toFixed(4) +
+        ")"
     );
   } else if (loc.denied) {
     bits.push(
@@ -104,7 +717,7 @@ function buildPublicPrompt(loc) {
     "3. Never read out raw URLs, JSON, coordinates, or tool names aloud.",
     "4. Reply in the exact language the user speaks (English, Urdu, Hindi, Arabic, etc.), and switch smoothly if they switch mid-conversation.",
     "5. If the user interrupts you mid-sentence, stop immediately and answer what they just said.",
-    "6. For current facts, deep explanations, live weather, local time, nearby places, or location-dependent questions, silently use `get_user_location`, `get_live_weather`, or `lookup_live_info` when helpful. If local info is needed and location isn't shared yet, call `get_user_location` first; if declined, ask casually which city they're in.",
+    "6. For current facts, deep explanations, live weather, local time, nearby places, or location-dependent questions, silently use get_user_location, get_live_weather, or lookup_live_info when helpful. If local info is needed and location isn't shared yet, call get_user_location first; if declined, ask casually which city they're in.",
     "",
     "USER CONTEXT:",
     ...bits,
@@ -162,9 +775,9 @@ async function fetchLiveWeather(city, userLocation) {
   const targetCity = String(city || "").trim();
   if (targetCity) {
     const geoResp = await fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
-        targetCity
-      )}&count=1&language=en&format=json`,
+      "https://geocoding-api.open-meteo.com/v1/search?name=" +
+        encodeURIComponent(targetCity) +
+        "&count=1&language=en&format=json",
       { signal: AbortSignal.timeout(4500) }
     );
     const geo = geoResp.ok ? await geoResp.json() : {};
@@ -172,7 +785,7 @@ async function fetchLiveWeather(city, userLocation) {
     if (!top) {
       return {
         ok: false,
-        error: `Could not find weather location '${targetCity}'.`,
+        error: "Could not find weather location '" + targetCity + "'.",
       };
     }
     lat = top.latitude;
@@ -190,12 +803,15 @@ async function fetchLiveWeather(city, userLocation) {
   }
 
   const wxUrl =
-    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
-    `&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m` +
-    `&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1`;
+    "https://api.open-meteo.com/v1/forecast?latitude=" +
+    lat +
+    "&longitude=" +
+    lon +
+    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m" +
+    "&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1";
   const wxResp = await fetch(wxUrl, { signal: AbortSignal.timeout(4500) });
   if (!wxResp.ok) {
-    return { ok: false, error: `Weather service returned HTTP ${wxResp.status}.` };
+    return { ok: false, error: "Weather service returned HTTP " + wxResp.status + "." };
   }
   const wx = await wxResp.json();
   const cur = wx.current || {};
@@ -221,9 +837,9 @@ async function lookupLiveInfo(query, apiKey, userLocation) {
   let ddgSnippet = "";
   try {
     const r = await fetch(
-      `https://api.duckduckgo.com/?q=${encodeURIComponent(
-        q
-      )}&format=json&no_html=1&skip_disambig=1`,
+      "https://api.duckduckgo.com/?q=" +
+        encodeURIComponent(q) +
+        "&format=json&no_html=1&skip_disambig=1",
       { signal: AbortSignal.timeout(3500) }
     );
     if (r.ok) {
@@ -249,10 +865,10 @@ async function lookupLiveInfo(query, apiKey, userLocation) {
     const place = [userLocation.city, userLocation.country]
       .filter(Boolean)
       .join(", ");
-    const parts = [`Question: ${q}`];
-    if (place) parts.push(`User city: ${place}`);
-    if (userLocation.local_time) parts.push(`Local time: ${userLocation.local_time}`);
-    if (ddgSnippet) parts.push(`Reference snippet: ${ddgSnippet}`);
+    const parts = ["Question: " + q];
+    if (place) parts.push("User city: " + place);
+    if (userLocation.local_time) parts.push("Local time: " + userLocation.local_time);
+    if (ddgSnippet) parts.push("Reference snippet: " + ddgSnippet);
 
     for (const model of [
       "gemini-3.5-flash-lite",
@@ -262,9 +878,10 @@ async function lookupLiveInfo(query, apiKey, userLocation) {
     ]) {
       try {
         const resp = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(
-            apiKey
-          )}`,
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+            model +
+            ":generateContent?key=" +
+            encodeURIComponent(apiKey),
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -300,18 +917,17 @@ async function lookupLiveInfo(query, apiKey, userLocation) {
 }
 
 async function handleCreateSession(request, env) {
+  const auth = await requireAuth(request, env);
+  if (!auth) {
+    return jsonResponse({ ok: false, error: "Please log in to use NUVOS." }, 401);
+  }
+
   const apiKey = String(env.GEMINI_API_KEY || "").trim();
   if (!apiKey) {
     return jsonResponse({ ok: false, error: "Backend secret missing." }, 500);
   }
 
-  let body = {};
-  try {
-    body = await request.json();
-  } catch {
-    body = {};
-  }
-
+  const body = (await readJsonBody(request)) || {};
   const loc = cleanLocation(body.location);
   if (Number.isFinite(loc.lat) && Number.isFinite(loc.lon) && !loc.city) {
     const geo = await reverseGeocode(loc.lat, loc.lon);
@@ -334,9 +950,8 @@ async function handleCreateSession(request, env) {
   for (const model of models) {
     try {
       const resp = await fetch(
-        `https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=${encodeURIComponent(
-          apiKey
-        )}`,
+        "https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=" +
+          encodeURIComponent(apiKey),
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -363,7 +978,7 @@ async function handleCreateSession(request, env) {
       );
 
       if (!resp.ok) {
-        lastErr = `HTTP ${resp.status}`;
+        lastErr = "HTTP " + resp.status;
         continue;
       }
 
@@ -374,7 +989,14 @@ async function handleCreateSession(request, env) {
         "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=" +
         encodeURIComponent(data.name);
 
-      console.log(JSON.stringify({ event: "session_created", model, hasLocation: Boolean(loc.city || loc.lat) }));
+      console.log(
+        JSON.stringify({
+          event: "session_created",
+          model,
+          userId: auth.user.id,
+          hasLocation: Boolean(loc.city || loc.lat),
+        })
+      );
       return jsonResponse({
         ok: true,
         token: data.name,
@@ -392,10 +1014,13 @@ async function handleCreateSession(request, env) {
 }
 
 async function handleToolCall(request, env) {
-  let body = {};
-  try {
-    body = await request.json();
-  } catch {
+  const auth = await requireAuth(request, env);
+  if (!auth) {
+    return jsonResponse({ ok: false, error: "Please log in to use NUVOS." }, 401);
+  }
+
+  const body = await readJsonBody(request);
+  if (!body) {
     return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
   }
 
@@ -420,7 +1045,7 @@ async function handleToolCall(request, env) {
       Object.assign(loc, geo);
     }
     const res = await fetchLiveWeather(args.city, loc);
-    return jsonResponse(res, res.ok ? 200 : 200);
+    return jsonResponse(res, 200);
   }
 
   if (tool === "lookup_live_info") {
@@ -432,7 +1057,7 @@ async function handleToolCall(request, env) {
     return jsonResponse(res, 200);
   }
 
-  return jsonResponse({ ok: false, error: `Unknown tool '${tool}'.` }, 400);
+  return jsonResponse({ ok: false, error: "Unknown tool '" + tool + "'." }, 400);
 }
 
 export default {
@@ -444,7 +1069,28 @@ export default {
 
     try {
       if (request.method === "GET" && (url.pathname === "/health" || url.pathname === "/")) {
-        return jsonResponse({ status: "ok", service: "nuvos-voice-api" });
+        return jsonResponse({ status: "ok", service: "nuvos-voice-api", auth: true });
+      }
+      if (request.method === "GET" && url.pathname === "/api/auth/providers") {
+        return handleAuthProviders(env);
+      }
+      if (request.method === "POST" && url.pathname === "/api/auth/signup") {
+        return await handleSignup(request, env);
+      }
+      if (request.method === "POST" && url.pathname === "/api/auth/login") {
+        return await handleLogin(request, env);
+      }
+      if (request.method === "POST" && url.pathname === "/api/auth/google") {
+        return await handleGoogleAuth(request, env);
+      }
+      if (request.method === "POST" && url.pathname === "/api/auth/apple") {
+        return await handleAppleAuth(request, env);
+      }
+      if (request.method === "GET" && url.pathname === "/api/auth/me") {
+        return await handleAuthMe(request, env);
+      }
+      if (request.method === "POST" && url.pathname === "/api/auth/logout") {
+        return await handleLogout(request, env);
       }
       if (request.method === "POST" && url.pathname === "/api/session") {
         return await handleCreateSession(request, env);

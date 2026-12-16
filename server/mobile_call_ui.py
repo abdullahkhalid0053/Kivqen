@@ -16,6 +16,7 @@ def render_mobile_call_html(
     backend_url: str = "",
     manifest_href: str = "/manifest.webmanifest",
     base_path: str = "",
+    auth_required: bool = False,
 ) -> str:
     """Render minimalist standalone 3D mobile call UI connecting via WebSocket to /ws/mobile-call."""
     cfg_json = json.dumps(
@@ -27,6 +28,7 @@ def render_mobile_call_html(
             "purpose": purpose,
             "voice": voice,
             "backendUrl": backend_url,
+            "authRequired": auth_required,
         }
     )
     safe_title = html.escape(contact_name) if contact_name else "NUVOS"
@@ -235,16 +237,417 @@ def render_mobile_call_html(
     button.hangup {{
       background: linear-gradient(135deg, #ef4444, #dc2626);
     }}
+    .logout-pill {{
+      cursor: pointer;
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+      transition: all 0.2s ease;
+    }}
+    .logout-pill:hover {{
+      border-color: rgba(239, 68, 68, 0.72);
+      background: rgba(239, 68, 68, 0.14);
+    }}
+    .auth-shell {{
+      width: 100%;
+      max-width: 1060px;
+      min-height: calc(100dvh - 36px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }}
+    .auth-topbar {{
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 4px;
+      gap: 12px;
+    }}
+    .auth-left-nav {{
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }}
+    .brand-link {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--cyan);
+      font-weight: 800;
+      letter-spacing: 2.4px;
+      font-size: 14px;
+    }}
+    .top-signup-btn {{
+      border: 1px solid rgba(34, 211, 238, 0.55);
+      background: rgba(34, 211, 238, 0.14);
+      color: #cffafe;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      letter-spacing: 0.3px;
+      transition: all 0.2s ease;
+    }}
+    .top-signup-btn:hover {{
+      background: rgba(34, 211, 238, 0.24);
+      box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
+    }}
+    .auth-stage {{
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 0 16px;
+    }}
+    .auth-card {{
+      width: 100%;
+      max-width: 420px;
+      background: rgba(11, 18, 36, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.26);
+      border-radius: 22px;
+      padding: 26px 24px 24px;
+      box-shadow: 0 22px 60px rgba(2, 6, 23, 0.72), 0 0 42px rgba(34, 211, 238, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }}
+    .auth-checking {{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 36px 12px;
+      color: var(--muted);
+      font-size: 14px;
+    }}
+    .auth-spinner {{
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(56, 189, 248, 0.22);
+      border-top-color: var(--cyan);
+      animation: nuvosSpin 0.8s linear infinite;
+    }}
+    @keyframes nuvosSpin {{
+      to {{ transform: rotate(360deg); }}
+    }}
+    .auth-title {{
+      margin: 0 0 6px;
+      font-size: 23px;
+      font-weight: 700;
+      letter-spacing: -0.2px;
+      color: var(--text);
+    }}
+    .auth-subtitle {{
+      margin: 0 0 18px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--muted);
+    }}
+    .social-stack {{
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .social-btn {{
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }}
+    .social-btn:active {{
+      transform: scale(0.99);
+    }}
+    .social-btn.google {{
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #e2e8f0;
+    }}
+    .social-btn.apple {{
+      background: #020617;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }}
+    .auth-divider {{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 16px;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+    }}
+    .auth-divider::before,
+    .auth-divider::after {{
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(148, 163, 184, 0.22);
+    }}
+    .auth-form {{
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }}
+    .field-group {{
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }}
+    .field-label {{
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+    }}
+    .field-input {{
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.85);
+      color: var(--text);
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }}
+    .field-input:focus {{
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }}
+    .pw-wrap {{
+      position: relative;
+      display: flex;
+      align-items: center;
+    }}
+    .pw-wrap .field-input {{
+      padding-right: 58px;
+    }}
+    .pw-toggle {{
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 8px;
+    }}
+    .field-hint {{
+      font-size: 11.5px;
+      color: var(--muted);
+    }}
+    .auth-msg {{
+      border-radius: 11px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.4;
+      text-align: left;
+    }}
+    .auth-msg.error {{
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }}
+    .auth-msg.info {{
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.36);
+      color: #cffafe;
+    }}
+    .auth-submit {{
+      width: 100%;
+      margin-top: 2px;
+      border: none;
+      border-radius: 12px;
+      padding: 13.5px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #03151d;
+      background: linear-gradient(135deg, #10b981, #06b6d4);
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
+      transition: opacity 0.2s ease, transform 0.14s ease;
+    }}
+    .auth-submit:disabled {{
+      opacity: 0.6;
+      cursor: not-allowed;
+    }}
+    .auth-footer {{
+      margin-top: 16px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+    }}
+    .auth-link-btn {{
+      background: none;
+      border: none;
+      padding: 0 2px;
+      color: var(--cyan);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }}
+    .auth-footnote {{
+      text-align: center;
+      font-size: 12px;
+      color: rgba(148, 163, 184, 0.72);
+      padding-bottom: 4px;
+    }}
     .hidden {{ display: none !important; }}
   </style>
 </head>
 <body>
-  <main class="phone-shell">
+  <div class="auth-shell hidden" id="authShell">
+    <header class="auth-topbar">
+      <div class="auth-left-nav">
+        <span class="brand-link">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9.5" stroke="#22d3ee" stroke-width="1.6" stroke-opacity="0.85"/>
+            <polygon points="12,5.5 17.5,12 12,18.5 6.5,12" fill="#10b981" fill-opacity="0.9"/>
+          </svg>
+          NUVOS
+        </span>
+        <button class="top-signup-btn" id="topSignUpBtn" type="button">Sign Up</button>
+      </div>
+    </header>
+
+    <section class="auth-stage">
+      <div class="auth-card">
+        <div class="auth-checking hidden" id="authChecking">
+          <div class="auth-spinner"></div>
+          <span>Restoring session...</span>
+        </div>
+
+        <div id="loginPane">
+          <h1 class="auth-title">Sign in to NUVOS</h1>
+          <p class="auth-subtitle">Enter your credentials to access your voice assistant.</p>
+
+          <div class="social-stack">
+            <button class="social-btn google" id="googleLoginBtn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.28v3.1A12 12 0 0 0 12 24Z"/>
+                <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1Z"/>
+                <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1C6.23 6.87 8.88 4.76 12 4.76Z"/>
+              </svg>
+              Continue with Google
+            </button>
+            <button class="social-btn apple" id="appleLoginBtn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16.36 1.64c0 1.14-.42 2.2-1.15 2.98-.78.83-2.06 1.48-3.14 1.4-.14-1.1.38-2.25 1.11-3 .76-.79 2.08-1.39 3.18-1.38ZM20.5 17.08c-.48 1.1-.71 1.59-1.32 2.57-.86 1.38-2.07 3.1-3.57 3.12-1.34.02-1.69-.87-3.51-.86-1.82.01-2.2.88-3.54.86-1.5-.02-2.64-1.56-3.5-2.94-2.4-3.85-2.65-8.37-1.17-10.75 1.05-1.68 2.71-2.66 4.27-2.66 1.59 0 2.59.88 3.91.88 1.28 0 2.06-.88 3.9-.88 1.4 0 2.88.76 3.93 2.07-3.45 1.89-2.89 6.81.6 8.59Z"/>
+              </svg>
+              Continue with Apple
+            </button>
+          </div>
+
+          <div class="auth-divider">or continue with Login ID</div>
+
+          <form class="auth-form" id="loginForm" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="loginIdInput">Email or Login ID</label>
+              <input class="field-input" id="loginIdInput" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com or username" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="loginPasswordInput">Password</label>
+              <div class="pw-wrap">
+                <input class="field-input" id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+                <button class="pw-toggle" type="button" data-pw-target="loginPasswordInput">Show</button>
+              </div>
+            </div>
+            <div class="auth-msg hidden" id="authMessage" role="alert"></div>
+            <button class="auth-submit" id="loginSubmitBtn" type="submit">Log In</button>
+          </form>
+
+          <p class="auth-footer">
+            Don't have an account?
+            <button class="auth-link-btn" id="switchToSignupLink" type="button">Sign up</button>
+          </p>
+        </div>
+
+        <div class="hidden" id="signupPane">
+          <h1 class="auth-title">Create your NUVOS account</h1>
+          <p class="auth-subtitle">Sign up once to access NUVOS anywhere.</p>
+
+          <div class="social-stack">
+            <button class="social-btn google" id="googleSignupBtn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.3h6.44a5.5 5.5 0 0 1-2.39 3.61v3h3.87c2.26-2.08 3.57-5.15 3.57-8.64Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.93-2.91l-3.87-3c-1.07.72-2.44 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.96H1.28v3.1A12 12 0 0 0 12 24Z"/>
+                <path fill="#FBBC05" d="M5.28 14.28A7.2 7.2 0 0 1 4.9 12c0-.79.14-1.56.38-2.28v-3.1H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.1Z"/>
+                <path fill="#EA4335" d="M12 4.76c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.1C6.23 6.87 8.88 4.76 12 4.76Z"/>
+              </svg>
+              Continue with Google
+            </button>
+            <button class="social-btn apple" id="appleSignupBtn" type="button">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M16.36 1.64c0 1.14-.42 2.2-1.15 2.98-.78.83-2.06 1.48-3.14 1.4-.14-1.1.38-2.25 1.11-3 .76-.79 2.08-1.39 3.18-1.38ZM20.5 17.08c-.48 1.1-.71 1.59-1.32 2.57-.86 1.38-2.07 3.1-3.57 3.12-1.34.02-1.69-.87-3.51-.86-1.82.01-2.2.88-3.54.86-1.5-.02-2.64-1.56-3.5-2.94-2.4-3.85-2.65-8.37-1.17-10.75 1.05-1.68 2.71-2.66 4.27-2.66 1.59 0 2.59.88 3.91.88 1.28 0 2.06-.88 3.9-.88 1.4 0 2.88.76 3.93 2.07-3.45 1.89-2.89 6.81.6 8.59Z"/>
+              </svg>
+              Continue with Apple
+            </button>
+          </div>
+
+          <div class="auth-divider">or sign up with Login ID</div>
+
+          <form class="auth-form" id="signupForm" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="signupNameInput">Full Name</label>
+              <input class="field-input" id="signupNameInput" type="text" autocomplete="name" placeholder="Your name" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="signupIdInput">Email or Login ID</label>
+              <input class="field-input" id="signupIdInput" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com or username" required />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="signupPasswordInput">Password</label>
+              <div class="pw-wrap">
+                <input class="field-input" id="signupPasswordInput" type="password" minlength="8" autocomplete="new-password" placeholder="Create a password" required />
+                <button class="pw-toggle" type="button" data-pw-target="signupPasswordInput">Show</button>
+              </div>
+              <span class="field-hint">At least 8 characters</span>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="signupConfirmInput">Confirm Password</label>
+              <div class="pw-wrap">
+                <input class="field-input" id="signupConfirmInput" type="password" autocomplete="new-password" placeholder="Re-enter password" required />
+                <button class="pw-toggle" type="button" data-pw-target="signupConfirmInput">Show</button>
+              </div>
+            </div>
+            <div class="auth-msg hidden" id="signupMessage" role="alert"></div>
+            <button class="auth-submit" id="signupSubmitBtn" type="submit">Create Account</button>
+          </form>
+
+          <p class="auth-footer">
+            Already have an account?
+            <button class="auth-link-btn" id="switchToLoginLink" type="button">Log in</button>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="auth-footnote">NUVOS Voice AI</footer>
+  </div>
+
+  <main class="phone-shell hidden" id="appShell">
     <div class="top-bar">
       <span class="brand">NUVOS</span>
       <div class="top-pills">
         <button class="timer-pill wake-pill" id="wakeBtn" type="button">Wake: "NUVOS"</button>
         <span class="timer-pill hidden" id="timerPill">00:00</span>
+        <button class="timer-pill logout-pill hidden" id="logoutBtn" type="button">Log Out</button>
       </div>
     </div>
 
@@ -556,11 +959,17 @@ def render_mobile_call_html(
     }}
 
     async function callEdgeTool(sessionUrl, tool, args) {{
+      const headers = {{ "Content-Type": "application/json" }};
+      if (authToken) headers["Authorization"] = "Bearer " + authToken;
       const r = await fetch(`${{sessionUrl}}/api/tool`, {{
         method: "POST",
-        headers: {{ "Content-Type": "application/json" }},
+        headers,
         body: JSON.stringify({{ tool, args: args || {{}}, location: cachedLocation }}),
       }});
+      if (r.status === 401 && AUTH_REQUIRED) {{
+        handleExpiredSession();
+        return {{ ok: false, error: "Please log in to continue." }};
+      }}
       return r.json();
     }}
 
@@ -670,15 +1079,22 @@ def render_mobile_call_html(
         let wsUrl = endpoint.wsUrl || "";
         let edgeModel = "";
         if (activeTransport === "edge") {{
+          if (AUTH_REQUIRED && !authToken) {{
+            showAuthScreen("login", "Please log in to continue.", "info");
+            throw new Error("Please log in to continue.");
+          }}
           let sResp = null;
           let lastFetchErr = null;
+          const sessionHeaders = {{ "Content-Type": "application/json" }};
+          if (authToken) sessionHeaders["Authorization"] = "Bearer " + authToken;
           for (let attempt = 0; attempt < 2; attempt++) {{
             try {{
               sResp = await fetch(`${{activeEdgeUrl}}/api/session`, {{
                 method: "POST",
-                headers: {{ "Content-Type": "application/json" }},
+                headers: sessionHeaders,
                 body: JSON.stringify({{ location: cachedLocation }}),
               }});
+              if (sResp.status === 401) break;
               if (sResp.ok) break;
             }} catch (fetchErr) {{
               lastFetchErr = fetchErr;
@@ -687,6 +1103,10 @@ def render_mobile_call_html(
             if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
           }}
           if (!sResp) throw lastFetchErr || new Error("Unable to reach voice server");
+          if (sResp.status === 401 && AUTH_REQUIRED) {{
+            handleExpiredSession();
+            throw new Error("Please log in to continue.");
+          }}
           if (!sResp.ok) throw new Error("Unable to initialize voice session");
           const sData = await sResp.json();
           if (!sData.ok || !sData.ws_url) throw new Error(sData.error || "Unable to initialize voice session");
@@ -969,6 +1389,412 @@ def render_mobile_call_html(
     }});
     interruptBtn.addEventListener("click", clearPlayback);
 
+    const AUTH_REQUIRED = Boolean(INITIAL_CFG.authRequired);
+    const TOKEN_STORAGE_KEY = "nuvos_auth_token";
+    const authShell = document.getElementById("authShell");
+    const appShell = document.getElementById("appShell");
+    const authChecking = document.getElementById("authChecking");
+    const loginPane = document.getElementById("loginPane");
+    const signupPane = document.getElementById("signupPane");
+    const topSignUpBtn = document.getElementById("topSignUpBtn");
+    const switchToSignupLink = document.getElementById("switchToSignupLink");
+    const switchToLoginLink = document.getElementById("switchToLoginLink");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+    const loginIdInput = document.getElementById("loginIdInput");
+    const loginPasswordInput = document.getElementById("loginPasswordInput");
+    const signupNameInput = document.getElementById("signupNameInput");
+    const signupIdInput = document.getElementById("signupIdInput");
+    const signupPasswordInput = document.getElementById("signupPasswordInput");
+    const signupConfirmInput = document.getElementById("signupConfirmInput");
+    const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+    const signupSubmitBtn = document.getElementById("signupSubmitBtn");
+    const authMessage = document.getElementById("authMessage");
+    const signupMessage = document.getElementById("signupMessage");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const googleLoginBtn = document.getElementById("googleLoginBtn");
+    const googleSignupBtn = document.getElementById("googleSignupBtn");
+    const appleLoginBtn = document.getElementById("appleLoginBtn");
+    const appleSignupBtn = document.getElementById("appleSignupBtn");
+
+    let authToken = "";
+    try {{ authToken = localStorage.getItem(TOKEN_STORAGE_KEY) || ""; }} catch (_) {{ authToken = ""; }}
+    let currentUser = null;
+    let currentAuthPane = "login";
+    let authEdgeBase = "";
+    let oauthProviders = {{ google: {{ enabled: false, client_id: "" }}, apple: {{ enabled: false, client_id: "" }} }};
+    let quickWakeTriggered = false;
+
+    function setStoredToken(token) {{
+      authToken = token || "";
+      try {{
+        if (authToken) localStorage.setItem(TOKEN_STORAGE_KEY, authToken);
+        else localStorage.removeItem(TOKEN_STORAGE_KEY);
+      }} catch (_) {{}}
+    }}
+
+    function showAuthBanner(el, text, kind = "error") {{
+      if (!el) return;
+      if (!text) {{
+        el.textContent = "";
+        el.classList.add("hidden");
+        el.classList.remove("error", "info");
+        return;
+      }}
+      el.textContent = text;
+      el.classList.remove("hidden", "error", "info");
+      el.classList.add(kind === "info" ? "info" : "error");
+    }}
+
+    function switchAuthPane(pane) {{
+      currentAuthPane = pane === "signup" ? "signup" : "login";
+      if (authChecking) authChecking.classList.add("hidden");
+      if (currentAuthPane === "signup") {{
+        if (loginPane) loginPane.classList.add("hidden");
+        if (signupPane) signupPane.classList.remove("hidden");
+        if (topSignUpBtn) topSignUpBtn.textContent = "Log In";
+      }} else {{
+        if (signupPane) signupPane.classList.add("hidden");
+        if (loginPane) loginPane.classList.remove("hidden");
+        if (topSignUpBtn) topSignUpBtn.textContent = "Sign Up";
+      }}
+      showAuthBanner(authMessage, "");
+      showAuthBanner(signupMessage, "");
+    }}
+
+    function showAuthScreen(pane = "login", bannerMsg = "", bannerKind = "info") {{
+      if (appShell) appShell.classList.add("hidden");
+      if (authShell) authShell.classList.remove("hidden");
+      switchAuthPane(pane);
+      const targetEl = pane === "signup" ? signupMessage : authMessage;
+      if (bannerMsg) showAuthBanner(targetEl, bannerMsg, bannerKind);
+    }}
+
+    function handleExpiredSession() {{
+      setStoredToken("");
+      currentUser = null;
+      if (callLive) endCall(false, "Tap Start Call to talk");
+      stopWakeRecognition();
+      releaseWakeLock();
+      showAuthScreen("login", "Please log in to continue.", "info");
+    }}
+
+    function armQuickWakeIfRequested() {{
+      if (quickWakeTriggered) return;
+      const qp = new URLSearchParams(location.search);
+      if (qp.get("wake") === "1" || qp.get("autostart") === "1") {{
+        quickWakeTriggered = true;
+        statusText.textContent = "Tap anywhere to talk to NUVOS";
+        setTimeout(() => {{
+          startCall().catch(() => {{}});
+        }}, 150);
+        const onFirstTap = () => {{
+          document.removeEventListener("click", onFirstTap);
+          if (!callLive) startCall();
+        }};
+        document.addEventListener("click", onFirstTap, {{ once: true }});
+      }}
+    }}
+
+    function enterApp(user) {{
+      currentUser = user || null;
+      if (authShell) authShell.classList.add("hidden");
+      if (appShell) appShell.classList.remove("hidden");
+      if (logoutBtn) {{
+        if (AUTH_REQUIRED) logoutBtn.classList.remove("hidden");
+        else logoutBtn.classList.add("hidden");
+      }}
+      armQuickWakeIfRequested();
+    }}
+
+    async function ensureAuthEdgeBase() {{
+      if (authEdgeBase) return authEdgeBase;
+      const ep = await resolveEndpoint();
+      if (ep && ep.type === "edge" && ep.sessionUrl) {{
+        authEdgeBase = ep.sessionUrl;
+        return authEdgeBase;
+      }}
+      return "";
+    }}
+
+    async function loadOAuthProviders(edgeBase) {{
+      if (!edgeBase) return;
+      try {{
+        const r = await fetch(`${{edgeBase}}/api/auth/providers`, {{ cache: "no-store" }});
+        if (r.ok) {{
+          const data = await r.json();
+          if (data.google) oauthProviders.google = data.google;
+          if (data.apple) oauthProviders.apple = data.apple;
+        }}
+      }} catch (_) {{}}
+    }}
+
+    function loadExternalScript(src) {{
+      return new Promise((resolve, reject) => {{
+        const existing = Array.from(document.scripts).find((s) => s.src === src);
+        if (existing) {{ resolve(); return; }}
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => reject(new Error("Unable to load provider script."));
+        document.head.appendChild(script);
+      }});
+    }}
+
+    async function handleSocialAuthClick(providerName) {{
+      const bannerEl = currentAuthPane === "signup" ? signupMessage : authMessage;
+      showAuthBanner(bannerEl, "");
+      const edgeBase = await ensureAuthEdgeBase();
+      if (!edgeBase) {{
+        showAuthBanner(bannerEl, "Authentication server is unreachable right now.", "error");
+        return;
+      }}
+      await loadOAuthProviders(edgeBase);
+      const prov = oauthProviders[providerName];
+      if (!prov || !prov.enabled || !prov.client_id) {{
+        const label = providerName === "google" ? "Google" : "Apple";
+        showAuthBanner(
+          bannerEl,
+          `${{label}} Sign-In is not connected yet. Please use your Login ID and password.`,
+          "info"
+        );
+        return;
+      }}
+      if (providerName === "google") {{
+        try {{
+          await loadExternalScript("https://accounts.google.com/gsi/client");
+          if (!window.google || !window.google.accounts || !window.google.accounts.id) {{
+            throw new Error("Google Sign-In failed to initialize.");
+          }}
+          window.google.accounts.id.initialize({{
+            client_id: prov.client_id,
+            callback: async (resp) => {{
+              try {{
+                const res = await fetch(`${{edgeBase}}/api/auth/google`, {{
+                  method: "POST",
+                  headers: {{ "Content-Type": "application/json" }},
+                  body: JSON.stringify({{ credential: resp.credential }}),
+                }});
+                const data = await res.json();
+                if (!res.ok || !data.ok || !data.token) {{
+                  showAuthBanner(bannerEl, data.error || "Google Sign-In failed.", "error");
+                  return;
+                }}
+                setStoredToken(data.token);
+                enterApp(data.user);
+              }} catch (_) {{
+                showAuthBanner(bannerEl, "Google Sign-In failed. Please try again.", "error");
+              }}
+            }},
+          }});
+          window.google.accounts.id.prompt();
+        }} catch (err) {{
+          showAuthBanner(bannerEl, err.message || "Google Sign-In unavailable.", "error");
+        }}
+      }} else {{
+        try {{
+          await loadExternalScript("https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js");
+          if (!window.AppleID || !window.AppleID.auth) {{
+            throw new Error("Apple Sign-In failed to initialize.");
+          }}
+          window.AppleID.auth.init({{
+            clientId: prov.client_id,
+            scope: "name email",
+            redirectURI: location.origin + location.pathname,
+            usePopup: true,
+          }});
+          const appleResp = await window.AppleID.auth.signIn();
+          const idToken = appleResp && appleResp.authorization ? appleResp.authorization.id_token : "";
+          const fullName = appleResp && appleResp.user && appleResp.user.name
+            ? [appleResp.user.name.firstName || "", appleResp.user.name.lastName || ""].filter(Boolean).join(" ")
+            : "";
+          const res = await fetch(`${{edgeBase}}/api/auth/apple`, {{
+            method: "POST",
+            headers: {{ "Content-Type": "application/json" }},
+            body: JSON.stringify({{ id_token: idToken, full_name: fullName }}),
+          }});
+          const data = await res.json();
+          if (!res.ok || !data.ok || !data.token) {{
+            showAuthBanner(bannerEl, data.error || "Apple Sign-In failed.", "error");
+            return;
+          }}
+          setStoredToken(data.token);
+          enterApp(data.user);
+        }} catch (err) {{
+          showAuthBanner(bannerEl, err.message || "Apple Sign-In failed.", "error");
+        }}
+      }}
+    }}
+
+    document.querySelectorAll("[data-pw-target]").forEach((btn) => {{
+      btn.addEventListener("click", () => {{
+        const target = document.getElementById(btn.getAttribute("data-pw-target") || "");
+        if (!target) return;
+        const hidden = target.type === "password";
+        target.type = hidden ? "text" : "password";
+        btn.textContent = hidden ? "Hide" : "Show";
+      }});
+    }});
+
+    if (topSignUpBtn) {{
+      topSignUpBtn.addEventListener("click", () => {{
+        switchAuthPane(currentAuthPane === "login" ? "signup" : "login");
+      }});
+    }}
+    if (switchToSignupLink) {{
+      switchToSignupLink.addEventListener("click", () => switchAuthPane("signup"));
+    }}
+    if (switchToLoginLink) {{
+      switchToLoginLink.addEventListener("click", () => switchAuthPane("login"));
+    }}
+    if (googleLoginBtn) googleLoginBtn.addEventListener("click", () => handleSocialAuthClick("google"));
+    if (googleSignupBtn) googleSignupBtn.addEventListener("click", () => handleSocialAuthClick("google"));
+    if (appleLoginBtn) appleLoginBtn.addEventListener("click", () => handleSocialAuthClick("apple"));
+    if (appleSignupBtn) appleSignupBtn.addEventListener("click", () => handleSocialAuthClick("apple"));
+
+    if (loginForm) {{
+      loginForm.addEventListener("submit", async (e) => {{
+        e.preventDefault();
+        showAuthBanner(authMessage, "");
+        const loginId = (loginIdInput.value || "").trim();
+        const password = loginPasswordInput.value || "";
+        if (!loginId || !password) {{
+          showAuthBanner(authMessage, "Please enter your login ID and password.", "error");
+          return;
+        }}
+        loginSubmitBtn.disabled = true;
+        loginSubmitBtn.textContent = "Logging in...";
+        try {{
+          const edgeBase = await ensureAuthEdgeBase();
+          if (!edgeBase) throw new Error("Unable to reach login server.");
+          const res = await fetch(`${{edgeBase}}/api/auth/login`, {{
+            method: "POST",
+            headers: {{ "Content-Type": "application/json" }},
+            body: JSON.stringify({{ login_id: loginId, password }}),
+          }});
+          const data = await res.json();
+          if (!res.ok || !data.ok || !data.token) {{
+            showAuthBanner(authMessage, data.error || "Incorrect login ID or password. Please try again.", "error");
+            return;
+          }}
+          setStoredToken(data.token);
+          loginPasswordInput.value = "";
+          enterApp(data.user);
+        }} catch (err) {{
+          showAuthBanner(authMessage, err.message || "Unable to log in right now.", "error");
+        }} finally {{
+          loginSubmitBtn.disabled = false;
+          loginSubmitBtn.textContent = "Log In";
+        }}
+      }});
+    }}
+
+    if (signupForm) {{
+      signupForm.addEventListener("submit", async (e) => {{
+        e.preventDefault();
+        showAuthBanner(signupMessage, "");
+        const fullName = (signupNameInput.value || "").trim();
+        const loginId = (signupIdInput.value || "").trim();
+        const password = signupPasswordInput.value || "";
+        const confirmPw = signupConfirmInput.value || "";
+        if (!fullName) {{
+          showAuthBanner(signupMessage, "Please enter your full name.", "error");
+          return;
+        }}
+        if (!loginId || loginId.length < 3) {{
+          showAuthBanner(signupMessage, "Please enter a valid email or Login ID (at least 3 characters).", "error");
+          return;
+        }}
+        if (password.length < 8) {{
+          showAuthBanner(signupMessage, "Password must be at least 8 characters long.", "error");
+          return;
+        }}
+        if (password !== confirmPw) {{
+          showAuthBanner(signupMessage, "Passwords do not match.", "error");
+          return;
+        }}
+        signupSubmitBtn.disabled = true;
+        signupSubmitBtn.textContent = "Creating account...";
+        try {{
+          const edgeBase = await ensureAuthEdgeBase();
+          if (!edgeBase) throw new Error("Unable to reach signup server.");
+          const res = await fetch(`${{edgeBase}}/api/auth/signup`, {{
+            method: "POST",
+            headers: {{ "Content-Type": "application/json" }},
+            body: JSON.stringify({{ full_name: fullName, login_id: loginId, password }}),
+          }});
+          const data = await res.json();
+          if (!res.ok || !data.ok || !data.token) {{
+            showAuthBanner(signupMessage, data.error || "Unable to create account.", "error");
+            return;
+          }}
+          setStoredToken(data.token);
+          signupPasswordInput.value = "";
+          signupConfirmInput.value = "";
+          enterApp(data.user);
+        }} catch (err) {{
+          showAuthBanner(signupMessage, err.message || "Unable to sign up right now.", "error");
+        }} finally {{
+          signupSubmitBtn.disabled = false;
+          signupSubmitBtn.textContent = "Create Account";
+        }}
+      }});
+    }}
+
+    if (logoutBtn) {{
+      logoutBtn.addEventListener("click", async () => {{
+        const tok = authToken;
+        setStoredToken("");
+        currentUser = null;
+        if (callLive) endCall(true, "Tap Start Call to talk");
+        stopWakeRecognition();
+        releaseWakeLock();
+        try {{
+          const edgeBase = await ensureAuthEdgeBase();
+          if (edgeBase && tok) {{
+            await fetch(`${{edgeBase}}/api/auth/logout`, {{
+              method: "POST",
+              headers: {{ "Authorization": "Bearer " + tok }},
+            }});
+          }}
+        }} catch (_) {{}}
+        showAuthScreen("login", "You have logged out.", "info");
+      }});
+    }}
+
+    (async function initAuthGate() {{
+      if (!AUTH_REQUIRED) {{
+        enterApp(null);
+        return;
+      }}
+      if (authShell) authShell.classList.remove("hidden");
+      if (appShell) appShell.classList.add("hidden");
+      const edgeBase = await ensureAuthEdgeBase();
+      loadOAuthProviders(edgeBase);
+
+      if (authToken && edgeBase) {{
+        if (loginPane) loginPane.classList.add("hidden");
+        if (signupPane) signupPane.classList.add("hidden");
+        if (authChecking) authChecking.classList.remove("hidden");
+        try {{
+          const res = await fetch(`${{edgeBase}}/api/auth/me`, {{
+            headers: {{ "Authorization": "Bearer " + authToken }},
+            cache: "no-store",
+          }});
+          if (res.ok) {{
+            const data = await res.json();
+            if (data.ok && data.user) {{
+              enterApp(data.user);
+              return;
+            }}
+          }}
+        }} catch (_) {{}}
+        setStoredToken("");
+      }}
+      showAuthScreen("login");
+    }})();
+
     (function handleQuickPopup() {{
       const orbWrap = document.getElementById("orbWrap");
       let orbDownX = 0, orbDownY = 0;
@@ -979,18 +1805,6 @@ def render_mobile_call_html(
             startCall();
           }}
         }});
-      }}
-      const qp = new URLSearchParams(location.search);
-      if (qp.get("wake") === "1" || qp.get("autostart") === "1") {{
-        statusText.textContent = "Tap anywhere to talk to NUVOS";
-        setTimeout(() => {{
-          startCall().catch(() => {{}});
-        }}, 150);
-        const onFirstTap = () => {{
-          document.removeEventListener("click", onFirstTap);
-          if (!callLive) startCall();
-        }};
-        document.addEventListener("click", onFirstTap, {{ once: true }});
       }}
     }})();
 
