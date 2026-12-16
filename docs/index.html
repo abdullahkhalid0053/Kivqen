@@ -77,17 +77,6 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-    .wake-pill {
-      cursor: pointer;
-      color: #7dd3fc;
-      transition: all 0.2s ease;
-    }
-    .wake-pill.active {
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.72);
-      background: rgba(16, 185, 129, 0.16);
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
-    }
     .caller-stage {
       flex: 1;
       display: flex;
@@ -607,7 +596,6 @@
     <div class="top-bar">
       <span class="brand">NUVOS</span>
       <div class="top-pills">
-        <button class="timer-pill wake-pill" id="wakeBtn" type="button">Wake: "NUVOS"</button>
         <span class="timer-pill hidden" id="timerPill">00:00</span>
         <button class="timer-pill logout-pill hidden" id="logoutBtn" type="button">Log Out</button>
       </div>
@@ -657,7 +645,6 @@
     const hangupBtn = document.getElementById("hangupBtn");
     const statusText = document.getElementById("statusText");
     const timerPill = document.getElementById("timerPill");
-    const wakeBtn = document.getElementById("wakeBtn");
     const mobActionHost = document.getElementById("mobActionHost");
 
     let ws = null;
@@ -1004,7 +991,6 @@
     async function startCall() {
       if (callLive) return;
       startBtn.disabled = true;
-      stopWakeRecognition();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusText.textContent = "Microphone requires HTTPS on mobile browsers.";
         startBtn.disabled = false;
@@ -1221,127 +1207,9 @@
       startBtn.classList.remove("hidden");
       startBtn.disabled = false;
       timerPill.classList.add("hidden");
-      if (wakeListening) {
-        statusText.textContent = 'Listening for "NUVOS"...';
-        setTimeout(() => {
-          if (wakeListening && !callLive) startWakeRecognition();
-        }, 350);
-      } else {
-        statusText.textContent = endStatus || "Tap Start Call to talk";
-      }
+      statusText.textContent = endStatus || "Tap Start Call to talk";
     }
 
-    const WAKE_RE = new RegExp("\\b(nuvos|novos|nuvo|new\\s*vos|no\\s*vos|nuvas|nevos|new\\s*boss|nervous)\\b", "i");
-    let wakeListening = false;
-    let wakeRecognition = null;
-    let wakeLock = null;
-
-    function playWakeChime() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const now = audioCtx.currentTime;
-        [[587.33, 0, 0.08], [880.0, 0.09, 0.14]].forEach(([freq, offset, dur]) => {
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, now + offset);
-          g.gain.setValueAtTime(0.001, now + offset);
-          g.gain.exponentialRampToValueAtTime(0.14, now + offset + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
-          osc.connect(g);
-          g.connect(audioCtx.destination);
-          osc.start(now + offset);
-          osc.stop(now + offset + dur + 0.02);
-        });
-      } catch (_) {}
-    }
-
-    function stopWakeRecognition() {
-      if (wakeRecognition) {
-        try { wakeRecognition.onend = null; wakeRecognition.stop(); } catch (_) {}
-        wakeRecognition = null;
-      }
-    }
-
-    async function acquireWakeLock() {
-      if (!navigator.wakeLock || wakeLock) return;
-      try {
-        wakeLock = await navigator.wakeLock.request("screen");
-        wakeLock.addEventListener("release", () => { wakeLock = null; });
-      } catch (_) {}
-    }
-
-    function releaseWakeLock() {
-      if (wakeLock) {
-        try { wakeLock.release(); } catch (_) {}
-        wakeLock = null;
-      }
-    }
-
-    function startWakeRecognition() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec || callLive) return false;
-      stopWakeRecognition();
-      const rec = new SpeechRec();
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.lang = "en-US";
-      rec.onresult = (ev) => {
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          const text = String(ev.results[i][0]?.transcript || "");
-          if (WAKE_RE.test(text)) {
-            stopWakeRecognition();
-            audioEnergy = 1.0;
-            playWakeChime();
-            statusText.textContent = "Waking NUVOS...";
-            startCall();
-            return;
-          }
-        }
-      };
-      rec.onerror = () => {};
-      rec.onend = () => {
-        wakeRecognition = null;
-        if (wakeListening && !callLive) {
-          setTimeout(() => {
-            if (wakeListening && !callLive) startWakeRecognition();
-          }, 250);
-        }
-      };
-      try {
-        rec.start();
-        wakeRecognition = rec;
-        return true;
-      } catch (_) {
-        return false;
-      }
-    }
-
-    function toggleWakeStandby() {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        statusText.textContent = 'Use iPhone Shortcut "Hey Siri, NUVOS" or tap Start Call.';
-        return;
-      }
-      wakeListening = !wakeListening;
-      if (wakeBtn) {
-        wakeBtn.classList.toggle("active", wakeListening);
-        wakeBtn.textContent = wakeListening ? "Wake: ON" : 'Wake: "NUVOS"';
-      }
-      if (wakeListening) {
-        acquireWakeLock();
-        startWakeRecognition();
-        if (!callLive) statusText.textContent = 'Listening for "NUVOS"...';
-      } else {
-        stopWakeRecognition();
-        releaseWakeLock();
-        if (!callLive) statusText.textContent = "Tap Start Call to talk";
-      }
-    }
-
-    if (wakeBtn) wakeBtn.addEventListener("click", toggleWakeStandby);
     startBtn.addEventListener("click", startCall);
     hangupBtn.addEventListener("click", () => endCall(true));
     muteBtn.addEventListener("click", () => {
@@ -1436,8 +1304,6 @@
       setStoredToken("");
       currentUser = null;
       if (callLive) endCall(false, "Tap Start Call to talk");
-      stopWakeRecognition();
-      releaseWakeLock();
       showAuthScreen("login", "Please log in to continue.", "info");
     }
 
@@ -1710,8 +1576,6 @@
         setStoredToken("");
         currentUser = null;
         if (callLive) endCall(true, "Tap Start Call to talk");
-        stopWakeRecognition();
-        releaseWakeLock();
         try {
           const edgeBase = await ensureAuthEdgeBase();
           if (edgeBase && tok) {
