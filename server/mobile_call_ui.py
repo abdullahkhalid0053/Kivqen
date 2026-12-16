@@ -1367,11 +1367,15 @@ def render_mobile_call_html(
       if (silentGain) {{ try {{ silentGain.disconnect(); }} catch (_) {{}} silentGain = null; }}
       if (analyserNode) {{ try {{ analyserNode.disconnect(); }} catch (_) {{}} analyserNode = null; }}
       if (ws) {{
-        if (sendStop && activeTransport === "ws" && ws.readyState === WebSocket.OPEN) {{
-          try {{ ws.send(JSON.stringify({{ type: "stop" }})); }} catch (_) {{}}
-        }}
-        try {{ ws.close(); }} catch (_) {{}}
+        const closingWs = ws;
         ws = null;
+        closingWs.onclose = null;
+        closingWs.onerror = null;
+        closingWs.onmessage = null;
+        if (sendStop && activeTransport === "ws" && closingWs.readyState === WebSocket.OPEN) {{
+          try {{ closingWs.send(JSON.stringify({{ type: "stop" }})); }} catch (_) {{}}
+        }}
+        try {{ closingWs.close(); }} catch (_) {{}}
       }}
       if (releaseHardware) {{
         stopStreamTracks(micStream);
