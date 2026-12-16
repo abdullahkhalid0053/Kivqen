@@ -4,8 +4,8 @@
   "start_url": "/NUVOS/",
   "scope": "/NUVOS/",
   "display": "standalone",
-  "background_color": "#040713",
-  "theme_color": "#040713",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
   "description": "Talk live with NUVOS.",
   "icons": [
     {

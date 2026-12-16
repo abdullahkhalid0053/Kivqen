@@ -41,9 +41,9 @@ def render_mobile_call_html(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
-  <meta name="theme-color" content="#040713" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NUVOS" />
   <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=3" />
   <link rel="apple-touch-icon" sizes="180x180" href="{icon_base}/apple-touch-icon-180x180.png?v=3" />
@@ -56,24 +56,28 @@ def render_mobile_call_html(
   <title>NUVOS</title>
   <style>
     :root {{
-      --bg: #040713;
-      --card: rgba(13, 20, 40, 0.86);
-      --border: rgba(56, 189, 248, 0.28);
-      --cyan: #22d3ee;
-      --indigo: #818cf8;
-      --green: #10b981;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #ffffff;
+      --surface: #f7f8fa;
+      --card: #ffffff;
+      --border: #e5e7eb;
+      --border-strong: #d1d5db;
+      --accent: #0f172a;
+      --brand-blue: #2563eb;
+      --brand-cyan: #0891b2;
+      --cyan: #0891b2;
+      --indigo: #6366f1;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --text: #0f172a;
+      --muted: #64748b;
     }}
     * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
     body {{
       margin: 0;
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% 18%, rgba(34,211,238,0.18), transparent 52%),
-                  radial-gradient(circle at 82% 82%, rgba(129,140,248,0.16), transparent 55%),
+      background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.045), transparent 52%),
                   var(--bg);
       color: var(--text);
       display: flex;
@@ -99,7 +103,7 @@ def render_mobile_call_html(
       font-weight: 800;
       letter-spacing: 2.4px;
       font-size: 13px;
-      color: var(--cyan);
+      color: var(--accent);
     }}
     .top-pills {{
       display: flex;
@@ -109,9 +113,9 @@ def render_mobile_call_html(
     .timer-pill {{
       font-size: 11px;
       font-weight: 600;
-      color: var(--muted);
-      background: var(--card);
-      border: 1px solid var(--border);
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
       padding: 4px 10px;
       border-radius: 999px;
     }}
@@ -132,7 +136,7 @@ def render_mobile_call_html(
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle, rgba(34,211,238,0.12), transparent 68%);
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.09), rgba(14, 165, 233, 0.03) 56%, transparent 72%);
       cursor: grab;
       touch-action: none;
     }}
@@ -146,20 +150,22 @@ def render_mobile_call_html(
       width: 104px;
       height: 104px;
       border-radius: 50%;
-      border: 2px solid var(--cyan);
-      background: radial-gradient(circle at 30% 30%, #bae6fd, #0891b2 48%, #0f172a 95%);
+      border: 2px solid #bfdbfe;
+      background: radial-gradient(circle at 30% 30%, #38bdf8, #2563eb 55%, #1e3a8a 100%);
+      color: #ffffff;
       display: none;
       align-items: center;
       justify-content: center;
       font-size: 34px;
       font-weight: 800;
-      box-shadow: 0 0 32px rgba(34,211,238,0.38);
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.22);
     }}
     .caller-title {{
       font-size: 24px;
       font-weight: 700;
       margin: 0;
       letter-spacing: 0.5px;
+      color: var(--text);
     }}
     .status-sub {{
       font-size: 13px;
@@ -175,8 +181,8 @@ def render_mobile_call_html(
       margin-top: 4px;
       padding: 9px 14px;
       border-radius: 999px;
-      background: linear-gradient(135deg, #10b981, #06b6d4);
-      color: #03151d;
+      background: #0f172a;
+      color: #ffffff;
       font-size: 12.5px;
       font-weight: 700;
       text-decoration: none;
@@ -200,41 +206,49 @@ def render_mobile_call_html(
       font-size: 14px;
       font-weight: 700;
       cursor: pointer;
-      color: #fff;
+      color: #ffffff;
     }}
     button.answer {{
-      background: linear-gradient(135deg, #10b981, #06b6d4);
-      color: #03151d;
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.35);
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
       width: 100%;
       font-size: 15.5px;
+      transition: background 0.18s ease, transform 0.14s ease;
+    }}
+    button.answer:hover {{
+      background: #1e293b;
     }}
     button.mute {{
-      background: rgba(30, 41, 59, 0.95);
-      border: 1px solid rgba(100, 116, 139, 0.55);
+      background: #f8fafc;
+      border: 1px solid #d1d5db;
+      color: #0f172a;
     }}
     button.mute.on {{
-      background: rgba(245, 158, 11, 0.25);
+      background: #fef3c7;
       border-color: #f59e0b;
-      color: #fde68a;
+      color: #92400e;
     }}
     button.interrupt {{
-      background: rgba(30, 41, 59, 0.95);
-      border: 1px solid rgba(56, 189, 248, 0.55);
-      color: #bae6fd;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #0f172a;
     }}
     button.hangup {{
-      background: linear-gradient(135deg, #ef4444, #dc2626);
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(220, 38, 38, 0.22);
     }}
     .logout-pill {{
       cursor: pointer;
-      color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.35);
+      background: #ffffff;
+      color: #dc2626;
+      border-color: #fecaca;
       transition: all 0.2s ease;
     }}
     .logout-pill:hover {{
-      border-color: rgba(239, 68, 68, 0.72);
-      background: rgba(239, 68, 68, 0.14);
+      border-color: #f87171;
+      background: #fef2f2;
     }}
     .auth-shell {{
       width: 100%;
@@ -263,15 +277,15 @@ def render_mobile_call_html(
       align-items: center;
       gap: 8px;
       text-decoration: none;
-      color: var(--cyan);
+      color: #0f172a;
       font-weight: 800;
       letter-spacing: 2.4px;
       font-size: 14px;
     }}
     .top-signup-btn {{
-      border: 1px solid rgba(34, 211, 238, 0.55);
-      background: rgba(34, 211, 238, 0.14);
-      color: #cffafe;
+      border: 1px solid #d1d5db;
+      background: #ffffff;
+      color: #0f172a;
       font-size: 12.5px;
       font-weight: 700;
       padding: 7px 14px;
@@ -281,8 +295,8 @@ def render_mobile_call_html(
       transition: all 0.2s ease;
     }}
     .top-signup-btn:hover {{
-      background: rgba(34, 211, 238, 0.24);
-      box-shadow: 0 0 16px rgba(34, 211, 238, 0.25);
+      background: #f3f4f6;
+      border-color: #cbd5e1;
     }}
     .auth-stage {{
       flex: 1;
@@ -294,13 +308,11 @@ def render_mobile_call_html(
     .auth-card {{
       width: 100%;
       max-width: 420px;
-      background: rgba(11, 18, 36, 0.9);
-      border: 1px solid rgba(56, 189, 248, 0.26);
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
       border-radius: 22px;
       padding: 26px 24px 24px;
-      box-shadow: 0 22px 60px rgba(2, 6, 23, 0.72), 0 0 42px rgba(34, 211, 238, 0.08);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
     }}
     .auth-checking {{
       display: flex;
@@ -316,8 +328,8 @@ def render_mobile_call_html(
       width: 30px;
       height: 30px;
       border-radius: 50%;
-      border: 2.5px solid rgba(56, 189, 248, 0.22);
-      border-top-color: var(--cyan);
+      border: 2.5px solid #e2e8f0;
+      border-top-color: #0f172a;
       animation: nuvosSpin 0.8s linear infinite;
     }}
     @keyframes nuvosSpin {{
@@ -352,7 +364,7 @@ def render_mobile_call_html(
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      transition: transform 0.14s ease, background 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }}
     .social-btn:active {{
       transform: scale(0.99);
@@ -360,12 +372,18 @@ def render_mobile_call_html(
     .social-btn.google {{
       background: #ffffff;
       color: #0f172a;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #d1d5db;
+    }}
+    .social-btn.google:hover {{
+      background: #f8fafc;
     }}
     .social-btn.apple {{
-      background: #020617;
-      color: #f8fafc;
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #0f172a;
+    }}
+    .social-btn.apple:hover {{
+      background: #1e293b;
     }}
     .auth-divider {{
       display: flex;
@@ -382,7 +400,7 @@ def render_mobile_call_html(
       content: "";
       flex: 1;
       height: 1px;
-      background: rgba(148, 163, 184, 0.22);
+      background: #e5e7eb;
     }}
     .auth-form {{
       display: flex;
@@ -398,22 +416,22 @@ def render_mobile_call_html(
     .field-label {{
       font-size: 12.5px;
       font-weight: 600;
-      color: #cbd5e1;
+      color: #334155;
     }}
     .field-input {{
       width: 100%;
       padding: 12px 13px;
       border-radius: 12px;
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #d1d5db;
+      background: #ffffff;
       color: var(--text);
       font-size: 16px;
       outline: none;
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }}
     .field-input:focus {{
-      border-color: var(--cyan);
-      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+      border-color: #0f172a;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
     }}
     .pw-wrap {{
       position: relative;
@@ -428,7 +446,7 @@ def render_mobile_call_html(
       right: 10px;
       background: transparent;
       border: none;
-      color: var(--muted);
+      color: #64748b;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
@@ -446,14 +464,14 @@ def render_mobile_call_html(
       text-align: left;
     }}
     .auth-msg.error {{
-      background: rgba(239, 68, 68, 0.14);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fecaca;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
     }}
     .auth-msg.info {{
-      background: rgba(34, 211, 238, 0.12);
-      border: 1px solid rgba(34, 211, 238, 0.36);
-      color: #cffafe;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
     }}
     .auth-submit {{
       width: 100%;
@@ -464,10 +482,13 @@ def render_mobile_call_html(
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      color: #03151d;
-      background: linear-gradient(135deg, #10b981, #06b6d4);
-      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.3);
-      transition: opacity 0.2s ease, transform 0.14s ease;
+      color: #ffffff;
+      background: #0f172a;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      transition: background 0.18s ease, opacity 0.2s ease, transform 0.14s ease;
+    }}
+    .auth-submit:hover {{
+      background: #1e293b;
     }}
     .auth-submit:disabled {{
       opacity: 0.6;
@@ -483,7 +504,7 @@ def render_mobile_call_html(
       background: none;
       border: none;
       padding: 0 2px;
-      color: var(--cyan);
+      color: #0f172a;
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -493,7 +514,7 @@ def render_mobile_call_html(
     .auth-footnote {{
       text-align: center;
       font-size: 12px;
-      color: rgba(148, 163, 184, 0.72);
+      color: #94a3b8;
       padding-bottom: 4px;
     }}
     .hidden {{ display: none !important; }}
@@ -505,8 +526,8 @@ def render_mobile_call_html(
       <div class="auth-left-nav">
         <span class="brand-link">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5" stroke="#22d3ee" stroke-width="1.6" stroke-opacity="0.85"/>
-            <polygon points="12,5.5 17.5,12 12,18.5 6.5,12" fill="#10b981" fill-opacity="0.9"/>
+            <circle cx="12" cy="12" r="9.5" stroke="#2563eb" stroke-width="1.8" stroke-opacity="0.9"/>
+            <polygon points="12,5.5 17.5,12 12,18.5 6.5,12" fill="#0891b2" fill-opacity="0.92"/>
           </svg>
           NUVOS
         </span>
@@ -1866,43 +1887,46 @@ def render_mobile_call_html(
         const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
         camera.position.set(0, 0, 4.6);
 
-        scene.add(new THREE.AmbientLight(0xe0f2fe, 0.9));
-        const pLight = new THREE.PointLight(0x22d3ee, 2.2, 16);
+        scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+        const pLight = new THREE.PointLight(0x2563eb, 1.8, 16);
         pLight.position.set(2.5, 2.5, 3);
         scene.add(pLight);
+        const sLight = new THREE.PointLight(0x06b6d4, 1.1, 14);
+        sLight.position.set(-2.5, -1.5, 2.5);
+        scene.add(sLight);
 
         const coreGroup = new THREE.Group();
         scene.add(coreGroup);
 
         const icoMat = new THREE.MeshStandardMaterial({{
-          color: 0x22d3ee,
-          emissive: 0x0891b2,
-          emissiveIntensity: 0.65,
+          color: 0x2563eb,
+          emissive: 0x1d4ed8,
+          emissiveIntensity: 0.25,
           wireframe: true,
         }});
         const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(0.96, 1), icoMat);
         coreGroup.add(ico);
 
         const innerMat = new THREE.MeshStandardMaterial({{
-          color: 0x10b981,
-          emissive: 0x047857,
-          emissiveIntensity: 0.5,
-          roughness: 0.2,
-          metalness: 0.7,
+          color: 0x0284c7,
+          emissive: 0x0369a1,
+          emissiveIntensity: 0.25,
+          roughness: 0.18,
+          metalness: 0.55,
         }});
         const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), innerMat);
         coreGroup.add(inner);
 
         const ring1 = new THREE.Mesh(
           new THREE.TorusGeometry(1.36, 0.026, 8, 56),
-          new THREE.MeshBasicMaterial({{ color: 0x22d3ee, transparent: true, opacity: 0.72 }})
+          new THREE.MeshBasicMaterial({{ color: 0x0284c7, transparent: true, opacity: 0.78 }})
         );
         ring1.rotation.x = 1.05;
         coreGroup.add(ring1);
 
         const ring2 = new THREE.Mesh(
           new THREE.TorusGeometry(1.56, 0.022, 8, 56),
-          new THREE.MeshBasicMaterial({{ color: 0x818cf8, transparent: true, opacity: 0.62 }})
+          new THREE.MeshBasicMaterial({{ color: 0x6366f1, transparent: true, opacity: 0.58 }})
         );
         ring2.rotation.y = 0.85;
         coreGroup.add(ring2);
@@ -1930,7 +1954,8 @@ def render_mobile_call_html(
           coreGroup.rotation.x += (rotX - coreGroup.rotation.x) * 0.14;
           ring1.rotation.z += 0.018 * speed;
           ring2.rotation.x -= 0.015 * speed;
-          icoMat.color.setHex(callLive ? 0x10b981 : 0x22d3ee);
+          icoMat.color.setHex(callLive ? 0x059669 : 0x2563eb);
+          innerMat.color.setHex(callLive ? 0x10b981 : 0x0284c7);
           renderer.render(scene, camera);
         }}
         tick();

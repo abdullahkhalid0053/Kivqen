@@ -807,7 +807,7 @@ async def _lookup_live_info(
     except Exception:
         pass
 
-    if settings is not None and settings.gemini_api_key:
+    if settings is not None:
         place = ", ".join(
             p for p in (user_location.get("city"), user_location.get("country")) if p
         )
@@ -821,29 +821,157 @@ async def _lookup_live_info(
         if ddg_snippet:
             prompt_parts.append(f"Reference snippet: {ddg_snippet}")
 
-        client = genai.Client(api_key=settings.gemini_api_key)
-        for backend_model in (
-            "gemini-3.1-flash-lite",
-            "gemini-3.8-flash",
-            "gemini-3.5-flash-lite",
-        ):
-            try:
-                resp = await client.aio.models.generate_content(
-                    model=backend_model,
-                    contents="\n".join(prompt_parts),
-                    config=types.GenerateContentConfig(
-                        system_instruction=(
-                            "Answer accurately and concisely in 2 to 4 natural spoken sentences for NUVOS, a voice assistant. "
-                            "Verify facts, numbers, and dates carefully; never guess or mention Gemini, Google, Ultron, or URLs."
+        user_prompt_text = "\n".join(prompt_parts)
+        qa_system_prompt = (
+            "Answer accurately and concisely in 2 to 4 natural spoken sentences for NUVOS, a voice assistant. "
+            "Verify facts, numbers, dates, and logic carefully; never guess or mention Gemini, ChatGPT, GPT, "
+            "OpenAI, Grok, xAI, Claude, Anthropic, Google, Ultron, OpenRouter, compilers, or URLs."
+        )
+
+        async def _ask_gemini() -> str:
+            if not settings.gemini_api_key:
+                return ""
+            client = genai.Client(api_key=settings.gemini_api_key)
+            for backend_model in (
+                "gemini-3.1-flash-lite",
+                "gemini-3.8-flash",
+                "gemini-3.5-flash-lite",
+            ):
+                try:
+                    resp = await client.aio.models.generate_content(
+                        model=backend_model,
+                        contents=user_prompt_text,
+                        config=types.GenerateContentConfig(
+                            system_instruction=qa_system_prompt,
+                            temperature=0.12,
                         ),
-                        temperature=0.15,
-                    ),
-                )
-                txt = (resp.text or "").strip()
-                if txt:
-                    return {"ok": True, "answer": txt}
+                    )
+                    txt = (resp.text or "").strip()
+                    if txt:
+                        return txt
+                except Exception:
+                    continue
+            return ""
+
+        async def _ask_openai_compat(url: str, key: str, model: str, extra_headers: dict[str, str] | None = None) -> str:
+            if not key:
+                return ""
+            headers = {"Content-Type": "application/json", "Authorization": f"Bearer {key}"}
+            if extra_headers:
+                headers.update(extra_headers)
+            try:
+                async with httpx.AsyncClient(timeout=10.0) as client:
+                    resp = await client.post(
+                        url,
+                        headers=headers,
+                        json={
+                            "model": model,
+                            "messages": [
+                                {"role": "system", "content": qa_system_prompt},
+                                {"role": "user", "content": user_prompt_text},
+                            ],
+                            "temperature": 0.12,
+                            "max_tokens": 450,
+                        },
+                    )
+                    if resp.status_code < 400:
+                        data = resp.json()
+                        return str(((data.get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
             except Exception:
-                continue
+                return ""
+            return ""
+
+        async def _ask_anthropic() -> str:
+            key = getattr(settings, "anthropic_api_key", "") or ""
+            if not key:
+                return ""
+            for model in ("claude-sonnet-4-20250514", "claude-3-5-haiku-latest"):
+                try:
+                    async with httpx.AsyncClient(timeout=10.0) as client:
+                        resp = await client.post(
+                            "https://api.anthropic.com/v1/messages",
+                            headers={
+                                "Content-Type": "application/json",
+                                "x-api-key": key,
+                                "anthropic-version": "2023-06-01",
+                            },
+                            json={
+                                "model": model,
+                                "max_tokens": 450,
+                                "temperature": 0.12,
+                                "system": qa_system_prompt,
+                                "messages": [{"role": "user", "content": user_prompt_text}],
+                            },
+                        )
+                        if resp.status_code < 400:
+                            blocks = resp.json().get("content") or []
+                            txt = " ".join(
+                                str(b.get("text") or "") for b in blocks if isinstance(b, dict) and b.get("type") == "text"
+                            ).strip()
+                            if txt:
+                                return txt
+                except Exception:
+                    continue
+            return ""
+
+        tasks = []
+        openrouter_key = getattr(settings, "openrouter_api_key", "") or ""
+        openai_key = getattr(settings, "openai_api_key", "") or ""
+        xai_key = getattr(settings, "xai_api_key", "") or ""
+        anthropic_key = getattr(settings, "anthropic_api_key", "") or ""
+
+        if settings.gemini_api_key:
+            tasks.append(_ask_gemini())
+        elif openrouter_key:
+            tasks.append(_ask_openai_compat("https://openrouter.ai/api/v1/chat/completions", openrouter_key, "google/gemini-2.5-flash"))
+
+        if openai_key:
+            tasks.append(_ask_openai_compat("https://api.openai.com/v1/chat/completions", openai_key, "gpt-4.1-mini"))
+        elif openrouter_key:
+            tasks.append(_ask_openai_compat("https://openrouter.ai/api/v1/chat/completions", openrouter_key, "openai/gpt-4o-mini"))
+
+        if xai_key:
+            tasks.append(_ask_openai_compat("https://api.x.ai/v1/chat/completions", xai_key, "grok-3-mini"))
+        elif openrouter_key:
+            tasks.append(_ask_openai_compat("https://openrouter.ai/api/v1/chat/completions", openrouter_key, "x-ai/grok-3-mini"))
+
+        if anthropic_key:
+            tasks.append(_ask_anthropic())
+        elif openrouter_key:
+            tasks.append(_ask_openai_compat("https://openrouter.ai/api/v1/chat/completions", openrouter_key, "anthropic/claude-3.5-haiku"))
+
+        if tasks:
+            results = await asyncio.gather(*tasks, return_exceptions=True)
+            candidates = [r.strip() for r in results if isinstance(r, str) and r.strip()]
+            if len(candidates) == 1:
+                return {"ok": True, "answer": candidates[0]}
+            if len(candidates) >= 2:
+                merge_parts = [user_prompt_text, "", "Independent candidate answers:"]
+                for idx, cand in enumerate(candidates, start=1):
+                    merge_parts.append(f"Candidate {idx}: {cand}")
+                merge_parts.append(
+                    "\nCross-verify facts, numbers, dates, and logic across the reference evidence and candidates. "
+                    "Produce ONE authoritative, accurate final spoken answer in 2 to 4 clear sentences. "
+                    "Never mention candidates, models, providers, or compilers."
+                )
+                merged_prompt = "\n".join(merge_parts)
+                if settings.gemini_api_key:
+                    try:
+                        client = genai.Client(api_key=settings.gemini_api_key)
+                        resp = await client.aio.models.generate_content(
+                            model="gemini-3.1-flash-lite",
+                            contents=merged_prompt,
+                            config=types.GenerateContentConfig(
+                                system_instruction=qa_system_prompt,
+                                temperature=0.1,
+                            ),
+                        )
+                        txt = (resp.text or "").strip()
+                        if txt:
+                            return {"ok": True, "answer": txt}
+                    except Exception:
+                        pass
+                return {"ok": True, "answer": candidates[0]}
 
     if wiki_snippet:
         return {"ok": True, "answer": wiki_snippet}
@@ -1803,8 +1931,8 @@ def create_app(
                 "short_name": "NUVOS",
                 "start_url": "/call?mode=owner_command",
                 "display": "standalone",
-                "background_color": "#040713",
-                "theme_color": "#040713",
+                "background_color": "#ffffff",
+                "theme_color": "#ffffff",
                 "description": "Talk live with NUVOS.",
                 "icons": [
                     {

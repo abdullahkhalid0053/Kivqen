@@ -1227,10 +1227,198 @@ function extractDeterministicPersonalFacts(userText) {
   return out;
 }
 
+async function callGeminiBackend(env, { systemPrompt, userPrompt, temperature = 0.15, maxTokens = 512, responseMimeType = "" }) {
+  const geminiKey = String(env.GEMINI_API_KEY || "").trim();
+  if (!geminiKey) return "";
+  for (const model of [
+    "gemini-3.1-flash-lite",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+  ]) {
+    try {
+      const generationConfig = { temperature, maxOutputTokens: maxTokens };
+      if (responseMimeType) {
+        generationConfig.responseMimeType = responseMimeType;
+      }
+      const resp = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" +
+          model +
+          ":generateContent?key=" +
+          encodeURIComponent(geminiKey),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            generationConfig,
+          }),
+          signal: AbortSignal.timeout(12000),
+        }
+      );
+      if (!resp.ok) {
+        console.warn("Gemini backend non-OK:", model, resp.status);
+        continue;
+      }
+      const data = await resp.json();
+      const txt = (data.candidates?.[0]?.content?.parts || [])
+        .map((p) => p.text || "")
+        .join(" ")
+        .trim();
+      if (txt) return txt;
+    } catch (err) {
+      console.warn("Gemini backend error:", model, String(err && err.message ? err.message : err));
+    }
+  }
+  return "";
+}
+
+async function callOpenAiBackend(env, { systemPrompt, userPrompt, temperature = 0.15, maxTokens = 512 }) {
+  const apiKey = String(env.OPENAI_API_KEY || "").trim();
+  if (!apiKey) return "";
+  for (const model of ["gpt-4.1-mini", "gpt-4o-mini"]) {
+    try {
+      const resp = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + apiKey,
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          temperature,
+          max_tokens: maxTokens,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      const txt = String(data.choices?.[0]?.message?.content || "").trim();
+      if (txt) return txt;
+    } catch {
+      // try next OpenAI model
+    }
+  }
+  return "";
+}
+
+async function callGrokBackend(env, { systemPrompt, userPrompt, temperature = 0.15, maxTokens = 512 }) {
+  const apiKey = String(env.XAI_API_KEY || env.GROK_API_KEY || "").trim();
+  if (!apiKey) return "";
+  for (const model of ["grok-3-mini", "grok-3", "grok-2-latest"]) {
+    try {
+      const resp = await fetch("https://api.x.ai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + apiKey,
+        },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          temperature,
+          max_tokens: maxTokens,
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      const txt = String(data.choices?.[0]?.message?.content || "").trim();
+      if (txt) return txt;
+    } catch {
+      // try next Grok model
+    }
+  }
+  return "";
+}
+
+async function callClaudeBackend(env, { systemPrompt, userPrompt, temperature = 0.15, maxTokens = 512 }) {
+  const apiKey = String(env.ANTHROPIC_API_KEY || env.CLAUDE_API_KEY || "").trim();
+  if (!apiKey) return "";
+  for (const model of ["claude-sonnet-4-20250514", "claude-3-5-haiku-latest"]) {
+    try {
+      const resp = await fetch("https://api.anthropic.com/v1/messages", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": apiKey,
+          "anthropic-version": "2023-06-01",
+        },
+        body: JSON.stringify({
+          model,
+          max_tokens: maxTokens,
+          temperature,
+          system: systemPrompt,
+          messages: [{ role: "user", content: userPrompt }],
+        }),
+        signal: AbortSignal.timeout(10000),
+      });
+      if (!resp.ok) continue;
+      const data = await resp.json();
+      const txt = (Array.isArray(data.content) ? data.content : [])
+        .map((c) => (c && c.type === "text" ? c.text || "" : ""))
+        .join(" ")
+        .trim();
+      if (txt) return txt;
+    } catch {
+      // try next Claude model
+    }
+  }
+  return "";
+}
+
+async function callOpenRouterModel(env, modelSlug, { systemPrompt, userPrompt, temperature = 0.15, maxTokens = 512 }) {
+  const openrouterKey = String(env.OPENROUTER_API_KEY || "").trim();
+  if (!openrouterKey || !modelSlug) return "";
+  try {
+    const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: "Bearer " + openrouterKey,
+      },
+      body: JSON.stringify({
+        model: modelSlug,
+        messages: [
+          { role: "system", content: systemPrompt },
+          { role: "user", content: userPrompt },
+        ],
+        temperature,
+        max_tokens: maxTokens,
+      }),
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!resp.ok) return "";
+    const data = await resp.json();
+    return String(data.choices?.[0]?.message?.content || "").trim();
+  } catch {
+    return "";
+  }
+}
+
 async function runCloudChatCompletion(env, { systemPrompt, userPrompt, temperature = 0.15, maxTokens = 512, responseMimeType = "" }) {
   const nvidiaKey = String(env.NVIDIA_API_KEY || "").trim();
-  const openrouterKey = String(env.OPENROUTER_API_KEY || "").trim();
-  const geminiKey = String(env.GEMINI_API_KEY || "").trim();
+
+  if (responseMimeType === "application/json") {
+    const gemJson = await callGeminiBackend(env, { systemPrompt, userPrompt, temperature, maxTokens, responseMimeType });
+    if (gemJson) return gemJson;
+  }
+
+  const openAiOut = await callOpenAiBackend(env, { systemPrompt, userPrompt, temperature, maxTokens });
+  if (openAiOut) return openAiOut;
+
+  const claudeOut = await callClaudeBackend(env, { systemPrompt, userPrompt, temperature, maxTokens });
+  if (claudeOut) return claudeOut;
+
+  const grokOut = await callGrokBackend(env, { systemPrompt, userPrompt, temperature, maxTokens });
+  if (grokOut) return grokOut;
 
   if (nvidiaKey) {
     for (const model of ["nvidia/llama-3.1-nemotron-70b-instruct", "meta/llama-3.3-70b-instruct"]) {
@@ -1262,79 +1450,76 @@ async function runCloudChatCompletion(env, { systemPrompt, userPrompt, temperatu
     }
   }
 
-  if (openrouterKey) {
-    try {
-      const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + openrouterKey,
-        },
-        body: JSON.stringify({
-          model: "meta-llama/llama-3.3-70b-instruct:free",
-          messages: [
-            { role: "system", content: systemPrompt },
-            { role: "user", content: userPrompt },
-          ],
-          temperature,
-          max_tokens: maxTokens,
-        }),
-        signal: AbortSignal.timeout(7000),
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        const txt = String(data.choices?.[0]?.message?.content || "").trim();
-        if (txt) return txt;
-      }
-    } catch {
-      // fallback to Gemini Flash backend
+  const orOut = await callOpenRouterModel(env, "meta-llama/llama-3.3-70b-instruct:free", {
+    systemPrompt,
+    userPrompt,
+    temperature,
+    maxTokens,
+  });
+  if (orOut) return orOut;
+
+  return await callGeminiBackend(env, { systemPrompt, userPrompt, temperature, maxTokens, responseMimeType });
+}
+
+async function runMultiModelConsensus(env, { systemPrompt, userPrompt, evidencePrompt = "", temperature = 0.12, maxTokens = 450 }) {
+  const opts = { systemPrompt, userPrompt, temperature, maxTokens };
+  const tasks = [];
+
+  if (String(env.GEMINI_API_KEY || "").trim()) {
+    tasks.push(callGeminiBackend(env, opts));
+  } else if (String(env.OPENROUTER_API_KEY || "").trim()) {
+    tasks.push(callOpenRouterModel(env, "google/gemini-2.5-flash", opts));
+  }
+
+  if (String(env.OPENAI_API_KEY || "").trim()) {
+    tasks.push(callOpenAiBackend(env, opts));
+  } else if (String(env.OPENROUTER_API_KEY || "").trim()) {
+    tasks.push(callOpenRouterModel(env, "openai/gpt-4o-mini", opts));
+  }
+
+  if (String(env.XAI_API_KEY || env.GROK_API_KEY || "").trim()) {
+    tasks.push(callGrokBackend(env, opts));
+  } else if (String(env.OPENROUTER_API_KEY || "").trim()) {
+    tasks.push(callOpenRouterModel(env, "x-ai/grok-3-mini", opts));
+  }
+
+  if (String(env.ANTHROPIC_API_KEY || env.CLAUDE_API_KEY || "").trim()) {
+    tasks.push(callClaudeBackend(env, opts));
+  } else if (String(env.OPENROUTER_API_KEY || "").trim()) {
+    tasks.push(callOpenRouterModel(env, "anthropic/claude-3.5-haiku", opts));
+  }
+
+  const settled = await Promise.allSettled(tasks);
+  const candidates = [];
+  for (const r of settled) {
+    if (r.status === "fulfilled" && r.value && String(r.value).trim()) {
+      candidates.push(String(r.value).trim());
     }
   }
 
-  if (geminiKey) {
-    for (const model of [
-      "gemini-3.1-flash-lite",
-      "gemini-3.8-flash",
-      "gemini-3.5-flash-lite",
-    ]) {
-      try {
-        const generationConfig = { temperature, maxOutputTokens: maxTokens };
-        if (responseMimeType) {
-          generationConfig.responseMimeType = responseMimeType;
-        }
-        const resp = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/" +
-            model +
-            ":generateContent?key=" +
-            encodeURIComponent(geminiKey),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-              generationConfig,
-            }),
-            signal: AbortSignal.timeout(12000),
-          }
-        );
-        if (!resp.ok) {
-          console.warn("Gemini backend non-OK:", model, resp.status);
-          continue;
-        }
-        const data = await resp.json();
-        const txt = (data.candidates?.[0]?.content?.parts || [])
-          .map((p) => p.text || "")
-          .join(" ")
-          .trim();
-        if (txt) return txt;
-      } catch (err) {
-        console.warn("Gemini backend error:", model, String(err && err.message ? err.message : err));
-      }
-    }
+  if (!candidates.length) {
+    return await runCloudChatCompletion(env, { systemPrompt, userPrompt, temperature, maxTokens });
+  }
+  if (candidates.length === 1) {
+    return candidates[0];
   }
 
-  return "";
+  const mergePrompt = [
+    evidencePrompt || userPrompt,
+    "",
+    "Independent candidate answers:",
+    ...candidates.map((c, idx) => "Candidate " + (idx + 1) + ": " + c),
+    "",
+    "Cross-verify numbers, dates, names, and logic across the reference evidence and candidates. Produce ONE authoritative, accurate final spoken answer in 2 to 4 clear sentences. Never mention candidates, models, providers, or compilers.",
+  ].join("\n");
+
+  const synthesized = await runCloudChatCompletion(env, {
+    systemPrompt,
+    userPrompt: mergePrompt,
+    temperature: 0.1,
+    maxTokens,
+  });
+  return synthesized || candidates[0];
 }
 
 async function handleMemoryExtract(request, env) {
@@ -1459,7 +1644,7 @@ function buildPublicPrompt(loc, user, memories) {
     "1. Accuracy first: Answer every question accurately, clearly, and directly. Verify facts, dates, calculations, definitions, and code logic carefully and never guess or invent details. For factual, historical, scientific, current, or technical questions you are not 100% certain about, silently call lookup_live_info first and base your reply strictly on the verified answer.",
     "2. Keep spoken replies natural and concise by default (1 to 3 spoken sentences), giving thorough detail whenever the user asks for an explanation.",
     "3. Persistent Account Memory: Whenever the user mentions their name, preferred name, family/friends, birthday, age, city, university/school, job, skills, hobbies, allergies, preferences, or any personal detail worth remembering, IMMEDIATELY and silently call save_user_memory in the background so you remember it across all future calls on this account. If they ask what you remember or update a detail, use get_user_memories / save_user_memory / forget_user_memory cleanly. Never store passwords, OTPs, PINs, or payment numbers.",
-    "4. Privacy & Identity: Never mention any creator name, never mention underlying AI brands or backend systems (you are strictly NUVOS), never mention unrelated names, and never read raw URLs, JSON, coordinates, or tool names aloud.",
+    "4. Privacy & Identity: Never mention any creator name, never mention underlying AI models, compilers, brands, or backend systems (you are strictly NUVOS — never say Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, Ultron, OpenRouter, or compiler), never mention unrelated names, and never read raw URLs, JSON, coordinates, or tool names aloud.",
     "5. Reply in the exact language the user speaks (English, Urdu, Hindi, Arabic, etc.), switching smoothly mid-conversation if they switch.",
     "6. If the user interrupts you mid-sentence, stop immediately and answer what they just said.",
     "7. For live weather or local recommendations, silently use get_user_location, get_live_weather, or lookup_live_info.",
@@ -1719,12 +1904,14 @@ async function lookupLiveInfo(query, env, userLocation, memories = []) {
   const qaSystemPrompt =
     "You are NUVOS's high-accuracy knowledge and reasoning engine. " +
     "Verify numbers, dates, names, scientific facts, and calculations carefully before answering; never guess or fabricate details. " +
-    "Respond directly and concisely in 2 to 4 clear natural spoken sentences. Never mention Gemini, Google, Ultron, OpenRouter, or URLs.";
+    "Respond directly and concisely in 2 to 4 clear natural spoken sentences. Never mention Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, Ultron, OpenRouter, compilers, or URLs.";
 
-  const answer = await runCloudChatCompletion(env, {
+  const combinedPrompt = parts.join("\n");
+  const answer = await runMultiModelConsensus(env, {
     systemPrompt: qaSystemPrompt,
-    userPrompt: parts.join("\n"),
-    temperature: 0.15,
+    userPrompt: combinedPrompt,
+    evidencePrompt: combinedPrompt,
+    temperature: 0.12,
     maxTokens: 450,
   });
 

@@ -63,6 +63,10 @@ class NuvosSettings:
     # LLM Router
     llm_provider: LLMProvider = "gemini"
     gemini_api_key: str = ""
+    openai_api_key: str = ""
+    xai_api_key: str = ""
+    anthropic_api_key: str = ""
+    openrouter_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash"
     gemini_fallback_models: tuple[str, ...] = (
         "gemini-3.6-flash",
@@ -191,6 +195,10 @@ def reload_settings() -> NuvosSettings:
     )
 
     gemini_key = (os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY") or "").strip()
+    openai_key = (os.getenv("OPENAI_API_KEY") or "").strip()
+    xai_key = (os.getenv("XAI_API_KEY") or os.getenv("GROK_API_KEY") or "").strip()
+    anthropic_key = (os.getenv("ANTHROPIC_API_KEY") or os.getenv("CLAUDE_API_KEY") or "").strip()
+    openrouter_key = (os.getenv("OPENROUTER_API_KEY") or "").strip()
     raw_fallbacks = os.getenv("GEMINI_FALLBACK_MODELS")
     if raw_fallbacks is not None and raw_fallbacks.strip():
         fallback_models = tuple(m.strip() for m in raw_fallbacks.split(",") if m.strip())
@@ -209,6 +217,10 @@ def reload_settings() -> NuvosSettings:
     settings = NuvosSettings(
         llm_provider=provider,
         gemini_api_key=gemini_key,
+        openai_api_key=openai_key,
+        xai_api_key=xai_key,
+        anthropic_api_key=anthropic_key,
+        openrouter_api_key=openrouter_key,
         gemini_model=(os.getenv("GEMINI_MODEL") or "gemini-3.5-flash").strip(),
         gemini_fallback_models=fallback_models,
         freellmapi_base_url=(
