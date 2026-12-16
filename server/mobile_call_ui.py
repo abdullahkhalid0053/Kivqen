@@ -15,6 +15,7 @@ def render_mobile_call_html(
     voice: str = "Puck",
     backend_url: str = "",
     manifest_href: str = "/manifest.webmanifest",
+    base_path: str = "",
 ) -> str:
     """Render minimalist standalone 3D mobile call UI connecting via WebSocket to /ws/mobile-call."""
     cfg_json = json.dumps(
@@ -31,7 +32,7 @@ def render_mobile_call_html(
     safe_title = html.escape(contact_name) if contact_name else "NUVOS"
     safe_status = html.escape(purpose) if purpose else "Tap Start Call to talk"
     safe_manifest = html.escape(manifest_href or "/manifest.webmanifest")
-    icon_prefix = "./" if safe_manifest.startswith("./") else "/"
+    icon_base = base_path.rstrip("/") if base_path else ""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -40,9 +41,15 @@ def render_mobile_call_html(
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="theme-color" content="#040713" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NUVOS" />
-  <link rel="apple-touch-icon" sizes="180x180" href="{icon_prefix}apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="{icon_prefix}icon-192.png" />
+  <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{icon_base}/apple-touch-icon-180x180.png?v=3" />
+  <link rel="apple-touch-icon" sizes="167x167" href="{icon_base}/apple-touch-icon.png?v=3" />
+  <link rel="apple-touch-icon" sizes="152x152" href="{icon_base}/apple-touch-icon.png?v=3" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="{icon_base}/apple-touch-icon-precomposed.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=3" />
+  <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=3" />
   <link rel="manifest" href="{safe_manifest}" />
   <title>NUVOS</title>
   <style>
@@ -92,6 +99,11 @@ def render_mobile_call_html(
       font-size: 13px;
       color: var(--cyan);
     }}
+    .top-pills {{
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }}
     .timer-pill {{
       font-size: 11px;
       font-weight: 600;
@@ -100,6 +112,17 @@ def render_mobile_call_html(
       border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 999px;
+    }}
+    .wake-pill {{
+      cursor: pointer;
+      color: #7dd3fc;
+      transition: all 0.2s ease;
+    }}
+    .wake-pill.active {{
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.72);
+      background: rgba(16, 185, 129, 0.16);
+      box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
     }}
     .caller-stage {{
       flex: 1;
@@ -219,7 +242,10 @@ def render_mobile_call_html(
   <main class="phone-shell">
     <div class="top-bar">
       <span class="brand">NUVOS</span>
-      <span class="timer-pill hidden" id="timerPill">00:00</span>
+      <div class="top-pills">
+        <button class="timer-pill wake-pill" id="wakeBtn" type="button">Wake: "NUVOS"</button>
+        <span class="timer-pill hidden" id="timerPill">00:00</span>
+      </div>
     </div>
 
     <section class="caller-stage">
@@ -266,6 +292,7 @@ def render_mobile_call_html(
     const hangupBtn = document.getElementById("hangupBtn");
     const statusText = document.getElementById("statusText");
     const timerPill = document.getElementById("timerPill");
+    const wakeBtn = document.getElementById("wakeBtn");
     const mobActionHost = document.getElementById("mobActionHost");
 
     let ws = null;
@@ -604,7 +631,9 @@ def render_mobile_call_html(
     }}
 
     async function startCall() {{
+      if (callLive) return;
       startBtn.disabled = true;
+      stopWakeRecognition();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {{
         statusText.textContent = "Microphone requires HTTPS on mobile browsers.";
         startBtn.disabled = false;
@@ -614,7 +643,7 @@ def render_mobile_call_html(
       sessionReady = false;
       try {{
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioCtx();
+        if (!audioCtx) audioCtx = new AudioCtx();
         if (audioCtx.state === "suspended") await audioCtx.resume();
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 64;
@@ -641,11 +670,23 @@ def render_mobile_call_html(
         let wsUrl = endpoint.wsUrl || "";
         let edgeModel = "";
         if (activeTransport === "edge") {{
-          const sResp = await fetch(`${{activeEdgeUrl}}/api/session`, {{
-            method: "POST",
-            headers: {{ "Content-Type": "application/json" }},
-            body: JSON.stringify({{ location: cachedLocation }}),
-          }});
+          let sResp = null;
+          let lastFetchErr = null;
+          for (let attempt = 0; attempt < 2; attempt++) {{
+            try {{
+              sResp = await fetch(`${{activeEdgeUrl}}/api/session`, {{
+                method: "POST",
+                headers: {{ "Content-Type": "application/json" }},
+                body: JSON.stringify({{ location: cachedLocation }}),
+              }});
+              if (sResp.ok) break;
+            }} catch (fetchErr) {{
+              lastFetchErr = fetchErr;
+              sResp = null;
+            }}
+            if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
+          }}
+          if (!sResp) throw lastFetchErr || new Error("Unable to reach voice server");
           if (!sResp.ok) throw new Error("Unable to initialize voice session");
           const sData = await sResp.json();
           if (!sData.ok || !sData.ws_url) throw new Error(sData.error || "Unable to initialize voice session");
@@ -798,9 +839,127 @@ def render_mobile_call_html(
       startBtn.classList.remove("hidden");
       startBtn.disabled = false;
       timerPill.classList.add("hidden");
-      statusText.textContent = endStatus || "Tap Start Call to talk";
+      if (wakeListening) {{
+        statusText.textContent = 'Listening for "NUVOS"...';
+        setTimeout(() => {{
+          if (wakeListening && !callLive) startWakeRecognition();
+        }}, 350);
+      }} else {{
+        statusText.textContent = endStatus || "Tap Start Call to talk";
+      }}
     }}
 
+    const WAKE_RE = new RegExp("\\\\b(nuvos|novos|nuvo|new\\\\s*vos|no\\\\s*vos|nuvas|nevos|new\\\\s*boss|nervous)\\\\b", "i");
+    let wakeListening = false;
+    let wakeRecognition = null;
+    let wakeLock = null;
+
+    function playWakeChime() {{
+      try {{
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [[587.33, 0, 0.08], [880.0, 0.09, 0.14]].forEach(([freq, offset, dur]) => {{
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now + offset);
+          g.gain.setValueAtTime(0.001, now + offset);
+          g.gain.exponentialRampToValueAtTime(0.14, now + offset + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, now + offset + dur);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now + offset);
+          osc.stop(now + offset + dur + 0.02);
+        }});
+      }} catch (_) {{}}
+    }}
+
+    function stopWakeRecognition() {{
+      if (wakeRecognition) {{
+        try {{ wakeRecognition.onend = null; wakeRecognition.stop(); }} catch (_) {{}}
+        wakeRecognition = null;
+      }}
+    }}
+
+    async function acquireWakeLock() {{
+      if (!navigator.wakeLock || wakeLock) return;
+      try {{
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => {{ wakeLock = null; }});
+      }} catch (_) {{}}
+    }}
+
+    function releaseWakeLock() {{
+      if (wakeLock) {{
+        try {{ wakeLock.release(); }} catch (_) {{}}
+        wakeLock = null;
+      }}
+    }}
+
+    function startWakeRecognition() {{
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec || callLive) return false;
+      stopWakeRecognition();
+      const rec = new SpeechRec();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.lang = "en-US";
+      rec.onresult = (ev) => {{
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {{
+          const text = String(ev.results[i][0]?.transcript || "");
+          if (WAKE_RE.test(text)) {{
+            stopWakeRecognition();
+            audioEnergy = 1.0;
+            playWakeChime();
+            statusText.textContent = "Waking NUVOS...";
+            startCall();
+            return;
+          }}
+        }}
+      }};
+      rec.onerror = () => {{}};
+      rec.onend = () => {{
+        wakeRecognition = null;
+        if (wakeListening && !callLive) {{
+          setTimeout(() => {{
+            if (wakeListening && !callLive) startWakeRecognition();
+          }}, 250);
+        }}
+      }};
+      try {{
+        rec.start();
+        wakeRecognition = rec;
+        return true;
+      }} catch (_) {{
+        return false;
+      }}
+    }}
+
+    function toggleWakeStandby() {{
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {{
+        statusText.textContent = 'Use iPhone Shortcut "Hey Siri, NUVOS" or tap Start Call.';
+        return;
+      }}
+      wakeListening = !wakeListening;
+      if (wakeBtn) {{
+        wakeBtn.classList.toggle("active", wakeListening);
+        wakeBtn.textContent = wakeListening ? "Wake: ON" : 'Wake: "NUVOS"';
+      }}
+      if (wakeListening) {{
+        acquireWakeLock();
+        startWakeRecognition();
+        if (!callLive) statusText.textContent = 'Listening for "NUVOS"...';
+      }} else {{
+        stopWakeRecognition();
+        releaseWakeLock();
+        if (!callLive) statusText.textContent = "Tap Start Call to talk";
+      }}
+    }}
+
+    if (wakeBtn) wakeBtn.addEventListener("click", toggleWakeStandby);
     startBtn.addEventListener("click", startCall);
     hangupBtn.addEventListener("click", () => endCall(true));
     muteBtn.addEventListener("click", () => {{
@@ -809,6 +968,31 @@ def render_mobile_call_html(
       muteBtn.textContent = isMuted ? "Unmute" : "Mute";
     }});
     interruptBtn.addEventListener("click", clearPlayback);
+
+    (function handleQuickPopup() {{
+      const orbWrap = document.getElementById("orbWrap");
+      let orbDownX = 0, orbDownY = 0;
+      if (orbWrap) {{
+        orbWrap.addEventListener("pointerdown", (e) => {{ orbDownX = e.clientX; orbDownY = e.clientY; }});
+        orbWrap.addEventListener("pointerup", (e) => {{
+          if (!callLive && Math.hypot(e.clientX - orbDownX, e.clientY - orbDownY) < 8) {{
+            startCall();
+          }}
+        }});
+      }}
+      const qp = new URLSearchParams(location.search);
+      if (qp.get("wake") === "1" || qp.get("autostart") === "1") {{
+        statusText.textContent = "Tap anywhere to talk to NUVOS";
+        setTimeout(() => {{
+          startCall().catch(() => {{}});
+        }}, 150);
+        const onFirstTap = () => {{
+          document.removeEventListener("click", onFirstTap);
+          if (!callLive) startCall();
+        }};
+        document.addEventListener("click", onFirstTap, {{ once: true }});
+      }}
+    }})();
 
     // Three.js 3D Audio-Reactive Neural Core for Mobile Call Screen
     (function initCall3DCore() {{

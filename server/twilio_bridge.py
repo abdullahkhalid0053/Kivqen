@@ -1787,7 +1787,14 @@ def create_app(
 
     async def serve_icon(request: Request) -> Response:
         filename = request.url.path.lstrip("/")
-        if filename not in {"apple-touch-icon.png", "icon-192.png", "icon-512.png"}:
+        if filename not in {
+            "apple-touch-icon.png",
+            "apple-touch-icon-180x180.png",
+            "apple-touch-icon-precomposed.png",
+            "icon-192.png",
+            "icon-512.png",
+            "favicon.png",
+        }:
             return Response(status_code=404)
         icon_path = cfg.root_dir / "assets" / filename
         if not icon_path.exists():
@@ -1988,8 +1995,11 @@ def create_app(
             Route("/dashboard", dashboard, methods=["GET"]),
             Route("/manifest.webmanifest", web_manifest, methods=["GET"]),
             Route("/apple-touch-icon.png", serve_icon, methods=["GET"]),
+            Route("/apple-touch-icon-180x180.png", serve_icon, methods=["GET"]),
+            Route("/apple-touch-icon-precomposed.png", serve_icon, methods=["GET"]),
             Route("/icon-192.png", serve_icon, methods=["GET"]),
             Route("/icon-512.png", serve_icon, methods=["GET"]),
+            Route("/favicon.png", serve_icon, methods=["GET"]),
             Route("/health", health, methods=["GET"]),
             Route("/api/status", api_status, methods=["GET"]),
             Route("/api/mobile/command", api_mobile_command, methods=["POST"]),
