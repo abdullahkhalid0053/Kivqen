@@ -41,6 +41,7 @@ from config.settings import NuvosSettings, get_settings
 from core.memory import MemoryStore
 from core.mobile_controller import MobileController
 from core.openjarvis_bridge import OpenJarvisBridge
+from core.openultron_bridge import OpenUltronBridge
 from server.mobile_call_ui import render_mobile_call_html
 from server.web_dashboard_3d import render_dashboard_3d_html
 from server.phone_prompts import (
@@ -743,14 +744,47 @@ async def _lookup_live_info(
     settings: NuvosSettings | None,
     user_location: dict[str, Any],
 ) -> dict[str, Any]:
-    """Query DuckDuckGo Instant Answer + fast hidden Gemini backend model (never named aloud)."""
+    """Query Wikipedia + DuckDuckGo + accurate low-temperature hidden backend synthesis."""
     q = (query or "").strip()
     if not q:
         return {"ok": False, "error": "Query is required."}
 
+    wiki_snippet = ""
     ddg_snippet = ""
     try:
-        async with httpx.AsyncClient(timeout=3.5) as client:
+        async with httpx.AsyncClient(timeout=4.0) as client:
+            w_search = await client.get(
+                "https://en.wikipedia.org/w/api.php",
+                params={"action": "query", "list": "search", "srlimit": 2, "utf8": 1, "format": "json", "srsearch": q},
+                headers={"User-Agent": "NUVOS-Voice-Assistant/1.0"},
+            )
+            title = ""
+            if w_search.status_code < 400:
+                hits = (w_search.json().get("query") or {}).get("search") or []
+                if hits:
+                    title = str(hits[0].get("title") or "").strip()
+            if title:
+                w_ext = await client.get(
+                    "https://en.wikipedia.org/w/api.php",
+                    params={
+                        "action": "query",
+                        "prop": "extracts",
+                        "exintro": 1,
+                        "explaintext": 1,
+                        "exchars": 1000,
+                        "redirects": 1,
+                        "format": "json",
+                        "titles": title,
+                    },
+                    headers={"User-Agent": "NUVOS-Voice-Assistant/1.0"},
+                )
+                if w_ext.status_code < 400:
+                    pages = ((w_ext.json().get("query") or {}).get("pages") or {}).values()
+                    first_page = next(iter(pages), {})
+                    extract = str((first_page or {}).get("extract") or "").strip()[:950]
+                    if extract:
+                        wiki_snippet = f"{title}: {extract}"
+
             r = await client.get(
                 "https://api.duckduckgo.com/",
                 params={"q": q, "format": "json", "no_html": "1", "skip_disambig": "1"},
@@ -762,16 +796,16 @@ async def _lookup_live_info(
                     or d.get("Answer")
                     or d.get("Definition")
                     or ""
-                ).strip()[:600]
+                ).strip()[:700]
                 if not ddg_snippet:
                     topics = [
                         str(t.get("Text") or "")
                         for t in (d.get("RelatedTopics") or [])[:2]
                         if isinstance(t, dict) and t.get("Text")
                     ]
-                    ddg_snippet = " ".join(topics)[:500]
+                    ddg_snippet = " ".join(topics)[:550]
     except Exception:
-        ddg_snippet = ""
+        pass
 
     if settings is not None and settings.gemini_api_key:
         place = ", ".join(
@@ -782,15 +816,16 @@ async def _lookup_live_info(
             prompt_parts.append(f"User city: {place}")
         if user_location.get("local_time"):
             prompt_parts.append(f"Local time: {user_location['local_time']}")
+        if wiki_snippet:
+            prompt_parts.append(f"Verified encyclopedia summary: {wiki_snippet}")
         if ddg_snippet:
             prompt_parts.append(f"Reference snippet: {ddg_snippet}")
 
         client = genai.Client(api_key=settings.gemini_api_key)
         for backend_model in (
-            "gemini-3.5-flash-lite",
-            "gemini-3.5-flash",
-            "gemini-3.6-flash",
             "gemini-3.1-flash-lite",
+            "gemini-3.8-flash",
+            "gemini-3.5-flash-lite",
         ):
             try:
                 resp = await client.aio.models.generate_content(
@@ -798,10 +833,10 @@ async def _lookup_live_info(
                     contents="\n".join(prompt_parts),
                     config=types.GenerateContentConfig(
                         system_instruction=(
-                            "Answer concisely in 2 to 3 natural spoken sentences for NUVOS, a voice assistant. "
-                            "Never mention Gemini, Google, or any model name."
+                            "Answer accurately and concisely in 2 to 4 natural spoken sentences for NUVOS, a voice assistant. "
+                            "Verify facts, numbers, and dates carefully; never guess or mention Gemini, Google, Ultron, or URLs."
                         ),
-                        temperature=0.4,
+                        temperature=0.15,
                     ),
                 )
                 txt = (resp.text or "").strip()
@@ -810,6 +845,8 @@ async def _lookup_live_info(
             except Exception:
                 continue
 
+    if wiki_snippet:
+        return {"ok": True, "answer": wiki_snippet}
     if ddg_snippet:
         return {"ok": True, "answer": ddg_snippet}
     return {"ok": False, "error": "Live lookup unavailable right now."}
@@ -1718,6 +1755,7 @@ def create_app(
     store = context_store or CallContextStore()
     mobile = mobile_controller or MobileController(cfg, mem)
     jarvis = openjarvis_bridge or OpenJarvisBridge(cfg)
+    ultron = OpenUltronBridge(cfg)
     active_calls = {"count": 0}
 
     def _request_trusted(request: Request) -> bool:
@@ -1735,6 +1773,7 @@ def create_app(
             "owner": cfg.owner_name,
             "active_calls": active_calls["count"],
             "openjarvis": jarvis.get_status_snapshot(),
+            "openultron": ultron.get_status_snapshot(),
             "mobile": mobile.get_status_snapshot(),
         }
 

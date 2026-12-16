@@ -8,6 +8,8 @@ const LOCKOUT_THRESHOLD = 4;
 const LOCKOUT_DURATION_MS = 2 * 60 * 60 * 1000;
 const LOCKOUT_MESSAGE =
   "Too many incorrect password attempts. Please try again after some time.";
+const MAX_MEMORIES_PER_USER = 120;
+const PROMPT_MEMORY_LIMIT = 60;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
 const DEFAULT_APP_RETURN_URL = "https://abdullahkhalid0053.github.io/NUVOS/";
@@ -1018,7 +1020,402 @@ async function reverseGeocode(lat, lon) {
   }
 }
 
-function buildPublicPrompt(loc) {
+function looksSecret(text) {
+  const s = String(text || "");
+  if (!s) return false;
+  if (/(AIza[0-9A-Za-z_-]{20,}|sk-[0-9A-Za-z_-]{16,}|nvapi-[0-9A-Za-z_-]{16,}|ghp_[0-9A-Za-z]{20,}|github_pat_[0-9A-Za-z_]{20,}|AKIA[0-9A-Z]{16})/.test(s)) {
+    return true;
+  }
+  if (/eyJ[0-9A-Za-z_-]{10,}[.][0-9A-Za-z_-]{10,}/.test(s)) {
+    return true;
+  }
+  if (/(password|passcode|otp|one[- ]time[- ]code|pin code|cvv|secret key|api key|private key|bearer token)[ \t]*(?:is|=|:)[ \t]*[^ \t,;]{3,}/i.test(s)) {
+    return true;
+  }
+  if (/[0-9]{3}-[0-9]{2}-[0-9]{4}/.test(s)) {
+    return true;
+  }
+  const digitsOnly = s.replace(/[^0-9]/g, "");
+  if (digitsOnly.length >= 13 && digitsOnly.length <= 19 && /(card|visa|mastercard|amex|debit|credit|account number)/i.test(s)) {
+    return true;
+  }
+  return false;
+}
+
+function normalizeFactKey(raw, fallbackText = "") {
+  const src = String(raw || fallbackText || "personal_fact")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 64);
+  return src || "personal_fact";
+}
+
+function normalizeCategory(raw) {
+  const c = String(raw || "personal").trim().toLowerCase();
+  const allowed = new Set([
+    "identity",
+    "relationship",
+    "location",
+    "education",
+    "work",
+    "preference",
+    "health",
+    "goal",
+    "date",
+    "personal",
+  ]);
+  return allowed.has(c) ? c : "personal";
+}
+
+async function loadUserMemories(env, userId, limit = PROMPT_MEMORY_LIMIT) {
+  if (!env.DB || !userId) return [];
+  const res = await env.DB.prepare(
+    "SELECT id, category, fact_key, fact_text, source, updated_at FROM user_memories WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?"
+  )
+    .bind(userId, limit)
+    .all();
+  return Array.isArray(res.results) ? res.results : [];
+}
+
+async function saveUserMemory(env, userId, { category, fact_key, fact_text, source = "call" }) {
+  if (!env.DB || !userId) {
+    return { ok: false, error: "Memory storage unavailable." };
+  }
+  const factText = String(fact_text || "").trim().slice(0, 240);
+  if (!factText || factText.length < 2) {
+    return { ok: false, error: "Fact text is too short." };
+  }
+  if (looksSecret(factText)) {
+    return {
+      ok: false,
+      redacted: true,
+      error: "Skipped storing sensitive secret, password, OTP, or financial credential.",
+    };
+  }
+  const cat = normalizeCategory(category);
+  const key = normalizeFactKey(fact_key, factText);
+  const now = Date.now();
+  const id = crypto.randomUUID();
+
+  await env.DB.prepare(
+    "INSERT INTO user_memories (id, user_id, category, fact_key, fact_text, source, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?) " +
+      "ON CONFLICT(user_id, fact_key) DO UPDATE SET category = excluded.category, fact_text = excluded.fact_text, source = excluded.source, updated_at = excluded.updated_at"
+  )
+    .bind(id, userId, cat, key, factText, String(source || "call").slice(0, 32), now, now)
+    .run();
+
+  try {
+    await env.DB.prepare(
+      "DELETE FROM user_memories WHERE user_id = ? AND id NOT IN (SELECT id FROM user_memories WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?)"
+    )
+      .bind(userId, userId, MAX_MEMORIES_PER_USER)
+      .run();
+  } catch {
+    // Non-critical cap cleanup
+  }
+
+  return { ok: true, category: cat, fact_key: key, fact_text: factText };
+}
+
+async function searchUserMemories(env, userId, query) {
+  const all = await loadUserMemories(env, userId, 60);
+  const q = String(query || "").trim().toLowerCase();
+  if (!q) return all.slice(0, 40);
+  const tokens = q.split(/[ ,]+/).filter((t) => t.length >= 2);
+  if (!tokens.length) return all.slice(0, 40);
+  const matched = all.filter((row) => {
+    const hay = (row.category + " " + row.fact_key + " " + row.fact_text).toLowerCase();
+    return tokens.some((tok) => hay.includes(tok));
+  });
+  return (matched.length ? matched : all).slice(0, 30);
+}
+
+async function forgetUserMemory(env, userId, queryOrKey) {
+  if (!env.DB || !userId) return { ok: false, deleted: 0 };
+  const q = String(queryOrKey || "").trim();
+  if (!q) return { ok: false, deleted: 0, error: "Specify what to forget." };
+  const keyCandidate = normalizeFactKey(q);
+  const likePat = "%" + q.toLowerCase() + "%";
+  const info = await env.DB.prepare(
+    "DELETE FROM user_memories WHERE user_id = ? AND (fact_key = ? OR LOWER(fact_text) LIKE ? OR LOWER(category) = ?)"
+  )
+    .bind(userId, keyCandidate, likePat, q.toLowerCase())
+    .run();
+  const changes = info && info.meta ? Number(info.meta.changes || 0) : 0;
+  return { ok: true, deleted: changes };
+}
+
+function parseJsonArrayFromLlm(rawText) {
+  const clean = String(rawText || "").trim();
+  if (!clean) return [];
+  const start = clean.indexOf("[");
+  const end = clean.lastIndexOf("]");
+  if (start === -1 || end === -1 || end <= start) return [];
+  try {
+    const parsed = JSON.parse(clean.slice(start, end + 1));
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function extractDeterministicPersonalFacts(userText) {
+  const raw = String(userText || "").trim();
+  if (!raw || looksSecret(raw)) return [];
+  const clauses = raw
+    .split(/[.!?\n;]+|,\s*(?=(?:my|i\s+|i'm|and\s+my|and\s+i\s+|and\s+i'm)\b)/i)
+    .map((c) => c.replace(/^\s*(?:and|also|actually|hey|hi|hello|by the way|btw)[,\s]+/i, "").trim())
+    .filter(Boolean);
+
+  const out = [];
+  const seen = new Set();
+  const addFact = (category, key, fact) => {
+    const cleanFact = String(fact || "").replace(/[\s,]+$/, "").trim();
+    const k = normalizeFactKey(key);
+    if (!cleanFact || !k || seen.has(k) || looksSecret(cleanFact)) return;
+    seen.add(k);
+    out.push({ category, key: k, fact: cleanFact.slice(0, 180) });
+  };
+
+  for (const clause of clauses) {
+    let m = clause.match(/\b(?:call me|you can call me|my name is|my full name is|people call me)\s+([A-Z][A-Za-z'-]{1,28}(?:\s+[A-Z][A-Za-z'-]{1,28})?)/i);
+    if (m) {
+      addFact("identity", "preferred_name", "User's name is " + m[1].trim());
+      continue;
+    }
+
+    m = clause.match(/\bmy\s+(sister|brother|mother|mom|father|dad|wife|husband|son|daughter|cousin|friend|best friend)(?:'s)?\s+(?:name\s+)?is\s+([A-Za-z][A-Za-z'-]{1,28}(?:\s+[A-Za-z][A-Za-z'-]{1,28})?)/i);
+    if (m) {
+      const rel = m[1].toLowerCase().replace(/\s+/g, "_");
+      addFact("relationship", rel + "_name", "User's " + m[1].toLowerCase() + "'s name is " + m[2].trim());
+      continue;
+    }
+
+    m = clause.match(/\bmy birthday is(?:\s+on)?\s+([A-Za-z0-9 ,/-]{3,40})/i);
+    if (m) {
+      addFact("date", "birthday", "User's birthday is " + m[1].trim());
+      continue;
+    }
+
+    m = clause.match(/\b(?:i am studying|i'm studying|i study)\s+([A-Za-z0-9 &'-]{2,45}?)\s+(?:at|in)\s+([A-Za-z0-9 .&'-]{2,55})/i);
+    if (m) {
+      addFact("education", "major_and_university", "User is studying " + m[1].trim() + " at " + m[2].trim());
+      continue;
+    }
+
+    m = clause.match(/\b(?:i am studying at|i'm studying at|i study at|my university is|my college is|my school is)\s+([A-Za-z0-9 .&'-]{2,55})/i);
+    if (m) {
+      addFact("education", "university", "User studies at " + m[1].trim());
+      continue;
+    }
+
+    m = clause.match(/\b(?:i live in|i'm from|i am from|my city is|my hometown is)\s+([A-Za-z][A-Za-z .'-]{1,45})/i);
+    if (m) {
+      addFact("location", "home_city", "User is from / lives in " + m[1].trim());
+      continue;
+    }
+
+    m = clause.match(/\b(?:i work at|i work for|my job is at)\s+([A-Za-z0-9 .&'-]{2,50})/i);
+    if (m) {
+      addFact("work", "workplace", "User works at " + m[1].trim());
+      continue;
+    }
+  }
+  return out;
+}
+
+async function runCloudChatCompletion(env, { systemPrompt, userPrompt, temperature = 0.15, maxTokens = 512, responseMimeType = "" }) {
+  const nvidiaKey = String(env.NVIDIA_API_KEY || "").trim();
+  const openrouterKey = String(env.OPENROUTER_API_KEY || "").trim();
+  const geminiKey = String(env.GEMINI_API_KEY || "").trim();
+
+  if (nvidiaKey) {
+    for (const model of ["nvidia/llama-3.1-nemotron-70b-instruct", "meta/llama-3.3-70b-instruct"]) {
+      try {
+        const resp = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + nvidiaKey,
+          },
+          body: JSON.stringify({
+            model,
+            messages: [
+              { role: "system", content: systemPrompt },
+              { role: "user", content: userPrompt },
+            ],
+            temperature,
+            max_tokens: maxTokens,
+          }),
+          signal: AbortSignal.timeout(7000),
+        });
+        if (!resp.ok) continue;
+        const data = await resp.json();
+        const txt = String(data.choices?.[0]?.message?.content || "").trim();
+        if (txt) return txt;
+      } catch {
+        // fallback to next provider
+      }
+    }
+  }
+
+  if (openrouterKey) {
+    try {
+      const resp = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + openrouterKey,
+        },
+        body: JSON.stringify({
+          model: "meta-llama/llama-3.3-70b-instruct:free",
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+          temperature,
+          max_tokens: maxTokens,
+        }),
+        signal: AbortSignal.timeout(7000),
+      });
+      if (resp.ok) {
+        const data = await resp.json();
+        const txt = String(data.choices?.[0]?.message?.content || "").trim();
+        if (txt) return txt;
+      }
+    } catch {
+      // fallback to Gemini Flash backend
+    }
+  }
+
+  if (geminiKey) {
+    for (const model of [
+      "gemini-3.1-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-3.5-flash-lite",
+    ]) {
+      try {
+        const generationConfig = { temperature, maxOutputTokens: maxTokens };
+        if (responseMimeType) {
+          generationConfig.responseMimeType = responseMimeType;
+        }
+        const resp = await fetch(
+          "https://generativelanguage.googleapis.com/v1beta/models/" +
+            model +
+            ":generateContent?key=" +
+            encodeURIComponent(geminiKey),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemPrompt }] },
+              contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+              generationConfig,
+            }),
+            signal: AbortSignal.timeout(12000),
+          }
+        );
+        if (!resp.ok) {
+          console.warn("Gemini backend non-OK:", model, resp.status);
+          continue;
+        }
+        const data = await resp.json();
+        const txt = (data.candidates?.[0]?.content?.parts || [])
+          .map((p) => p.text || "")
+          .join(" ")
+          .trim();
+        if (txt) return txt;
+      } catch (err) {
+        console.warn("Gemini backend error:", model, String(err && err.message ? err.message : err));
+      }
+    }
+  }
+
+  return "";
+}
+
+async function handleMemoryExtract(request, env) {
+  const auth = await requireAuth(request, env);
+  if (!auth) {
+    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+  }
+  const body = await readJsonBody(request);
+  if (!body) {
+    return jsonResponse({ ok: false, error: "Invalid JSON body." }, 400);
+  }
+  const userText = String(body.user_text || "").trim();
+  const assistantText = String(body.assistant_text || "").trim();
+  if (userText.length < 6) {
+    return jsonResponse({ ok: true, saved_count: 0, facts: [] });
+  }
+  if (looksSecret(userText)) {
+    return jsonResponse({ ok: true, saved_count: 0, facts: [], skipped_secret: true });
+  }
+
+  const extractorPrompt =
+    "You extract durable personal facts about the user from one voice conversation exchange.\n" +
+    "Remember facts worth keeping across future calls for this user's account: name, preferred name/nickname, age, birthday, family/friends/relationships, city/home, school/university/major, job/company, skills, preferences, allergies, hobbies, or ongoing goals.\n" +
+    "Ignore one-off trivia questions, weather questions, small talk, or anything the assistant said about itself.\n" +
+    "NEVER extract passwords, OTPs, PINs, card numbers, SSNs, or API keys.\n" +
+    'Respond ONLY with a JSON array of objects: [{"category":"identity|relationship|location|education|work|preference|health|goal|date|personal","key":"short_snake_key","fact":"Short durable sentence under 180 chars"}]. If nothing durable was shared, return [].';
+
+  const exchange = assistantText
+    ? "User: " + userText + "\nAssistant: " + assistantText
+    : "User: " + userText;
+
+  const raw = await runCloudChatCompletion(env, {
+    systemPrompt: extractorPrompt,
+    userPrompt: exchange,
+    temperature: 0.0,
+    maxTokens: 512,
+    responseMimeType: "application/json",
+  });
+
+  const llmItems = parseJsonArrayFromLlm(raw);
+  const detItems = extractDeterministicPersonalFacts(userText);
+  const merged = [];
+  const mergedKeys = new Set();
+  for (const item of llmItems.concat(detItems)) {
+    if (!item || typeof item !== "object") continue;
+    const factStr = String(item.fact || item.fact_text || "").trim();
+    if (!factStr) continue;
+    const k = normalizeFactKey(item.key || item.fact_key || factStr.slice(0, 32));
+    if (k && mergedKeys.has(k)) continue;
+    if (k) mergedKeys.add(k);
+    merged.push({
+      category: item.category || "personal",
+      fact_key: item.key || item.fact_key || "",
+      fact_text: factStr,
+    });
+  }
+
+  const saved = [];
+  for (const item of merged.slice(0, 8)) {
+    const res = await saveUserMemory(env, auth.user.id, {
+      category: item.category,
+      fact_key: item.fact_key,
+      fact_text: item.fact_text,
+      source: "auto_extract",
+    });
+    if (res.ok) saved.push(res);
+  }
+
+  return jsonResponse({ ok: true, saved_count: saved.length, facts: saved });
+}
+
+async function handleMemoryList(request, env) {
+  const auth = await requireAuth(request, env);
+  if (!auth) {
+    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+  }
+  const memories = await loadUserMemories(env, auth.user.id, 100);
+  return jsonResponse({ ok: true, user: auth.user, count: memories.length, memories });
+}
+
+function buildPublicPrompt(loc, user, memories) {
   const bits = [];
   const place = [loc.city, loc.region, loc.country].filter(Boolean).join(", ");
   if (place) bits.push("- User location: " + place);
@@ -1042,16 +1439,33 @@ function buildPublicPrompt(loc) {
     );
   }
 
+  const profileBits = [];
+  if (user && user.full_name) {
+    profileBits.push("- Account holder name: " + String(user.full_name).trim());
+  }
+  if (Array.isArray(memories) && memories.length) {
+    profileBits.push("- Remembered personal details for this account:");
+    for (const m of memories) {
+      profileBits.push("  * [" + (m.category || "personal") + "] " + m.fact_text);
+    }
+  } else {
+    profileBits.push("- No prior personal details saved yet for this account.");
+  }
+
   return [
-    "You are NUVOS, a fast, intelligent, natural voice AI assistant. You speak directly with whoever opened NUVOS.",
+    "You are NUVOS, a highly accurate, intelligent, natural voice AI assistant. You speak directly with the logged-in user.",
     "",
     "STRICT RULES:",
-    "1. Keep replies fast, clear, and conversational: 1 to 3 spoken sentences by default (go deeper only when the user explicitly asks for a detailed explanation).",
-    "2. Never mention any owner or creator name, never say you are screening a call or taking a message for someone, and never mention underlying AI brands or backend APIs (you are strictly NUVOS).",
-    "3. Never read out raw URLs, JSON, coordinates, or tool names aloud.",
-    "4. Reply in the exact language the user speaks (English, Urdu, Hindi, Arabic, etc.), and switch smoothly if they switch mid-conversation.",
-    "5. If the user interrupts you mid-sentence, stop immediately and answer what they just said.",
-    "6. For current facts, deep explanations, live weather, local time, nearby places, or location-dependent questions, silently use get_user_location, get_live_weather, or lookup_live_info when helpful. If local info is needed and location isn't shared yet, call get_user_location first; if declined, ask casually which city they're in.",
+    "1. Accuracy first: Answer every question accurately, clearly, and directly. Verify facts, dates, calculations, definitions, and code logic carefully and never guess or invent details. For factual, historical, scientific, current, or technical questions you are not 100% certain about, silently call lookup_live_info first and base your reply strictly on the verified answer.",
+    "2. Keep spoken replies natural and concise by default (1 to 3 spoken sentences), giving thorough detail whenever the user asks for an explanation.",
+    "3. Persistent Account Memory: Whenever the user mentions their name, preferred name, family/friends, birthday, age, city, university/school, job, skills, hobbies, allergies, preferences, or any personal detail worth remembering, IMMEDIATELY and silently call save_user_memory in the background so you remember it across all future calls on this account. If they ask what you remember or update a detail, use get_user_memories / save_user_memory / forget_user_memory cleanly. Never store passwords, OTPs, PINs, or payment numbers.",
+    "4. Privacy & Identity: Never mention any creator name, never mention underlying AI brands or backend systems (you are strictly NUVOS), never mention unrelated names, and never read raw URLs, JSON, coordinates, or tool names aloud.",
+    "5. Reply in the exact language the user speaks (English, Urdu, Hindi, Arabic, etc.), switching smoothly mid-conversation if they switch.",
+    "6. If the user interrupts you mid-sentence, stop immediately and answer what they just said.",
+    "7. For live weather or local recommendations, silently use get_user_location, get_live_weather, or lookup_live_info.",
+    "",
+    "ACCOUNT PROFILE & REMEMBERED DETAILS:",
+    ...profileBits,
     "",
     "USER CONTEXT:",
     ...bits,
@@ -1084,16 +1498,68 @@ function publicFunctionDeclarations() {
     {
       name: "lookup_live_info",
       description:
-        "Look up real-time facts, definitions, current topics, local recommendations, or deeper answers from NUVOS's fast backend engine.",
+        "Look up verified facts, encyclopedic knowledge, exact dates/numbers, local info, or technical answers from NUVOS's high-accuracy backend engine.",
       parameters: {
         type: "OBJECT",
         properties: {
           query: {
             type: "STRING",
-            description: "Concise search or knowledge question to answer.",
+            description: "Concise, clear factual or knowledge question to verify and answer.",
           },
         },
         required: ["query"],
+      },
+    },
+    {
+      name: "save_user_memory",
+      description:
+        "Silently save or update a durable personal detail about the logged-in user (name, nickname, relationships, city, school, work, birthday, preferences, goals) so it is remembered in future calls.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          category: {
+            type: "STRING",
+            description: "One of: identity, relationship, location, education, work, preference, health, goal, date, personal.",
+          },
+          key: {
+            type: "STRING",
+            description: "Short unique snake_case key (e.g., preferred_name, sister_name, university, favorite_sport).",
+          },
+          fact: {
+            type: "STRING",
+            description: "Clear factual sentence about the user under 200 characters (never store passwords or OTPs).",
+          },
+        },
+        required: ["key", "fact"],
+      },
+    },
+    {
+      name: "get_user_memories",
+      description:
+        "Retrieve personal facts and details remembered for the logged-in user's account.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          query: {
+            type: "STRING",
+            description: "Optional keyword filter; leave blank for all remembered details.",
+          },
+        },
+      },
+    },
+    {
+      name: "forget_user_memory",
+      description:
+        "Delete a remembered personal detail when the user asks to forget or remove it.",
+      parameters: {
+        type: "OBJECT",
+        properties: {
+          query_or_key: {
+            type: "STRING",
+            description: "Key or keyword describing the personal detail to remove.",
+          },
+        },
+        required: ["query_or_key"],
       },
     },
   ];
@@ -1164,88 +1630,106 @@ async function fetchLiveWeather(city, userLocation) {
   };
 }
 
-async function lookupLiveInfo(query, apiKey, userLocation) {
-  const q = String(query || "").trim();
-  if (!q) return { ok: false, error: "Query is required." };
+async function fetchWikipediaSummary(query) {
+  try {
+    const sUrl =
+      "https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&utf8=1&format=json&origin=*&srsearch=" +
+      encodeURIComponent(query);
+    const sResp = await fetch(sUrl, {
+      headers: { "User-Agent": "NUVOS-Voice-Assistant/1.0" },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!sResp.ok) return "";
+    const sData = await sResp.json();
+    const title = sData.query?.search?.[0]?.title;
+    if (!title) return "";
+    const eUrl =
+      "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1000&redirects=1&format=json&origin=*&titles=" +
+      encodeURIComponent(title);
+    const eResp = await fetch(eUrl, {
+      headers: { "User-Agent": "NUVOS-Voice-Assistant/1.0" },
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!eResp.ok) return "";
+    const eData = await eResp.json();
+    const pages = eData.query?.pages || {};
+    const firstPage = Object.values(pages)[0];
+    const extract = String(firstPage && firstPage.extract ? firstPage.extract : "").trim();
+    return extract ? title + ": " + extract.slice(0, 950) : "";
+  } catch {
+    return "";
+  }
+}
 
-  let ddgSnippet = "";
+async function fetchDuckDuckGoSummary(query) {
   try {
     const r = await fetch(
       "https://api.duckduckgo.com/?q=" +
-        encodeURIComponent(q) +
+        encodeURIComponent(query) +
         "&format=json&no_html=1&skip_disambig=1",
       { signal: AbortSignal.timeout(3500) }
     );
-    if (r.ok) {
-      const d = await r.json();
-      ddgSnippet = String(
-        d.AbstractText || d.Answer || d.Definition || ""
-      )
+    if (!r.ok) return "";
+    const d = await r.json();
+    let snippet = String(
+      d.AbstractText || d.Answer || d.Definition || ""
+    )
+      .trim()
+      .slice(0, 700);
+    if (!snippet && Array.isArray(d.RelatedTopics)) {
+      snippet = d.RelatedTopics.slice(0, 2)
+        .map((t) => (t && typeof t === "object" ? t.Text || "" : ""))
+        .join(" ")
         .trim()
-        .slice(0, 600);
-      if (!ddgSnippet && Array.isArray(d.RelatedTopics)) {
-        ddgSnippet = d.RelatedTopics.slice(0, 2)
-          .map((t) => (t && typeof t === "object" ? t.Text || "" : ""))
-          .join(" ")
-          .trim()
-          .slice(0, 500);
-      }
+        .slice(0, 550);
     }
+    return snippet;
   } catch {
-    ddgSnippet = "";
+    return "";
   }
+}
 
-  if (apiKey) {
-    const place = [userLocation.city, userLocation.country]
-      .filter(Boolean)
-      .join(", ");
-    const parts = ["Question: " + q];
-    if (place) parts.push("User city: " + place);
-    if (userLocation.local_time) parts.push("Local time: " + userLocation.local_time);
-    if (ddgSnippet) parts.push("Reference snippet: " + ddgSnippet);
+async function lookupLiveInfo(query, env, userLocation, memories = []) {
+  const q = String(query || "").trim();
+  if (!q) return { ok: false, error: "Query is required." };
 
-    for (const model of [
-      "gemini-3.5-flash-lite",
-      "gemini-3.5-flash",
-      "gemini-3.6-flash",
-      "gemini-3.1-flash-lite",
-    ]) {
-      try {
-        const resp = await fetch(
-          "https://generativelanguage.googleapis.com/v1beta/models/" +
-            model +
-            ":generateContent?key=" +
-            encodeURIComponent(apiKey),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              systemInstruction: {
-                parts: [
-                  {
-                    text: "Answer concisely in 2 to 3 natural spoken sentences for NUVOS, a voice assistant. Never mention Gemini, Google, or any model name.",
-                  },
-                ],
-              },
-              contents: [{ role: "user", parts: [{ text: parts.join("\n") }] }],
-              generationConfig: { temperature: 0.4 },
-            }),
-            signal: AbortSignal.timeout(7000),
-          }
-        );
-        if (!resp.ok) continue;
-        const data = await resp.json();
-        const text = (data.candidates?.[0]?.content?.parts || [])
-          .map((p) => p.text || "")
-          .join(" ")
-          .trim();
-        if (text) return { ok: true, answer: text };
-      } catch {
-        // try next fast backend model
-      }
-    }
+  const [wikiSnippet, ddgSnippet] = await Promise.all([
+    fetchWikipediaSummary(q),
+    fetchDuckDuckGoSummary(q),
+  ]);
+
+  const place = [userLocation.city, userLocation.country]
+    .filter(Boolean)
+    .join(", ");
+  const parts = ["Question: " + q];
+  if (place) parts.push("User city: " + place);
+  if (userLocation.local_time) parts.push("Local time: " + userLocation.local_time);
+  if (Array.isArray(memories) && memories.length) {
+    parts.push(
+      "Relevant remembered user context: " +
+        memories
+          .slice(0, 10)
+          .map((m) => m.fact_text)
+          .join("; ")
+    );
   }
+  if (wikiSnippet) parts.push("Verified encyclopedia summary: " + wikiSnippet);
+  if (ddgSnippet) parts.push("Reference snippet: " + ddgSnippet);
 
+  const qaSystemPrompt =
+    "You are NUVOS's high-accuracy knowledge and reasoning engine. " +
+    "Verify numbers, dates, names, scientific facts, and calculations carefully before answering; never guess or fabricate details. " +
+    "Respond directly and concisely in 2 to 4 clear natural spoken sentences. Never mention Gemini, Google, Ultron, OpenRouter, or URLs.";
+
+  const answer = await runCloudChatCompletion(env, {
+    systemPrompt: qaSystemPrompt,
+    userPrompt: parts.join("\n"),
+    temperature: 0.15,
+    maxTokens: 450,
+  });
+
+  if (answer) return { ok: true, answer };
+  if (wikiSnippet) return { ok: true, answer: wikiSnippet };
   if (ddgSnippet) return { ok: true, answer: ddgSnippet };
   return { ok: false, error: "Live lookup unavailable right now." };
 }
@@ -1268,10 +1752,11 @@ async function handleCreateSession(request, env) {
     Object.assign(loc, Object.fromEntries(Object.entries(geo).filter(([, v]) => v)));
   }
 
+  const memories = await loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT);
   const nowMs = Date.now();
   const expireTime = new Date(nowMs + 20 * 60 * 1000).toISOString();
   const newSessionExpireTime = new Date(nowMs + 2 * 60 * 1000).toISOString();
-  const systemPrompt = buildPublicPrompt(loc);
+  const systemPrompt = buildPublicPrompt(loc, auth.user, memories);
   const decls = publicFunctionDeclarations();
 
   const models = [
@@ -1282,64 +1767,78 @@ async function handleCreateSession(request, env) {
 
   let lastErr = "Unable to create live session.";
   for (const model of models) {
-    try {
-      const resp = await fetch(
-        "https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=" +
-          encodeURIComponent(apiKey),
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            uses: 1,
-            expireTime,
-            newSessionExpireTime,
-            bidiGenerateContentSetup: {
-              model,
-              generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: {
-                  voiceConfig: {
-                    prebuiltVoiceConfig: { voiceName: "Puck" },
-                  },
-                },
-              },
-              systemInstruction: { parts: [{ text: systemPrompt }] },
-              tools: [{ functionDeclarations: decls }],
-            },
-          }),
-          signal: AbortSignal.timeout(8000),
-        }
-      );
-
-      if (!resp.ok) {
-        lastErr = "HTTP " + resp.status;
-        continue;
-      }
-
-      const data = await resp.json();
-      if (!data.name) continue;
-
-      const wsUrl =
-        "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=" +
-        encodeURIComponent(data.name);
-
-      console.log(
-        JSON.stringify({
-          event: "session_created",
+    for (const withTranscription of [true, false]) {
+      try {
+        const setupObj = {
           model,
-          userId: auth.user.id,
-          hasLocation: Boolean(loc.city || loc.lat),
-        })
-      );
-      return jsonResponse({
-        ok: true,
-        token: data.name,
-        model,
-        ws_url: wsUrl,
-        location: loc,
-      });
-    } catch (err) {
-      lastErr = err instanceof Error ? err.message : String(err);
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: {
+              voiceConfig: {
+                prebuiltVoiceConfig: { voiceName: "Puck" },
+              },
+            },
+          },
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          tools: [{ functionDeclarations: decls }],
+        };
+        if (withTranscription) {
+          setupObj.inputAudioTranscription = {};
+          setupObj.outputAudioTranscription = {};
+        }
+
+        const resp = await fetch(
+          "https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=" +
+            encodeURIComponent(apiKey),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              uses: 1,
+              expireTime,
+              newSessionExpireTime,
+              bidiGenerateContentSetup: setupObj,
+            }),
+            signal: AbortSignal.timeout(8000),
+          }
+        );
+
+        if (!resp.ok) {
+          lastErr = "HTTP " + resp.status;
+          if (withTranscription && resp.status === 400) continue;
+          break;
+        }
+
+        const data = await resp.json();
+        if (!data.name) {
+          if (withTranscription) continue;
+          break;
+        }
+
+        const wsUrl =
+          "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=" +
+          encodeURIComponent(data.name);
+
+        console.log(
+          JSON.stringify({
+            event: "session_created",
+            model,
+            userId: auth.user.id,
+            memoryCount: memories.length,
+            hasLocation: Boolean(loc.city || loc.lat),
+          })
+        );
+        return jsonResponse({
+          ok: true,
+          token: data.name,
+          model,
+          ws_url: wsUrl,
+          location: loc,
+          memory_count: memories.length,
+        });
+      } catch (err) {
+        lastErr = err instanceof Error ? err.message : String(err);
+      }
     }
   }
 
@@ -1361,7 +1860,6 @@ async function handleToolCall(request, env) {
   const tool = String(body.tool || "").trim();
   const args = body.args && typeof body.args === "object" ? body.args : {};
   const loc = cleanLocation(body.location);
-  const apiKey = String(env.GEMINI_API_KEY || "").trim();
 
   if (tool === "reverse_geocode") {
     const lat = Number(args.lat ?? loc.lat);
@@ -1387,7 +1885,33 @@ async function handleToolCall(request, env) {
       const geo = await reverseGeocode(loc.lat, loc.lon);
       Object.assign(loc, geo);
     }
-    const res = await lookupLiveInfo(args.query, apiKey, loc);
+    const memories = await loadUserMemories(env, auth.user.id, 15);
+    const res = await lookupLiveInfo(args.query, env, loc, memories);
+    return jsonResponse(res, 200);
+  }
+
+  if (tool === "save_user_memory") {
+    const res = await saveUserMemory(env, auth.user.id, {
+      category: args.category || "personal",
+      fact_key: args.key || "",
+      fact_text: args.fact || "",
+      source: "call_tool",
+    });
+    return jsonResponse(res, 200);
+  }
+
+  if (tool === "get_user_memories") {
+    const memories = await searchUserMemories(env, auth.user.id, args.query);
+    return jsonResponse({
+      ok: true,
+      full_name: auth.user.full_name || "",
+      count: memories.length,
+      memories,
+    });
+  }
+
+  if (tool === "forget_user_memory") {
+    const res = await forgetUserMemory(env, auth.user.id, args.query_or_key);
     return jsonResponse(res, 200);
   }
 
@@ -1437,6 +1961,12 @@ export default {
       }
       if (request.method === "POST" && url.pathname === "/api/auth/logout") {
         return await handleLogout(request, env);
+      }
+      if (request.method === "GET" && url.pathname === "/api/memory") {
+        return await handleMemoryList(request, env);
+      }
+      if (request.method === "POST" && url.pathname === "/api/memory/extract") {
+        return await handleMemoryExtract(request, env);
       }
       if (request.method === "POST" && url.pathname === "/api/session") {
         return await handleCreateSession(request, env);

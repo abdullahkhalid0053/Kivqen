@@ -981,6 +981,27 @@ def render_mobile_call_html(
 
     let activeTransport = "ws";
     let activeEdgeUrl = "";
+    let turnUserTranscript = "";
+    let turnAssistantTranscript = "";
+
+    function flushTurnMemoryExtraction() {{
+      const uTxt = turnUserTranscript.trim();
+      const aTxt = turnAssistantTranscript.trim();
+      turnUserTranscript = "";
+      turnAssistantTranscript = "";
+      if (activeTransport !== "edge" || !activeEdgeUrl || !authToken || uTxt.length < 6) return;
+      try {{
+        fetch(`${{activeEdgeUrl}}/api/memory/extract`, {{
+          method: "POST",
+          headers: {{
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + authToken,
+          }},
+          body: JSON.stringify({{ user_text: uTxt, assistant_text: aTxt }}),
+          keepalive: true,
+        }}).catch(() => {{}});
+      }} catch (_) {{}}
+    }}
 
     function arrayBufferToBase64(buf) {{
       const bytes = new Uint8Array(buf);
@@ -1072,6 +1093,8 @@ def render_mobile_call_html(
             result = await callEdgeTool(sessionUrl, "get_live_weather", args);
           }} else if (name === "lookup_live_info") {{
             result = await callEdgeTool(sessionUrl, "lookup_live_info", args);
+          }} else if (name === "save_user_memory" || name === "get_user_memories" || name === "forget_user_memory") {{
+            result = await callEdgeTool(sessionUrl, name, args);
           }}
         }} catch (err) {{
           result = {{ ok: false, error: err ? err.message : "Tool failed" }};
@@ -1291,7 +1314,7 @@ def render_mobile_call_html(
                 clientContent: {{
                   turns: [{{
                     role: "user",
-                    parts: [{{ text: "A user just connected to NUVOS. Greet them naturally in 1 short sentence like 'Hey! I'm NUVOS, what can I help you with?' Never mention any owner name." }}],
+                    parts: [{{ text: "A user just connected to NUVOS. Greet them naturally in 1 short sentence (if you remember their name in ACCOUNT PROFILE & REMEMBERED DETAILS, greet them naturally by name; otherwise say 'Hey! I'm NUVOS, what can I help you with?'). Never mention any unrelated or creator name." }}],
                   }}],
                   turnComplete: true,
                 }},
@@ -1301,11 +1324,20 @@ def render_mobile_call_html(
             const sc = msg.serverContent;
             if (sc) {{
               if (sc.interrupted) clearPlayback();
+              if (sc.inputTranscription && sc.inputTranscription.text) {{
+                turnUserTranscript += sc.inputTranscription.text;
+              }}
+              if (sc.outputTranscription && sc.outputTranscription.text) {{
+                turnAssistantTranscript += sc.outputTranscription.text;
+              }}
               const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
               for (const p of parts) {{
                 if (p.inlineData && p.inlineData.data) {{
                   playPcm24kChunk(base64ToArrayBuffer(p.inlineData.data));
                 }}
+              }}
+              if (sc.turnComplete) {{
+                flushTurnMemoryExtraction();
               }}
             }}
             if (msg.toolCall && Array.isArray(msg.toolCall.functionCalls)) {{
@@ -1350,6 +1382,7 @@ def render_mobile_call_html(
       callLive = false;
       sessionReady = false;
       isMuted = false;
+      flushTurnMemoryExtraction();
       if (activeSessionAbort) {{
         try {{ activeSessionAbort.abort(); }} catch (_) {{}}
         activeSessionAbort = null;
