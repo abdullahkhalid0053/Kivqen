@@ -456,6 +456,36 @@ def render_mobile_call_html(
       font-size: 11.5px;
       color: var(--muted);
     }}
+    .pw-rules {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 10px;
+      margin-top: 2px;
+    }}
+    .pw-rule {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: #64748b;
+      transition: color 0.16s ease;
+    }}
+    .pw-rule::before {{
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+      transition: background 0.16s ease;
+    }}
+    .pw-rule.met {{
+      color: #059669;
+      font-weight: 600;
+    }}
+    .pw-rule.met::before {{
+      background: #059669;
+    }}
     .auth-msg {{
       border-radius: 11px;
       padding: 10px 12px;
@@ -516,6 +546,11 @@ def render_mobile_call_html(
       font-size: 12px;
       color: #94a3b8;
       padding-bottom: 4px;
+    }}
+    .auth-footnote a {{
+      color: #64748b;
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }}
     .hidden {{ display: none !important; }}
   </style>
@@ -624,10 +659,15 @@ def render_mobile_call_html(
             <div class="field-group">
               <label class="field-label" for="signupPasswordInput">Password</label>
               <div class="pw-wrap">
-                <input class="field-input" id="signupPasswordInput" type="password" minlength="8" autocomplete="new-password" placeholder="Create a password" required />
+                <input class="field-input" id="signupPasswordInput" type="password" minlength="8" autocomplete="new-password" placeholder="Create a strong password" required />
                 <button class="pw-toggle" type="button" data-pw-target="signupPasswordInput">Show</button>
               </div>
-              <span class="field-hint">At least 8 characters</span>
+              <div class="pw-rules" id="pwRulesList" aria-live="polite">
+                <span class="pw-rule" id="pwReqLen">8+ characters</span>
+                <span class="pw-rule" id="pwReqUpper">1 uppercase (A-Z)</span>
+                <span class="pw-rule" id="pwReqLower">1 lowercase (a-z)</span>
+                <span class="pw-rule" id="pwReqSpecial">1 special (!@#$...)</span>
+              </div>
             </div>
             <div class="field-group">
               <label class="field-label" for="signupConfirmInput">Confirm Password</label>
@@ -648,7 +688,7 @@ def render_mobile_call_html(
       </div>
     </section>
 
-    <footer class="auth-footnote">NUVOS Voice AI</footer>
+    <footer class="auth-footnote">NUVOS Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
   </div>
 
   <main class="phone-shell hidden" id="appShell">
@@ -1731,6 +1771,35 @@ def render_mobile_call_html(
       }});
     }}
 
+    const pwReqLen = document.getElementById("pwReqLen");
+    const pwReqUpper = document.getElementById("pwReqUpper");
+    const pwReqLower = document.getElementById("pwReqLower");
+    const pwReqSpecial = document.getElementById("pwReqSpecial");
+
+    function checkStrongPassword(pw) {{
+      const s = String(pw || "");
+      return {{
+        len: s.length >= 8 && s.length <= 128,
+        upper: /[A-Z]/.test(s),
+        lower: /[a-z]/.test(s),
+        special: /[^A-Za-z0-9]/.test(s),
+      }};
+    }}
+
+    function updatePasswordChecklist() {{
+      const val = signupPasswordInput ? signupPasswordInput.value || "" : "";
+      const c = checkStrongPassword(val);
+      if (pwReqLen) pwReqLen.classList.toggle("met", c.len);
+      if (pwReqUpper) pwReqUpper.classList.toggle("met", c.upper);
+      if (pwReqLower) pwReqLower.classList.toggle("met", c.lower);
+      if (pwReqSpecial) pwReqSpecial.classList.toggle("met", c.special);
+      return c.len && c.upper && c.lower && c.special;
+    }}
+
+    if (signupPasswordInput) {{
+      signupPasswordInput.addEventListener("input", updatePasswordChecklist);
+    }}
+
     if (signupForm) {{
       signupForm.addEventListener("submit", async (e) => {{
         e.preventDefault();
@@ -1747,8 +1816,12 @@ def render_mobile_call_html(
           showAuthBanner(signupMessage, "Please enter a valid email or Login ID (at least 3 characters).", "error");
           return;
         }}
-        if (password.length < 8) {{
-          showAuthBanner(signupMessage, "Password must be at least 8 characters long.", "error");
+        if (!updatePasswordChecklist()) {{
+          showAuthBanner(
+            signupMessage,
+            "Password must be at least 8 characters with 1 uppercase letter, 1 lowercase letter, and 1 special character.",
+            "error"
+          );
           return;
         }}
         if (password !== confirmPw) {{
@@ -1773,6 +1846,7 @@ def render_mobile_call_html(
           setStoredToken(data.token);
           signupPasswordInput.value = "";
           signupConfirmInput.value = "";
+          updatePasswordChecklist();
           enterApp(data.user);
         }} catch (err) {{
           showAuthBanner(signupMessage, err.message || "Unable to sign up right now.", "error");

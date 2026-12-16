@@ -700,6 +700,20 @@ async function handleAppleCallback(request, env) {
   }
 }
 
+function validateStrongPassword(password) {
+  const pw = String(password || "");
+  if (
+    pw.length < 8 ||
+    pw.length > 128 ||
+    !/[a-z]/.test(pw) ||
+    !/[A-Z]/.test(pw) ||
+    !/[^A-Za-z0-9]/.test(pw)
+  ) {
+    return "Password must be 8 to 128 characters and include at least one uppercase letter, one lowercase letter, and one special character.";
+  }
+  return "";
+}
+
 async function handleSignup(request, env) {
   if (!env.DB) {
     return jsonResponse({ ok: false, error: "Database binding missing." }, 500);
@@ -728,11 +742,9 @@ async function handleSignup(request, env) {
       400
     );
   }
-  if (password.length < 8 || password.length > 128) {
-    return jsonResponse(
-      { ok: false, error: "Password must be 8 to 128 characters long." },
-      400
-    );
+  const pwErr = validateStrongPassword(password);
+  if (pwErr) {
+    return jsonResponse({ ok: false, error: pwErr }, 400);
   }
 
   const existing = await env.DB.prepare("SELECT id FROM users WHERE login_id = ?")
