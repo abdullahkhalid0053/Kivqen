@@ -591,7 +591,7 @@ def render_mobile_call_html(
               </svg>
               Continue with Google
             </button>
-            <button class="social-btn apple" id="appleLoginBtn" type="button">
+            <button class="social-btn apple hidden" id="appleLoginBtn" type="button">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M16.36 1.64c0 1.14-.42 2.2-1.15 2.98-.78.83-2.06 1.48-3.14 1.4-.14-1.1.38-2.25 1.11-3 .76-.79 2.08-1.39 3.18-1.38ZM20.5 17.08c-.48 1.1-.71 1.59-1.32 2.57-.86 1.38-2.07 3.1-3.57 3.12-1.34.02-1.69-.87-3.51-.86-1.82.01-2.2.88-3.54.86-1.5-.02-2.64-1.56-3.5-2.94-2.4-3.85-2.65-8.37-1.17-10.75 1.05-1.68 2.71-2.66 4.27-2.66 1.59 0 2.59.88 3.91.88 1.28 0 2.06-.88 3.9-.88 1.4 0 2.88.76 3.93 2.07-3.45 1.89-2.89 6.81.6 8.59Z"/>
               </svg>
@@ -637,7 +637,7 @@ def render_mobile_call_html(
               </svg>
               Continue with Google
             </button>
-            <button class="social-btn apple" id="appleSignupBtn" type="button">
+            <button class="social-btn apple hidden" id="appleSignupBtn" type="button">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M16.36 1.64c0 1.14-.42 2.2-1.15 2.98-.78.83-2.06 1.48-3.14 1.4-.14-1.1.38-2.25 1.11-3 .76-.79 2.08-1.39 3.18-1.38ZM20.5 17.08c-.48 1.1-.71 1.59-1.32 2.57-.86 1.38-2.07 3.1-3.57 3.12-1.34.02-1.69-.87-3.51-.86-1.82.01-2.2.88-3.54.86-1.5-.02-2.64-1.56-3.5-2.94-2.4-3.85-2.65-8.37-1.17-10.75 1.05-1.68 2.71-2.66 4.27-2.66 1.59 0 2.59.88 3.91.88 1.28 0 2.06-.88 3.9-.88 1.4 0 2.88.76 3.93 2.07-3.45 1.89-2.89 6.81.6 8.59Z"/>
               </svg>
@@ -1665,6 +1665,9 @@ def render_mobile_call_html(
           const data = await r.json();
           if (data.google) oauthProviders.google = data.google;
           if (data.apple) oauthProviders.apple = data.apple;
+          const showApple = Boolean(data.apple && data.apple.enabled);
+          if (appleLoginBtn) appleLoginBtn.classList.toggle("hidden", !showApple);
+          if (appleSignupBtn) appleSignupBtn.classList.toggle("hidden", !showApple);
         }}
       }} catch (_) {{}}
     }}
