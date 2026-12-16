@@ -651,6 +651,7 @@
     let audioCtx = null;
     let analyserNode = null;
     let micStream = null;
+    let micSourceNode = null;
     let processorNode = null;
     let silentGain = null;
     let torchTrack = null;
@@ -664,6 +665,94 @@
     let startEpoch = 0;
     let audioEnergy = 0.0;
     let callLive = false;
+    let callGeneration = 0;
+    let activeSessionAbort = null;
+    const MIC_PERM_STORAGE_KEY = "nuvos_mic_permission";
+    let micPermissionState = "unknown";
+    try { micPermissionState = localStorage.getItem(MIC_PERM_STORAGE_KEY) || "unknown"; } catch (_) { micPermissionState = "unknown"; }
+
+    function setMicPermissionState(state) {
+      micPermissionState = state || "unknown";
+      try {
+        if (micPermissionState && micPermissionState !== "unknown") {
+          localStorage.setItem(MIC_PERM_STORAGE_KEY, micPermissionState);
+        }
+      } catch (_) {}
+    }
+
+    async function checkMicPermissionState() {
+      if (navigator.permissions && navigator.permissions.query) {
+        try {
+          const status = await navigator.permissions.query({ name: "microphone" });
+          setMicPermissionState(status.state);
+          if (!status._nuvosBound) {
+            status._nuvosBound = true;
+            status.onchange = () => {
+              setMicPermissionState(status.state);
+              if (status.state === "denied") {
+                teardownAudioAndMic("permission-revoked");
+              }
+            };
+          }
+          return status.state;
+        } catch (_) {
+          // Fallback to persisted permission state when browser omits microphone query support
+        }
+      }
+      return micPermissionState;
+    }
+
+    function hasLiveMicStream() {
+      return Boolean(
+        micStream && micStream.getAudioTracks().some((t) => t.readyState === "live")
+      );
+    }
+
+    function stopStreamTracks(stream) {
+      if (!stream) return;
+      try {
+        stream.getTracks().forEach((t) => {
+          try { t.enabled = false; } catch (_) {}
+          try { t.stop(); } catch (_) {}
+        });
+      } catch (_) {}
+    }
+
+    async function acquireMicStream(gen) {
+      if (hasLiveMicStream()) {
+        micStream.getAudioTracks().forEach((t) => { t.enabled = !isMuted; });
+        setMicPermissionState("granted");
+        return micStream;
+      }
+      const perm = await checkMicPermissionState();
+      if (perm === "denied") {
+        throw new Error("Microphone permission is blocked in browser settings.");
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          channelCount: 1,
+        },
+      });
+      if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {
+        stopStreamTracks(stream);
+        return null;
+      }
+      stream.getAudioTracks().forEach((t) => {
+        t.addEventListener("ended", () => {
+          if (micStream === stream && !hasLiveMicStream()) {
+            micStream = null;
+          }
+        });
+      });
+      micStream = stream;
+      setMicPermissionState("granted");
+      return stream;
+    }
+
+    checkMicPermissionState();
 
     function showLaunchPill(label, uri) {
       mobActionHost.innerHTML = "";
@@ -989,8 +1078,12 @@
     }
 
     async function startCall() {
-      if (callLive) return;
+      if (callLive || document.hidden || document.visibilityState !== "visible") return;
+      const gen = ++callGeneration;
       startBtn.disabled = true;
+      isMuted = false;
+      muteBtn.classList.remove("on");
+      muteBtn.textContent = "Mute";
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusText.textContent = "Microphone requires HTTPS on mobile browsers.";
         startBtn.disabled = false;
@@ -1000,12 +1093,20 @@
       sessionReady = false;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) audioCtx = new AudioCtx();
+        if (!audioCtx || audioCtx.state === "closed") audioCtx = new AudioCtx();
         if (audioCtx.state === "suspended") await audioCtx.resume();
+        if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {
+          startBtn.disabled = false;
+          return;
+        }
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 64;
 
         const endpoint = await resolveEndpoint();
+        if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {
+          startBtn.disabled = false;
+          return;
+        }
         if (!endpoint) {
           statusText.textContent = "NUVOS server is offline right now. Try again shortly.";
           startBtn.disabled = false;
@@ -1015,14 +1116,11 @@
         activeEdgeUrl = endpoint.sessionUrl || "";
 
         await collectUserLocationPromise(false);
-        micStream = await navigator.mediaDevices.getUserMedia({
-          audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-            channelCount: 1,
-          },
-        });
+        const stream = await acquireMicStream(gen);
+        if (!stream || gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {
+          startBtn.disabled = false;
+          return;
+        }
 
         let wsUrl = endpoint.wsUrl || "";
         let edgeModel = "";
@@ -1031,24 +1129,39 @@
             showAuthScreen("login", "Please log in to continue.", "info");
             throw new Error("Please log in to continue.");
           }
+          if (activeSessionAbort) {
+            try { activeSessionAbort.abort(); } catch (_) {}
+          }
+          activeSessionAbort = window.AbortController ? new AbortController() : null;
           let sResp = null;
           let lastFetchErr = null;
           const sessionHeaders = { "Content-Type": "application/json" };
           if (authToken) sessionHeaders["Authorization"] = "Bearer " + authToken;
           for (let attempt = 0; attempt < 2; attempt++) {
             try {
-              sResp = await fetch(`${activeEdgeUrl}/api/session`, {
+              const fetchOpts = {
                 method: "POST",
                 headers: sessionHeaders,
                 body: JSON.stringify({ location: cachedLocation }),
-              });
+              };
+              if (activeSessionAbort) fetchOpts.signal = activeSessionAbort.signal;
+              sResp = await fetch(`${activeEdgeUrl}/api/session`, fetchOpts);
               if (sResp.status === 401) break;
               if (sResp.ok) break;
             } catch (fetchErr) {
+              if (fetchErr && fetchErr.name === "AbortError") {
+                startBtn.disabled = false;
+                return;
+              }
               lastFetchErr = fetchErr;
               sResp = null;
             }
             if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
+          }
+          activeSessionAbort = null;
+          if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {
+            startBtn.disabled = false;
+            return;
           }
           if (!sResp) throw lastFetchErr || new Error("Unable to reach voice server");
           if (sResp.status === 401 && AUTH_REQUIRED) {
@@ -1063,10 +1176,18 @@
           if (sData.location) Object.assign(cachedLocation, sData.location);
         }
 
+        if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {
+          startBtn.disabled = false;
+          return;
+        }
         ws = new WebSocket(wsUrl);
         ws.binaryType = "arraybuffer";
 
         ws.onopen = () => {
+          if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible" || !hasLiveMicStream()) {
+            endCall(true, "Tap Start Call to talk", { releaseHardware: true });
+            return;
+          }
           if (activeTransport === "edge") {
             ws.send(JSON.stringify({ setup: { model: edgeModel } }));
           } else {
@@ -1081,12 +1202,12 @@
             }));
           }
 
-          const source = audioCtx.createMediaStreamSource(micStream);
+          micSourceNode = audioCtx.createMediaStreamSource(micStream);
           processorNode = audioCtx.createScriptProcessor(2048, 1, 1);
           silentGain = audioCtx.createGain();
           silentGain.gain.value = 0;
           processorNode.onaudioprocess = (ev) => {
-            if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted) return;
+            if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
             const input = ev.inputBuffer.getChannelData(0);
             let sum = 0;
             for (let i = 0; i < input.length; i += 8) sum += input[i] * input[i];
@@ -1102,7 +1223,7 @@
               ws.send(pcmBuf);
             }
           };
-          source.connect(processorNode);
+          micSourceNode.connect(processorNode);
           processorNode.connect(silentGain);
           silentGain.connect(audioCtx.destination);
 
@@ -1186,16 +1307,27 @@
       }
     }
 
-    function endCall(sendStop = true, endStatus = "Tap Start Call to talk") {
+    function endCall(sendStop = true, endStatus = "Tap Start Call to talk", opts = {}) {
+      const releaseHardware = Boolean(opts && opts.releaseHardware);
       callLive = false;
       sessionReady = false;
+      isMuted = false;
+      if (activeSessionAbort) {
+        try { activeSessionAbort.abort(); } catch (_) {}
+        activeSessionAbort = null;
+      }
       clearPlayback();
       if (callTimer) { clearInterval(callTimer); callTimer = null; }
       if (telemetryTimer) { clearInterval(telemetryTimer); telemetryTimer = null; }
       if (torchTrack) { try { torchTrack.stop(); } catch (_) {} torchTrack = null; torchOn = false; }
-      if (processorNode) { try { processorNode.disconnect(); } catch (_) {} processorNode = null; }
+      if (processorNode) {
+        try { processorNode.onaudioprocess = null; } catch (_) {}
+        try { processorNode.disconnect(); } catch (_) {}
+        processorNode = null;
+      }
+      if (micSourceNode) { try { micSourceNode.disconnect(); } catch (_) {} micSourceNode = null; }
       if (silentGain) { try { silentGain.disconnect(); } catch (_) {} silentGain = null; }
-      if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+      if (analyserNode) { try { analyserNode.disconnect(); } catch (_) {} analyserNode = null; }
       if (ws) {
         if (sendStop && activeTransport === "ws" && ws.readyState === WebSocket.OPEN) {
           try { ws.send(JSON.stringify({ type: "stop" })); } catch (_) {}
@@ -1203,12 +1335,53 @@
         try { ws.close(); } catch (_) {}
         ws = null;
       }
+      if (releaseHardware) {
+        stopStreamTracks(micStream);
+        micStream = null;
+        if (audioCtx) {
+          const ctxToClose = audioCtx;
+          audioCtx = null;
+          try {
+            ctxToClose.suspend().catch(() => {});
+            ctxToClose.close().catch(() => {});
+          } catch (_) {}
+        }
+      } else {
+        if (micStream) {
+          try { micStream.getAudioTracks().forEach((t) => { t.enabled = false; }); } catch (_) {}
+        }
+        if (audioCtx && audioCtx.state === "running") {
+          try { audioCtx.suspend().catch(() => {}); } catch (_) {}
+        }
+      }
+      try {
+        if (window.speechSynthesis && window.speechSynthesis.speaking) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
       inCallRow.classList.add("hidden");
       startBtn.classList.remove("hidden");
       startBtn.disabled = false;
+      muteBtn.classList.remove("on");
+      muteBtn.textContent = "Mute";
       timerPill.classList.add("hidden");
       statusText.textContent = endStatus || "Tap Start Call to talk";
     }
+
+    function teardownAudioAndMic(_reason) {
+      callGeneration++;
+      endCall(true, "Tap Start Call to talk", { releaseHardware: true });
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || document.visibilityState !== "visible") {
+        teardownAudioAndMic("visibilitychange");
+      }
+      // Strictly never auto-resume when returning to foreground.
+    });
+    window.addEventListener("pagehide", () => teardownAudioAndMic("pagehide"));
+    window.addEventListener("beforeunload", () => teardownAudioAndMic("beforeunload"));
+    window.addEventListener("freeze", () => teardownAudioAndMic("freeze"));
 
     startBtn.addEventListener("click", startCall);
     hangupBtn.addEventListener("click", () => endCall(true));
@@ -1303,22 +1476,25 @@
     function handleExpiredSession() {
       setStoredToken("");
       currentUser = null;
-      if (callLive) endCall(false, "Tap Start Call to talk");
+      teardownAudioAndMic("session-expired");
       showAuthScreen("login", "Please log in to continue.", "info");
     }
 
     function armQuickWakeIfRequested() {
       if (quickWakeTriggered) return;
+      if (document.hidden || document.visibilityState !== "visible") return;
       const qp = new URLSearchParams(location.search);
       if (qp.get("wake") === "1" || qp.get("autostart") === "1") {
         quickWakeTriggered = true;
         statusText.textContent = "Tap anywhere to talk to NUVOS";
         setTimeout(() => {
-          startCall().catch(() => {});
+          if (!document.hidden && document.visibilityState === "visible") {
+            startCall().catch(() => {});
+          }
         }, 150);
         const onFirstTap = () => {
           document.removeEventListener("click", onFirstTap);
-          if (!callLive) startCall();
+          if (!callLive && !document.hidden) startCall();
         };
         document.addEventListener("click", onFirstTap, { once: true });
       }
@@ -1380,7 +1556,7 @@
       }
       await loadOAuthProviders(edgeBase);
       const prov = oauthProviders[providerName];
-      if (!prov || !prov.enabled || !prov.client_id) {
+      if (!prov || !prov.enabled) {
         const label = providerName === "google" ? "Google" : "Apple";
         showAuthBanner(
           bannerEl,
@@ -1389,70 +1565,11 @@
         );
         return;
       }
-      if (providerName === "google") {
-        try {
-          await loadExternalScript("https://accounts.google.com/gsi/client");
-          if (!window.google || !window.google.accounts || !window.google.accounts.id) {
-            throw new Error("Google Sign-In failed to initialize.");
-          }
-          window.google.accounts.id.initialize({
-            client_id: prov.client_id,
-            callback: async (resp) => {
-              try {
-                const res = await fetch(`${edgeBase}/api/auth/google`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ credential: resp.credential }),
-                });
-                const data = await res.json();
-                if (!res.ok || !data.ok || !data.token) {
-                  showAuthBanner(bannerEl, data.error || "Google Sign-In failed.", "error");
-                  return;
-                }
-                setStoredToken(data.token);
-                enterApp(data.user);
-              } catch (_) {
-                showAuthBanner(bannerEl, "Google Sign-In failed. Please try again.", "error");
-              }
-            },
-          });
-          window.google.accounts.id.prompt();
-        } catch (err) {
-          showAuthBanner(bannerEl, err.message || "Google Sign-In unavailable.", "error");
-        }
-      } else {
-        try {
-          await loadExternalScript("https://appleid.cdn-apple.com/appleauth/static/jsapi/appleid/1/en_US/appleid.auth.js");
-          if (!window.AppleID || !window.AppleID.auth) {
-            throw new Error("Apple Sign-In failed to initialize.");
-          }
-          window.AppleID.auth.init({
-            clientId: prov.client_id,
-            scope: "name email",
-            redirectURI: location.origin + location.pathname,
-            usePopup: true,
-          });
-          const appleResp = await window.AppleID.auth.signIn();
-          const idToken = appleResp && appleResp.authorization ? appleResp.authorization.id_token : "";
-          const fullName = appleResp && appleResp.user && appleResp.user.name
-            ? [appleResp.user.name.firstName || "", appleResp.user.name.lastName || ""].filter(Boolean).join(" ")
-            : "";
-          const res = await fetch(`${edgeBase}/api/auth/apple`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id_token: idToken, full_name: fullName }),
-          });
-          const data = await res.json();
-          if (!res.ok || !data.ok || !data.token) {
-            showAuthBanner(bannerEl, data.error || "Apple Sign-In failed.", "error");
-            return;
-          }
-          setStoredToken(data.token);
-          enterApp(data.user);
-        } catch (err) {
-          showAuthBanner(bannerEl, err.message || "Apple Sign-In failed.", "error");
-        }
-      }
+      teardownAudioAndMic("oauth-redirect");
+      const returnTo = location.origin + location.pathname;
+      const startPath = prov.start_url || `/api/auth/${providerName}/start`;
+      const dest = `${edgeBase}${startPath}?return_to=${encodeURIComponent(returnTo)}`;
+      window.location.assign(dest);
     }
 
     document.querySelectorAll("[data-pw-target]").forEach((btn) => {
@@ -1575,7 +1692,7 @@
         const tok = authToken;
         setStoredToken("");
         currentUser = null;
-        if (callLive) endCall(true, "Tap Start Call to talk");
+        teardownAudioAndMic("logout");
         try {
           const edgeBase = await ensureAuthEdgeBase();
           if (edgeBase && tok) {
@@ -1589,11 +1706,31 @@
       });
     }
 
+    function consumeAuthHashParams() {
+      const rawHash = String(location.hash || "").replace(/^#/, "");
+      if (!rawHash) return { error: "" };
+      const params = new URLSearchParams(rawHash);
+      const hashToken = params.get("auth_token") || "";
+      const hashError = params.get("auth_error") || "";
+      if (hashToken || hashError) {
+        try {
+          history.replaceState(null, "", location.pathname + location.search);
+        } catch (_) {
+          location.hash = "";
+        }
+      }
+      if (hashToken) {
+        setStoredToken(hashToken);
+      }
+      return { error: hashError };
+    }
+
     (async function initAuthGate() {
       if (!AUTH_REQUIRED) {
         enterApp(null);
         return;
       }
+      const hashResult = consumeAuthHashParams();
       if (authShell) authShell.classList.remove("hidden");
       if (appShell) appShell.classList.add("hidden");
       const edgeBase = await ensureAuthEdgeBase();
@@ -1618,7 +1755,11 @@
         } catch (_) {}
         setStoredToken("");
       }
-      showAuthScreen("login");
+      if (hashResult.error) {
+        showAuthScreen("login", hashResult.error, "error");
+      } else {
+        showAuthScreen("login");
+      }
     })();
 
     (function handleQuickPopup() {

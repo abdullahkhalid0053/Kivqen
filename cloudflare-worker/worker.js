@@ -9,6 +9,9 @@ const LOCKOUT_DURATION_MS = 2 * 60 * 60 * 1000;
 const LOCKOUT_MESSAGE =
   "Too many incorrect password attempts. Please try again after some time.";
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
+const DEFAULT_APP_RETURN_URL = "https://abdullahkhalid0053.github.io/NUVOS/";
+const ALLOWED_RETURN_PREFIXES = ["https://abdullahkhalid0053.github.io/NUVOS"];
 const PBKDF2_ITERATIONS = 100000;
 const DUMMY_SALT_HEX = "00112233445566778899aabbccddeeff";
 const LOGIN_ID_RE = /^[a-z0-9._@+-]{3,120}$/;
@@ -350,18 +353,349 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName }) {
 
 function handleAuthProviders(env) {
   const googleClientId = String(env.GOOGLE_CLIENT_ID || "").trim();
+  const googleClientSecret = String(env.GOOGLE_CLIENT_SECRET || "").trim();
   const appleClientId = String(env.APPLE_CLIENT_ID || "").trim();
   return jsonResponse({
     ok: true,
     google: {
-      enabled: Boolean(googleClientId),
+      enabled: Boolean(googleClientId && googleClientSecret),
       client_id: googleClientId,
+      start_url: "/api/auth/google/start",
     },
     apple: {
       enabled: Boolean(appleClientId),
       client_id: appleClientId,
+      start_url: "/api/auth/apple/start",
     },
   });
+}
+
+function resolveReturnUrl(raw) {
+  const candidate = String(raw || "").trim();
+  if (!candidate) return DEFAULT_APP_RETURN_URL;
+  for (const prefix of ALLOWED_RETURN_PREFIXES) {
+    if (candidate.startsWith(prefix)) {
+      return candidate.split("#")[0];
+    }
+  }
+  return DEFAULT_APP_RETURN_URL;
+}
+
+function redirectWithHash(returnTo, paramsObj, status = 302) {
+  const base = resolveReturnUrl(returnTo);
+  const hashParams = new URLSearchParams();
+  for (const [k, v] of Object.entries(paramsObj || {})) {
+    if (v !== undefined && v !== null && String(v) !== "") {
+      hashParams.set(k, String(v));
+    }
+  }
+  const dest = base + "#" + hashParams.toString();
+  return new Response(null, {
+    status,
+    headers: {
+      Location: dest,
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
+async function sha256Base64Url(str) {
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(String(str || ""))
+  );
+  return bytesToBase64Url(new Uint8Array(digest));
+}
+
+async function createOAuthState(env, { provider, returnTo, withPkce }) {
+  const now = Date.now();
+  const expiresAt = now + OAUTH_STATE_TTL_MS;
+  const state = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(24)));
+  const nonce = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(16)));
+  const codeVerifier = withPkce
+    ? bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)))
+    : null;
+  const cleanReturnTo = resolveReturnUrl(returnTo);
+
+  await env.DB.prepare(
+    "INSERT INTO oauth_states (state, provider, nonce, code_verifier, return_to, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
+  )
+    .bind(state, provider, nonce, codeVerifier, cleanReturnTo, now, expiresAt)
+    .run();
+
+  try {
+    await env.DB.prepare("DELETE FROM oauth_states WHERE expires_at < ?")
+      .bind(now)
+      .run();
+  } catch {
+    // Non-critical OAuth state cleanup failure
+  }
+
+  return { state, nonce, codeVerifier, returnTo: cleanReturnTo };
+}
+
+async function consumeOAuthState(env, state, expectedProvider) {
+  const cleanState = String(state || "").trim();
+  if (!cleanState || !env.DB) return null;
+  const row = await env.DB.prepare(
+    "SELECT state, provider, nonce, code_verifier, return_to, expires_at FROM oauth_states WHERE state = ?"
+  )
+    .bind(cleanState)
+    .first();
+  await env.DB.prepare("DELETE FROM oauth_states WHERE state = ?")
+    .bind(cleanState)
+    .run();
+  if (!row) return null;
+  if (row.provider !== expectedProvider) return null;
+  if (Date.now() > Number(row.expires_at || 0)) return null;
+  return row;
+}
+
+async function handleGoogleStart(request, env, url) {
+  const returnTo = resolveReturnUrl(url.searchParams.get("return_to"));
+  const clientId = String(env.GOOGLE_CLIENT_ID || "").trim();
+  const clientSecret = String(env.GOOGLE_CLIENT_SECRET || "").trim();
+  if (!clientId || !clientSecret) {
+    return redirectWithHash(returnTo, {
+      auth_error:
+        "Google Sign-In is not connected yet. Please use your Login ID and password.",
+    });
+  }
+  if (!env.DB) {
+    return redirectWithHash(returnTo, {
+      auth_error: "Database is temporarily unavailable.",
+    });
+  }
+
+  const { state, nonce, codeVerifier } = await createOAuthState(env, {
+    provider: "google",
+    returnTo,
+    withPkce: true,
+  });
+  const codeChallenge = await sha256Base64Url(codeVerifier);
+  const redirectUri = url.origin + "/api/auth/google/callback";
+
+  const authParams = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: "openid email profile",
+    state,
+    nonce,
+    code_challenge: codeChallenge,
+    code_challenge_method: "S256",
+    prompt: "select_account",
+  });
+
+  return Response.redirect(
+    "https://accounts.google.com/o/oauth2/v2/auth?" + authParams.toString(),
+    302
+  );
+}
+
+async function handleGoogleCallback(request, env, url) {
+  const errorParam = String(url.searchParams.get("error") || "").trim();
+  const stateParam = String(url.searchParams.get("state") || "").trim();
+  const codeParam = String(url.searchParams.get("code") || "").trim();
+
+  const stateRow = await consumeOAuthState(env, stateParam, "google");
+  const returnTo = stateRow ? stateRow.return_to : DEFAULT_APP_RETURN_URL;
+
+  if (errorParam) {
+    const msg =
+      errorParam === "access_denied"
+        ? "Google Sign-In was cancelled."
+        : "Google Sign-In could not be completed.";
+    return redirectWithHash(returnTo, { auth_error: msg });
+  }
+  if (!stateRow || !codeParam) {
+    return redirectWithHash(returnTo, {
+      auth_error: "Google Sign-In session expired. Please try again.",
+    });
+  }
+
+  const clientId = String(env.GOOGLE_CLIENT_ID || "").trim();
+  const clientSecret = String(env.GOOGLE_CLIENT_SECRET || "").trim();
+  if (!clientId || !clientSecret) {
+    return redirectWithHash(returnTo, {
+      auth_error: "Google Sign-In is not configured on the server.",
+    });
+  }
+
+  try {
+    const redirectUri = url.origin + "/api/auth/google/callback";
+    const tokenForm = new URLSearchParams({
+      code: codeParam,
+      client_id: clientId,
+      client_secret: clientSecret,
+      redirect_uri: redirectUri,
+      grant_type: "authorization_code",
+      code_verifier: stateRow.code_verifier || "",
+    });
+    const tokenResp = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: tokenForm.toString(),
+      signal: AbortSignal.timeout(8000),
+    });
+    const tokenData = await tokenResp.json();
+    if (!tokenResp.ok || !tokenData.id_token) {
+      return redirectWithHash(returnTo, {
+        auth_error: "Google verification failed. Please try again.",
+      });
+    }
+
+    const payload = await verifyOidcJwt(tokenData.id_token, {
+      jwksUrl: "https://www.googleapis.com/oauth2/v3/certs",
+      validIssuers: ["https://accounts.google.com", "accounts.google.com"],
+      expectedAud: clientId,
+    });
+    if (String(payload.nonce || "") !== String(stateRow.nonce || "")) {
+      return redirectWithHash(returnTo, {
+        auth_error: "Google security check failed. Please try again.",
+      });
+    }
+    if (payload.email_verified !== true) {
+      return redirectWithHash(returnTo, {
+        auth_error: "Your Google email address is not verified.",
+      });
+    }
+
+    const user = await upsertOAuthUser(env, {
+      provider: "google",
+      sub: payload.sub,
+      email: payload.email || "",
+      fullName: payload.name || payload.given_name || "",
+    });
+    const sessionToken = await createSession(env, user.id);
+    return redirectWithHash(returnTo, { auth_token: sessionToken }, 302);
+  } catch (err) {
+    return redirectWithHash(returnTo, {
+      auth_error:
+        err instanceof Error && err.message
+          ? err.message
+          : "Google Sign-In failed.",
+    });
+  }
+}
+
+async function handleAppleStart(request, env, url) {
+  const returnTo = resolveReturnUrl(url.searchParams.get("return_to"));
+  const clientId = String(env.APPLE_CLIENT_ID || "").trim();
+  if (!clientId) {
+    return redirectWithHash(returnTo, {
+      auth_error:
+        "Apple Sign-In is not connected yet. Please use Google or your Login ID and password.",
+    });
+  }
+  if (!env.DB) {
+    return redirectWithHash(returnTo, {
+      auth_error: "Database is temporarily unavailable.",
+    });
+  }
+
+  const { state, nonce } = await createOAuthState(env, {
+    provider: "apple",
+    returnTo,
+    withPkce: false,
+  });
+  const redirectUri = url.origin + "/api/auth/apple/callback";
+
+  const authParams = new URLSearchParams({
+    client_id: clientId,
+    redirect_uri: redirectUri,
+    response_type: "code id_token",
+    scope: "name email",
+    response_mode: "form_post",
+    state,
+    nonce,
+  });
+
+  return Response.redirect(
+    "https://appleid.apple.com/auth/authorize?" + authParams.toString(),
+    302
+  );
+}
+
+async function handleAppleCallback(request, env) {
+  let formData;
+  try {
+    formData = await request.formData();
+  } catch {
+    return redirectWithHash(DEFAULT_APP_RETURN_URL, {
+      auth_error: "Invalid Apple callback payload.",
+    }, 303);
+  }
+
+  const errorParam = String(formData.get("error") || "").trim();
+  const stateParam = String(formData.get("state") || "").trim();
+  const idToken = String(formData.get("id_token") || "").trim();
+  const userJsonRaw = String(formData.get("user") || "").trim();
+
+  const stateRow = await consumeOAuthState(env, stateParam, "apple");
+  const returnTo = stateRow ? stateRow.return_to : DEFAULT_APP_RETURN_URL;
+
+  if (errorParam) {
+    const msg =
+      errorParam === "user_cancelled_authorize"
+        ? "Apple Sign-In was cancelled."
+        : "Apple Sign-In could not be completed.";
+    return redirectWithHash(returnTo, { auth_error: msg }, 303);
+  }
+  if (!stateRow || !idToken) {
+    return redirectWithHash(returnTo, {
+      auth_error: "Apple Sign-In session expired. Please try again.",
+    }, 303);
+  }
+
+  const clientId = String(env.APPLE_CLIENT_ID || "").trim();
+  if (!clientId) {
+    return redirectWithHash(returnTo, {
+      auth_error: "Apple Sign-In is not configured on the server.",
+    }, 303);
+  }
+
+  try {
+    const payload = await verifyOidcJwt(idToken, {
+      jwksUrl: "https://appleid.apple.com/auth/keys",
+      validIssuers: ["https://appleid.apple.com"],
+      expectedAud: clientId,
+    });
+    if (String(payload.nonce || "") !== String(stateRow.nonce || "")) {
+      return redirectWithHash(returnTo, {
+        auth_error: "Apple security check failed. Please try again.",
+      }, 303);
+    }
+
+    let fullName = "";
+    if (userJsonRaw) {
+      try {
+        const parsedUser = JSON.parse(userJsonRaw);
+        const nameObj = parsedUser && parsedUser.name ? parsedUser.name : {};
+        fullName = [nameObj.firstName || "", nameObj.lastName || ""]
+          .filter(Boolean)
+          .join(" ");
+      } catch {
+        fullName = "";
+      }
+    }
+
+    const user = await upsertOAuthUser(env, {
+      provider: "apple",
+      sub: payload.sub,
+      email: payload.email || "",
+      fullName,
+    });
+    const sessionToken = await createSession(env, user.id);
+    return redirectWithHash(returnTo, { auth_token: sessionToken }, 303);
+  } catch (err) {
+    return redirectWithHash(returnTo, {
+      auth_error:
+        err instanceof Error && err.message
+          ? err.message
+          : "Apple Sign-In failed.",
+    }, 303);
+  }
 }
 
 async function handleSignup(request, env) {
@@ -1073,6 +1407,18 @@ export default {
       }
       if (request.method === "GET" && url.pathname === "/api/auth/providers") {
         return handleAuthProviders(env);
+      }
+      if (request.method === "GET" && url.pathname === "/api/auth/google/start") {
+        return await handleGoogleStart(request, env, url);
+      }
+      if (request.method === "GET" && url.pathname === "/api/auth/google/callback") {
+        return await handleGoogleCallback(request, env, url);
+      }
+      if (request.method === "GET" && url.pathname === "/api/auth/apple/start") {
+        return await handleAppleStart(request, env, url);
+      }
+      if (request.method === "POST" && url.pathname === "/api/auth/apple/callback") {
+        return await handleAppleCallback(request, env);
       }
       if (request.method === "POST" && url.pathname === "/api/auth/signup") {
         return await handleSignup(request, env);
