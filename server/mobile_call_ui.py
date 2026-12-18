@@ -1236,12 +1236,18 @@ def render_mobile_call_html(
     let analyserNode = null;
     let micStream = null;
     let micSourceNode = null;
+    let workletNode = null;
     let processorNode = null;
     let silentGain = null;
     let torchTrack = null;
     let torchOn = false;
     let isMuted = false;
     let sessionReady = false;
+    let manualEnd = false;
+    let reconnectAttempts = 0;
+    let reconnectTimer = null;
+    let isReconnecting = false;
+    const MAX_RECONNECTS = 2;
     let nextPlayTime = 0;
     let activeSources = [];
     let callTimer = null;
@@ -1723,9 +1729,331 @@ def render_mobile_call_html(
       return {{ type: "ws", wsUrl: `${{proto}}//${{location.host}}/ws/mobile-call` }};
     }}
 
+    function processMicSamples(input) {{
+      if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
+      let sum = 0;
+      for (let i = 0; i < input.length; i += 8) sum += input[i] * input[i];
+      const micRms = Math.sqrt(sum / Math.max(1, input.length / 8));
+      audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
+      noteMicLevel(micRms);
+      const pcmBuf = resampleTo16kInt16(input, audioCtx.sampleRate);
+      if (activeTransport === "edge") {{
+        ws.send(JSON.stringify({{
+          realtimeInput: {{
+            audio: {{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcmBuf) }},
+          }},
+        }}));
+      }} else {{
+        ws.send(pcmBuf);
+      }}
+    }}
+
+    function disconnectMicNodes() {{
+      if (workletNode) {{
+        try {{ workletNode.port.onmessage = null; }} catch (_) {{}}
+        try {{ workletNode.disconnect(); }} catch (_) {{}}
+        workletNode = null;
+      }}
+      if (processorNode) {{
+        try {{ processorNode.onaudioprocess = null; }} catch (_) {{}}
+        try {{ processorNode.disconnect(); }} catch (_) {{}}
+        processorNode = null;
+      }}
+      if (micSourceNode) {{ try {{ micSourceNode.disconnect(); }} catch (_) {{}} micSourceNode = null; }}
+      if (silentGain) {{ try {{ silentGain.disconnect(); }} catch (_) {{}} silentGain = null; }}
+    }}
+
+    async function attachMicCapture() {{
+      disconnectMicNodes();
+      if (!audioCtx || !micStream) return;
+      micSourceNode = audioCtx.createMediaStreamSource(micStream);
+      silentGain = audioCtx.createGain();
+      silentGain.gain.value = 0;
+      if (audioCtx.audioWorklet && typeof window.AudioWorkletNode === "function" && INITIAL_CFG.authRequired) {{
+        try {{
+          if (!audioCtx._nuvosWorkletLoaded) {{
+            await audioCtx.audioWorklet.addModule("./audio-worklet.js");
+            audioCtx._nuvosWorkletLoaded = true;
+          }}
+          if (!audioCtx || !micStream || document.hidden || document.visibilityState !== "visible") return;
+          workletNode = new AudioWorkletNode(audioCtx, "nuvos-mic-processor");
+          workletNode.port.onmessage = (ev) => {{
+            if (ev && ev.data) processMicSamples(new Float32Array(ev.data));
+          }};
+          micSourceNode.connect(workletNode);
+          workletNode.connect(silentGain);
+          silentGain.connect(audioCtx.destination);
+          return;
+        }} catch (_) {{
+          if (workletNode) {{
+            try {{ workletNode.port.onmessage = null; }} catch (__) {{}}
+            try {{ workletNode.disconnect(); }} catch (__) {{}}
+            workletNode = null;
+          }}
+        }}
+      }}
+      processorNode = audioCtx.createScriptProcessor(1024, 1, 1);
+      processorNode.onaudioprocess = (ev) => {{
+        processMicSamples(ev.inputBuffer.getChannelData(0));
+      }};
+      micSourceNode.connect(processorNode);
+      processorNode.connect(silentGain);
+      silentGain.connect(audioCtx.destination);
+    }}
+
+    async function fetchEdgeSession() {{
+      if (activeSessionAbort) {{
+        try {{ activeSessionAbort.abort(); }} catch (_) {{}}
+      }}
+      activeSessionAbort = window.AbortController ? new AbortController() : null;
+      let sResp = null;
+      let lastFetchErr = null;
+      const sessionHeaders = {{ "Content-Type": "application/json" }};
+      if (authToken) sessionHeaders["Authorization"] = "Bearer " + authToken;
+      for (let attempt = 0; attempt < 2; attempt++) {{
+        try {{
+          const fetchOpts = {{
+            method: "POST",
+            headers: sessionHeaders,
+            body: JSON.stringify({{ location: cachedLocation }}),
+          }};
+          if (activeSessionAbort) fetchOpts.signal = activeSessionAbort.signal;
+          sResp = await fetch(`${{activeEdgeUrl}}/api/session`, fetchOpts);
+          if (sResp.status === 401) break;
+          if (sResp.ok) break;
+        }} catch (fetchErr) {{
+          if (fetchErr && fetchErr.name === "AbortError") {{
+            return {{ aborted: true }};
+          }}
+          lastFetchErr = fetchErr;
+          sResp = null;
+        }}
+        if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
+      }}
+      return {{ sResp, lastFetchErr }};
+    }}
+
+    function attemptEdgeReconnect(gen) {{
+      if (
+        manualEnd ||
+        isReconnecting ||
+        reconnectAttempts >= MAX_RECONNECTS ||
+        gen !== callGeneration ||
+        document.hidden ||
+        document.visibilityState !== "visible" ||
+        !hasLiveMicStream()
+      ) {{
+        endCall(false, "Tap Start Call to talk");
+        return;
+      }}
+      reconnectAttempts++;
+      isReconnecting = true;
+      sessionReady = false;
+      statusText.textContent = "Reconnecting...";
+      if (reconnectTimer) {{ clearTimeout(reconnectTimer); reconnectTimer = null; }}
+      reconnectTimer = setTimeout(async () => {{
+        reconnectTimer = null;
+        if (
+          manualEnd ||
+          gen !== callGeneration ||
+          document.hidden ||
+          document.visibilityState !== "visible" ||
+          !hasLiveMicStream()
+        ) {{
+          return;
+        }}
+        try {{
+          const sessionResult = await fetchEdgeSession();
+          activeSessionAbort = null;
+          if (
+            manualEnd ||
+            gen !== callGeneration ||
+            document.hidden ||
+            document.visibilityState !== "visible" ||
+            (sessionResult && sessionResult.aborted)
+          ) {{
+            return;
+          }}
+          const sResp = sessionResult ? sessionResult.sResp : null;
+          if (!sResp) throw (sessionResult && sessionResult.lastFetchErr) || new Error("Reconnect failed");
+          if (sResp.status === 401 && AUTH_REQUIRED) {{
+            handleExpiredSession();
+            return;
+          }}
+          if (!sResp.ok) throw new Error("Reconnect failed");
+          const sData = await sResp.json();
+          if (!sData.ok || !sData.ws_url) throw new Error(sData.error || "Reconnect failed");
+          if (typeof sData.memory_count === "number") knownMemoryCount = sData.memory_count;
+          if (sData.location) Object.assign(cachedLocation, sData.location);
+          openVoiceWebSocket(sData.ws_url, sData.model || "", gen, true);
+        }} catch (_) {{
+          isReconnecting = false;
+          if (reconnectAttempts < MAX_RECONNECTS && !manualEnd && gen === callGeneration && !document.hidden) {{
+            attemptEdgeReconnect(gen);
+          }} else {{
+            endCall(false, "Connection lost. Tap Start Call to talk");
+          }}
+        }}
+      }}, 600);
+    }}
+
+    function openVoiceWebSocket(wsUrl, edgeModel, gen, isReconnect) {{
+      if (ws) {{
+        const oldWs = ws;
+        ws = null;
+        oldWs.onclose = null;
+        oldWs.onerror = null;
+        oldWs.onmessage = null;
+        try {{ oldWs.close(); }} catch (_) {{}}
+      }}
+      ws = new WebSocket(wsUrl);
+      ws.binaryType = "arraybuffer";
+
+      ws.onopen = () => {{
+        if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible" || !hasLiveMicStream()) {{
+          endCall(true, "Tap Start Call to talk", {{ releaseHardware: true }});
+          return;
+        }}
+        if (activeTransport === "edge") {{
+          ws.send(JSON.stringify({{ setup: {{ model: edgeModel }} }}));
+        }} else {{
+          ws.send(JSON.stringify({{
+            type: "start",
+            token: INITIAL_CFG.token || "",
+            mode: selectedMode,
+            contact_name: INITIAL_CFG.contactName || "",
+            purpose: INITIAL_CFG.purpose || "",
+            secret: getMobileSecret(),
+            location: cachedLocation,
+          }}));
+        }}
+
+        if (!isReconnect) {{
+          attachMicCapture().catch(() => {{}});
+          callLive = true;
+          startBtn.classList.add("hidden");
+          inCallRow.classList.remove("hidden");
+          startEpoch = Date.now();
+          timerPill.textContent = "00:00";
+          timerPill.classList.remove("hidden");
+          if (callTimer) clearInterval(callTimer);
+          callTimer = setInterval(updateTimer, 1000);
+          if (activeTransport === "ws") {{
+            pushBatteryTelemetry();
+            telemetryTimer = setInterval(pushBatteryTelemetry, 15000);
+          }}
+        }}
+      }};
+
+      ws.onmessage = (ev) => {{
+        if (activeTransport === "edge") {{
+          const rawText = typeof ev.data === "string"
+            ? ev.data
+            : new TextDecoder().decode(ev.data);
+          const msg = JSON.parse(rawText);
+          if (msg.setupComplete) {{
+            sessionReady = true;
+            isReconnecting = false;
+            reconnectAttempts = 0;
+            setVoiceState("listening");
+            startTurnMonitor();
+            if (!isReconnect) {{
+              ws.send(JSON.stringify({{
+                clientContent: {{
+                  turns: [{{
+                    role: "user",
+                    parts: [{{ text: "A user just connected to NUVOS. Greet them naturally in 1 short sentence (if you remember their name in ACCOUNT PROFILE & REMEMBERED DETAILS, greet them naturally by name; otherwise say 'Hey! I'm NUVOS, what can I help you with?'). Never mention any unrelated or creator name." }}],
+                  }}],
+                  turnComplete: true,
+                }},
+              }}));
+            }}
+            return;
+          }}
+          const sc = msg.serverContent;
+          if (sc) {{
+            if (sc.interrupted) {{
+              clearPlayback();
+              setVoiceState("listening");
+            }}
+            if (sc.inputTranscription && sc.inputTranscription.text) {{
+              turnUserTranscript += sc.inputTranscription.text;
+              noteUserSpeech();
+            }}
+            if (sc.outputTranscription && sc.outputTranscription.text) {{
+              turnAssistantTranscript += sc.outputTranscription.text;
+            }}
+            const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
+            for (const p of parts) {{
+              if (p.inlineData && p.inlineData.data) {{
+                playPcm24kChunk(base64ToArrayBuffer(p.inlineData.data));
+              }}
+            }}
+            if (sc.turnComplete) {{
+              serverTurnDone = true;
+              checkSpeakingDone();
+              flushTurnMemoryExtraction();
+            }}
+          }}
+          if (msg.toolCall && Array.isArray(msg.toolCall.functionCalls)) {{
+            if (voiceState !== "speaking") setVoiceState("thinking");
+            handleEdgeFunctionCalls(activeEdgeUrl, msg.toolCall.functionCalls);
+          }}
+          return;
+        }}
+
+        if (typeof ev.data === "string") {{
+          const msg = JSON.parse(ev.data);
+          if (msg.type === "ready") {{
+            sessionReady = true;
+            isReconnecting = false;
+            reconnectAttempts = 0;
+            setVoiceState("listening");
+            startTurnMonitor();
+          }} else if (msg.type === "clear") {{
+            clearPlayback();
+          }} else if (msg.type === "request_location") {{
+            collectUserLocation(true);
+          }} else if (msg.type === "mobile_command") {{
+            handleMobileCommand(msg);
+          }} else if (msg.type === "mobile_confirm_prompt") {{
+            statusText.textContent = "Say 'Confirm' to continue";
+          }} else if (msg.type === "error") {{
+            statusText.textContent = msg.message || "Call error";
+          }}
+        }} else if (ev.data instanceof ArrayBuffer) {{
+          playPcm24kChunk(ev.data);
+        }}
+      }};
+
+      const handleDisconnect = () => {{
+        if (
+          activeTransport === "edge" &&
+          callLive &&
+          !manualEnd &&
+          !isReconnecting &&
+          reconnectAttempts < MAX_RECONNECTS &&
+          gen === callGeneration &&
+          !document.hidden &&
+          document.visibilityState === "visible" &&
+          hasLiveMicStream()
+        ) {{
+          attemptEdgeReconnect(gen);
+          return;
+        }}
+        endCall(false, sessionReady ? "Tap Start Call to talk" : "NUVOS server is offline right now. Try again shortly.");
+      }};
+      ws.onclose = handleDisconnect;
+      ws.onerror = handleDisconnect;
+    }}
+
     async function startCall() {{
       if (callLive || document.hidden || document.visibilityState !== "visible") return;
       const gen = ++callGeneration;
+      manualEnd = false;
+      reconnectAttempts = 0;
+      isReconnecting = false;
+      if (reconnectTimer) {{ clearTimeout(reconnectTimer); reconnectTimer = null; }}
       startBtn.disabled = true;
       isMuted = false;
       muteBtn.classList.remove("on");
@@ -1784,39 +2112,7 @@ def render_mobile_call_html(
             showAuthScreen("login", "Please log in to continue.", "info");
             throw new Error("Please log in to continue.");
           }}
-          if (activeSessionAbort) {{
-            try {{ activeSessionAbort.abort(); }} catch (_) {{}}
-          }}
-          activeSessionAbort = window.AbortController ? new AbortController() : null;
-          const fetchSessionPromise = (async () => {{
-            let sResp = null;
-            let lastFetchErr = null;
-            const sessionHeaders = {{ "Content-Type": "application/json" }};
-            if (authToken) sessionHeaders["Authorization"] = "Bearer " + authToken;
-            for (let attempt = 0; attempt < 2; attempt++) {{
-              try {{
-                const fetchOpts = {{
-                  method: "POST",
-                  headers: sessionHeaders,
-                  body: JSON.stringify({{ location: cachedLocation }}),
-                }};
-                if (activeSessionAbort) fetchOpts.signal = activeSessionAbort.signal;
-                sResp = await fetch(`${{activeEdgeUrl}}/api/session`, fetchOpts);
-                if (sResp.status === 401) break;
-                if (sResp.ok) break;
-              }} catch (fetchErr) {{
-                if (fetchErr && fetchErr.name === "AbortError") {{
-                  return {{ aborted: true }};
-                }}
-                lastFetchErr = fetchErr;
-                sResp = null;
-              }}
-              if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
-            }}
-            return {{ sResp, lastFetchErr }};
-          }})();
-
-          const [micResult, sessionResult] = await Promise.all([micPromise, fetchSessionPromise]);
+          const [micResult, sessionResult] = await Promise.all([micPromise, fetchEdgeSession()]);
           activeSessionAbort = null;
           if (micResult && micResult.__micErr) {{
             throw micResult.__micErr;
@@ -1862,147 +2158,7 @@ def render_mobile_call_html(
           startBtn.disabled = false;
           return;
         }}
-        ws = new WebSocket(wsUrl);
-        ws.binaryType = "arraybuffer";
-
-        ws.onopen = () => {{
-          if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible" || !hasLiveMicStream()) {{
-            endCall(true, "Tap Start Call to talk", {{ releaseHardware: true }});
-            return;
-          }}
-          if (activeTransport === "edge") {{
-            ws.send(JSON.stringify({{ setup: {{ model: edgeModel }} }}));
-          }} else {{
-            ws.send(JSON.stringify({{
-              type: "start",
-              token: INITIAL_CFG.token || "",
-              mode: selectedMode,
-              contact_name: INITIAL_CFG.contactName || "",
-              purpose: INITIAL_CFG.purpose || "",
-              secret: getMobileSecret(),
-              location: cachedLocation,
-            }}));
-          }}
-
-          micSourceNode = audioCtx.createMediaStreamSource(micStream);
-          processorNode = audioCtx.createScriptProcessor(1024, 1, 1);
-          silentGain = audioCtx.createGain();
-          silentGain.gain.value = 0;
-          processorNode.onaudioprocess = (ev) => {{
-            if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
-            const input = ev.inputBuffer.getChannelData(0);
-            let sum = 0;
-            for (let i = 0; i < input.length; i += 8) sum += input[i] * input[i];
-            const micRms = Math.sqrt(sum / (input.length / 8));
-            audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
-            noteMicLevel(micRms);
-            const pcmBuf = resampleTo16kInt16(input, audioCtx.sampleRate);
-            if (activeTransport === "edge") {{
-              ws.send(JSON.stringify({{
-                realtimeInput: {{
-                  audio: {{ mimeType: "audio/pcm;rate=16000", data: arrayBufferToBase64(pcmBuf) }},
-                }},
-              }}));
-            }} else {{
-              ws.send(pcmBuf);
-            }}
-          }};
-          micSourceNode.connect(processorNode);
-          processorNode.connect(silentGain);
-          silentGain.connect(audioCtx.destination);
-
-          callLive = true;
-          startBtn.classList.add("hidden");
-          inCallRow.classList.remove("hidden");
-          startEpoch = Date.now();
-          timerPill.textContent = "00:00";
-          timerPill.classList.remove("hidden");
-          callTimer = setInterval(updateTimer, 1000);
-          if (activeTransport === "ws") {{
-            pushBatteryTelemetry();
-            telemetryTimer = setInterval(pushBatteryTelemetry, 15000);
-          }}
-        }};
-
-        ws.onmessage = (ev) => {{
-          if (activeTransport === "edge") {{
-            const rawText = typeof ev.data === "string"
-              ? ev.data
-              : new TextDecoder().decode(ev.data);
-            const msg = JSON.parse(rawText);
-            if (msg.setupComplete) {{
-              sessionReady = true;
-              setVoiceState("listening");
-              startTurnMonitor();
-              ws.send(JSON.stringify({{
-                clientContent: {{
-                  turns: [{{
-                    role: "user",
-                    parts: [{{ text: "A user just connected to NUVOS. Greet them naturally in 1 short sentence (if you remember their name in ACCOUNT PROFILE & REMEMBERED DETAILS, greet them naturally by name; otherwise say 'Hey! I'm NUVOS, what can I help you with?'). Never mention any unrelated or creator name." }}],
-                  }}],
-                  turnComplete: true,
-                }},
-              }}));
-              return;
-            }}
-            const sc = msg.serverContent;
-            if (sc) {{
-              if (sc.interrupted) {{
-                clearPlayback();
-                setVoiceState("listening");
-              }}
-              if (sc.inputTranscription && sc.inputTranscription.text) {{
-                turnUserTranscript += sc.inputTranscription.text;
-                noteUserSpeech();
-              }}
-              if (sc.outputTranscription && sc.outputTranscription.text) {{
-                turnAssistantTranscript += sc.outputTranscription.text;
-              }}
-              const parts = (sc.modelTurn && sc.modelTurn.parts) || [];
-              for (const p of parts) {{
-                if (p.inlineData && p.inlineData.data) {{
-                  playPcm24kChunk(base64ToArrayBuffer(p.inlineData.data));
-                }}
-              }}
-              if (sc.turnComplete) {{
-                serverTurnDone = true;
-                checkSpeakingDone();
-                flushTurnMemoryExtraction();
-              }}
-            }}
-            if (msg.toolCall && Array.isArray(msg.toolCall.functionCalls)) {{
-              if (voiceState !== "speaking") setVoiceState("thinking");
-              handleEdgeFunctionCalls(activeEdgeUrl, msg.toolCall.functionCalls);
-            }}
-            return;
-          }}
-
-          if (typeof ev.data === "string") {{
-            const msg = JSON.parse(ev.data);
-            if (msg.type === "ready") {{
-              sessionReady = true;
-              setVoiceState("listening");
-              startTurnMonitor();
-            }} else if (msg.type === "clear") {{
-              clearPlayback();
-            }} else if (msg.type === "request_location") {{
-              collectUserLocation(true);
-            }} else if (msg.type === "mobile_command") {{
-              handleMobileCommand(msg);
-            }} else if (msg.type === "mobile_confirm_prompt") {{
-              statusText.textContent = "Say 'Confirm' to continue";
-            }} else if (msg.type === "error") {{
-              statusText.textContent = msg.message || "Call error";
-            }}
-          }} else if (ev.data instanceof ArrayBuffer) {{
-            playPcm24kChunk(ev.data);
-          }}
-        }};
-
-        ws.onclose = () => endCall(false, sessionReady ? "Tap Start Call to talk" : "NUVOS server is offline right now. Try again shortly.");
-        ws.onerror = () => {{
-          endCall(false, "NUVOS server is offline right now. Try again shortly.");
-        }};
+        openVoiceWebSocket(wsUrl, edgeModel, gen, false);
       }} catch (err) {{
         statusText.textContent = "Mic or connection blocked: " + err.message;
         startBtn.disabled = false;
@@ -2011,6 +2167,10 @@ def render_mobile_call_html(
 
     function endCall(sendStop = true, endStatus = "Tap Start Call to talk", opts = {{}}) {{
       const releaseHardware = Boolean(opts && opts.releaseHardware);
+      manualEnd = true;
+      isReconnecting = false;
+      reconnectAttempts = 0;
+      if (reconnectTimer) {{ clearTimeout(reconnectTimer); reconnectTimer = null; }}
       callLive = false;
       sessionReady = false;
       isMuted = false;
@@ -2024,13 +2184,7 @@ def render_mobile_call_html(
       stopTurnMonitor();
       if (telemetryTimer) {{ clearInterval(telemetryTimer); telemetryTimer = null; }}
       if (torchTrack) {{ try {{ torchTrack.stop(); }} catch (_) {{}} torchTrack = null; torchOn = false; }}
-      if (processorNode) {{
-        try {{ processorNode.onaudioprocess = null; }} catch (_) {{}}
-        try {{ processorNode.disconnect(); }} catch (_) {{}}
-        processorNode = null;
-      }}
-      if (micSourceNode) {{ try {{ micSourceNode.disconnect(); }} catch (_) {{}} micSourceNode = null; }}
-      if (silentGain) {{ try {{ silentGain.disconnect(); }} catch (_) {{}} silentGain = null; }}
+      disconnectMicNodes();
       if (analyserNode) {{ try {{ analyserNode.disconnect(); }} catch (_) {{}} analyserNode = null; }}
       if (ws) {{
         const closingWs = ws;
@@ -2256,17 +2410,21 @@ def render_mobile_call_html(
 
     async function loadOAuthProviders(edgeBase) {{
       if (!edgeBase) return;
-      try {{
-        const r = await fetch(`${{edgeBase}}/api/auth/providers`, {{ cache: "no-store" }});
-        if (r.ok) {{
-          const data = await r.json();
-          if (data.google) oauthProviders.google = data.google;
-          if (data.apple) oauthProviders.apple = data.apple;
-          const showApple = Boolean(data.apple && data.apple.enabled);
-          if (appleLoginBtn) appleLoginBtn.classList.toggle("hidden", !showApple);
-          if (appleSignupBtn) appleSignupBtn.classList.toggle("hidden", !showApple);
-        }}
-      }} catch (_) {{}}
+      for (let attempt = 0; attempt < 2; attempt++) {{
+        try {{
+          const r = await fetch(`${{edgeBase}}/api/auth/providers`, {{ cache: "no-store" }});
+          if (r.ok) {{
+            const data = await r.json();
+            if (data.google) oauthProviders.google = data.google;
+            if (data.apple) oauthProviders.apple = data.apple;
+            const showApple = Boolean(data.apple && data.apple.enabled);
+            if (appleLoginBtn) appleLoginBtn.classList.toggle("hidden", !showApple);
+            if (appleSignupBtn) appleSignupBtn.classList.toggle("hidden", !showApple);
+            return;
+          }}
+        }} catch (_) {{}}
+        if (attempt === 0) await new Promise((res) => setTimeout(res, 350));
+      }}
     }}
 
     function loadExternalScript(src) {{
@@ -2673,6 +2831,7 @@ def render_mobile_call_html(
 
         function tick() {{
           requestAnimationFrame(tick);
+          if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
           audioEnergy *= 0.9;
           const speed = callLive ? (1.8 + audioEnergy * 2.2) : 1.0;
           const scale = 1.0 + audioEnergy * 0.24;
@@ -2705,6 +2864,12 @@ def render_mobile_call_html(
         if (fallback) fallback.style.display = "flex";
       }}
     }})();
+
+    if (INITIAL_CFG.authRequired && "serviceWorker" in navigator && location.protocol === "https:") {{
+      window.addEventListener("load", () => {{
+        navigator.serviceWorker.register("./sw.js").catch(() => {{}});
+      }});
+    }}
   </script>
 </body>
 </html>

@@ -2335,14 +2335,28 @@ async function handleCreateSession(request, env) {
   if (errorResponse) return errorResponse;
   const loc = cleanLocation(body.location);
   const needsGeo = Number.isFinite(loc.lat) && Number.isFinite(loc.lon) && !loc.city;
-  const [geo] = await Promise.all([
+  const [geo, initialMemories] = await Promise.all([
     needsGeo ? reverseGeocode(loc.lat, loc.lon) : Promise.resolve(null),
-    ensureEmailAccountIdentityMemory(env, auth.user),
+    loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT),
   ]);
   if (geo) {
     Object.assign(loc, Object.fromEntries(Object.entries(geo).filter(([, v]) => v)));
   }
-  const memories = await loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT);
+  let memories = initialMemories;
+  const userEmail = String(
+    auth.user.email || (String(auth.user.login_id || "").includes("@") ? auth.user.login_id : "")
+  ).trim();
+  const isEmailOrOAuth = Boolean(
+    userEmail || auth.user.provider === "google" || auth.user.provider === "apple"
+  );
+  if (isEmailOrOAuth) {
+    const hasNameMem = memories.some((m) => m && m.fact_key === "account_holder_name");
+    const hasEmailMem = !userEmail || memories.some((m) => m && m.fact_key === "account_email");
+    if (!hasNameMem || !hasEmailMem) {
+      await ensureEmailAccountIdentityMemory(env, auth.user);
+      memories = await loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT);
+    }
+  }
   const nowMs = Date.now();
   const expireTime = new Date(nowMs + 20 * 60 * 1000).toISOString();
   const newSessionExpireTime = new Date(nowMs + 2 * 60 * 1000).toISOString();
@@ -2402,6 +2416,7 @@ async function handleCreateSession(request, env) {
             },
             activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
           };
+          setupObj.contextWindowCompression = { slidingWindow: {} };
         }
         if (att.tx) {
           setupObj.inputAudioTranscription = {};
