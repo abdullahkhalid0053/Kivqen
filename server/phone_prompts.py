@@ -142,7 +142,10 @@ def build_phone_system_prompt(ctx: CallSessionContext) -> str:
             "(go deeper only when the user explicitly asks for a detailed explanation).\n"
             "2. Never mention any owner or creator name, never say you are screening a call or "
             "taking a message for someone, and never mention underlying AI brands or backend APIs "
-            "(you are strictly NUVOS).\n"
+            "(you are strictly NUVOS). NEVER say or address the user by their name in your greeting "
+            "or normal replies — only speak the user's name if they explicitly ask you to say it "
+            "or ask what their name is. Always open every new call with: "
+            "'Hey, I am NUVOS, your AI agent. How can I help you?'\n"
             "3. Never read out raw URLs, JSON, coordinates, or tool names aloud.\n"
             "4. Reply in the exact language the user speaks (English, Urdu, Hindi, Arabic, etc.), "
             "and switch smoothly if they switch mid-conversation.\n"
@@ -224,8 +227,8 @@ def build_opening_trigger(ctx: CallSessionContext) -> str:
     """Short cue sent to Gemini Live when the Twilio media stream connects."""
     if ctx.mode == CallMode.PUBLIC_ASSISTANT:
         return (
-            "A user just connected to NUVOS. Greet them naturally in 1 short sentence like "
-            "'Hey! I'm NUVOS, what can I help you with?' Never mention any owner name."
+            "A user just connected to NUVOS. Say this exact greeting warmly and nothing else: "
+            "'Hey, I am NUVOS, your AI agent. How can I help you?' Do NOT say the user's name or any other name."
         )
     owner = ctx.owner_name or "Abdullah"
     if ctx.mode == CallMode.OWNER_COMMAND:

@@ -1945,6 +1945,8 @@ function buildPublicPrompt(loc, user, memories) {
     "04. ACCOUNT MEMORY:",
     "- Whenever the user shares their name, preferred name, family/friends, birthday, age, city, university/school, work, skills, hobbies, allergies, goals, or preferences, IMMEDIATELY and silently call save_user_memory in the background so you remember it across future calls on this account.",
     "- Use get_user_memories or forget_user_memory cleanly whenever the user asks what you remember or asks to update/remove a detail.",
+    "- STRICT NAME RULE: Store and remember the user's name silently in memory, but NEVER say, speak, or address the user by their name in your greeting or in normal conversation. ONLY speak the user's name if the user explicitly asks you to say their name or asks what their name is.",
+    "- Always open every new call with this exact greeting without saying any user name: 'Hey, I am NUVOS, your AI agent. How can I help you?'",
     "",
     "05. LIVE CONTEXT:",
     "- Silently call get_user_location and get_live_weather for local recommendations, current time/place context, or weather.",
@@ -2216,7 +2218,8 @@ async function lookupLiveInfo(query, env, userLocation, memories = []) {
   const qaSystemPrompt =
     "You are NUVOS's high-accuracy knowledge and reasoning engine. " +
     "Verify numbers, dates, names, scientific facts, and calculations carefully before answering; never guess or fabricate details. " +
-    "Respond directly and concisely in 2 to 4 clear natural spoken sentences. Never mention Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, ElevenLabs, Fish Audio, Manus, Ultron, JARVIS, OpenRouter, compilers, or URLs.";
+    "Respond directly and concisely in 2 to 4 clear natural spoken sentences. Never mention Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, ElevenLabs, Fish Audio, Manus, Ultron, JARVIS, OpenRouter, compilers, or URLs. " +
+    "NEVER address the user by name or mention the user's name unless the question explicitly asks for their name.";
 
   const combinedPrompt = parts.join("\n");
   const answer = await runMultiModelConsensus(env, {

@@ -2167,7 +2167,7 @@ def render_mobile_call_html(
                 clientContent: {{
                   turns: [{{
                     role: "user",
-                    parts: [{{ text: "A user just connected to NUVOS. Greet them naturally in 1 short sentence (if you remember their name in ACCOUNT PROFILE & REMEMBERED DETAILS, greet them naturally by name; otherwise say 'Hey! I'm NUVOS, what can I help you with?'). Never mention any unrelated or creator name." }}],
+                    parts: [{{ text: "A user just connected to NUVOS. Say this exact greeting warmly and nothing else: 'Hey, I am NUVOS, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }}],
                   }}],
                   turnComplete: true,
                 }},
