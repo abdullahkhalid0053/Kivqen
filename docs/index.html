@@ -962,6 +962,7 @@
         <button class="ctrl hangup" id="hangupBtn">Hang Up</button>
       </div>
     </section>
+    <audio id="nuvosPlaybackAudio" autoplay playsinline class="hidden"></audio>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -1124,13 +1125,17 @@
       if (voiceState !== "speaking") setVoiceState("listening");
     }
 
+    function isAgentPlaying() {
+      return playbackWorkletActive || activeSources.length > 0;
+    }
+
     function noteMicLevel(rms) {
-      if (!isMuted && rms > 0.022 && activeSources.length === 0) noteUserSpeech();
+      if (!isMuted && rms > 0.022 && !isAgentPlaying()) noteUserSpeech();
     }
 
     function checkSpeakingDone() {
       if (!callLive || voiceState !== "speaking") return;
-      if (activeSources.length === 0 && (serverTurnDone || activeTransport === "ws")) {
+      if (!isAgentPlaying() && (serverTurnDone || activeTransport === "ws")) {
         serverTurnDone = false;
         userSpokeSinceTurn = false;
         setVoiceState(isMuted ? "muted" : "listening");
@@ -1142,7 +1147,7 @@
       turnMonitorTimer = setInterval(() => {
         if (!callLive || isMuted) return;
         const now = Date.now();
-        if (voiceState === "listening" && userSpokeSinceTurn && activeSources.length === 0 && now - lastUserSpeechAt > 360) {
+        if (voiceState === "listening" && userSpokeSinceTurn && !isAgentPlaying() && now - lastUserSpeechAt > 360) {
           setVoiceState("thinking");
         } else if (voiceState === "thinking" && now - thinkingSince > 15000) {
           userSpokeSinceTurn = false;
@@ -1182,6 +1187,14 @@
     let micSourceNode = null;
     let workletNode = null;
     let processorNode = null;
+    let playbackWorkletNode = null;
+    let playbackGainNode = null;
+    let playbackMediaDest = null;
+    let playbackWorkletActive = false;
+    let agentPlaybackRms = 0;
+    let lastAgentPlaybackEndAt = 0;
+    let usingMediaAudioSink = false;
+    const playbackAudioEl = document.getElementById("nuvosPlaybackAudio");
     let silentGain = null;
     let torchTrack = null;
     let torchOn = false;
@@ -1388,15 +1401,120 @@
     }
 
     function clearPlayback() {
+      if (playbackWorkletNode) {
+        try { playbackWorkletNode.port.postMessage({ type: "clear" }); } catch (_) {}
+      }
+      playbackWorkletActive = false;
+      agentPlaybackRms = 0;
+      lastAgentPlaybackEndAt = Date.now();
       for (const src of activeSources) {
         try { src.stop(); } catch (_) {}
       }
       activeSources = [];
-      if (audioCtx) nextPlayTime = audioCtx.currentTime + 0.02;
+      if (audioCtx) nextPlayTime = audioCtx.currentTime + 0.015;
       if (callLive) {
         serverTurnDone = false;
         userSpokeSinceTurn = false;
         setVoiceState(isMuted ? "muted" : "listening");
+      }
+    }
+
+    function disconnectPlaybackNodes() {
+      playbackWorkletActive = false;
+      agentPlaybackRms = 0;
+      usingMediaAudioSink = false;
+      if (playbackWorkletNode) {
+        try { playbackWorkletNode.port.postMessage({ type: "clear" }); } catch (_) {}
+        try { playbackWorkletNode.port.onmessage = null; } catch (_) {}
+        try { playbackWorkletNode.disconnect(); } catch (_) {}
+        playbackWorkletNode = null;
+      }
+      if (playbackGainNode) {
+        try { playbackGainNode.disconnect(); } catch (_) {}
+        playbackGainNode = null;
+      }
+      if (playbackMediaDest) {
+        playbackMediaDest = null;
+      }
+      if (playbackAudioEl) {
+        try { playbackAudioEl.pause(); } catch (_) {}
+        try { playbackAudioEl.srcObject = null; } catch (_) {}
+      }
+    }
+
+    async function ensurePlaybackPipeline() {
+      if (!audioCtx) return;
+      if (!playbackGainNode) {
+        playbackGainNode = audioCtx.createGain();
+        playbackGainNode.gain.setValueAtTime(1.0, audioCtx.currentTime);
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        let routedToMediaEl = false;
+        if (!isIOS && playbackAudioEl && typeof audioCtx.createMediaStreamDestination === "function") {
+          try {
+            playbackMediaDest = audioCtx.createMediaStreamDestination();
+            playbackGainNode.connect(playbackMediaDest);
+            playbackAudioEl.srcObject = playbackMediaDest.stream;
+            playbackAudioEl.muted = false;
+            playbackAudioEl.volume = 1.0;
+            await playbackAudioEl.play();
+            routedToMediaEl = true;
+            usingMediaAudioSink = true;
+          } catch (_) {
+            try { playbackGainNode.disconnect(); } catch (__) {}
+            playbackMediaDest = null;
+            try { playbackAudioEl.srcObject = null; } catch (__) {}
+            routedToMediaEl = false;
+            usingMediaAudioSink = false;
+          }
+        }
+        if (!routedToMediaEl) {
+          playbackGainNode.connect(audioCtx.destination);
+        }
+      }
+
+      if (
+        !playbackWorkletNode &&
+        audioCtx.audioWorklet &&
+        typeof window.AudioWorkletNode === "function" &&
+        INITIAL_CFG.authRequired
+      ) {
+        try {
+          if (!audioCtx._nuvosWorkletLoaded) {
+            await audioCtx.audioWorklet.addModule("./audio-worklet.js");
+            audioCtx._nuvosWorkletLoaded = true;
+          }
+          if (!audioCtx || !playbackGainNode || document.hidden || document.visibilityState !== "visible") return;
+          playbackWorkletNode = new AudioWorkletNode(audioCtx, "nuvos-playback-processor", {
+            numberOfInputs: 0,
+            numberOfOutputs: 1,
+            outputChannelCount: [1],
+          });
+          playbackWorkletNode.port.onmessage = (ev) => {
+            const data = ev && ev.data;
+            if (!data || data.type !== "state") return;
+            if (data.playing) {
+              playbackWorkletActive = true;
+              agentPlaybackRms = Number(data.rms || 0);
+              if (agentPlaybackRms > 0) {
+                audioEnergy = Math.max(audioEnergy * 0.8, Math.min(1.0, agentPlaybackRms * 4.5));
+              }
+              if (callLive) setVoiceState("speaking");
+            } else {
+              playbackWorkletActive = false;
+              agentPlaybackRms = 0;
+              lastAgentPlaybackEndAt = Date.now();
+              checkSpeakingDone();
+            }
+          };
+          playbackWorkletNode.connect(playbackGainNode);
+        } catch (_) {
+          if (playbackWorkletNode) {
+            try { playbackWorkletNode.port.onmessage = null; } catch (__) {}
+            try { playbackWorkletNode.disconnect(); } catch (__) {}
+            playbackWorkletNode = null;
+          }
+        }
       }
     }
 
@@ -1421,26 +1539,45 @@
       if (!audioCtx) return;
       const view = new Int16Array(arrayBuffer);
       if (!view.length) return;
-      const floatBuf = audioCtx.createBuffer(1, view.length, 24000);
-      const ch = floatBuf.getChannelData(0);
+      const f32 = new Float32Array(view.length);
       let sumSq = 0;
       for (let i = 0; i < view.length; i++) {
         const v = view[i] / 32768.0;
-        ch[i] = v;
+        f32[i] = v;
         sumSq += v * v;
       }
-      audioEnergy = Math.min(1.0, Math.sqrt(sumSq / view.length) * 4.5);
+      const chunkRms = Math.sqrt(sumSq / view.length);
+      audioEnergy = Math.max(audioEnergy * 0.8, Math.min(1.0, chunkRms * 4.5));
+
+      if (playbackWorkletNode) {
+        playbackWorkletActive = true;
+        agentPlaybackRms = Math.max(agentPlaybackRms * 0.7, chunkRms);
+        if (callLive) setVoiceState("speaking");
+        playbackWorkletNode.port.postMessage({ type: "chunk", samples: f32.buffer }, [f32.buffer]);
+        return;
+      }
+
+      // Fallback path when AudioWorklet isn't available: apply 3 ms edge fades and avoid gap injection.
+      const fadeLen = Math.min(72, Math.floor(f32.length / 4));
+      for (let i = 0; i < fadeLen; i++) {
+        const g = i / fadeLen;
+        f32[i] *= g;
+        f32[f32.length - 1 - i] *= g;
+      }
+      const floatBuf = audioCtx.createBuffer(1, f32.length, 24000);
+      floatBuf.getChannelData(0).set(f32);
       const src = audioCtx.createBufferSource();
       src.buffer = floatBuf;
-      src.connect(audioCtx.destination);
+      src.connect(playbackGainNode || audioCtx.destination);
       const now = audioCtx.currentTime;
-      if (nextPlayTime < now + 0.02) nextPlayTime = now + 0.03;
+      if (nextPlayTime < now) nextPlayTime = now + 0.015;
       src.start(nextPlayTime);
       nextPlayTime += floatBuf.duration;
       activeSources.push(src);
       if (callLive) setVoiceState("speaking");
       src.onended = () => {
         activeSources = activeSources.filter(s => s !== src);
+        if (activeSources.length === 0) lastAgentPlaybackEndAt = Date.now();
         checkSpeakingDone();
       };
     }
@@ -1673,14 +1810,15 @@
       return { type: "ws", wsUrl: `${proto}//${location.host}/ws/mobile-call` };
     }
 
-    function processMicSamples(input) {
+    function sendMicPcmFrame(pcmBuf, micRms) {
       if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
-      let sum = 0;
-      for (let i = 0; i < input.length; i += 8) sum += input[i] * input[i];
-      const micRms = Math.sqrt(sum / Math.max(1, input.length / 8));
+      const inEchoTail = isAgentPlaying() || (Date.now() - lastAgentPlaybackEndAt < 140);
+      if (inEchoTail) {
+        const bargeThreshold = Math.max(0.055, agentPlaybackRms * 0.65);
+        if (micRms < bargeThreshold) return;
+      }
       audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
       noteMicLevel(micRms);
-      const pcmBuf = resampleTo16kInt16(input, audioCtx.sampleRate);
       if (activeTransport === "edge") {
         ws.send(JSON.stringify({
           realtimeInput: {
@@ -1690,6 +1828,15 @@
       } else {
         ws.send(pcmBuf);
       }
+    }
+
+    function processMicSamples(input) {
+      if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
+      let sum = 0;
+      for (let i = 0; i < input.length; i += 8) sum += input[i] * input[i];
+      const micRms = Math.sqrt(sum / Math.max(1, input.length / 8));
+      const pcmBuf = resampleTo16kInt16(input, audioCtx.sampleRate);
+      sendMicPcmFrame(pcmBuf, micRms);
     }
 
     function disconnectMicNodes() {
@@ -1712,7 +1859,7 @@
       if (!audioCtx || !micStream) return;
       micSourceNode = audioCtx.createMediaStreamSource(micStream);
       silentGain = audioCtx.createGain();
-      silentGain.gain.value = 0;
+      silentGain.gain.setValueAtTime(0, audioCtx.currentTime);
       if (audioCtx.audioWorklet && typeof window.AudioWorkletNode === "function" && INITIAL_CFG.authRequired) {
         try {
           if (!audioCtx._nuvosWorkletLoaded) {
@@ -1722,7 +1869,13 @@
           if (!audioCtx || !micStream || document.hidden || document.visibilityState !== "visible") return;
           workletNode = new AudioWorkletNode(audioCtx, "nuvos-mic-processor");
           workletNode.port.onmessage = (ev) => {
-            if (ev && ev.data) processMicSamples(new Float32Array(ev.data));
+            const data = ev && ev.data;
+            if (!data) return;
+            if (data.pcm) {
+              sendMicPcmFrame(data.pcm, Number(data.rms || 0));
+            } else {
+              processMicSamples(new Float32Array(data));
+            }
           };
           micSourceNode.connect(workletNode);
           workletNode.connect(silentGain);
@@ -1935,6 +2088,9 @@
             }
             if (sc.turnComplete) {
               serverTurnDone = true;
+              if (playbackWorkletNode) {
+                try { playbackWorkletNode.port.postMessage({ type: "turnEnd" }); } catch (_) {}
+              }
               checkSpeakingDone();
               flushTurnMemoryExtraction();
             }
@@ -2013,6 +2169,11 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!audioCtx || audioCtx.state === "closed") audioCtx = new AudioCtx();
         if (audioCtx.state === "suspended") await audioCtx.resume();
+        if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {
+          startBtn.disabled = false;
+          return;
+        }
+        await ensurePlaybackPipeline();
         if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {
           startBtn.disabled = false;
           return;
@@ -2129,6 +2290,7 @@
       if (telemetryTimer) { clearInterval(telemetryTimer); telemetryTimer = null; }
       if (torchTrack) { try { torchTrack.stop(); } catch (_) {} torchTrack = null; torchOn = false; }
       disconnectMicNodes();
+      disconnectPlaybackNodes();
       if (analyserNode) { try { analyserNode.disconnect(); } catch (_) {} analyserNode = null; }
       if (ws) {
         const closingWs = ws;
