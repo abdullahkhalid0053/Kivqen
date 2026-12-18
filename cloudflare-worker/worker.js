@@ -1663,6 +1663,7 @@ function buildPublicPrompt(loc, user, memories) {
     "",
     "03. VOICE INTERACTION:",
     "- Deliver spoken replies only — crisp, natural, and concise by default (1 to 3 spoken sentences), giving thorough explanation whenever the user asks for depth.",
+    "- Start speaking immediately the moment the user finishes a sentence; open with a short natural first sentence so there is no delay, then continue.",
     "- If the user interrupts you mid-sentence, stop immediately and respond directly to what they just said.",
     "",
     "04. ACCOUNT MEMORY:",
@@ -2063,88 +2064,109 @@ async function handleCreateSession(request, env) {
   ];
   // Youthful young female (~18-19 yrs) voice primary + bright female fallback
   const voices = ["Leda", "Zephyr"];
+  // Fastest tuning first (quick end-of-speech + no hidden thinking delay), then safe fallbacks
+  const attempts = [];
+  for (const voice of voices) {
+    attempts.push({ voice, fastVad: true, noThink: true, tx: true });
+    attempts.push({ voice, fastVad: true, noThink: false, tx: true });
+    attempts.push({ voice, fastVad: false, noThink: false, tx: true });
+    attempts.push({ voice, fastVad: false, noThink: false, tx: false });
+  }
 
   let lastErr = "Unable to create live session.";
   for (const model of models) {
-    let moveNextModel = false;
-    for (const voice of voices) {
-      for (const withTranscription of [true, false]) {
-        try {
-          const setupObj = {
-            model,
-            generationConfig: {
-              responseModalities: ["AUDIO"],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName: voice },
-                },
-              },
+    for (const att of attempts) {
+      const voice = att.voice;
+      try {
+        const generationConfig = {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName: voice },
             },
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            tools: [{ functionDeclarations: decls }],
+          },
+        };
+        if (att.noThink) {
+          generationConfig.thinkingConfig = { thinkingBudget: 0 };
+        }
+        const setupObj = {
+          model,
+          generationConfig,
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          tools: [{ functionDeclarations: decls }],
+        };
+        if (att.fastVad) {
+          setupObj.realtimeInputConfig = {
+            automaticActivityDetection: {
+              disabled: false,
+              startOfSpeechSensitivity: "START_SENSITIVITY_HIGH",
+              endOfSpeechSensitivity: "END_SENSITIVITY_HIGH",
+              prefixPaddingMs: 40,
+              silenceDurationMs: 350,
+            },
+            activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
           };
-          if (withTranscription) {
-            setupObj.inputAudioTranscription = {};
-            setupObj.outputAudioTranscription = {};
+        }
+        if (att.tx) {
+          setupObj.inputAudioTranscription = {};
+          setupObj.outputAudioTranscription = {};
+        }
+
+        const resp = await fetch(
+          "https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=" +
+            encodeURIComponent(apiKey),
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              uses: 1,
+              expireTime,
+              newSessionExpireTime,
+              bidiGenerateContentSetup: setupObj,
+            }),
+            signal: AbortSignal.timeout(8000),
           }
+        );
 
-          const resp = await fetch(
-            "https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=" +
-              encodeURIComponent(apiKey),
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                uses: 1,
-                expireTime,
-                newSessionExpireTime,
-                bidiGenerateContentSetup: setupObj,
-              }),
-              signal: AbortSignal.timeout(8000),
-            }
-          );
+        if (!resp.ok) {
+          lastErr = "HTTP " + resp.status;
+          if (resp.status === 400) continue;
+          break;
+        }
 
-          if (!resp.ok) {
-            lastErr = "HTTP " + resp.status;
-            if (resp.status === 400) continue;
-            moveNextModel = true;
-            break;
-          }
+        const data = await resp.json();
+        if (!data.name) continue;
 
-          const data = await resp.json();
-          if (!data.name) {
-            if (withTranscription) continue;
-            break;
-          }
+        const wsUrl =
+          "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=" +
+          encodeURIComponent(data.name);
 
-          const wsUrl =
-            "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=" +
-            encodeURIComponent(data.name);
-
-          console.log(
-            JSON.stringify({
-              event: "session_created",
-              model,
-              voice,
-              userId: auth.user.id,
-              memoryCount: memories.length,
-              hasLocation: Boolean(loc.city || loc.lat),
-            })
-          );
-          return jsonResponse({
-            ok: true,
-            token: data.name,
+        console.log(
+          JSON.stringify({
+            event: "session_created",
             model,
             voice,
-            ws_url: wsUrl,
-            location: loc,
-            memory_count: memories.length,
-          });
-        } catch (err) {
-          lastErr = err instanceof Error ? err.message : String(err);
-        }
+            fastVad: att.fastVad,
+            noThink: att.noThink,
+            userId: auth.user.id,
+            memoryCount: memories.length,
+            hasLocation: Boolean(loc.city || loc.lat),
+          })
+        );
+        return jsonResponse({
+          ok: true,
+          token: data.name,
+          model,
+          voice,
+          low_latency: att.fastVad,
+          no_think: att.noThink,
+          ws_url: wsUrl,
+          location: loc,
+          memory_count: memories.length,
+        });
+      } catch (err) {
+        lastErr = err instanceof Error ? err.message : String(err);
       }
-      if (moveNextModel) break;
     }
   }
 
