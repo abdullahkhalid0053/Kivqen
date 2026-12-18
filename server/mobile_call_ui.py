@@ -35,12 +35,32 @@ def render_mobile_call_html(
     safe_status = html.escape(purpose) if purpose else "Tap Start Call to talk"
     safe_manifest = html.escape(manifest_href or "/manifest.webmanifest")
     icon_base = base_path.rstrip("/") if base_path else ""
+    if auth_required:
+        csp_content = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; "
+            "connect-src 'self' https://nuvos-voice-api.nuvos-ai.workers.dev wss://generativelanguage.googleapis.com; "
+            "font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+        )
+    else:
+        csp_content = (
+            "default-src 'self'; "
+            "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
+            "style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; "
+            "connect-src 'self' ws: wss: http: https:; "
+            "font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+        )
 
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="{csp_content}" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -998,16 +1018,20 @@ def render_mobile_call_html(
     </section>
   </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
+    if (window.top !== window.self) {{
+      try {{ window.top.location = window.self.location; }} catch (_) {{ document.documentElement.textContent = ""; }}
+    }}
     const INITIAL_CFG = {cfg_json};
     let selectedMode = INITIAL_CFG.mode || "owner_command";
 
-    const _urlSecret = new URLSearchParams(location.search).get("secret") || "";
+    const _urlSecret = INITIAL_CFG.authRequired ? "" : (new URLSearchParams(location.search).get("secret") || "");
     if (_urlSecret) {{
       try {{ localStorage.setItem("nuvos_mobile_secret", _urlSecret); }} catch (_) {{}}
     }}
     function getMobileSecret() {{
+      if (INITIAL_CFG.authRequired) return "";
       try {{
         return _urlSecret || localStorage.getItem("nuvos_mobile_secret") || "";
       }} catch (_) {{
@@ -1190,18 +1214,19 @@ def render_mobile_call_html(
     }}
 
     if (hudTicksGroup) {{
-      let ticksSvg = "";
+      const svgNs = "http://www.w3.org/2000/svg";
+      hudTicksGroup.textContent = "";
       for (let i = 0; i < 36; i++) {{
         const a = (i * 10) * Math.PI / 180;
         const r1 = i % 3 === 0 ? 102 : 106;
         const r2 = 110;
-        const x1 = (120 + Math.cos(a) * r1).toFixed(1);
-        const y1 = (120 + Math.sin(a) * r1).toFixed(1);
-        const x2 = (120 + Math.cos(a) * r2).toFixed(1);
-        const y2 = (120 + Math.sin(a) * r2).toFixed(1);
-        ticksSvg += `<line x1="${{x1}}" y1="${{y1}}" x2="${{x2}}" y2="${{y2}}" />`;
+        const line = document.createElementNS(svgNs, "line");
+        line.setAttribute("x1", (120 + Math.cos(a) * r1).toFixed(1));
+        line.setAttribute("y1", (120 + Math.sin(a) * r1).toFixed(1));
+        line.setAttribute("x2", (120 + Math.cos(a) * r2).toFixed(1));
+        line.setAttribute("y2", (120 + Math.sin(a) * r2).toFixed(1));
+        hudTicksGroup.appendChild(line);
       }}
-      hudTicksGroup.innerHTML = ticksSvg;
     }}
 
     let ws = null;
@@ -1311,9 +1336,20 @@ def render_mobile_call_html(
 
     checkMicPermissionState();
 
+    function isSafeLaunchUri(rawUri) {{
+      const s = String(rawUri || "").trim();
+      if (!s) return false;
+      try {{
+        const u = new URL(s);
+        return ["https:", "http:", "tel:", "mailto:", "sms:", "whatsapp:", "geo:"].includes(u.protocol);
+      }} catch (_) {{
+        return false;
+      }}
+    }}
+
     function showLaunchPill(label, uri) {{
-      mobActionHost.innerHTML = "";
-      if (!uri) {{
+      mobActionHost.textContent = "";
+      if (!uri || !isSafeLaunchUri(uri)) {{
         mobActionHost.classList.add("hidden");
         return;
       }}
@@ -1321,7 +1357,7 @@ def render_mobile_call_html(
       a.className = "action-launch-btn";
       a.href = uri;
       a.target = "_blank";
-      a.rel = "noopener";
+      a.rel = "noopener noreferrer";
       a.textContent = "Tap to Open: " + (label || uri);
       mobActionHost.appendChild(a);
       mobActionHost.classList.remove("hidden");
@@ -1366,11 +1402,11 @@ def render_mobile_call_html(
         try {{ await navigator.clipboard.writeText(cmd.payload.text); }} catch (_) {{}}
       }}
 
-      if (uri) {{
+      if (uri && isSafeLaunchUri(uri)) {{
         showLaunchPill(label, uri);
         try {{
           if (uri.startsWith("http")) {{
-            window.open(uri, "_blank", "noopener");
+            window.open(uri, "_blank", "noopener,noreferrer");
           }} else {{
             window.location.href = uri;
           }}
@@ -1643,7 +1679,7 @@ def render_mobile_call_html(
     }}
 
     async function resolveEndpoint() {{
-      const qBackend = new URLSearchParams(location.search).get("backend") || "";
+      const qBackend = INITIAL_CFG.authRequired ? "" : (new URLSearchParams(location.search).get("backend") || "");
       let wsBase = (qBackend || INITIAL_CFG.backendUrl || "").trim();
       let sessionUrl = "";
       if (wsBase === "auto" || (!wsBase && location.hostname.endsWith("github.io"))) {{
@@ -1651,12 +1687,23 @@ def render_mobile_call_html(
           const r = await fetch(`./backend.json?t=${{Date.now()}}`, {{ cache: "no-store" }});
           if (r.ok) {{
             const cfg = await r.json();
-            sessionUrl = String(cfg.session_url || "").trim().replace(new RegExp("/+$"), "");
-            wsBase = String(cfg.backend_url || "").trim();
+            const rawSessionUrl = String(cfg.session_url || "").trim().replace(new RegExp("/+$"), "");
+            if (rawSessionUrl) {{
+              try {{
+                const parsedEp = new URL(rawSessionUrl);
+                if (!INITIAL_CFG.authRequired || (parsedEp.protocol === "https:" && parsedEp.hostname === "nuvos-voice-api.nuvos-ai.workers.dev")) {{
+                  sessionUrl = parsedEp.origin;
+                }}
+              }} catch (_) {{}}
+            }}
+            wsBase = INITIAL_CFG.authRequired ? "" : String(cfg.backend_url || "").trim();
           }}
         }} catch (_) {{
           wsBase = "";
         }}
+      }}
+      if (INITIAL_CFG.authRequired) {{
+        return {{ type: "edge", sessionUrl: sessionUrl || "https://nuvos-voice-api.nuvos-ai.workers.dev" }};
       }}
       if (sessionUrl) {{
         return {{ type: "edge", sessionUrl }};
