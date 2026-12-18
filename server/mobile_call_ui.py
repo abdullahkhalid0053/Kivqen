@@ -63,6 +63,8 @@ def render_mobile_call_html(
   <meta http-equiv="Content-Security-Policy" content="{csp_content}" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="preconnect" href="https://nuvos-voice-api.nuvos-ai.workers.dev" crossorigin />
+  <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="NUVOS" />
   <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=3" />
@@ -1746,12 +1748,25 @@ def render_mobile_call_html(
         analyserNode = audioCtx.createAnalyser();
         analyserNode.fftSize = 64;
 
-        const endpoint = await resolveEndpoint();
+        // Kick off microphone acquisition immediately inside the tap gesture,
+        // in parallel with endpoint resolution and a capped location check.
+        const micPromise = acquireMicStream(gen).catch((err) => ({{ __micErr: err }}));
+        const endpointPromise = resolveEndpoint();
+        const locPromise = Promise.race([
+          collectUserLocationPromise(false),
+          new Promise((r) => setTimeout(() => r(cachedLocation), 350)),
+        ]);
+
+        const [endpoint, _loc] = await Promise.all([endpointPromise, locPromise]);
         if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {{
+          const m = await micPromise;
+          if (m && !m.__micErr) stopStreamTracks(m);
           startBtn.disabled = false;
           return;
         }}
         if (!endpoint) {{
+          const m = await micPromise;
+          if (m && !m.__micErr) stopStreamTracks(m);
           statusText.textContent = "NUVOS server is offline right now. Try again shortly.";
           startBtn.disabled = false;
           return;
@@ -1759,17 +1774,13 @@ def render_mobile_call_html(
         activeTransport = endpoint.type;
         activeEdgeUrl = endpoint.sessionUrl || "";
 
-        await collectUserLocationPromise(false);
-        const stream = await acquireMicStream(gen);
-        if (!stream || gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {{
-          startBtn.disabled = false;
-          return;
-        }}
-
         let wsUrl = endpoint.wsUrl || "";
         let edgeModel = "";
+        let stream = null;
         if (activeTransport === "edge") {{
           if (AUTH_REQUIRED && !authToken) {{
+            const m = await micPromise;
+            if (m && !m.__micErr) stopStreamTracks(m);
             showAuthScreen("login", "Please log in to continue.", "info");
             throw new Error("Please log in to continue.");
           }}
@@ -1777,36 +1788,49 @@ def render_mobile_call_html(
             try {{ activeSessionAbort.abort(); }} catch (_) {{}}
           }}
           activeSessionAbort = window.AbortController ? new AbortController() : null;
-          let sResp = null;
-          let lastFetchErr = null;
-          const sessionHeaders = {{ "Content-Type": "application/json" }};
-          if (authToken) sessionHeaders["Authorization"] = "Bearer " + authToken;
-          for (let attempt = 0; attempt < 2; attempt++) {{
-            try {{
-              const fetchOpts = {{
-                method: "POST",
-                headers: sessionHeaders,
-                body: JSON.stringify({{ location: cachedLocation }}),
-              }};
-              if (activeSessionAbort) fetchOpts.signal = activeSessionAbort.signal;
-              sResp = await fetch(`${{activeEdgeUrl}}/api/session`, fetchOpts);
-              if (sResp.status === 401) break;
-              if (sResp.ok) break;
-            }} catch (fetchErr) {{
-              if (fetchErr && fetchErr.name === "AbortError") {{
-                startBtn.disabled = false;
-                return;
+          const fetchSessionPromise = (async () => {{
+            let sResp = null;
+            let lastFetchErr = null;
+            const sessionHeaders = {{ "Content-Type": "application/json" }};
+            if (authToken) sessionHeaders["Authorization"] = "Bearer " + authToken;
+            for (let attempt = 0; attempt < 2; attempt++) {{
+              try {{
+                const fetchOpts = {{
+                  method: "POST",
+                  headers: sessionHeaders,
+                  body: JSON.stringify({{ location: cachedLocation }}),
+                }};
+                if (activeSessionAbort) fetchOpts.signal = activeSessionAbort.signal;
+                sResp = await fetch(`${{activeEdgeUrl}}/api/session`, fetchOpts);
+                if (sResp.status === 401) break;
+                if (sResp.ok) break;
+              }} catch (fetchErr) {{
+                if (fetchErr && fetchErr.name === "AbortError") {{
+                  return {{ aborted: true }};
+                }}
+                lastFetchErr = fetchErr;
+                sResp = null;
               }}
-              lastFetchErr = fetchErr;
-              sResp = null;
+              if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
             }}
-            if (attempt === 0) await new Promise((r) => setTimeout(r, 250));
-          }}
+            return {{ sResp, lastFetchErr }};
+          }})();
+
+          const [micResult, sessionResult] = await Promise.all([micPromise, fetchSessionPromise]);
           activeSessionAbort = null;
-          if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {{
+          if (micResult && micResult.__micErr) {{
+            throw micResult.__micErr;
+          }}
+          stream = micResult;
+          if (!stream || gen !== callGeneration || document.hidden || document.visibilityState !== "visible" || (sessionResult && sessionResult.aborted)) {{
+            if (stream && (document.hidden || document.visibilityState !== "visible")) {{
+              stopStreamTracks(stream);
+            }}
             startBtn.disabled = false;
             return;
           }}
+          const sResp = sessionResult ? sessionResult.sResp : null;
+          const lastFetchErr = sessionResult ? sessionResult.lastFetchErr : null;
           if (!sResp) throw lastFetchErr || new Error("Unable to reach voice server");
           if (sResp.status === 401 && AUTH_REQUIRED) {{
             handleExpiredSession();
@@ -1819,6 +1843,19 @@ def render_mobile_call_html(
           edgeModel = sData.model || "";
           if (typeof sData.memory_count === "number") knownMemoryCount = sData.memory_count;
           if (sData.location) Object.assign(cachedLocation, sData.location);
+        }} else {{
+          const micResult = await micPromise;
+          if (micResult && micResult.__micErr) {{
+            throw micResult.__micErr;
+          }}
+          stream = micResult;
+          if (!stream || gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {{
+            if (stream && (document.hidden || document.visibilityState !== "visible")) {{
+              stopStreamTracks(stream);
+            }}
+            startBtn.disabled = false;
+            return;
+          }}
         }}
 
         if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible") {{

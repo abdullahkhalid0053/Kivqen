@@ -2315,11 +2315,13 @@ async function handleCreateSession(request, env) {
     return jsonResponse({ ok: false, error: "Please log in to use NUVOS." }, 401);
   }
   const ipHash = await getClientIpHash(request);
-  const rlUser = await enforceRateLimit(env, "rl:session:u:" + auth.user.id, 25, 10 * 60 * 1000);
+  const [rlUser, rlIp] = await Promise.all([
+    enforceRateLimit(env, "rl:session:u:" + auth.user.id, 25, 10 * 60 * 1000),
+    enforceRateLimit(env, "rl:session:ip:" + ipHash, 40, 10 * 60 * 1000),
+  ]);
   if (!rlUser.allowed) {
     return rateLimitResponse(rlUser.retryAfterSec);
   }
-  const rlIp = await enforceRateLimit(env, "rl:session:ip:" + ipHash, 40, 10 * 60 * 1000);
   if (!rlIp.allowed) {
     return rateLimitResponse(rlIp.retryAfterSec);
   }
@@ -2332,12 +2334,14 @@ async function handleCreateSession(request, env) {
   const { data: body, errorResponse } = await parseJsonOrError(request, { allowEmpty: true });
   if (errorResponse) return errorResponse;
   const loc = cleanLocation(body.location);
-  if (Number.isFinite(loc.lat) && Number.isFinite(loc.lon) && !loc.city) {
-    const geo = await reverseGeocode(loc.lat, loc.lon);
+  const needsGeo = Number.isFinite(loc.lat) && Number.isFinite(loc.lon) && !loc.city;
+  const [geo] = await Promise.all([
+    needsGeo ? reverseGeocode(loc.lat, loc.lon) : Promise.resolve(null),
+    ensureEmailAccountIdentityMemory(env, auth.user),
+  ]);
+  if (geo) {
     Object.assign(loc, Object.fromEntries(Object.entries(geo).filter(([, v]) => v)));
   }
-
-  await ensureEmailAccountIdentityMemory(env, auth.user);
   const memories = await loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT);
   const nowMs = Date.now();
   const expireTime = new Date(nowMs + 20 * 60 * 1000).toISOString();
@@ -2346,8 +2350,8 @@ async function handleCreateSession(request, env) {
   const decls = publicFunctionDeclarations();
 
   const models = [
-    "models/gemini-2.5-flash-native-audio-latest",
     "models/gemini-4-live",
+    "models/gemini-2.5-flash-native-audio-latest",
     "models/gemini-3.8-live",
   ];
   // Youthful young female (~18-19 yrs) voice primary + bright female fallback
@@ -2375,7 +2379,11 @@ async function handleCreateSession(request, env) {
           },
         };
         if (att.noThink) {
-          generationConfig.thinkingConfig = { thinkingBudget: 0 };
+          if (model.indexOf("gemini-4") !== -1) {
+            generationConfig.thinkingConfig = { thinkingLevel: "MINIMAL" };
+          } else if (model.indexOf("2.5") !== -1) {
+            generationConfig.thinkingConfig = { thinkingBudget: 0 };
+          }
         }
         const setupObj = {
           model,
@@ -2389,8 +2397,8 @@ async function handleCreateSession(request, env) {
               disabled: false,
               startOfSpeechSensitivity: "START_SENSITIVITY_HIGH",
               endOfSpeechSensitivity: "END_SENSITIVITY_HIGH",
-              prefixPaddingMs: 40,
-              silenceDurationMs: 350,
+              prefixPaddingMs: 20,
+              silenceDurationMs: 220,
             },
             activityHandling: "START_OF_ACTIVITY_INTERRUPTS",
           };
