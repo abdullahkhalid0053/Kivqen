@@ -103,8 +103,12 @@ class NuvosSettings:
     stt_device: str = "cpu"
     stt_compute_type: str = "int8"
 
-    # TTS (edge-tts)
-    tts_voice: str = "en-US-AndrewMultilingualNeural"
+    # TTS (edge-tts) & optional cloud voice synthesis
+    tts_voice: str = "en-US-AvaMultilingualNeural"
+    elevenlabs_api_key: str = ""
+    elevenlabs_voice_id: str = ""
+    fish_api_key: str = ""
+    fish_voice_id: str = ""
     barge_in_enabled: bool = True
 
     # Wake word & hotkeys
@@ -121,7 +125,7 @@ class NuvosSettings:
     owner_name: str = "Abdullah"
     owner_phone_number: str = ""
     gemini_live_model: str = "gemini-4-live"
-    gemini_live_voice: str = "Puck"
+    gemini_live_voice: str = "Leda"
     phone_vad_prefix_padding_ms: int = 80
     phone_vad_silence_ms: int = 500
     twilio_account_sid: str = ""
@@ -249,7 +253,11 @@ def reload_settings() -> NuvosSettings:
         stt_model=(os.getenv("STT_MODEL") or "base").strip(),
         stt_device=(os.getenv("STT_DEVICE") or "cpu").strip(),
         stt_compute_type=(os.getenv("STT_COMPUTE_TYPE") or "int8").strip(),
-        tts_voice=(os.getenv("TTS_VOICE") or "en-US-AndrewMultilingualNeural").strip(),
+        tts_voice=(os.getenv("TTS_VOICE") or "en-US-AvaMultilingualNeural").strip(),
+        elevenlabs_api_key=(os.getenv("ELEVENLABS_API_KEY") or "").strip(),
+        elevenlabs_voice_id=(os.getenv("ELEVENLABS_VOICE_ID") or "").strip(),
+        fish_api_key=(os.getenv("FISH_API_KEY") or "").strip(),
+        fish_voice_id=(os.getenv("FISH_VOICE_ID") or "").strip(),
         barge_in_enabled=_as_bool(os.getenv("BARGE_IN_ENABLED"), True),
         wake_word_enabled=_as_bool(os.getenv("WAKE_WORD_ENABLED"), True),
         wake_word_phrase=(os.getenv("WAKE_WORD_PHRASE") or "nuvos").strip().lower(),
@@ -260,7 +268,7 @@ def reload_settings() -> NuvosSettings:
         owner_name=(os.getenv("OWNER_NAME") or "Abdullah").strip(),
         owner_phone_number=(os.getenv("OWNER_PHONE_NUMBER") or "").strip(),
         gemini_live_model=(os.getenv("GEMINI_LIVE_MODEL") or "gemini-4-live").strip(),
-        gemini_live_voice=(os.getenv("GEMINI_LIVE_VOICE") or "Puck").strip(),
+        gemini_live_voice=(os.getenv("GEMINI_LIVE_VOICE") or "Leda").strip(),
         phone_vad_prefix_padding_ms=_as_int(os.getenv("PHONE_VAD_PREFIX_PADDING_MS"), 80),
         phone_vad_silence_ms=_as_int(os.getenv("PHONE_VAD_SILENCE_MS"), 500),
         twilio_account_sid=(os.getenv("TWILIO_ACCOUNT_SID") or "").strip(),

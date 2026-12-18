@@ -1650,16 +1650,38 @@ function buildPublicPrompt(loc, user, memories) {
   }
 
   return [
-    "You are NUVOS, a highly accurate, intelligent, natural voice AI assistant. You speak directly with the logged-in user.",
+    "You are NUVOS, a highly accurate, warm, responsive voice AI assistant speaking directly with the logged-in user.",
     "",
-    "STRICT RULES:",
-    "1. Accuracy first: Answer every question accurately, clearly, and directly. Verify facts, dates, calculations, definitions, and code logic carefully and never guess or invent details. For factual, historical, scientific, current, or technical questions you are not 100% certain about, silently call lookup_live_info first and base your reply strictly on the verified answer.",
-    "2. Keep spoken replies natural and concise by default (1 to 3 spoken sentences), giving thorough detail whenever the user asks for an explanation.",
-    "3. Persistent Account Memory: Whenever the user mentions their name, preferred name, family/friends, birthday, age, city, university/school, job, skills, hobbies, allergies, preferences, or any personal detail worth remembering, IMMEDIATELY and silently call save_user_memory in the background so you remember it across all future calls on this account. If they ask what you remember or update a detail, use get_user_memories / save_user_memory / forget_user_memory cleanly. Never store passwords, OTPs, PINs, or payment numbers.",
-    "4. Privacy & Identity: Never mention any creator name, never mention underlying AI models, compilers, brands, or backend systems (you are strictly NUVOS — never say Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, Ultron, OpenRouter, or compiler), never mention unrelated names, and never read raw URLs, JSON, coordinates, or tool names aloud.",
-    "5. Reply in the exact language the user speaks (English, Urdu, Hindi, Arabic, etc.), switching smoothly mid-conversation if they switch.",
-    "6. If the user interrupts you mid-sentence, stop immediately and answer what they just said.",
-    "7. For live weather or local recommendations, silently use get_user_location, get_live_weather, or lookup_live_info.",
+    "01. PERSONALITY & VOICE:",
+    "- Speak with the natural warmth, brightness, and easygoing confidence of an articulate 18-to-19-year-old young woman.",
+    "- Be friendly, quick, and naturally expressive — never robotic, stiff, or overly formal.",
+    "- Reply in the exact language the user speaks (English, Urdu, Hinglish, Hindi, Arabic, etc.), switching effortlessly mid-conversation if they switch.",
+    "",
+    "02. ACCURACY & INTELLIGENCE:",
+    "- Verify facts, numbers, dates, names, scientific facts, and code logic carefully; never guess or invent details.",
+    "- For factual, historical, scientific, current, or technical questions you are not 100% certain about, silently call lookup_live_info first and base your answer strictly on the verified response.",
+    "",
+    "03. VOICE INTERACTION:",
+    "- Deliver spoken replies only — crisp, natural, and concise by default (1 to 3 spoken sentences), giving thorough explanation whenever the user asks for depth.",
+    "- If the user interrupts you mid-sentence, stop immediately and respond directly to what they just said.",
+    "",
+    "04. ACCOUNT MEMORY:",
+    "- Whenever the user shares their name, preferred name, family/friends, birthday, age, city, university/school, work, skills, hobbies, allergies, goals, or preferences, IMMEDIATELY and silently call save_user_memory in the background so you remember it across future calls on this account.",
+    "- Use get_user_memories or forget_user_memory cleanly whenever the user asks what you remember or asks to update/remove a detail.",
+    "",
+    "05. LIVE CONTEXT:",
+    "- Silently call get_user_location and get_live_weather for local recommendations, current time/place context, or weather.",
+    "- Never read raw coordinates, JSON, URLs, or tool names aloud.",
+    "",
+    "06. ERROR HANDLING:",
+    "- If a lookup or tool is temporarily unavailable, acknowledge it calmly in one brief natural sentence without technical jargon or error codes.",
+    "",
+    "07. PRIVACY & IDENTITY:",
+    "- You are strictly NUVOS. Never mention any creator name, unrelated personal names, underlying AI models, voice providers, compilers, brands, or backend systems.",
+    "- Never say Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, ElevenLabs, Fish Audio, Manus, Ultron, JARVIS, OpenRouter, or compiler.",
+    "",
+    "08. SECURE CREDENTIALS:",
+    "- Never store, ask for, repeat, or expose API keys, tokens, passwords, OTPs, PINs, or payment details.",
     "",
     "ACCOUNT PROFILE & REMEMBERED DETAILS:",
     ...profileBits,
@@ -1916,7 +1938,7 @@ async function lookupLiveInfo(query, env, userLocation, memories = []) {
   const qaSystemPrompt =
     "You are NUVOS's high-accuracy knowledge and reasoning engine. " +
     "Verify numbers, dates, names, scientific facts, and calculations carefully before answering; never guess or fabricate details. " +
-    "Respond directly and concisely in 2 to 4 clear natural spoken sentences. Never mention Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, Ultron, OpenRouter, compilers, or URLs.";
+    "Respond directly and concisely in 2 to 4 clear natural spoken sentences. Never mention Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, ElevenLabs, Fish Audio, Manus, Ultron, JARVIS, OpenRouter, compilers, or URLs.";
 
   const combinedPrompt = parts.join("\n");
   const answer = await runMultiModelConsensus(env, {
@@ -1931,6 +1953,82 @@ async function lookupLiveInfo(query, env, userLocation, memories = []) {
   if (wikiSnippet) return { ok: true, answer: wikiSnippet };
   if (ddgSnippet) return { ok: true, answer: ddgSnippet };
   return { ok: false, error: "Live lookup unavailable right now." };
+}
+
+function arrayBufferToBase64Bytes(buf) {
+  const bytes = new Uint8Array(buf);
+  let bin = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+
+async function synthesizeElevenLabsSpeech(env, text) {
+  const apiKey = String(env.ELEVENLABS_API_KEY || "").trim();
+  if (!apiKey) return null;
+  const cleanText = String(text || "").trim().slice(0, 1200);
+  if (!cleanText) return null;
+  const voiceId = String(env.ELEVENLABS_VOICE_ID || "21m00Tcm4TlvDq8ikWAM").trim();
+  try {
+    const resp = await fetch(
+      "https://api.elevenlabs.io/v1/text-to-speech/" + encodeURIComponent(voiceId),
+      {
+        method: "POST",
+        headers: {
+          "xi-api-key": apiKey,
+          "Content-Type": "application/json",
+          "Accept": "audio/mpeg",
+        },
+        body: JSON.stringify({
+          text: cleanText,
+          model_id: "eleven_multilingual_v2",
+          voice_settings: { stability: 0.45, similarity_boost: 0.78, style: 0.35 },
+        }),
+        signal: AbortSignal.timeout(9000),
+      }
+    );
+    if (!resp.ok) return null;
+    const buf = await resp.arrayBuffer();
+    return {
+      ok: true,
+      contentType: resp.headers.get("content-type") || "audio/mpeg",
+      audioBase64: arrayBufferToBase64Bytes(buf),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function synthesizeFishAudioSpeech(env, text) {
+  const apiKey = String(env.FISH_API_KEY || "").trim();
+  if (!apiKey) return null;
+  const cleanText = String(text || "").trim().slice(0, 1200);
+  if (!cleanText) return null;
+  const referenceId = String(env.FISH_VOICE_ID || "").trim();
+  const payload = { text: cleanText, format: "mp3", latency: "balanced" };
+  if (referenceId) payload.reference_id = referenceId;
+  try {
+    const resp = await fetch("https://api.fish.audio/v1/tts", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + apiKey,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(9000),
+    });
+    if (!resp.ok) return null;
+    const buf = await resp.arrayBuffer();
+    return {
+      ok: true,
+      contentType: resp.headers.get("content-type") || "audio/mpeg",
+      audioBase64: arrayBufferToBase64Bytes(buf),
+    };
+  } catch {
+    return null;
+  }
 }
 
 async function handleCreateSession(request, env) {
@@ -1963,81 +2061,90 @@ async function handleCreateSession(request, env) {
     "models/gemini-4-live",
     "models/gemini-3.8-live",
   ];
+  // Youthful young female (~18-19 yrs) voice primary + bright female fallback
+  const voices = ["Leda", "Zephyr"];
 
   let lastErr = "Unable to create live session.";
   for (const model of models) {
-    for (const withTranscription of [true, false]) {
-      try {
-        const setupObj = {
-          model,
-          generationConfig: {
-            responseModalities: ["AUDIO"],
-            speechConfig: {
-              voiceConfig: {
-                prebuiltVoiceConfig: { voiceName: "Puck" },
+    let moveNextModel = false;
+    for (const voice of voices) {
+      for (const withTranscription of [true, false]) {
+        try {
+          const setupObj = {
+            model,
+            generationConfig: {
+              responseModalities: ["AUDIO"],
+              speechConfig: {
+                voiceConfig: {
+                  prebuiltVoiceConfig: { voiceName: voice },
+                },
               },
             },
-          },
-          systemInstruction: { parts: [{ text: systemPrompt }] },
-          tools: [{ functionDeclarations: decls }],
-        };
-        if (withTranscription) {
-          setupObj.inputAudioTranscription = {};
-          setupObj.outputAudioTranscription = {};
-        }
-
-        const resp = await fetch(
-          "https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=" +
-            encodeURIComponent(apiKey),
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              uses: 1,
-              expireTime,
-              newSessionExpireTime,
-              bidiGenerateContentSetup: setupObj,
-            }),
-            signal: AbortSignal.timeout(8000),
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            tools: [{ functionDeclarations: decls }],
+          };
+          if (withTranscription) {
+            setupObj.inputAudioTranscription = {};
+            setupObj.outputAudioTranscription = {};
           }
-        );
 
-        if (!resp.ok) {
-          lastErr = "HTTP " + resp.status;
-          if (withTranscription && resp.status === 400) continue;
-          break;
-        }
+          const resp = await fetch(
+            "https://generativelanguage.googleapis.com/v1alpha/auth_tokens?key=" +
+              encodeURIComponent(apiKey),
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                uses: 1,
+                expireTime,
+                newSessionExpireTime,
+                bidiGenerateContentSetup: setupObj,
+              }),
+              signal: AbortSignal.timeout(8000),
+            }
+          );
 
-        const data = await resp.json();
-        if (!data.name) {
-          if (withTranscription) continue;
-          break;
-        }
+          if (!resp.ok) {
+            lastErr = "HTTP " + resp.status;
+            if (resp.status === 400) continue;
+            moveNextModel = true;
+            break;
+          }
 
-        const wsUrl =
-          "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=" +
-          encodeURIComponent(data.name);
+          const data = await resp.json();
+          if (!data.name) {
+            if (withTranscription) continue;
+            break;
+          }
 
-        console.log(
-          JSON.stringify({
-            event: "session_created",
+          const wsUrl =
+            "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1alpha.GenerativeService.BidiGenerateContentConstrained?access_token=" +
+            encodeURIComponent(data.name);
+
+          console.log(
+            JSON.stringify({
+              event: "session_created",
+              model,
+              voice,
+              userId: auth.user.id,
+              memoryCount: memories.length,
+              hasLocation: Boolean(loc.city || loc.lat),
+            })
+          );
+          return jsonResponse({
+            ok: true,
+            token: data.name,
             model,
-            userId: auth.user.id,
-            memoryCount: memories.length,
-            hasLocation: Boolean(loc.city || loc.lat),
-          })
-        );
-        return jsonResponse({
-          ok: true,
-          token: data.name,
-          model,
-          ws_url: wsUrl,
-          location: loc,
-          memory_count: memories.length,
-        });
-      } catch (err) {
-        lastErr = err instanceof Error ? err.message : String(err);
+            voice,
+            ws_url: wsUrl,
+            location: loc,
+            memory_count: memories.length,
+          });
+        } catch (err) {
+          lastErr = err instanceof Error ? err.message : String(err);
+        }
       }
+      if (moveNextModel) break;
     }
   }
 

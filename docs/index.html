@@ -17,13 +17,20 @@
   <link rel="manifest" href="/NUVOS/manifest.webmanifest" />
   <title>NUVOS</title>
   <style>
-    :root {
+    :root,
+    body[data-theme="light"] {
       --bg: #ffffff;
+      --bg-glow: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.05), transparent 54%);
       --surface: #f7f8fa;
       --card: #ffffff;
+      --pill-bg: #f8fafc;
+      --pill-text: #475569;
       --border: #e5e7eb;
       --border-strong: #d1d5db;
       --accent: #0f172a;
+      --accent-hover: #1e293b;
+      --accent-text: #ffffff;
+      --accent-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
       --brand-blue: #2563eb;
       --brand-cyan: #0891b2;
       --cyan: #0891b2;
@@ -33,53 +40,267 @@
       --red: #dc2626;
       --text: #0f172a;
       --muted: #64748b;
+      --orb-glow: radial-gradient(circle, rgba(37, 99, 235, 0.10), rgba(14, 165, 233, 0.03) 56%, transparent 72%);
+      --hud-ring-color: rgba(37, 99, 235, 0.34);
+      --wave-bg: #f8fafc;
+      --wave-border: #e2e8f0;
+      --input-bg: #ffffff;
+      --card-shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    body[data-theme="cosmic"] {
+      --bg: #070815;
+      --bg-glow: radial-gradient(circle at 50% 18%, rgba(124, 58, 237, 0.24), transparent 52%),
+                 radial-gradient(circle at 82% 82%, rgba(245, 158, 11, 0.10), transparent 46%),
+                 radial-gradient(circle at 18% 72%, rgba(6, 182, 212, 0.10), transparent 48%);
+      --surface: rgba(15, 20, 42, 0.78);
+      --card: rgba(14, 18, 38, 0.86);
+      --pill-bg: rgba(24, 30, 58, 0.76);
+      --pill-text: #cbd5e1;
+      --border: rgba(139, 92, 246, 0.28);
+      --border-strong: rgba(167, 139, 250, 0.44);
+      --accent: #a855f7;
+      --accent-hover: #9333ea;
+      --accent-text: #ffffff;
+      --accent-shadow: 0 10px 28px rgba(139, 92, 246, 0.34);
+      --brand-blue: #8b5cf6;
+      --brand-cyan: #22d3ee;
+      --cyan: #22d3ee;
+      --indigo: #818cf8;
+      --green: #34d399;
+      --amber: #f59e0b;
+      --red: #f87171;
+      --text: #f8fafc;
+      --muted: #a5b4fc;
+      --orb-glow: radial-gradient(circle, rgba(139, 92, 246, 0.26), rgba(34, 211, 238, 0.08) 54%, transparent 74%);
+      --hud-ring-color: rgba(167, 139, 250, 0.56);
+      --wave-bg: rgba(15, 20, 42, 0.72);
+      --wave-border: rgba(139, 92, 246, 0.34);
+      --input-bg: rgba(15, 23, 42, 0.9);
+      --card-shadow: 0 18px 46px rgba(3, 7, 18, 0.65), 0 0 0 1px rgba(139, 92, 246, 0.22);
+    }
+    body[data-theme="aurora"] {
+      --bg: #faf7ff;
+      --bg-glow: radial-gradient(circle at 18% 12%, rgba(236, 72, 153, 0.14), transparent 46%),
+                 radial-gradient(circle at 82% 22%, rgba(56, 189, 248, 0.16), transparent 48%),
+                 radial-gradient(circle at 50% 88%, rgba(139, 92, 246, 0.12), transparent 52%);
+      --surface: rgba(255, 255, 255, 0.78);
+      --card: rgba(255, 255, 255, 0.88);
+      --pill-bg: rgba(255, 255, 255, 0.82);
+      --pill-text: #4c1d95;
+      --border: rgba(168, 85, 247, 0.22);
+      --border-strong: rgba(168, 85, 247, 0.38);
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-text: #ffffff;
+      --accent-shadow: 0 10px 26px rgba(124, 58, 237, 0.24);
+      --brand-blue: #ec4899;
+      --brand-cyan: #8b5cf6;
+      --cyan: #8b5cf6;
+      --indigo: #ec4899;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --text: #1e1b4b;
+      --muted: #6b5f8a;
+      --orb-glow: radial-gradient(circle, rgba(236, 72, 153, 0.16), rgba(139, 92, 246, 0.09) 56%, transparent 74%);
+      --hud-ring-color: rgba(192, 38, 211, 0.38);
+      --wave-bg: rgba(255, 255, 255, 0.78);
+      --wave-border: rgba(168, 85, 247, 0.24);
+      --input-bg: rgba(255, 255, 255, 0.94);
+      --card-shadow: 0 14px 38px rgba(124, 58, 237, 0.10), 0 1px 3px rgba(124, 58, 237, 0.06);
+    }
+    body[data-theme="midnight"] {
+      --bg: #060b14;
+      --bg-glow: radial-gradient(circle at 50% 14%, rgba(16, 185, 129, 0.18), transparent 52%),
+                 radial-gradient(circle at 80% 78%, rgba(6, 182, 212, 0.12), transparent 46%);
+      --surface: rgba(13, 22, 38, 0.84);
+      --card: rgba(12, 20, 34, 0.90);
+      --pill-bg: rgba(16, 28, 46, 0.85);
+      --pill-text: #a7f3d0;
+      --border: rgba(16, 185, 129, 0.26);
+      --border-strong: rgba(52, 211, 153, 0.44);
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --accent-text: #042f2e;
+      --accent-shadow: 0 10px 28px rgba(16, 185, 129, 0.28);
+      --brand-blue: #10b981;
+      --brand-cyan: #06b6d4;
+      --cyan: #06b6d4;
+      --indigo: #38bdf8;
+      --green: #34d399;
+      --amber: #f59e0b;
+      --red: #f87171;
+      --text: #ecfdf5;
+      --muted: #94a3b8;
+      --orb-glow: radial-gradient(circle, rgba(16, 185, 129, 0.20), rgba(6, 182, 212, 0.08) 56%, transparent 74%);
+      --hud-ring-color: rgba(52, 211, 153, 0.46);
+      --wave-bg: rgba(12, 22, 36, 0.78);
+      --wave-border: rgba(16, 185, 129, 0.28);
+      --input-bg: rgba(15, 23, 42, 0.92);
+      --card-shadow: 0 18px 46px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(16, 185, 129, 0.18);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
       min-height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.045), transparent 52%),
-                  var(--bg);
+      background: var(--bg-glow), var(--bg);
       color: var(--text);
       display: flex;
       justify-content: center;
       padding: 18px 16px 24px;
+      transition: background 0.28s ease, color 0.25s ease;
     }
     .phone-shell {
+      position: relative;
       width: 100%;
       max-width: 440px;
       min-height: calc(100dvh - 36px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 14px;
+      gap: 12px;
     }
     .top-bar {
+      position: relative;
       display: flex;
       justify-content: space-between;
       align-items: center;
       padding: 2px 4px;
+      z-index: 30;
     }
     .brand {
       font-weight: 800;
       letter-spacing: 2.4px;
       font-size: 13px;
-      color: var(--accent);
+      color: var(--text);
     }
     .top-pills {
       display: flex;
       gap: 6px;
       align-items: center;
+      flex-wrap: wrap;
+      justify-content: flex-end;
     }
     .timer-pill {
       font-size: 11px;
       font-weight: 600;
-      color: #475569;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
+      color: var(--pill-text);
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
       padding: 4px 10px;
       border-radius: 999px;
+      backdrop-filter: blur(10px);
+    }
+    .design-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, transform 0.14s ease, background 0.2s ease;
+    }
+    .design-pill:hover {
+      border-color: var(--border-strong);
+    }
+    .design-swatch-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--brand-blue), var(--brand-cyan));
+      display: inline-block;
+    }
+    .design-popover {
+      position: absolute;
+      top: 38px;
+      right: 4px;
+      width: 248px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(16px);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      z-index: 50;
+    }
+    .design-option {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.18s ease, transform 0.14s ease, box-shadow 0.18s ease;
+    }
+    .design-option:hover {
+      border-color: var(--border-strong);
+    }
+    .design-option.active {
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.22);
+    }
+    .design-opt-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    .design-opt-orb {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+    .design-opt-name {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .design-opt-sub {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .hud-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 2px 4px;
+    }
+    .hud-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.35px;
+      color: var(--pill-text);
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      backdrop-filter: blur(10px);
+    }
+    .hud-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      animation: nuvosPulseDot 2.1s ease-in-out infinite;
+    }
+    @keyframes nuvosPulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.48; transform: scale(0.82); }
     }
     .caller-stage {
       flex: 1;
@@ -92,23 +313,36 @@
     }
     .orb-3d-wrap {
       position: relative;
-      width: 210px;
-      height: 210px;
+      width: 218px;
+      height: 218px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle, rgba(37, 99, 235, 0.09), rgba(14, 165, 233, 0.03) 56%, transparent 72%);
+      background: var(--orb-glow);
       cursor: grab;
       touch-action: none;
     }
-    #nuvosCall3dCanvas {
+    .orb-hud-ring {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      color: var(--hud-ring-color);
+      pointer-events: none;
+      transform-origin: center;
+      transition: transform 0.08s linear, opacity 0.25s ease;
+    }
+    #nuvosCall3dCanvas {
+      position: relative;
+      z-index: 2;
+      width: 204px;
+      height: 204px;
       display: block;
     }
     .orb-fallback {
       position: absolute;
+      z-index: 3;
       width: 104px;
       height: 104px;
       border-radius: 50%;
@@ -136,6 +370,48 @@
       max-width: 92%;
       line-height: 1.4;
     }
+    .wave-wrap {
+      width: 100%;
+      max-width: 312px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--wave-bg);
+      border: 1px solid var(--wave-border);
+      backdrop-filter: blur(10px);
+    }
+    #voiceWaveCanvas {
+      width: 100%;
+      height: 36px;
+      display: block;
+    }
+    .mem-toast {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--green);
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      padding: 4px 11px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      animation: nuvosFadeIn 0.22s ease;
+    }
+    .mem-toast-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    @keyframes nuvosFadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     .action-launch-btn {
       display: inline-flex;
       align-items: center;
@@ -143,8 +419,8 @@
       margin-top: 4px;
       padding: 9px 14px;
       border-radius: 999px;
-      background: #0f172a;
-      color: #ffffff;
+      background: var(--accent);
+      color: var(--accent-text);
       font-size: 12.5px;
       font-weight: 700;
       text-decoration: none;
@@ -171,20 +447,20 @@
       color: #ffffff;
     }
     button.answer {
-      background: #0f172a;
-      color: #ffffff;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: var(--accent-shadow);
       width: 100%;
       font-size: 15.5px;
-      transition: background 0.18s ease, transform 0.14s ease;
+      transition: background 0.18s ease, transform 0.14s ease, box-shadow 0.2s ease;
     }
     button.answer:hover {
-      background: #1e293b;
+      background: var(--accent-hover);
     }
     button.mute {
-      background: #f8fafc;
-      border: 1px solid #d1d5db;
-      color: #0f172a;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
     }
     button.mute.on {
       background: #fef3c7;
@@ -192,9 +468,9 @@
       color: #92400e;
     }
     button.interrupt {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      color: #0f172a;
+      background: var(--pill-bg);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
     }
     button.hangup {
       background: #dc2626;
@@ -203,14 +479,14 @@
     }
     .logout-pill {
       cursor: pointer;
-      background: #ffffff;
-      color: #dc2626;
-      border-color: #fecaca;
+      background: var(--pill-bg);
+      color: var(--red);
+      border-color: rgba(248, 113, 113, 0.35);
       transition: all 0.2s ease;
     }
     .logout-pill:hover {
       border-color: #f87171;
-      background: #fef2f2;
+      background: rgba(254, 226, 226, 0.16);
     }
     .auth-shell {
       width: 100%;
@@ -239,15 +515,15 @@
       align-items: center;
       gap: 8px;
       text-decoration: none;
-      color: #0f172a;
+      color: var(--text);
       font-weight: 800;
       letter-spacing: 2.4px;
       font-size: 14px;
     }
     .top-signup-btn {
-      border: 1px solid #d1d5db;
-      background: #ffffff;
-      color: #0f172a;
+      border: 1px solid var(--border-strong);
+      background: var(--pill-bg);
+      color: var(--text);
       font-size: 12.5px;
       font-weight: 700;
       padding: 7px 14px;
@@ -257,8 +533,7 @@
       transition: all 0.2s ease;
     }
     .top-signup-btn:hover {
-      background: #f3f4f6;
-      border-color: #cbd5e1;
+      border-color: var(--brand-blue);
     }
     .auth-stage {
       flex: 1;
@@ -270,11 +545,12 @@
     .auth-card {
       width: 100%;
       max-width: 420px;
-      background: #ffffff;
-      border: 1px solid #e5e7eb;
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 22px;
       padding: 26px 24px 24px;
-      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(16px);
     }
     .auth-checking {
       display: flex;
@@ -332,12 +608,12 @@
       transform: scale(0.99);
     }
     .social-btn.google {
-      background: #ffffff;
-      color: #0f172a;
-      border: 1px solid #d1d5db;
+      background: var(--input-bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
     }
     .social-btn.google:hover {
-      background: #f8fafc;
+      border-color: var(--brand-blue);
     }
     .social-btn.apple {
       background: #0f172a;
@@ -362,7 +638,7 @@
       content: "";
       flex: 1;
       height: 1px;
-      background: #e5e7eb;
+      background: var(--border);
     }
     .auth-form {
       display: flex;
@@ -378,22 +654,22 @@
     .field-label {
       font-size: 12.5px;
       font-weight: 600;
-      color: #334155;
+      color: var(--muted);
     }
     .field-input {
       width: 100%;
       padding: 12px 13px;
       border-radius: 12px;
-      border: 1px solid #d1d5db;
-      background: #ffffff;
+      border: 1px solid var(--border-strong);
+      background: var(--input-bg);
       color: var(--text);
       font-size: 16px;
       outline: none;
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .field-input:focus {
-      border-color: #0f172a;
-      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+      border-color: var(--brand-blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
     }
     .pw-wrap {
       position: relative;
@@ -474,13 +750,13 @@
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
-      color: #ffffff;
-      background: #0f172a;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.16);
+      color: var(--accent-text);
+      background: var(--accent);
+      box-shadow: var(--accent-shadow);
       transition: background 0.18s ease, opacity 0.2s ease, transform 0.14s ease;
     }
     .auth-submit:hover {
-      background: #1e293b;
+      background: var(--accent-hover);
     }
     .auth-submit:disabled {
       opacity: 0.6;
@@ -496,7 +772,7 @@
       background: none;
       border: none;
       padding: 0 2px;
-      color: #0f172a;
+      color: var(--text);
       font-size: 13px;
       font-weight: 700;
       cursor: pointer;
@@ -517,7 +793,7 @@
     .hidden { display: none !important; }
   </style>
 </head>
-<body>
+<body data-theme="light">
   <div class="auth-shell hidden" id="authShell">
     <header class="auth-topbar">
       <div class="auth-left-nav">
@@ -658,17 +934,71 @@
       <span class="brand">NUVOS</span>
       <div class="top-pills">
         <span class="timer-pill hidden" id="timerPill">00:00</span>
+        <button class="timer-pill design-pill" id="designBtn" type="button" aria-expanded="false" aria-controls="designPopover">
+          <span class="design-swatch-dot" aria-hidden="true"></span>
+          Design
+        </button>
         <button class="timer-pill logout-pill hidden" id="logoutBtn" type="button">Log Out</button>
       </div>
+
+      <div class="design-popover hidden" id="designPopover" role="dialog" aria-label="Choose visual design">
+        <button class="design-option active" type="button" data-theme-choice="light">
+          <span class="design-opt-head">
+            <span class="design-opt-orb" style="background:linear-gradient(135deg,#ffffff,#2563eb);"></span>
+            <span class="design-opt-name">Pure White</span>
+          </span>
+          <span class="design-opt-sub">Clean minimal</span>
+        </button>
+        <button class="design-option" type="button" data-theme-choice="cosmic">
+          <span class="design-opt-head">
+            <span class="design-opt-orb" style="background:linear-gradient(135deg,#070815,#8b5cf6);"></span>
+            <span class="design-opt-name">Cosmic HUD</span>
+          </span>
+          <span class="design-opt-sub">Violet starfield</span>
+        </button>
+        <button class="design-option" type="button" data-theme-choice="aurora">
+          <span class="design-opt-head">
+            <span class="design-opt-orb" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);"></span>
+            <span class="design-opt-name">Aurora Glass</span>
+          </span>
+          <span class="design-opt-sub">Soft pastel</span>
+        </button>
+        <button class="design-option" type="button" data-theme-choice="midnight">
+          <span class="design-opt-head">
+            <span class="design-opt-orb" style="background:linear-gradient(135deg,#060b14,#10b981);"></span>
+            <span class="design-opt-name">Midnight</span>
+          </span>
+          <span class="design-opt-sub">Emerald dark</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="hud-strip" id="hudStrip" aria-label="Assistant status">
+      <span class="hud-chip" id="hudClock">00:00</span>
+      <span class="hud-chip" id="hudOnlinePill"><span class="hud-dot" aria-hidden="true"></span>Online</span>
+      <span class="hud-chip" id="hudVoicePill">Voice Ready</span>
+      <span class="hud-chip" id="hudMemoryPill">Memory On</span>
     </div>
 
     <section class="caller-stage">
       <div class="orb-3d-wrap" id="orbWrap">
+        <svg class="orb-hud-ring" id="orbHudRing" viewBox="0 0 240 240" aria-hidden="true">
+          <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 7" stroke-opacity="0.55" />
+          <circle cx="120" cy="120" r="98" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="14 8" stroke-opacity="0.4" />
+          <g id="hudTicksGroup" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55"></g>
+        </svg>
         <canvas id="nuvosCall3dCanvas"></canvas>
         <div class="orb-fallback" id="orbFallback">N</div>
       </div>
       <h1 class="caller-title" id="callerTitle">NUVOS</h1>
       <p class="status-sub" id="statusText">Tap Start Call to talk</p>
+      <div class="wave-wrap" aria-hidden="true">
+        <canvas id="voiceWaveCanvas" width="320" height="44"></canvas>
+      </div>
+      <div class="mem-toast hidden" id="memToast" role="status" aria-live="polite">
+        <span class="mem-toast-dot" aria-hidden="true"></span>
+        <span>Memory saved</span>
+      </div>
       <div id="mobActionHost" class="hidden" style="text-align:center;"></div>
     </section>
 
@@ -684,7 +1014,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script>
-    const INITIAL_CFG = {"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Puck", "backendUrl": "auto", "authRequired": true};
+    const INITIAL_CFG = {"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Leda", "backendUrl": "auto", "authRequired": true};
     let selectedMode = INITIAL_CFG.mode || "owner_command";
 
     const _urlSecret = new URLSearchParams(location.search).get("secret") || "";
@@ -707,6 +1037,155 @@
     const statusText = document.getElementById("statusText");
     const timerPill = document.getElementById("timerPill");
     const mobActionHost = document.getElementById("mobActionHost");
+    const designBtn = document.getElementById("designBtn");
+    const designPopover = document.getElementById("designPopover");
+    const hudClock = document.getElementById("hudClock");
+    const hudVoicePill = document.getElementById("hudVoicePill");
+    const hudMemoryPill = document.getElementById("hudMemoryPill");
+    const memToast = document.getElementById("memToast");
+    const orbHudRing = document.getElementById("orbHudRing");
+    const hudTicksGroup = document.getElementById("hudTicksGroup");
+
+    const THEME_STORAGE_KEY = "nuvos_design_theme";
+    const THEME_META_COLORS = {
+      light: "#ffffff",
+      cosmic: "#070815",
+      aurora: "#faf7ff",
+      midnight: "#060b14",
+    };
+    const THEME_ORB_PALETTES = {
+      light: {
+        idleCore: 0x2563eb, liveCore: 0x059669,
+        idleInner: 0x0284c7, liveInner: 0x10b981,
+        ring1: 0x0284c7, ring2: 0x6366f1,
+        light1: 0x2563eb, light2: 0x06b6d4,
+        waveFrom: "#2563eb", waveTo: "#06b6d4",
+      },
+      cosmic: {
+        idleCore: 0x8b5cf6, liveCore: 0xa855f7,
+        idleInner: 0x6366f1, liveInner: 0x22d3ee,
+        ring1: 0xa855f7, ring2: 0xf59e0b,
+        light1: 0x8b5cf6, light2: 0x22d3ee,
+        waveFrom: "#a855f7", waveTo: "#f59e0b",
+      },
+      aurora: {
+        idleCore: 0xec4899, liveCore: 0xd946ef,
+        idleInner: 0x8b5cf6, liveInner: 0x14b8a6,
+        ring1: 0xec4899, ring2: 0x38bdf8,
+        light1: 0xec4899, light2: 0x8b5cf6,
+        waveFrom: "#ec4899", waveTo: "#8b5cf6",
+      },
+      midnight: {
+        idleCore: 0x10b981, liveCore: 0x34d399,
+        idleInner: 0x06b6d4, liveInner: 0x22d3ee,
+        ring1: 0x10b981, ring2: 0x38bdf8,
+        light1: 0x10b981, light2: 0x06b6d4,
+        waveFrom: "#10b981", waveTo: "#38bdf8",
+      },
+    };
+    let activeTheme = "light";
+    let memToastTimer = null;
+    let knownMemoryCount = 0;
+
+    function applyDesignTheme(themeName, persist = true) {
+      const chosen = THEME_ORB_PALETTES[themeName] ? themeName : "light";
+      activeTheme = chosen;
+      document.body.dataset.theme = chosen;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute("content", THEME_META_COLORS[chosen] || "#ffffff");
+      document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
+        const isCurrent = btn.getAttribute("data-theme-choice") === chosen;
+        btn.classList.toggle("active", isCurrent);
+        btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
+      });
+      if (persist) {
+        try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch (_) {}
+      }
+    }
+
+    try {
+      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+      applyDesignTheme(savedTheme, false);
+    } catch (_) {
+      applyDesignTheme("light", false);
+    }
+
+    function toggleDesignPopover(forceOpen) {
+      if (!designPopover || !designBtn) return;
+      const open = typeof forceOpen === "boolean"
+        ? forceOpen
+        : designPopover.classList.contains("hidden");
+      designPopover.classList.toggle("hidden", !open);
+      designBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    if (designBtn) {
+      designBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleDesignPopover();
+      });
+    }
+    if (designPopover) {
+      designPopover.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const opt = e.target.closest("[data-theme-choice]");
+        if (!opt) return;
+        applyDesignTheme(opt.getAttribute("data-theme-choice") || "light", true);
+        toggleDesignPopover(false);
+      });
+    }
+    document.addEventListener("click", () => toggleDesignPopover(false));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") toggleDesignPopover(false);
+    });
+
+    function updateHudClock() {
+      if (!hudClock) return;
+      try {
+        hudClock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
+      } catch (_) {}
+    }
+    updateHudClock();
+    setInterval(updateHudClock, 15000);
+
+    function setHudVoiceState(label) {
+      if (hudVoicePill) hudVoicePill.textContent = label || "Voice Ready";
+    }
+
+    function updateHudMemoryCount(count) {
+      if (typeof count === "number" && Number.isFinite(count) && count >= 0) {
+        knownMemoryCount = count;
+      }
+      if (hudMemoryPill) {
+        hudMemoryPill.textContent = knownMemoryCount > 0 ? ("Memory · " + knownMemoryCount) : "Memory On";
+      }
+    }
+
+    function showMemoryToast(label = "Memory saved") {
+      if (!memToast) return;
+      const txtEl = memToast.querySelector("span:last-child");
+      if (txtEl) txtEl.textContent = label;
+      memToast.classList.remove("hidden");
+      if (memToastTimer) clearTimeout(memToastTimer);
+      memToastTimer = setTimeout(() => {
+        memToast.classList.add("hidden");
+      }, 3200);
+    }
+
+    if (hudTicksGroup) {
+      let ticksSvg = "";
+      for (let i = 0; i < 36; i++) {
+        const a = (i * 10) * Math.PI / 180;
+        const r1 = i % 3 === 0 ? 102 : 106;
+        const r2 = 110;
+        const x1 = (120 + Math.cos(a) * r1).toFixed(1);
+        const y1 = (120 + Math.sin(a) * r1).toFixed(1);
+        const x2 = (120 + Math.cos(a) * r2).toFixed(1);
+        const y2 = (120 + Math.sin(a) * r2).toFixed(1);
+        ticksSvg += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
+      }
+      hudTicksGroup.innerHTML = ticksSvg;
+    }
 
     let ws = null;
     let audioCtx = null;
@@ -1022,7 +1501,15 @@
           },
           body: JSON.stringify({ user_text: uTxt, assistant_text: aTxt }),
           keepalive: true,
-        }).catch(() => {});
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d && d.ok && Number(d.saved_count) > 0) {
+              updateHudMemoryCount(knownMemoryCount + Number(d.saved_count));
+              showMemoryToast("Memory saved");
+            }
+          })
+          .catch(() => {});
       } catch (_) {}
     }
 
@@ -1118,6 +1605,10 @@
             result = await callEdgeTool(sessionUrl, "lookup_live_info", args);
           } else if (name === "save_user_memory" || name === "get_user_memories" || name === "forget_user_memory") {
             result = await callEdgeTool(sessionUrl, name, args);
+            if (name === "save_user_memory" && result && result.ok) {
+              updateHudMemoryCount(knownMemoryCount + 1);
+              showMemoryToast("Memory saved");
+            }
           }
         } catch (err) {
           result = { ok: false, error: err ? err.message : "Tool failed" };
@@ -1174,6 +1665,7 @@
         return;
       }
       statusText.textContent = "Connecting...";
+      setHudVoiceState("Connecting");
       sessionReady = false;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1257,6 +1749,7 @@
           if (!sData.ok || !sData.ws_url) throw new Error(sData.error || "Unable to initialize voice session");
           wsUrl = sData.ws_url;
           edgeModel = sData.model || "";
+          if (typeof sData.memory_count === "number") updateHudMemoryCount(sData.memory_count);
           if (sData.location) Object.assign(cachedLocation, sData.location);
         }
 
@@ -1333,6 +1826,7 @@
             if (msg.setupComplete) {
               sessionReady = true;
               statusText.textContent = "Listening...";
+              setHudVoiceState("Listening");
               ws.send(JSON.stringify({
                 clientContent: {
                   turns: [{
@@ -1374,6 +1868,7 @@
             if (msg.type === "ready") {
               sessionReady = true;
               statusText.textContent = "Listening...";
+              setHudVoiceState("Listening");
             } else if (msg.type === "clear") {
               clearPlayback();
             } else if (msg.type === "request_location") {
@@ -1463,6 +1958,7 @@
       muteBtn.classList.remove("on");
       muteBtn.textContent = "Mute";
       timerPill.classList.add("hidden");
+      setHudVoiceState("Voice Ready");
       statusText.textContent = endStatus || "Tap Start Call to talk";
     }
 
@@ -1487,6 +1983,7 @@
       isMuted = !isMuted;
       muteBtn.classList.toggle("on", isMuted);
       muteBtn.textContent = isMuted ? "Unmute" : "Mute";
+      setHudVoiceState(isMuted ? "Muted" : (callLive ? "Listening" : "Voice Ready"));
     });
     interruptBtn.addEventListener("click", clearPlayback);
 
@@ -1910,6 +2407,53 @@
       }
     })();
 
+    // Reactive Live Audio Waveform Renderer
+    (function initVoiceWaveform() {
+      const waveCanvas = document.getElementById("voiceWaveCanvas");
+      if (!waveCanvas) return;
+      const ctx = waveCanvas.getContext("2d");
+      if (!ctx) return;
+      const bars = 36;
+      let phase = 0;
+
+      function drawWave() {
+        requestAnimationFrame(drawWave);
+        const w = waveCanvas.width;
+        const h = waveCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const pal = THEME_ORB_PALETTES[activeTheme] || THEME_ORB_PALETTES.light;
+        const grad = ctx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, pal.waveFrom);
+        grad.addColorStop(0.5, pal.waveTo);
+        grad.addColorStop(1, pal.waveFrom);
+        ctx.fillStyle = grad;
+
+        phase += callLive ? (0.09 + audioEnergy * 0.16) : 0.032;
+        const gap = w / bars;
+        const barW = Math.max(2.6, gap * 0.48);
+        const midY = h * 0.5;
+        const amp = callLive ? (0.18 + Math.min(1, audioEnergy * 1.15) * 0.82) : 0.16;
+
+        for (let i = 0; i < bars; i++) {
+          const norm = (i / (bars - 1)) * 2 - 1;
+          const envelope = Math.max(0.22, 1 - norm * norm * 0.78);
+          const wave = Math.sin(phase + i * 0.46) * 0.5 + Math.cos(phase * 0.65 - i * 0.28) * 0.5;
+          const barH = Math.max(4, (4 + (h - 10) * amp * envelope * (0.45 + 0.55 * Math.abs(wave))));
+          const x = i * gap + (gap - barW) * 0.5;
+          const y = midY - barH * 0.5;
+          ctx.beginPath();
+          if (ctx.roundRect) {
+            ctx.roundRect(x, y, barW, barH, barW * 0.5);
+          } else {
+            ctx.rect(x, y, barW, barH);
+          }
+          ctx.fill();
+        }
+      }
+      drawWave();
+    })();
+
     // Three.js 3D Audio-Reactive Neural Core for Mobile Call Screen
     (function initCall3DCore() {
       const canvas = document.getElementById("nuvosCall3dCanvas");
@@ -1921,7 +2465,7 @@
       try {
         const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(210, 210, false);
+        renderer.setSize(204, 204, false);
         const scene = new THREE.Scene();
         const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
         camera.position.set(0, 0, 4.6);
@@ -1956,21 +2500,17 @@
         const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), innerMat);
         coreGroup.add(inner);
 
-        const ring1 = new THREE.Mesh(
-          new THREE.TorusGeometry(1.36, 0.026, 8, 56),
-          new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.78 })
-        );
+        const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.78 });
+        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.026, 8, 56), ring1Mat);
         ring1.rotation.x = 1.05;
         coreGroup.add(ring1);
 
-        const ring2 = new THREE.Mesh(
-          new THREE.TorusGeometry(1.56, 0.022, 8, 56),
-          new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.58 })
-        );
+        const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.58 });
+        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.022, 8, 56), ring2Mat);
         ring2.rotation.y = 0.85;
         coreGroup.add(ring2);
 
-        let dragging = false, px = 0, py = 0, rotX = 0.2, rotY = 0;
+        let dragging = false, px = 0, py = 0, rotX = 0.2, rotY = 0, hudAngle = 0;
         const wrap = document.getElementById("orbWrap");
         wrap.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; });
         window.addEventListener("pointerup", () => { dragging = false; });
@@ -1993,8 +2533,21 @@
           coreGroup.rotation.x += (rotX - coreGroup.rotation.x) * 0.14;
           ring1.rotation.z += 0.018 * speed;
           ring2.rotation.x -= 0.015 * speed;
-          icoMat.color.setHex(callLive ? 0x059669 : 0x2563eb);
-          innerMat.color.setHex(callLive ? 0x10b981 : 0x0284c7);
+
+          hudAngle = (hudAngle + (callLive ? 0.45 + audioEnergy * 1.4 : 0.16)) % 360;
+          if (orbHudRing) {
+            orbHudRing.style.transform = `rotate(${hudAngle.toFixed(1)}deg) scale(${(1 + audioEnergy * 0.04).toFixed(3)})`;
+          }
+
+          const pal = THEME_ORB_PALETTES[activeTheme] || THEME_ORB_PALETTES.light;
+          icoMat.color.setHex(callLive ? pal.liveCore : pal.idleCore);
+          icoMat.emissive.setHex(callLive ? pal.liveCore : pal.idleCore);
+          innerMat.color.setHex(callLive ? pal.liveInner : pal.idleInner);
+          innerMat.emissive.setHex(callLive ? pal.liveInner : pal.idleInner);
+          ring1Mat.color.setHex(pal.ring1);
+          ring2Mat.color.setHex(pal.ring2);
+          pLight.color.setHex(pal.light1);
+          sLight.color.setHex(pal.light2);
           renderer.render(scene, camera);
         }
         tick();
