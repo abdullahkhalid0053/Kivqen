@@ -59,19 +59,23 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
     this._inRate = 24000;
-    this._step = this._inRate / sampleRate;
+    this._exactRate = Math.abs(sampleRate - this._inRate) < 1;
+    this._step = this._exactRate ? 1 : this._inRate / sampleRate;
     this._ringSize = 24000 * 30;
     this._ring = new Float32Array(this._ringSize);
     this._readIdx = 0;
     this._writeIdx = 0;
     this._avail = 0;
     this._frac = 0;
+    this._prevSample = 0;
     this._playing = false;
     this._turnEnded = false;
     this._clearing = false;
-    this._prebufferSamples = 1200; // 50 ms at 24 kHz
+    this._prebufferSamples = 2400; // 100 ms at 24 kHz for jitter-free continuous playback
+    this._underrunGraceBlocks = Math.ceil((sampleRate * 0.25) / 128);
+    this._dryBlocks = 0;
 
-    // Smooth 4 ms linear fade envelope to avoid clicks/beeps at start, drain, and clear
+    // Smooth 4 ms linear fade envelope at start, pause, drain, and clear
     this._fadeSamples = Math.max(16, Math.ceil(sampleRate * 0.004));
     this._fadeStep = 1 / this._fadeSamples;
     this._fadeGain = 0;
@@ -80,7 +84,7 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
     this._dcPrevIn = 0;
     this._dcPrevOut = 0;
 
-    // UI/echo-gate telemetry (~30 ms throttle)
+    // UI telemetry (~30 ms throttle)
     this._reportEvery = Math.max(256, Math.floor(sampleRate * 0.03));
     this._reportCounter = 0;
     this._rmsSumSq = 0;
@@ -100,10 +104,12 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
         this._pushSamples(f32);
         this._clearing = false;
         this._turnEnded = false;
+        this._dryBlocks = 0;
       } else if (msg.type === "turnEnd") {
         this._turnEnded = true;
       } else if (msg.type === "clear") {
         this._turnEnded = false;
+        this._dryBlocks = 0;
         if (this._playing && this._fadeGain > 0.01) {
           this._clearing = true;
         } else {
@@ -127,8 +133,10 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
     this._writeIdx = 0;
     this._avail = 0;
     this._frac = 0;
+    this._prevSample = 0;
     this._playing = false;
     this._clearing = false;
+    this._dryBlocks = 0;
     this._fadeGain = 0;
     this._dcPrevIn = 0;
     this._dcPrevOut = 0;
@@ -167,12 +175,14 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
     const len = out.length;
     const cap = this._ringSize;
     const ring = this._ring;
+    const exactRate = this._exactRate;
     const step = this._step;
     const fadeStep = this._fadeStep;
 
     if (!this._playing && !this._clearing) {
-      if (this._avail >= this._prebufferSamples || (this._turnEnded && this._avail > 1)) {
+      if (this._avail >= this._prebufferSamples || (this._turnEnded && this._avail > 0)) {
         this._playing = true;
+        this._dryBlocks = 0;
         this._postState(true, 0, true);
       } else {
         out.fill(0);
@@ -186,20 +196,55 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
     let rIdx = this._readIdx;
     let frac = this._frac;
     let avail = this._avail;
+    let prevSample = this._prevSample;
     let fade = this._fadeGain;
     let dcIn = this._dcPrevIn;
     let dcOut = this._dcPrevOut;
-    let blockEnded = false;
+    let clearedDone = false;
+    let consumedAny = false;
 
     for (let i = 0; i < len; i++) {
       let raw = 0;
-      const hasSample = !this._clearing && avail >= 2;
+      const minNeeded = exactRate ? 1 : 4;
+      const hasSample = !this._clearing && (avail >= minNeeded || (this._turnEnded && avail >= 1));
+
       if (hasSample) {
-        const nextIdx = rIdx + 1 < cap ? rIdx + 1 : 0;
-        raw = ring[rIdx] + (ring[nextIdx] - ring[rIdx]) * frac;
-        frac += step;
-        while (frac >= 1 && avail > 0) {
-          frac -= 1;
+        consumedAny = true;
+        if (exactRate) {
+          raw = ring[rIdx];
+          prevSample = raw;
+          rIdx += 1;
+          if (rIdx >= cap) rIdx = 0;
+          avail -= 1;
+        } else if (avail >= 4) {
+          const i1 = rIdx;
+          const i2 = rIdx + 1 < cap ? rIdx + 1 : 0;
+          const i3 = rIdx + 2 < cap ? rIdx + 2 : (rIdx + 2) - cap;
+          const p0 = prevSample;
+          const p1 = ring[i1];
+          const p2 = ring[i2];
+          const p3 = ring[i3];
+          const t = frac;
+          const t2 = t * t;
+          const t3 = t2 * t;
+          // 4-point Catmull-Rom cubic interpolation
+          raw =
+            0.5 *
+            (2 * p1 +
+              (-p0 + p2) * t +
+              (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 +
+              (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+          frac += step;
+          while (frac >= 1 && avail > 0) {
+            frac -= 1;
+            prevSample = ring[rIdx];
+            rIdx += 1;
+            if (rIdx >= cap) rIdx = 0;
+            avail -= 1;
+          }
+        } else {
+          raw = ring[rIdx];
+          prevSample = raw;
           rIdx += 1;
           if (rIdx >= cap) rIdx = 0;
           avail -= 1;
@@ -207,21 +252,12 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
         if (fade < 1) {
           fade = Math.min(1, fade + fadeStep);
         }
-      } else if (!this._clearing && avail === 1) {
-        raw = ring[rIdx];
-        if (fade > 0) {
-          fade = Math.max(0, fade - fadeStep);
-        }
-        if (fade <= 0) {
-          avail = 0;
-          blockEnded = true;
-        }
       } else {
         if (fade > 0) {
           fade = Math.max(0, fade - fadeStep);
         }
-        if (fade <= 0) {
-          blockEnded = true;
+        if (this._clearing && fade <= 0) {
+          clearedDone = true;
         }
       }
 
@@ -242,18 +278,32 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
     this._readIdx = rIdx;
     this._frac = frac;
     this._avail = avail;
+    this._prevSample = prevSample;
     this._fadeGain = fade;
     this._dcPrevIn = dcIn;
     this._dcPrevOut = dcOut;
 
-    if (blockEnded && (this._clearing || avail <= 1)) {
-      const wasClearing = this._clearing;
+    if (clearedDone) {
       this._resetBuffer();
-      if (wasClearing) {
-        this._turnEnded = false;
-      }
+      this._turnEnded = false;
       this._postState(false, 0, true);
       return true;
+    }
+
+    if (!this._clearing) {
+      if (consumedAny || avail > 0) {
+        this._dryBlocks = 0;
+      } else {
+        this._dryBlocks += 1;
+        const turnDrained = this._turnEnded && fade <= 0.001;
+        const graceExpired = this._dryBlocks >= this._underrunGraceBlocks && fade <= 0.001;
+        if (turnDrained || graceExpired) {
+          this._resetBuffer();
+          this._turnEnded = false;
+          this._postState(false, 0, true);
+          return true;
+        }
+      }
     }
 
     if (this._reportCounter >= this._reportEvery) {
