@@ -10,7 +10,7 @@ const LOCKOUT_MESSAGE =
   "Too many incorrect password attempts. Please try again after some time.";
 const MAX_MEMORIES_PER_USER = 120;
 const PROMPT_MEMORY_LIMIT = 60;
-const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const SESSION_TTL_MS = 100 * 365 * 24 * 60 * 60 * 1000;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
 const DEFAULT_APP_RETURN_URL = "https://abdullahkhalid0053.github.io/NUVOS/";
 const ALLOWED_RETURN_PREFIXES = ["https://abdullahkhalid0053.github.io/NUVOS"];
@@ -155,9 +155,11 @@ function normalizeLoginId(raw) {
 }
 
 function publicUserShape(row) {
+  const emailVal = String(row.email || "").trim() || (String(row.login_id || "").includes("@") ? String(row.login_id).trim() : "");
   return {
     id: row.id,
     login_id: row.login_id,
+    email: emailVal,
     full_name: row.full_name || "",
     provider: row.provider || "password",
   };
@@ -200,13 +202,22 @@ async function requireAuth(request, env) {
   const tokenHash = await sha256Hex(token);
   const now = Date.now();
   const row = await env.DB.prepare(
-    "SELECT u.id AS id, u.login_id AS login_id, u.full_name AS full_name, u.provider AS provider, s.token_hash AS token_hash " +
+    "SELECT u.id AS id, u.login_id AS login_id, u.email AS email, u.full_name AS full_name, u.provider AS provider, s.token_hash AS token_hash, s.expires_at AS expires_at " +
       "FROM sessions s INNER JOIN users u ON u.id = s.user_id " +
       "WHERE s.token_hash = ? AND s.expires_at > ?"
   )
     .bind(tokenHash, now)
     .first();
   if (!row) return null;
+  if (Number(row.expires_at || 0) < now + 50 * 365 * 24 * 60 * 60 * 1000) {
+    try {
+      await env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?")
+        .bind(now + SESSION_TTL_MS, row.token_hash)
+        .run();
+    } catch {
+      // Non-critical session extension failure
+    }
+  }
   return {
     user: publicUserShape(row),
     tokenHash: row.token_hash,
@@ -350,7 +361,9 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName }) {
     };
   }
 
-  return publicUserShape(user);
+  const shaped = publicUserShape(user);
+  await ensureEmailAccountIdentityMemory(env, shaped);
+  return shaped;
 }
 
 function handleAuthProviders(env) {
@@ -776,17 +789,21 @@ async function handleSignup(request, env) {
     .bind(loginId)
     .run();
 
+  const createdUser = {
+    id: userId,
+    login_id: loginId,
+    email: email || "",
+    full_name: fullName,
+    provider: "password",
+  };
+  await ensureEmailAccountIdentityMemory(env, createdUser);
+
   const token = await createSession(env, userId);
   return jsonResponse(
     {
       ok: true,
       token,
-      user: {
-        id: userId,
-        login_id: loginId,
-        full_name: fullName,
-        provider: "password",
-      },
+      user: createdUser,
     },
     201
   );
@@ -822,7 +839,7 @@ async function handleLogin(request, env) {
   }
 
   const user = await env.DB.prepare(
-    "SELECT id, login_id, full_name, password_hash, password_salt, provider FROM users WHERE login_id = ?"
+    "SELECT id, login_id, email, full_name, password_hash, password_salt, provider FROM users WHERE login_id = ?"
   )
     .bind(loginId)
     .first();
@@ -843,11 +860,13 @@ async function handleLogin(request, env) {
     await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ?")
       .bind(loginId)
       .run();
+    const shaped = publicUserShape(user);
+    await ensureEmailAccountIdentityMemory(env, shaped);
     const token = await createSession(env, user.id);
     return jsonResponse({
       ok: true,
       token,
-      user: publicUserShape(user),
+      user: shaped,
     });
   }
 
@@ -976,6 +995,7 @@ async function handleAuthMe(request, env) {
   if (!auth) {
     return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
   }
+  await ensureEmailAccountIdentityMemory(env, auth.user);
   return jsonResponse({ ok: true, user: auth.user });
 }
 
@@ -1130,6 +1150,42 @@ async function saveUserMemory(env, userId, { category, fact_key, fact_text, sour
   }
 
   return { ok: true, category: cat, fact_key: key, fact_text: factText };
+}
+
+async function ensureEmailAccountIdentityMemory(env, user) {
+  if (!env.DB || !user || !user.id) return;
+  const email = String(
+    user.email || (String(user.login_id || "").includes("@") ? user.login_id : "")
+  ).trim();
+  const isEmailOrOAuth = Boolean(
+    email || user.provider === "google" || user.provider === "apple"
+  );
+  if (!isEmailOrOAuth) return;
+
+  let displayName = String(user.full_name || "").trim();
+  if ((!displayName || displayName === "NUVOS User") && email) {
+    displayName = email
+      .split("@")[0]
+      .replace(/[._-]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+  if (displayName && displayName !== "NUVOS User") {
+    await saveUserMemory(env, user.id, {
+      category: "identity",
+      fact_key: "account_holder_name",
+      fact_text: "User's name is " + displayName,
+      source: "email_login",
+    });
+  }
+  if (email) {
+    await saveUserMemory(env, user.id, {
+      category: "identity",
+      fact_key: "account_email",
+      fact_text: "User's email account is " + email,
+      source: "email_login",
+    });
+  }
 }
 
 async function searchUserMemories(env, userId, query) {
@@ -2050,6 +2106,7 @@ async function handleCreateSession(request, env) {
     Object.assign(loc, Object.fromEntries(Object.entries(geo).filter(([, v]) => v)));
   }
 
+  await ensureEmailAccountIdentityMemory(env, auth.user);
   const memories = await loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT);
   const nowMs = Date.now();
   const expireTime = new Date(nowMs + 20 * 60 * 1000).toISOString();

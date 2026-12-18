@@ -371,30 +371,6 @@
       height: 36px;
       display: block;
     }
-    .mem-toast {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--green);
-      background: var(--pill-bg);
-      border: 1px solid var(--border);
-      padding: 4px 11px;
-      border-radius: 999px;
-      backdrop-filter: blur(8px);
-      animation: nuvosFadeIn 0.22s ease;
-    }
-    .mem-toast-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--green);
-    }
-    @keyframes nuvosFadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
     .action-launch-btn {
       display: inline-flex;
       align-items: center;
@@ -971,10 +947,6 @@
       <div class="wave-wrap" aria-hidden="true">
         <canvas id="voiceWaveCanvas" width="320" height="44"></canvas>
       </div>
-      <div class="mem-toast hidden" id="memToast" role="status" aria-live="polite">
-        <span class="mem-toast-dot" aria-hidden="true"></span>
-        <span>Memory saved</span>
-      </div>
       <div id="mobActionHost" class="hidden" style="text-align:center;"></div>
     </section>
 
@@ -1015,7 +987,6 @@
     const mobActionHost = document.getElementById("mobActionHost");
     const designBtn = document.getElementById("designBtn");
     const designPopover = document.getElementById("designPopover");
-    const memToast = document.getElementById("memToast");
     const orbHudRing = document.getElementById("orbHudRing");
     const hudTicksGroup = document.getElementById("hudTicksGroup");
 
@@ -1057,7 +1028,6 @@
       },
     };
     let activeTheme = "light";
-    let memToastTimer = null;
     let knownMemoryCount = 0;
 
     function applyDesignTheme(themeName, persist = true) {
@@ -1111,17 +1081,6 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") toggleDesignPopover(false);
     });
-
-    function showMemoryToast(label = "Memory saved") {
-      if (!memToast) return;
-      const txtEl = memToast.querySelector("span:last-child");
-      if (txtEl) txtEl.textContent = label;
-      memToast.classList.remove("hidden");
-      if (memToastTimer) clearTimeout(memToastTimer);
-      memToastTimer = setTimeout(() => {
-        memToast.classList.add("hidden");
-      }, 3200);
-    }
 
     // Live conversation state: Listening -> Thinking -> Speaking
     const VOICE_STATE_LABELS = {
@@ -1533,7 +1492,6 @@
           .then((d) => {
             if (d && d.ok && Number(d.saved_count) > 0) {
               knownMemoryCount += Number(d.saved_count);
-              showMemoryToast("Memory saved");
             }
           })
           .catch(() => {});
@@ -1634,7 +1592,6 @@
             result = await callEdgeTool(sessionUrl, name, args);
             if (name === "save_user_memory" && result && result.ok) {
               knownMemoryCount += 1;
-              showMemoryToast("Memory saved");
             }
           }
         } catch (err) {
@@ -2027,6 +1984,7 @@
 
     const AUTH_REQUIRED = Boolean(INITIAL_CFG.authRequired);
     const TOKEN_STORAGE_KEY = "nuvos_auth_token";
+    const USER_STORAGE_KEY = "nuvos_auth_user";
     const authShell = document.getElementById("authShell");
     const appShell = document.getElementById("appShell");
     const authChecking = document.getElementById("authChecking");
@@ -2065,8 +2023,27 @@
       authToken = token || "";
       try {
         if (authToken) localStorage.setItem(TOKEN_STORAGE_KEY, authToken);
-        else localStorage.removeItem(TOKEN_STORAGE_KEY);
+        else {
+          localStorage.removeItem(TOKEN_STORAGE_KEY);
+          localStorage.removeItem(USER_STORAGE_KEY);
+        }
       } catch (_) {}
+    }
+
+    function setStoredUser(user) {
+      try {
+        if (user) localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+        else localStorage.removeItem(USER_STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    function getStoredUser() {
+      try {
+        const raw = localStorage.getItem(USER_STORAGE_KEY) || "";
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
     }
 
     function showAuthBanner(el, text, kind = "error") {
@@ -2135,6 +2112,7 @@
 
     function enterApp(user) {
       currentUser = user || null;
+      if (user) setStoredUser(user);
       if (authShell) authShell.classList.add("hidden");
       if (appShell) appShell.classList.remove("hidden");
       if (logoutBtn) {
@@ -2406,24 +2384,36 @@
       const edgeBase = await ensureAuthEdgeBase();
       loadOAuthProviders(edgeBase);
 
-      if (authToken && edgeBase) {
+      if (authToken) {
         if (loginPane) loginPane.classList.add("hidden");
         if (signupPane) signupPane.classList.add("hidden");
         if (authChecking) authChecking.classList.remove("hidden");
+        if (!edgeBase) {
+          enterApp(getStoredUser());
+          return;
+        }
         try {
           const res = await fetch(`${edgeBase}/api/auth/me`, {
             headers: { "Authorization": "Bearer " + authToken },
             cache: "no-store",
           });
-          if (res.ok) {
+          if (res.status === 401) {
+            setStoredToken("");
+          } else if (res.ok) {
             const data = await res.json();
             if (data.ok && data.user) {
               enterApp(data.user);
               return;
             }
+          } else {
+            enterApp(getStoredUser());
+            return;
           }
-        } catch (_) {}
-        setStoredToken("");
+        } catch (_) {
+          // Keep user signed in across temporary network interruptions until explicit logout
+          enterApp(getStoredUser());
+          return;
+        }
       }
       if (hashResult.error) {
         showAuthScreen("login", hashResult.error, "error");
