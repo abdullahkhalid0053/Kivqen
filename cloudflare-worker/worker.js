@@ -22,8 +22,11 @@ const MAX_MEMORIES_PER_USER = 120;
 const PROMPT_MEMORY_LIMIT = 60;
 const SESSION_TTL_MS = 100 * 365 * 24 * 60 * 60 * 1000;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
-const DEFAULT_APP_RETURN_URL = "https://abdullahkhalid0053.github.io/NUVOS/";
-const ALLOWED_RETURN_PREFIXES = ["https://abdullahkhalid0053.github.io/NUVOS"];
+const DEFAULT_APP_RETURN_URL = "https://abdullahkhalid0053.github.io/ZYVU/";
+const ALLOWED_RETURN_PREFIXES = [
+  "https://abdullahkhalid0053.github.io/ZYVU",
+  "https://abdullahkhalid0053.github.io/NUVOS",
+];
 const PBKDF2_ITERATIONS = 100000;
 const DUMMY_SALT_HEX = "00112233445566778899aabbccddeeff";
 const LOGIN_ID_RE = /^[a-z0-9._@+-]{3,120}$/;
@@ -554,6 +557,9 @@ function resolveReturnUrl(raw) {
     if (parsed.hostname !== "abdullahkhalid0053.github.io") return DEFAULT_APP_RETURN_URL;
     if (parsed.username || parsed.password || parsed.port) return DEFAULT_APP_RETURN_URL;
     if (
+      parsed.pathname === "/ZYVU" ||
+      parsed.pathname === "/ZYVU/" ||
+      parsed.pathname.startsWith("/ZYVU/") ||
       parsed.pathname === "/NUVOS" ||
       parsed.pathname === "/NUVOS/" ||
       parsed.pathname.startsWith("/NUVOS/")
