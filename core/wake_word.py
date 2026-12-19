@@ -21,6 +21,17 @@ from core.stt import LocalSTT, SAMPLE_RATE
 logger = logging.getLogger("nuvos.wake_word")
 
 _WAKE_VARIANTS = (
+    "hey zyvu",
+    "ok zyvu",
+    "okay zyvu",
+    "zyvu",
+    "zyvoo",
+    "zaivu",
+    "zivu",
+    "zyvo",
+    "زائیوو",
+    "زایوو",
+    "ज़ाइवू",
     "hey nuvos",
     "ok nuvos",
     "okay nuvos",
@@ -88,13 +99,13 @@ def _has_leading_fillers_only(
     return all(w in _LEADING_FILLERS for _, w in word_positions[:start])
 
 
-def extract_wake_command(transcript: str, phrase: str = "nuvos") -> tuple[bool, str]:
+def extract_wake_command(transcript: str, phrase: str = "zyvu") -> tuple[bool, str]:
     """Check if *transcript* starts with the wake phrase and return ``(matched, remaining_command)``."""
     raw = (transcript or "").strip()
     if not raw:
         return (False, "")
 
-    target = re.sub(r"[\W_]+", " ", (phrase or "nuvos").lower()).strip() or "nuvos"
+    target = re.sub(r"[\W_]+", " ", (phrase or "zyvu").lower()).strip() or "zyvu"
     prefix_phrases = [
         f"hey {target}",
         f"ok {target}",
@@ -152,7 +163,7 @@ def extract_wake_command(transcript: str, phrase: str = "nuvos") -> tuple[bool, 
     return (False, "")
 
 
-def matches_wake_phrase(transcript: str, phrase: str = "nuvos") -> bool:
+def matches_wake_phrase(transcript: str, phrase: str = "zyvu") -> bool:
     """Return True if transcript contains the wake phrase or a close phonetic variant."""
     matched, _ = extract_wake_command(transcript, phrase=phrase)
     return matched

@@ -233,7 +233,7 @@ def main() -> None:
                         == types.TurnCoverage.TURN_INCLUDES_AUDIO_ACTIVITY_AND_ALL_VIDEO
                     )
                     vocab = live_cfg.input_audio_transcription.custom_vocabulary or []
-                    assert "NUVOS" in vocab and "Abdullah" in vocab
+                    assert "ZYVU" in vocab and "Abdullah" in vocab
         print("OK: LiveConnectConfig verified for 3.8, 4, and 2.5 across Puck, Charon, Fenrir + sensitive VAD.")
 
         print("\n=== 4. AudioTranscoder (ulaw 8k <-> PCM 16k / 24k) ===")
@@ -363,7 +363,7 @@ def main() -> None:
         with TestClient(mob_app) as client:
             page = client.get("/call")
             assert page.status_code == 200
-            assert "NUVOS" in page.text and "/ws/mobile-call" in page.text and "resampleTo16kInt16" in page.text
+            assert "ZYVU" in page.text and "/ws/mobile-call" in page.text and "resampleTo16kInt16" in page.text
 
             with client.websocket_connect("/ws/mobile-call") as ws:
                 ws.send_json({"type": "start", "mode": "inbound_busy", "contact_name": "Hassan"})
@@ -411,7 +411,7 @@ def main() -> None:
             sys.stderr = orig_err
             manager.stop()
 
-        assert "Started NUVOS phone bridge" in start_msg
+        assert "Started ZYVU phone bridge" in start_msg
         assert health_resp.status_code == 200
         assert health_resp.json()["status"] == "ok"
         print(f"OK: PhoneBridgeManager started cleanly on port {free_port} with sys.stdout=None.")

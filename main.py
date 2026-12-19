@@ -27,7 +27,7 @@ from ui.hud import NuvosHUD
 
 def run_text_cli(orchestrator: NuvosOrchestrator) -> int:
     """Interactive text CLI mode for testing without voice or GUI."""
-    print("NUVOS Text CLI ready. Type a command (or 'exit' to quit).")
+    print("ZYVU Text CLI ready. Type a command (or 'exit' to quit).")
     while True:
         try:
             line = input("\nYou > ").strip()
@@ -38,7 +38,7 @@ def run_text_cli(orchestrator: NuvosOrchestrator) -> int:
         if line.lower() in {"exit", "quit", "q"}:
             break
         reply = orchestrator.process_text_sync(line, speak_reply=False)
-        print(f"NUVOS > {reply}")
+        print(f"ZYVU > {reply}")
     return 0
 
 
@@ -329,7 +329,7 @@ def run_gui(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="NUVOS Voice-Controlled Windows Agent")
+    parser = argparse.ArgumentParser(description="ZYVU Voice-Controlled Windows Agent")
     parser.add_argument(
         "--text-cli",
         action="store_true",
@@ -343,12 +343,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--background",
         action="store_true",
-        help="Start silently in the Windows system tray with 'NUVOS' wake listening active.",
+        help="Start silently in the Windows system tray with 'ZYVU' wake listening active.",
     )
     parser.add_argument(
         "--restart",
         action="store_true",
-        help="Gracefully close any running NUVOS instance and launch a fresh one.",
+        help="Gracefully close any running ZYVU instance and launch a fresh one.",
     )
     parser.add_argument(
         "--no-mcp",

@@ -31,7 +31,7 @@ def render_mobile_call_html(
             "authRequired": auth_required,
         }
     )
-    safe_title = html.escape(contact_name) if contact_name else "NUVOS"
+    safe_title = html.escape(contact_name) if contact_name else "ZYVU"
     safe_status = html.escape(purpose) if purpose else "Tap Start Call to talk"
     safe_manifest = html.escape(manifest_href or "/manifest.webmanifest")
     icon_base = base_path.rstrip("/") if base_path else ""
@@ -66,7 +66,7 @@ def render_mobile_call_html(
   <link rel="preconnect" href="https://nuvos-voice-api.nuvos-ai.workers.dev" crossorigin />
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="NUVOS" />
+  <meta name="apple-mobile-web-app-title" content="ZYVU" />
   <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=3" />
   <link rel="apple-touch-icon" sizes="180x180" href="{icon_base}/apple-touch-icon-180x180.png?v=3" />
   <link rel="apple-touch-icon" sizes="167x167" href="{icon_base}/apple-touch-icon.png?v=3" />
@@ -75,7 +75,7 @@ def render_mobile_call_html(
   <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=3" />
   <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=3" />
   <link rel="manifest" href="{safe_manifest}" />
-  <title>NUVOS</title>
+  <title>ZYVU</title>
   <style>
     :root,
     body[data-theme="light"] {{
@@ -1010,7 +1010,7 @@ def render_mobile_call_html(
             <circle cx="12" cy="12" r="9.5" stroke="#2563eb" stroke-width="1.8" stroke-opacity="0.9"/>
             <polygon points="12,5.5 17.5,12 12,18.5 6.5,12" fill="#0891b2" fill-opacity="0.92"/>
           </svg>
-          NUVOS
+          ZYVU
         </span>
         <button class="top-signup-btn" id="topSignUpBtn" type="button">Sign Up</button>
       </div>
@@ -1024,7 +1024,7 @@ def render_mobile_call_html(
         </div>
 
         <div id="loginPane">
-          <h1 class="auth-title">Sign in to NUVOS</h1>
+          <h1 class="auth-title">Sign in to ZYVU</h1>
           <p class="auth-subtitle">Enter your credentials to access your voice assistant.</p>
 
           <div class="social-stack">
@@ -1070,8 +1070,8 @@ def render_mobile_call_html(
         </div>
 
         <div class="hidden" id="signupPane">
-          <h1 class="auth-title">Create your NUVOS account</h1>
-          <p class="auth-subtitle">Sign up once to access NUVOS anywhere.</p>
+          <h1 class="auth-title">Create your ZYVU account</h1>
+          <p class="auth-subtitle">Sign up once to access ZYVU anywhere.</p>
 
           <div class="social-stack">
             <button class="social-btn google" id="googleSignupBtn" type="button">
@@ -1134,12 +1134,12 @@ def render_mobile_call_html(
       </div>
     </section>
 
-    <footer class="auth-footnote">NUVOS Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
+    <footer class="auth-footnote">ZYVU Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
   </div>
 
   <main class="phone-shell hidden" id="appShell">
     <div class="top-bar">
-      <span class="brand">NUVOS</span>
+      <span class="brand">ZYVU</span>
       <div class="top-pills">
         <span class="timer-pill hidden" id="timerPill">00:00</span>
         <button class="timer-pill design-pill" id="designBtn" type="button" aria-expanded="false" aria-controls="designPopover">
@@ -1227,7 +1227,7 @@ def render_mobile_call_html(
           <g id="hudTicksGroup" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55"></g>
         </svg>
         <canvas id="nuvosCall3dCanvas"></canvas>
-        <div class="orb-fallback" id="orbFallback">N</div>
+        <div class="orb-fallback" id="orbFallback">Z</div>
       </div>
       <h1 class="caller-title" id="callerTitle">{safe_title}</h1>
       <p class="status-sub" id="statusText">{safe_status}</p>
@@ -2733,7 +2733,7 @@ def render_mobile_call_html(
                 clientContent: {{
                   turns: [{{
                     role: "user",
-                    parts: [{{ text: "A user just connected to NUVOS. Say this exact greeting warmly and nothing else: 'Hey, I am NUVOS, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }}],
+                    parts: [{{ text: "A user just connected to ZYVU. Pronounce ZYVU as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am ZYVU, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }}],
                   }}],
                   turnComplete: true,
                 }},
@@ -2815,7 +2815,7 @@ def render_mobile_call_html(
           attemptEdgeReconnect(gen);
           return;
         }}
-        endCall(false, sessionReady ? "Tap Start Call to talk" : "NUVOS server is offline right now. Try again shortly.");
+        endCall(false, sessionReady ? "Tap Start Call to talk" : "ZYVU server is offline right now. Try again shortly.");
       }};
       ws.onclose = handleDisconnect;
       ws.onerror = handleDisconnect;
@@ -2884,7 +2884,7 @@ def render_mobile_call_html(
         if (!endpoint) {{
           const m = await micPromise;
           if (m && !m.__micErr) stopStreamTracks(m);
-          statusText.textContent = "NUVOS server is offline right now. Try again shortly.";
+          statusText.textContent = "ZYVU server is offline right now. Try again shortly.";
           startBtn.disabled = false;
           return;
         }}
@@ -3174,7 +3174,7 @@ def render_mobile_call_html(
       const qp = new URLSearchParams(location.search);
       if (qp.get("wake") === "1" || qp.get("autostart") === "1") {{
         quickWakeTriggered = true;
-        statusText.textContent = "Tap anywhere to talk to NUVOS";
+        statusText.textContent = "Tap anywhere to talk to ZYVU";
         setTimeout(() => {{
           if (!document.hidden && document.visibilityState === "visible") {{
             startCall().catch(() => {{}});

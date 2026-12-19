@@ -30,7 +30,7 @@ def render_dashboard_3d_html(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NUVOS × OpenJarvis — 3D Holographic Command Deck</title>
+  <title>ZYVU × OpenJarvis — 3D Holographic Command Deck</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
@@ -338,7 +338,7 @@ def render_dashboard_3d_html(
       <div class="brand-group">
         <span class="brand-pulse"></span>
         <div>
-          <div class="brand-title">NUVOS &times; OPENJARVIS</div>
+          <div class="brand-title">ZYVU &times; OPENJARVIS</div>
           <div class="brand-sub">3D Holographic Command Deck &bull; Owner: {safe_owner}</div>
         </div>
       </div>
@@ -364,7 +364,7 @@ def render_dashboard_3d_html(
           <canvas id="nuvosReactor3dCanvas"></canvas>
         </div>
         <div class="holo-foot">
-          <span>Inner Core: NUVOS Gemini Live ({html.escape(live_model)})</span>
+          <span>Inner Core: ZYVU Gemini Live ({html.escape(live_model)})</span>
           <span>Outer Ring: OpenJarvis Engine</span>
         </div>
       </div>
@@ -373,7 +373,7 @@ def render_dashboard_3d_html(
         <article class="tilt-card">
           <div class="card-kicker">Unified Intelligence Stack</div>
           <h2>OpenJarvis Bridge</h2>
-          <p>Local-first OpenJarvis agents, skills, Intelligence-Per-Watt telemetry, and hybrid-search memory attached natively to NUVOS.</p>
+          <p>Local-first OpenJarvis agents, skills, Intelligence-Per-Watt telemetry, and hybrid-search memory attached natively to ZYVU.</p>
           <div class="kv-grid">
             <div class="kv-box"><small>Engine Mode</small><strong id="ojEngineVal">—</strong></div>
             <div class="kv-box"><small>Active Model</small><strong id="ojModelVal">—</strong></div>
@@ -382,13 +382,13 @@ def render_dashboard_3d_html(
             <input id="ojQuickInput" type="text" class="input-dark" placeholder="Query OpenJarvis telemetry / status..." />
             <button type="button" class="action-btn" id="ojQueryBtn">Run</button>
           </div>
-          <div class="action-log" id="ojOutput">Ready for bidirectional NUVOS &harr; OpenJarvis calls.</div>
+          <div class="action-log" id="ojOutput">Ready for bidirectional ZYVU &harr; OpenJarvis calls.</div>
         </article>
 
         <article class="tilt-card">
           <div class="card-kicker">In-Call Device Control</div>
           <h2>Phone Call Mobile Control Hub</h2>
-          <p>Speak to NUVOS from your phone at <code>/call</code> to control apps, flashlight, navigation, media, WhatsApp, and ADB hands-free.</p>
+          <p>Speak to ZYVU from your phone at <code>/call</code> to control apps, flashlight, navigation, media, WhatsApp, and ADB hands-free.</p>
           <div class="quick-grid">
             <button type="button" class="action-btn mob-cmd-btn" data-action="hardware" data-feature="flashlight" data-state="toggle">Toggle Flashlight</button>
             <button type="button" class="action-btn mob-cmd-btn" data-action="hardware" data-feature="vibrate" data-state="pulse">Vibrate Phone</button>

@@ -271,7 +271,7 @@ class NuvosHUD(QWidget):
 
     def _build_tray(self, initial_provider: str, wake_enabled: bool) -> None:
         self.tray = QSystemTrayIcon(_create_tray_icon(), self)
-        self.tray.setToolTip("NUVOS Voice Desktop Agent")
+        self.tray.setToolTip("ZYVU Voice Desktop Agent")
 
         menu = QMenu()
         if self._on_open_center is not None:
@@ -289,7 +289,7 @@ class NuvosHUD(QWidget):
         menu.addAction(act_type)
 
         self.act_wake = QAction(
-            f"Wake Word ('NUVOS'): {'ON' if wake_enabled else 'OFF'}", self
+            f"Wake Word ('ZYVU'): {'ON' if wake_enabled else 'OFF'}", self
         )
         self.act_wake.triggered.connect(self._handle_toggle_wake)
         menu.addAction(self.act_wake)
@@ -318,7 +318,7 @@ class NuvosHUD(QWidget):
         act_toggle_hud.triggered.connect(self._toggle_visibility)
         menu.addAction(act_toggle_hud)
 
-        act_quit = QAction("Quit NUVOS", self)
+        act_quit = QAction("Quit ZYVU", self)
         act_quit.triggered.connect(self._on_quit)
         menu.addAction(act_quit)
 
@@ -328,7 +328,7 @@ class NuvosHUD(QWidget):
 
     def _handle_toggle_wake(self) -> None:
         enabled = self._on_toggle_wake()
-        self.act_wake.setText(f"Wake Word ('NUVOS'): {'ON' if enabled else 'OFF'}")
+        self.act_wake.setText(f"Wake Word ('ZYVU'): {'ON' if enabled else 'OFF'}")
 
     def _select_llm(self, provider: str) -> None:
         self._on_switch_llm(provider)
@@ -338,7 +338,7 @@ class NuvosHUD(QWidget):
         self.act_ollama.setChecked(provider == "ollama")
 
     def _open_text_prompt(self) -> None:
-        text, ok = QInputDialog.getText(self, "NUVOS Command", "Enter command:")
+        text, ok = QInputDialog.getText(self, "ZYVU Command", "Enter command:")
         if ok and text.strip():
             self._on_submit_text(text.strip())
 
@@ -363,8 +363,8 @@ class NuvosHUD(QWidget):
         self._notified_tray_bg = True
         if QSystemTrayIcon.isSystemTrayAvailable() and self.tray.isVisible():
             self.tray.showMessage(
-                "NUVOS is listening in background",
-                "Say 'NUVOS' anytime (even with the window closed) or press Ctrl+Space.",
+                "ZYVU is listening in background",
+                "Say 'ZYVU' anytime (even with the window closed) or press Ctrl+Space.",
                 QSystemTrayIcon.MessageIcon.Information,
                 3500,
             )

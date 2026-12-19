@@ -485,7 +485,7 @@ class NuvosCommandCenter(QWidget):
         self._status_buttons: dict[str, QPushButton] = {}
         self._has_activity = False
 
-        self.setWindowTitle("NUVOS — Windows AI Agent")
+        self.setWindowTitle("ZYVU — Windows AI Agent")
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint | Qt.WindowType.Window
         )
@@ -534,7 +534,7 @@ class NuvosCommandCenter(QWidget):
         sb.setContentsMargins(16, 18, 16, 16)
         sb.setSpacing(10)
 
-        brand_title = QLabel("NUVOS")
+        brand_title = QLabel("ZYVU")
         brand_title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         brand_title.setStyleSheet(
             "color: #F8FAFC; font-family: 'Segoe UI'; font-size: 18px; font-weight: 800; letter-spacing: 3px; background: transparent;"
@@ -553,7 +553,7 @@ class NuvosCommandCenter(QWidget):
         orb_wrap.addWidget(self.orb)
         sb.addLayout(orb_wrap)
 
-        self.sidebar_state_pill = QLabel("NUVOS • Ready")
+        self.sidebar_state_pill = QLabel("ZYVU • Ready")
         self.sidebar_state_pill.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.sidebar_state_pill.setStyleSheet(
             """
@@ -1078,7 +1078,7 @@ class NuvosCommandCenter(QWidget):
 
         self.input_edit = QLineEdit()
         self.input_edit.setPlaceholderText(
-            "Ask NUVOS to run anything, or press Ctrl+Space to speak..."
+            "Ask ZYVU to run anything, or press Ctrl+Space to speak..."
         )
         self.input_edit.returnPressed.connect(self._handle_send_input)
         self.input_edit.setStyleSheet(
@@ -1165,7 +1165,7 @@ class NuvosCommandCenter(QWidget):
         )
         sub = QLabel(
             "Press Ctrl + Space to talk or type any task below. "
-            "NUVOS executes apps, files, browser, hardware, and calls live."
+            "ZYVU executes apps, files, browser, hardware, and calls live."
         )
         sub.setWordWrap(True)
         sub.setStyleSheet(
@@ -1291,7 +1291,7 @@ class NuvosCommandCenter(QWidget):
         state_txt = "ON" if self._wake_enabled else "OFF"
         accent = "rgba(52, 211, 153, 130)" if self._wake_enabled else "rgba(51, 65, 85, 130)"
         color = "#6EE7B7" if self._wake_enabled else "#94A3B8"
-        self.wake_btn.setText(f"Wake Word (NUVOS / Penguin): {state_txt}")
+        self.wake_btn.setText(f"Wake Word (ZYVU / Penguin): {state_txt}")
         self.wake_btn.setStyleSheet(
             f"""
             QPushButton {{
@@ -1579,7 +1579,7 @@ class NuvosCommandCenter(QWidget):
         self.dock_wave.set_state(snapshot.state)
         self._style_mic_btn(snapshot.state == AgentState.LISTENING)
 
-        label = "NUVOS • Ready" if snapshot.state == AgentState.IDLE else snapshot.hud_label()
+        label = "ZYVU • Ready" if snapshot.state == AgentState.IDLE else snapshot.hud_label()
         if len(label) > 30:
             label = label[:27] + "..."
         self.sidebar_state_pill.setText(label)
@@ -1676,10 +1676,10 @@ class NuvosCommandCenter(QWidget):
         )
         target_dir.mkdir(parents=True, exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        out_path = target_dir / f"nuvos_chat_{stamp}.md"
+        out_path = target_dir / f"zyvu_chat_{stamp}.md"
 
         lines = [
-            "# NUVOS Session Transcript",
+            "# ZYVU Session Transcript",
             f"- Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             "",
         ]
@@ -1690,7 +1690,7 @@ class NuvosCommandCenter(QWidget):
             if kind == "user":
                 lines.append(f"### You\n{body}\n")
             elif kind == "assistant":
-                lines.append(f"### NUVOS\n{body}\n")
+                lines.append(f"### ZYVU\n{body}\n")
             elif kind in {"tool_start", "tool_done"}:
                 lines.append(f"- **Tool `{title}`:** `{body}`")
             elif kind == "system":
@@ -1834,7 +1834,7 @@ class NuvosCommandCenter(QWidget):
             self._insert_feed_widget(
                 row,
                 kind="assistant",
-                title=event.title or "NUVOS",
+                title=event.title or "ZYVU",
                 body=event.body,
                 event_id=event.event_id or "",
             )

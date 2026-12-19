@@ -1,12 +1,12 @@
 {
-  "name": "NUVOS",
-  "short_name": "NUVOS",
+  "name": "ZYVU",
+  "short_name": "ZYVU",
   "start_url": "/NUVOS/",
   "scope": "/NUVOS/",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Talk live with NUVOS.",
+  "description": "Talk live with ZYVU.",
   "icons": [
     {
       "src": "/NUVOS/icon-192.png?v=3",

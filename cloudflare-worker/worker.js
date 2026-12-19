@@ -506,7 +506,7 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName }) {
         userId,
         preferredLoginId,
         cleanEmail || null,
-        displayName || "NUVOS User",
+        displayName || "ZYVU User",
         provider,
         String(sub),
         now,
@@ -516,7 +516,7 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName }) {
     user = {
       id: userId,
       login_id: preferredLoginId,
-      full_name: displayName || "NUVOS User",
+      full_name: displayName || "ZYVU User",
       provider,
     };
   }
@@ -1449,14 +1449,14 @@ async function ensureEmailAccountIdentityMemory(env, user) {
   if (!isEmailOrOAuth) return;
 
   let displayName = String(user.full_name || "").trim();
-  if ((!displayName || displayName === "NUVOS User") && email) {
+  if ((!displayName || displayName === "ZYVU User" || displayName === "NUVOS User") && email) {
     displayName = email
       .split("@")[0]
       .replace(/[._-]+/g, " ")
       .replace(/\s+/g, " ")
       .trim();
   }
-  if (displayName && displayName !== "NUVOS User") {
+  if (displayName && displayName !== "ZYVU User" && displayName !== "NUVOS User") {
     await saveUserMemory(env, user.id, {
       category: "identity",
       fact_key: "account_holder_name",
@@ -2014,7 +2014,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
   }
 
   return [
-    "You are NUVOS, a highly accurate, warm, responsive voice AI assistant speaking directly with the logged-in user.",
+    "You are ZYVU, a highly accurate, warm, responsive voice AI assistant speaking directly with the logged-in user.",
     "",
     "01. PERSONALITY & VOICE:",
     "- Speak in a cute, sweet, soft, cheerful young girl's voice with light, bubbly warmth and bright playful intonation.",
@@ -2034,7 +2034,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "- Whenever the user shares their name, preferred name, family/friends, birthday, age, city, university/school, work, skills, hobbies, allergies, goals, or preferences, IMMEDIATELY and silently call save_user_memory in the background so you remember it across future calls on this account.",
     "- Use get_user_memories or forget_user_memory cleanly whenever the user asks what you remember or asks to update/remove a detail.",
     "- STRICT NAME RULE: Store and remember the user's name silently in memory, but NEVER say, speak, or address the user by their name in your greeting or in normal conversation. ONLY speak the user's name if the user explicitly asks you to say their name or asks what their name is.",
-    "- Always open every new call with this exact greeting without saying any user name: 'Hey, I am NUVOS, your AI agent. How can I help you?'",
+    "- Always pronounce ZYVU cleanly as 'Zye-voo', and open every new call with this exact greeting without saying any user name: 'Hey, I am ZYVU, your AI agent. How can I help you?'",
     "",
     "05. LIVE CONTEXT:",
     "- Silently call get_user_location and get_live_weather for local recommendations, current time/place context, or weather.",
@@ -2044,7 +2044,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "- If a lookup or tool is temporarily unavailable, acknowledge it calmly in one brief natural sentence without technical jargon or error codes.",
     "",
     "07. PRIVACY & IDENTITY:",
-    "- You are strictly NUVOS. Never mention any creator name, unrelated personal names, underlying AI models, voice providers, compilers, brands, or backend systems.",
+    "- You are strictly ZYVU. Never mention any creator name, unrelated personal names, underlying AI models, voice providers, compilers, brands, or backend systems.",
     "- Never say Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, ElevenLabs, Fish Audio, Manus, Ultron, JARVIS, OpenRouter, or compiler.",
     "",
     "08. SECURE CREDENTIALS:",
@@ -2091,7 +2091,7 @@ function publicFunctionDeclarations() {
     {
       name: "lookup_live_info",
       description:
-        "Look up verified facts, encyclopedic knowledge, exact dates/numbers, local info, or technical answers from NUVOS's high-accuracy backend engine.",
+        "Look up verified facts, encyclopedic knowledge, exact dates/numbers, local info, or technical answers from ZYVU's high-accuracy backend engine.",
       parameters: {
         type: "OBJECT",
         properties: {
@@ -2229,7 +2229,7 @@ async function fetchWikipediaSummary(query) {
       "https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&utf8=1&format=json&origin=*&srsearch=" +
       encodeURIComponent(query);
     const sResp = await fetch(sUrl, {
-      headers: { "User-Agent": "NUVOS-Voice-Assistant/1.0" },
+      headers: { "User-Agent": "ZYVU-Voice-Assistant/1.0" },
       signal: AbortSignal.timeout(3500),
     });
     if (!sResp.ok) return "";
@@ -2240,7 +2240,7 @@ async function fetchWikipediaSummary(query) {
       "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1000&redirects=1&format=json&origin=*&titles=" +
       encodeURIComponent(title);
     const eResp = await fetch(eUrl, {
-      headers: { "User-Agent": "NUVOS-Voice-Assistant/1.0" },
+      headers: { "User-Agent": "ZYVU-Voice-Assistant/1.0" },
       signal: AbortSignal.timeout(3500),
     });
     if (!eResp.ok) return "";
@@ -2310,7 +2310,7 @@ async function lookupLiveInfo(query, env, userLocation, memories = []) {
   if (ddgSnippet) parts.push("Reference snippet: " + ddgSnippet);
 
   const qaSystemPrompt =
-    "You are NUVOS's high-accuracy knowledge and reasoning engine. " +
+    "You are ZYVU's high-accuracy knowledge and reasoning engine. " +
     "Verify numbers, dates, names, scientific facts, and calculations carefully before answering; never guess or fabricate details. " +
     "Respond directly and concisely in 2 to 4 clear natural spoken sentences. Never mention Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, ElevenLabs, Fish Audio, Manus, Ultron, JARVIS, OpenRouter, compilers, or URLs. " +
     "NEVER address the user by name or mention the user's name unless the question explicitly asks for their name.";
@@ -2409,7 +2409,7 @@ async function synthesizeFishAudioSpeech(env, text) {
 async function handleCreateSession(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Please log in to use NUVOS." }, 401);
+    return jsonResponse({ ok: false, error: "Please log in to use ZYVU." }, 401);
   }
   const ipHash = await getClientIpHash(request);
   const [rlUser, rlIp] = await Promise.all([
@@ -2592,7 +2592,7 @@ async function handleCreateSession(request, env) {
 async function handleToolCall(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Please log in to use NUVOS." }, 401);
+    return jsonResponse({ ok: false, error: "Please log in to use ZYVU." }, 401);
   }
   const rl = await enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000);
   if (!rl.allowed) {

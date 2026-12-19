@@ -33,7 +33,7 @@ class StateSnapshot:
 
     def hud_label(self) -> str:
         if self.state == AgentState.IDLE:
-            return "NUVOS • Idle"
+            return "ZYVU • Idle"
         if self.state == AgentState.LISTENING:
             return self.detail or "Listening..."
         if self.state == AgentState.THINKING:

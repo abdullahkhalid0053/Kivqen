@@ -202,7 +202,7 @@ class NuvosOrchestrator:
                 daemon=True,
             ).start()
         self._started = True
-        self.events.set_state(AgentState.IDLE, detail="NUVOS • Idle")
+        self.events.set_state(AgentState.IDLE, detail="ZYVU • Idle")
 
     def _ensure_unified_runtime_async(self) -> None:
         ok, msg = self.unified_runtime.ensure_freellmapi_running()
@@ -424,7 +424,7 @@ class NuvosOrchestrator:
         self.safety.resolve_ui_confirmation(False)
         self.stt.stop_recording()
         self.tts.stop()
-        self.events.set_state(AgentState.IDLE, detail="NUVOS • Idle")
+        self.events.set_state(AgentState.IDLE, detail="ZYVU • Idle")
 
     def toggle_listening(self) -> None:
         """Push-to-talk toggle bound to Ctrl+Space or HUD mic button."""
@@ -737,7 +737,7 @@ class NuvosOrchestrator:
             self.events.emit_activity(
                 ActivityEvent(
                     kind="assistant",
-                    title="NUVOS",
+                    title="ZYVU",
                     body=final_text,
                     status="ok",
                 )
@@ -797,7 +797,7 @@ class NuvosOrchestrator:
                     self.events.emit_activity(
                         ActivityEvent(
                             kind="assistant",
-                            title="NUVOS",
+                            title="ZYVU",
                             body="".join(_buf).strip(),
                             status="running",
                             event_id=_ev,
@@ -866,7 +866,7 @@ class NuvosOrchestrator:
             self.events.emit_activity(
                 ActivityEvent(
                     kind="assistant",
-                    title="NUVOS",
+                    title="ZYVU",
                     body=err_msg,
                     status="error",
                 )
@@ -876,7 +876,7 @@ class NuvosOrchestrator:
         self.events.emit_activity(
             ActivityEvent(
                 kind="assistant",
-                title="NUVOS",
+                title="ZYVU",
                 body=final_text,
                 status="ok",
                 event_id=final_event_id,

@@ -369,7 +369,7 @@ def _public_assistant_declarations() -> list[types.FunctionDeclaration]:
             name="lookup_live_info",
             description=(
                 "Look up real-time facts, definitions, current topics, local recommendations, "
-                "or deeper answers from NUVOS's fast backend engine."
+                "or deeper answers from ZYVU's fast backend engine."
             ),
             parameters={
                 "type": "OBJECT",
@@ -461,7 +461,7 @@ def _build_custom_vocabulary(
     extra_terms: list[str] | None = None,
 ) -> list[str]:
     """Build a deduplicated list of proper nouns (<= 100) to boost STT transcription accuracy."""
-    raw_terms: list[str] = ["NUVOS"]
+    raw_terms: list[str] = ["ZYVU"]
     if ctx.mode != CallMode.PUBLIC_ASSISTANT:
         raw_terms.extend([ctx.owner_name, ctx.contact_name])
     if extra_terms and ctx.mode != CallMode.PUBLIC_ASSISTANT:
@@ -592,7 +592,7 @@ def _send_local_urgent_toast(title: str, body: str) -> None:
         f"$nodes.Item(0).AppendChild($tpl.CreateTextNode('{safe_title}')) | Out-Null; "
         f"$nodes.Item(1).AppendChild($tpl.CreateTextNode('{safe_body}')) | Out-Null; "
         "$toast = [Windows.UI.Notifications.ToastNotification]::new($tpl); "
-        "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('NUVOS').Show($toast)"
+        "[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('ZYVU').Show($toast)"
     )
     try:
         subprocess.Popen(
@@ -633,7 +633,7 @@ def execute_phone_tool(
         record.summary = note_text
         if not ctx.contact_name:
             ctx.contact_name = caller
-        _send_local_urgent_toast("NUVOS Urgent Call", note_text)
+        _send_local_urgent_toast("ZYVU Urgent Call", note_text)
         logger.warning("Urgent callback flagged: %s", note_text)
         return {"ok": True, "flagged": True, "note": note_text}
 
@@ -788,7 +788,7 @@ async def _lookup_live_info(
             w_search = await client.get(
                 "https://en.wikipedia.org/w/api.php",
                 params={"action": "query", "list": "search", "srlimit": 2, "utf8": 1, "format": "json", "srsearch": q},
-                headers={"User-Agent": "NUVOS-Voice-Assistant/1.0"},
+                headers={"User-Agent": "ZYVU-Voice-Assistant/1.0"},
             )
             title = ""
             if w_search.status_code < 400:
@@ -808,7 +808,7 @@ async def _lookup_live_info(
                         "format": "json",
                         "titles": title,
                     },
-                    headers={"User-Agent": "NUVOS-Voice-Assistant/1.0"},
+                    headers={"User-Agent": "ZYVU-Voice-Assistant/1.0"},
                 )
                 if w_ext.status_code < 400:
                     pages = ((w_ext.json().get("query") or {}).get("pages") or {}).values()
@@ -855,7 +855,7 @@ async def _lookup_live_info(
 
         user_prompt_text = "\n".join(prompt_parts)
         qa_system_prompt = (
-            "Answer accurately and concisely in 2 to 4 natural spoken sentences for NUVOS, a voice assistant. "
+            "Answer accurately and concisely in 2 to 4 natural spoken sentences for ZYVU, a voice assistant. "
             "Verify facts, numbers, dates, and logic carefully; never guess or mention Gemini, ChatGPT, GPT, "
             "OpenAI, Grok, xAI, Claude, Anthropic, Google, Ultron, OpenRouter, compilers, or URLs."
         )
@@ -1505,7 +1505,7 @@ class TwilioGeminiBridgeSession(_BaseGeminiLiveSession):
                             out_tr = getattr(sc, "output_transcription", None)
                             if out_tr and getattr(out_tr, "text", None):
                                 self.record.transcript_lines.append(
-                                    f"NUVOS: {out_tr.text.strip()}"
+                                    f"ZYVU: {out_tr.text.strip()}"
                                 )
 
                             model_turn = getattr(sc, "model_turn", None)
@@ -1840,7 +1840,7 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                             out_tr = getattr(sc, "output_transcription", None)
                             if out_tr and getattr(out_tr, "text", None):
                                 txt = out_tr.text.strip()
-                                self.record.transcript_lines.append(f"NUVOS: {txt}")
+                                self.record.transcript_lines.append(f"ZYVU: {txt}")
                                 await self.ws.send_json(
                                     {"type": "transcript", "speaker": "nuvos", "text": txt}
                                 )
@@ -1992,13 +1992,13 @@ def create_app(
     async def web_manifest(_request: Request) -> JSONResponse:
         return JSONResponse(
             {
-                "name": "NUVOS",
-                "short_name": "NUVOS",
+                "name": "ZYVU",
+                "short_name": "ZYVU",
                 "start_url": "/call?mode=owner_command",
                 "display": "standalone",
                 "background_color": "#ffffff",
                 "theme_color": "#ffffff",
-                "description": "Talk live with NUVOS.",
+                "description": "Talk live with ZYVU.",
                 "icons": [
                     {
                         "src": "/icon-192.png",
