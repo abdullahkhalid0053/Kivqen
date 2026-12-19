@@ -15,6 +15,7 @@ from typing import Any, Callable
 from config.settings import LLMProvider, NuvosSettings
 from config.system_prompt import build_system_prompt
 from core.clipboard_history import ClipboardHistoryMonitor
+from core.earthglide_bridge import EarthGlideBridge
 from core.events import ActivityEvent, AgentState, EventBus
 from core.fast_path import match_fast_path
 from core.llm_router import LLMRouter
@@ -36,6 +37,7 @@ from tools.phone_agent import PhoneBridgeManager, build_phone_tools
 from tools.registry import ToolRegistry
 from tools.clipboard_tools import build_clipboard_tools
 from tools.diagnostics_tools import build_diagnostics_tools
+from tools.earthglide_tools import build_earthglide_tools
 from tools.scheduler_tools import build_scheduler_tools
 from tools.system_controls import build_system_tools
 from tools.vision_tools import build_vision_tools
@@ -109,12 +111,14 @@ class NuvosOrchestrator:
         self.tts = NeuralTTS(settings, events)
         self.macros = MacroEngine(settings.macros_file)
         self.openjarvis = OpenJarvisBridge(settings)
+        self.earthglide = EarthGlideBridge(settings)
         self.mobile_controller = MobileController(settings, self.memory)
         self.phone_bridge = PhoneBridgeManager(
             settings,
             self.memory,
             mobile_controller=self.mobile_controller,
             openjarvis_bridge=self.openjarvis,
+            earthglide_bridge=self.earthglide,
         )
         self.registry = ToolRegistry()
         self.scheduler = ReminderScheduler(
@@ -246,6 +250,7 @@ class NuvosOrchestrator:
         self.registry.register_many(build_web_tools(mcp_bridge=self.mcp))
         self.registry.register_many(build_memory_tools(self.memory))
         self.registry.register_many(build_openjarvis_tools(self.settings))
+        self.registry.register_many(build_earthglide_tools(self.earthglide))
         self.registry.register_many(build_mobile_control_tools(self.mobile_controller))
         self.registry.register_many(
             build_phone_tools(self.settings, self.memory, bridge_manager=self.phone_bridge)
@@ -415,6 +420,7 @@ class NuvosOrchestrator:
     def stop_all(self) -> None:
         """Immediately halt TTS playback, active recording, and any running tool loop."""
         self._cancel_event.set()
+        self.earthglide.stop()
         self.safety.resolve_ui_confirmation(False)
         self.stt.stop_recording()
         self.tts.stop()

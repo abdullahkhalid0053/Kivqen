@@ -237,20 +237,21 @@ def render_mobile_call_html(
     }}
     .top-pills {{
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
-      flex-wrap: wrap;
+      flex-wrap: nowrap;
       justify-content: flex-end;
     }}
     .timer-pill {{
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
       color: var(--pill-text);
       background: var(--pill-bg);
       border: 1px solid var(--border);
-      padding: 4px 10px;
+      padding: 4px 8px;
       border-radius: 999px;
       backdrop-filter: blur(10px);
+      white-space: nowrap;
     }}
     .design-pill {{
       display: inline-flex;
@@ -453,18 +454,206 @@ def render_mobile_call_html(
     }}
     .btn-row {{
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }}
+    .btn-row.has-cam {{
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
     }}
     button.ctrl {{
       border: none;
       border-radius: 999px;
-      padding: 15px 12px;
-      font-size: 14px;
+      padding: 14px 8px;
+      font-size: 13px;
       font-weight: 700;
       cursor: pointer;
       color: #ffffff;
+      white-space: nowrap;
     }}
+    .btn-row.has-cam button.ctrl {{
+      padding: 13px 4px;
+      font-size: 12px;
+    }}
+    button.cam-btn {{
+      background: var(--pill-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }}
+    button.cam-btn.on {{
+      background: var(--brand-blue);
+      color: #ffffff;
+      border-color: var(--brand-blue);
+    }}
+    .cam-preview-wrap {{
+      position: relative;
+      align-self: center;
+      width: 152px;
+      height: 108px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: #0f172a;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 4px;
+    }}
+    #camPreviewVideo {{
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }}
+    .cam-flip-btn {{
+      position: absolute;
+      right: 6px;
+      bottom: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      cursor: pointer;
+    }}
+    .account-popover {{
+      position: absolute;
+      top: 38px;
+      right: 4px;
+      width: min(326px, calc(100vw - 36px));
+      max-height: 72dvh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--card-shadow);
+      backdrop-filter: blur(18px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      z-index: 52;
+    }}
+    .acc-sec {{
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }}
+    .acc-sec:first-child {{
+      padding-top: 0;
+      border-top: none;
+    }}
+    .acc-label {{
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }}
+    .acc-chips {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }}
+    .acc-chips.three {{
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }}
+    .acc-chip {{
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      white-space: nowrap;
+    }}
+    .acc-chip.active {{
+      border-color: var(--brand-blue);
+      background: var(--accent);
+      color: var(--accent-text);
+    }}
+    .acc-mem-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 140px;
+      overflow-y: auto;
+    }}
+    .acc-mem-row {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 8px;
+      font-size: 11.5px;
+      color: var(--text);
+    }}
+    .acc-mem-text {{
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }}
+    .acc-mem-del {{
+      border: none;
+      background: transparent;
+      color: var(--red);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 5px;
+      flex-shrink: 0;
+    }}
+    .acc-empty {{
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 2px 0;
+    }}
+    .acc-input {{
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 12.5px;
+    }}
+    .acc-action-btn {{
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }}
+    .acc-danger-btn {{
+      border: 1px solid var(--red);
+      border-radius: 10px;
+      padding: 8px 10px;
+      background: transparent;
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }}
+    .acc-msg {{
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }}
+    .acc-msg.ok {{ color: var(--green); }}
+    .acc-msg.err {{ color: var(--red); }}
     button.answer {{
       background: var(--accent);
       color: var(--accent-text);
@@ -957,7 +1146,45 @@ def render_mobile_call_html(
           <span class="design-swatch-dot" aria-hidden="true"></span>
           Design
         </button>
+        <button class="timer-pill design-pill hidden" id="accountBtn" type="button" aria-expanded="false" aria-controls="accountPopover">Menu</button>
         <button class="timer-pill logout-pill hidden" id="logoutBtn" type="button">Log Out</button>
+      </div>
+
+      <div class="account-popover hidden" id="accountPopover" role="dialog" aria-label="Voice, mode, and account settings">
+        <div class="acc-sec">
+          <div class="acc-label">Voice Style</div>
+          <div class="acc-chips" id="voicePicker">
+            <button class="acc-chip" type="button" data-voice-choice="Leda">Leda</button>
+            <button class="acc-chip" type="button" data-voice-choice="Zephyr">Zephyr</button>
+            <button class="acc-chip" type="button" data-voice-choice="Aoede">Aoede</button>
+            <button class="acc-chip" type="button" data-voice-choice="Puck">Puck</button>
+          </div>
+        </div>
+        <div class="acc-sec">
+          <div class="acc-label">Call Mode</div>
+          <div class="acc-chips three" id="modePicker">
+            <button class="acc-chip" type="button" data-mode-choice="assistant">Assistant</button>
+            <button class="acc-chip" type="button" data-mode-choice="translator">Translator</button>
+            <button class="acc-chip" type="button" data-mode-choice="tutor">Study Tutor</button>
+          </div>
+        </div>
+        <div class="acc-sec">
+          <div class="acc-label">Saved Memories</div>
+          <div class="acc-mem-list" id="memoryList">
+            <div class="acc-empty">Open menu to view saved items.</div>
+          </div>
+          <div class="acc-msg hidden" id="memoryMsg"></div>
+        </div>
+        <div class="acc-sec hidden" id="changePwSection">
+          <div class="acc-label">Change Password</div>
+          <input class="acc-input" id="curPwInput" type="password" autocomplete="current-password" placeholder="Current password" />
+          <input class="acc-input" id="newPwInput" type="password" autocomplete="new-password" placeholder="New password (8+, Aa, symbol)" />
+          <button class="acc-action-btn" id="changePwSubmitBtn" type="button">Update Password</button>
+          <div class="acc-msg hidden" id="changePwMsg"></div>
+        </div>
+        <div class="acc-sec">
+          <button class="acc-danger-btn" id="logoutAllBtn" type="button">Log Out All Devices</button>
+        </div>
       </div>
 
       <div class="design-popover hidden" id="designPopover" role="dialog" aria-label="Choose visual design">
@@ -1011,9 +1238,14 @@ def render_mobile_call_html(
     </section>
 
     <section class="controls">
+      <div class="cam-preview-wrap hidden" id="camPreviewWrap">
+        <video id="camPreviewVideo" autoplay playsinline muted></video>
+        <button class="cam-flip-btn" id="camFlipBtn" type="button">Flip</button>
+      </div>
       <button class="ctrl answer" id="startBtn">Start Call</button>
       <div class="btn-row hidden" id="inCallRow">
         <button class="ctrl mute" id="muteBtn">Mute</button>
+        <button class="ctrl cam-btn hidden" id="camBtn" type="button">Cam</button>
         <button class="ctrl interrupt" id="interruptBtn">Interrupt</button>
         <button class="ctrl hangup" id="hangupBtn">Hang Up</button>
       </div>
@@ -1123,6 +1355,7 @@ def render_mobile_call_html(
       const open = typeof forceOpen === "boolean"
         ? forceOpen
         : designPopover.classList.contains("hidden");
+      if (open && typeof toggleAccountPopover === "function") toggleAccountPopover(false);
       designPopover.classList.toggle("hidden", !open);
       designBtn.setAttribute("aria-expanded", open ? "true" : "false");
     }}
@@ -1142,10 +1375,334 @@ def render_mobile_call_html(
         toggleDesignPopover(false);
       }});
     }}
-    document.addEventListener("click", () => toggleDesignPopover(false));
-    document.addEventListener("keydown", (e) => {{
-      if (e.key === "Escape") toggleDesignPopover(false);
+    document.addEventListener("click", () => {{
+      toggleDesignPopover(false);
+      if (typeof toggleAccountPopover === "function") toggleAccountPopover(false);
     }});
+    document.addEventListener("keydown", (e) => {{
+      if (e.key === "Escape") {{
+        toggleDesignPopover(false);
+        if (typeof toggleAccountPopover === "function") toggleAccountPopover(false);
+      }}
+    }});
+
+    // Voice & mode preferences + Account popover (DOM nodes only)
+    const VOICE_STORAGE_KEY = "nuvos_voice";
+    const MODE_STORAGE_KEY = "nuvos_call_mode";
+    const ALLOWED_VOICE_LIST = ["Leda", "Zephyr", "Aoede", "Puck"];
+    const ALLOWED_MODE_LIST = ["assistant", "translator", "tutor"];
+    let selectedVoice = "Leda";
+    let selectedCallMode = "assistant";
+    try {{
+      const sv = localStorage.getItem(VOICE_STORAGE_KEY) || "";
+      if (ALLOWED_VOICE_LIST.indexOf(sv) !== -1) selectedVoice = sv;
+      const sm = localStorage.getItem(MODE_STORAGE_KEY) || "";
+      if (ALLOWED_MODE_LIST.indexOf(sm) !== -1) selectedCallMode = sm;
+    }} catch (_) {{}}
+
+    const accountBtn = document.getElementById("accountBtn");
+    const accountPopover = document.getElementById("accountPopover");
+    const voicePicker = document.getElementById("voicePicker");
+    const modePicker = document.getElementById("modePicker");
+    const memoryListEl = document.getElementById("memoryList");
+    const memoryMsgEl = document.getElementById("memoryMsg");
+    const changePwSection = document.getElementById("changePwSection");
+    const curPwInput = document.getElementById("curPwInput");
+    const newPwInput = document.getElementById("newPwInput");
+    const changePwSubmitBtn = document.getElementById("changePwSubmitBtn");
+    const changePwMsg = document.getElementById("changePwMsg");
+    const logoutAllBtn = document.getElementById("logoutAllBtn");
+
+    function refreshPickerChips() {{
+      if (voicePicker) {{
+        voicePicker.querySelectorAll("[data-voice-choice]").forEach((btn) => {{
+          btn.classList.toggle("active", btn.getAttribute("data-voice-choice") === selectedVoice);
+        }});
+      }}
+      if (modePicker) {{
+        modePicker.querySelectorAll("[data-mode-choice]").forEach((btn) => {{
+          btn.classList.toggle("active", btn.getAttribute("data-mode-choice") === selectedCallMode);
+        }});
+      }}
+    }}
+    refreshPickerChips();
+
+    function showAccountMsg(el, text, cls) {{
+      if (!el) return;
+      el.textContent = text || "";
+      el.classList.remove("hidden", "ok", "err");
+      if (!text) {{ el.classList.add("hidden"); return; }}
+      if (cls) el.classList.add(cls);
+    }}
+
+    function renderMemoryItems(items) {{
+      if (!memoryListEl) return;
+      while (memoryListEl.firstChild) memoryListEl.removeChild(memoryListEl.firstChild);
+      if (!Array.isArray(items) || !items.length) {{
+        const empty = document.createElement("div");
+        empty.className = "acc-empty";
+        empty.textContent = "No saved memories yet.";
+        memoryListEl.appendChild(empty);
+        return;
+      }}
+      items.forEach((item) => {{
+        const row = document.createElement("div");
+        row.className = "acc-mem-row";
+        const txt = document.createElement("span");
+        txt.className = "acc-mem-text";
+        txt.textContent = String(item.fact_text || item.fact_key || "");
+        txt.title = txt.textContent;
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "acc-mem-del";
+        del.textContent = "Delete";
+        del.addEventListener("click", async (ev) => {{
+          ev.stopPropagation();
+          del.disabled = true;
+          try {{
+            const edgeBase = await ensureAuthEdgeBase();
+            if (!edgeBase || !authToken) return;
+            const r = await fetch(`${{edgeBase}}/api/tool`, {{
+              method: "POST",
+              headers: {{
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + authToken,
+              }},
+              body: JSON.stringify({{
+                tool: "forget_user_memory",
+                args: {{ query_or_key: item.fact_key || item.fact_text || "" }},
+              }}),
+            }});
+            const d = await r.json().catch(() => ({{}}));
+            if (r.ok && d.ok) {{
+              row.remove();
+              if (!memoryListEl.children.length) renderMemoryItems([]);
+              showAccountMsg(memoryMsgEl, "Memory removed.", "ok");
+            }} else {{
+              del.disabled = false;
+              showAccountMsg(memoryMsgEl, d.error || "Could not remove item.", "err");
+            }}
+          }} catch (_) {{
+            del.disabled = false;
+            showAccountMsg(memoryMsgEl, "Could not remove item.", "err");
+          }}
+        }});
+        row.appendChild(txt);
+        row.appendChild(del);
+        memoryListEl.appendChild(row);
+      }});
+    }}
+
+    async function loadAccountMemories() {{
+      if (!memoryListEl || !AUTH_REQUIRED || !authToken) return;
+      showAccountMsg(memoryMsgEl, "", "");
+      try {{
+        const edgeBase = await ensureAuthEdgeBase();
+        if (!edgeBase) return;
+        const resp = await fetch(`${{edgeBase}}/api/memory`, {{
+          headers: {{ "Authorization": "Bearer " + authToken }},
+        }});
+        if (!resp.ok) {{
+          showAccountMsg(memoryMsgEl, "Unable to load memories right now.", "err");
+          return;
+        }}
+        const data = await resp.json();
+        renderMemoryItems(data.memories || data.items || []);
+      }} catch (_) {{
+        showAccountMsg(memoryMsgEl, "Unable to load memories right now.", "err");
+      }}
+    }}
+
+    function toggleAccountPopover(forceOpen) {{
+      if (!accountPopover || !accountBtn) return;
+      const open = typeof forceOpen === "boolean"
+        ? forceOpen
+        : accountPopover.classList.contains("hidden");
+      if (open && designPopover && designBtn) {{
+        designPopover.classList.add("hidden");
+        designBtn.setAttribute("aria-expanded", "false");
+      }}
+      accountPopover.classList.toggle("hidden", !open);
+      accountBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {{
+        refreshPickerChips();
+        if (changePwSection) {{
+          const isLocalPw = Boolean(currentUser && currentUser.provider === "password");
+          changePwSection.classList.toggle("hidden", !isLocalPw);
+        }}
+        loadAccountMemories();
+      }}
+    }}
+
+    if (accountBtn) {{
+      accountBtn.addEventListener("click", (e) => {{
+        e.stopPropagation();
+        toggleAccountPopover();
+      }});
+    }}
+    if (accountPopover) {{
+      accountPopover.addEventListener("click", (e) => e.stopPropagation());
+    }}
+    if (voicePicker) {{
+      voicePicker.addEventListener("click", (e) => {{
+        const btn = e.target.closest("[data-voice-choice]");
+        if (!btn) return;
+        const v = btn.getAttribute("data-voice-choice") || "Leda";
+        if (ALLOWED_VOICE_LIST.indexOf(v) === -1) return;
+        selectedVoice = v;
+        try {{ localStorage.setItem(VOICE_STORAGE_KEY, v); }} catch (_) {{}}
+        refreshPickerChips();
+      }});
+    }}
+    if (modePicker) {{
+      modePicker.addEventListener("click", (e) => {{
+        const btn = e.target.closest("[data-mode-choice]");
+        if (!btn) return;
+        const m = btn.getAttribute("data-mode-choice") || "assistant";
+        if (ALLOWED_MODE_LIST.indexOf(m) === -1) return;
+        selectedCallMode = m;
+        try {{ localStorage.setItem(MODE_STORAGE_KEY, m); }} catch (_) {{}}
+        refreshPickerChips();
+      }});
+    }}
+    if (changePwSubmitBtn) {{
+      changePwSubmitBtn.addEventListener("click", async () => {{
+        const curPw = curPwInput ? curPwInput.value : "";
+        const newPw = newPwInput ? newPwInput.value : "";
+        if (!curPw || !newPw) {{
+          showAccountMsg(changePwMsg, "Enter both current and new password.", "err");
+          return;
+        }}
+        changePwSubmitBtn.disabled = true;
+        try {{
+          const edgeBase = await ensureAuthEdgeBase();
+          if (!edgeBase || !authToken) return;
+          const resp = await fetch(`${{edgeBase}}/api/auth/change-password`, {{
+            method: "POST",
+            headers: {{
+              "Content-Type": "application/json",
+              "Authorization": "Bearer " + authToken,
+            }},
+            body: JSON.stringify({{ current_password: curPw, new_password: newPw }}),
+          }});
+          const data = await resp.json().catch(() => ({{}}));
+          if (!resp.ok || !data.ok) {{
+            showAccountMsg(changePwMsg, data.error || "Unable to update password.", "err");
+          }} else {{
+            if (curPwInput) curPwInput.value = "";
+            if (newPwInput) newPwInput.value = "";
+            showAccountMsg(changePwMsg, data.message || "Password updated.", "ok");
+          }}
+        }} catch (_) {{
+          showAccountMsg(changePwMsg, "Network error updating password.", "err");
+        }} finally {{
+          changePwSubmitBtn.disabled = false;
+        }}
+      }});
+    }}
+    if (logoutAllBtn) {{
+      logoutAllBtn.addEventListener("click", async () => {{
+        const tok = authToken;
+        toggleAccountPopover(false);
+        try {{
+          const edgeBase = await ensureAuthEdgeBase();
+          if (edgeBase && tok) {{
+            await fetch(`${{edgeBase}}/api/auth/logout-all`, {{
+              method: "POST",
+              headers: {{ "Authorization": "Bearer " + tok }},
+            }});
+          }}
+        }} catch (_) {{}}
+        setStoredToken("");
+        currentUser = null;
+        teardownAudioAndMic("logout_all");
+        showAuthScreen("login", "Signed out from all devices.", "info");
+      }});
+    }}
+
+    // Live camera vision streaming (1 FPS 512x288 JPEG over edge WS, foreground-only)
+    const camBtn = document.getElementById("camBtn");
+    const camPreviewWrap = document.getElementById("camPreviewWrap");
+    const camPreviewVideo = document.getElementById("camPreviewVideo");
+    const camFlipBtn = document.getElementById("camFlipBtn");
+    let camStream = null;
+    let camInterval = null;
+    let camFacing = "environment";
+    const camCanvas = document.createElement("canvas");
+    camCanvas.width = 512;
+    camCanvas.height = 288;
+
+    function stopCallCamera() {{
+      if (camInterval) {{ clearInterval(camInterval); camInterval = null; }}
+      if (camStream) {{
+        try {{ camStream.getTracks().forEach((t) => {{ try {{ t.stop(); }} catch (_) {{}} }}); }} catch (_) {{}}
+        camStream = null;
+      }}
+      if (camPreviewVideo) camPreviewVideo.srcObject = null;
+      if (camPreviewWrap) camPreviewWrap.classList.add("hidden");
+      if (camBtn) {{
+        camBtn.classList.remove("on");
+        camBtn.textContent = "Cam";
+      }}
+    }}
+
+    function sendCameraFrame() {{
+      if (!camStream || !camPreviewVideo || !ws || ws.readyState !== WebSocket.OPEN) return;
+      if (activeTransport !== "edge" || !callLive || document.hidden) return;
+      if (camPreviewVideo.readyState < 2) return;
+      try {{
+        const cctx = camCanvas.getContext("2d");
+        if (!cctx) return;
+        cctx.drawImage(camPreviewVideo, 0, 0, 512, 288);
+        const dataUrl = camCanvas.toDataURL("image/jpeg", 0.62);
+        const b64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
+        if (!b64) return;
+        ws.send(JSON.stringify({{
+          realtimeInput: {{
+            video: {{ mimeType: "image/jpeg", data: b64 }},
+          }},
+        }}));
+      }} catch (_) {{}}
+    }}
+
+    async function startCallCamera() {{
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      stopCallCamera();
+      try {{
+        const stream = await navigator.mediaDevices.getUserMedia({{
+          video: {{ facingMode: camFacing, width: {{ ideal: 640 }}, height: {{ ideal: 360 }} }},
+          audio: false,
+        }});
+        if (!callLive || document.hidden || document.visibilityState !== "visible") {{
+          stream.getTracks().forEach((t) => {{ try {{ t.stop(); }} catch (_) {{}} }});
+          return;
+        }}
+        camStream = stream;
+        if (camPreviewVideo) camPreviewVideo.srcObject = stream;
+        if (camPreviewWrap) camPreviewWrap.classList.remove("hidden");
+        if (camBtn) {{
+          camBtn.classList.add("on");
+          camBtn.textContent = "Cam On";
+        }}
+        camInterval = setInterval(sendCameraFrame, 1000);
+        setTimeout(sendCameraFrame, 250);
+      }} catch (_) {{
+        if (statusText) statusText.textContent = "Camera permission unavailable.";
+      }}
+    }}
+
+    if (camBtn) {{
+      camBtn.addEventListener("click", () => {{
+        if (camStream) stopCallCamera();
+        else startCallCamera();
+      }});
+    }}
+    if (camFlipBtn) {{
+      camFlipBtn.addEventListener("click", () => {{
+        camFacing = camFacing === "environment" ? "user" : "environment";
+        if (camStream) startCallCamera();
+      }});
+    }}
 
     // Live conversation state: Listening -> Thinking -> Speaking
     const VOICE_STATE_LABELS = {{
@@ -2020,7 +2577,11 @@ def render_mobile_call_html(
           const fetchOpts = {{
             method: "POST",
             headers: sessionHeaders,
-            body: JSON.stringify({{ location: cachedLocation }}),
+            body: JSON.stringify({{
+              location: cachedLocation,
+              voice: selectedVoice,
+              mode: selectedCallMode,
+            }}),
           }};
           if (activeSessionAbort) fetchOpts.signal = activeSessionAbort.signal;
           sResp = await fetch(`${{activeEdgeUrl}}/api/session`, fetchOpts);
@@ -2138,6 +2699,11 @@ def render_mobile_call_html(
           callLive = true;
           startBtn.classList.add("hidden");
           inCallRow.classList.remove("hidden");
+          if (camBtn) {{
+            const showCam = activeTransport === "edge";
+            camBtn.classList.toggle("hidden", !showCam);
+            inCallRow.classList.toggle("has-cam", showCam);
+          }}
           startEpoch = Date.now();
           timerPill.textContent = "00:00";
           timerPill.classList.remove("hidden");
@@ -2403,6 +2969,7 @@ def render_mobile_call_html(
         activeSessionAbort = null;
       }}
       clearPlayback();
+      stopCallCamera();
       if (callTimer) {{ clearInterval(callTimer); callTimer = null; }}
       stopTurnMonitor();
       if (telemetryTimer) {{ clearInterval(telemetryTimer); telemetryTimer = null; }}
@@ -2629,6 +3196,10 @@ def render_mobile_call_html(
       if (logoutBtn) {{
         if (AUTH_REQUIRED) logoutBtn.classList.remove("hidden");
         else logoutBtn.classList.add("hidden");
+      }}
+      if (accountBtn) {{
+        if (AUTH_REQUIRED) accountBtn.classList.remove("hidden");
+        else accountBtn.classList.add("hidden");
       }}
       armQuickWakeIfRequested();
     }}

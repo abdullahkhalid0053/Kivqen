@@ -38,6 +38,7 @@ from starlette.websockets import WebSocket, WebSocketDisconnect
 import uvicorn
 
 from config.settings import NuvosSettings, get_settings
+from core.earthglide_bridge import EarthGlideBridge
 from core.memory import MemoryStore
 from core.mobile_controller import MobileController
 from core.openjarvis_bridge import OpenJarvisBridge
@@ -201,6 +202,9 @@ MOBILE_TOOL_NAMES = {
     "mobile_touch_input",
     "mobile_get_status",
     "jarvis_ask_live",
+    "earthglide_do_task",
+    "earthglide_observe",
+    "earthglide_stop",
 }
 
 
@@ -305,6 +309,34 @@ def _owner_control_declarations() -> list[types.FunctionDeclaration]:
                 "properties": {"query": {"type": "STRING"}},
                 "required": ["query"],
             },
+        ),
+        types.FunctionDeclaration(
+            name="earthglide_observe",
+            description="Inspect the owner's active Windows PC window and list numbered UI controls.",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "include_screenshot": {"type": "BOOLEAN"},
+                },
+            },
+        ),
+        types.FunctionDeclaration(
+            name="earthglide_do_task",
+            description="Run an EarthGlide computer-use task on the owner's Windows PC (act, preview, or teach mode).",
+            parameters={
+                "type": "OBJECT",
+                "properties": {
+                    "task": {"type": "STRING"},
+                    "mode": {"type": "STRING", "description": "act|preview|teach"},
+                    "confirmed": confirmed,
+                },
+                "required": ["task"],
+            },
+        ),
+        types.FunctionDeclaration(
+            name="earthglide_stop",
+            description="Immediately stop any running EarthGlide desktop action on the owner's PC.",
+            parameters={"type": "OBJECT", "properties": {}},
         ),
     ]
 
@@ -989,6 +1021,7 @@ async def execute_phone_tool_async(
     *,
     mobile_controller: MobileController | None = None,
     openjarvis_bridge: OpenJarvisBridge | None = None,
+    earthglide_bridge: EarthGlideBridge | None = None,
     notify_phone: Callable[[dict[str, Any]], Any] | None = None,
     settings: NuvosSettings | None = None,
     request_location_cb: Callable[[], Awaitable[dict[str, Any]]] | None = None,
@@ -1038,6 +1071,33 @@ async def execute_phone_tool_async(
             ["ask", "--no-stream", query], timeout=60.0, limit=700
         )
         return {"ok": rc == 0, "answer": out}
+
+    if name in {"earthglide_observe", "earthglide_do_task", "earthglide_stop"}:
+        if earthglide_bridge is None:
+            return {"ok": False, "error": "EarthGlide is not available on this machine."}
+        if name == "earthglide_stop":
+            return {"ok": True, "message": earthglide_bridge.stop()}
+        if name == "earthglide_observe":
+            obs = await asyncio.to_thread(
+                earthglide_bridge.observe_screen,
+                bool(clean_args.get("include_screenshot", True)),
+            )
+            return {
+                "ok": not bool(obs.error and "off-limits" in obs.error.lower()),
+                "window_title": obs.window_title,
+                "process_name": obs.process_name,
+                "controls_found": len(obs.controls),
+                "controls": obs.format_control_list(20),
+                "error": obs.error,
+            }
+        task = str(clean_args.get("task") or "").strip()
+        mode = str(clean_args.get("mode") or "act").strip().lower()
+        return await asyncio.to_thread(
+            earthglide_bridge.run_task,
+            task,
+            mode=mode,
+            confirmed=bool((args or {}).get("confirmed")),
+        )
 
     if mobile_controller is None:
         return {"ok": False, "error": "Mobile controller is not available."}
@@ -1109,6 +1169,7 @@ class _BaseGeminiLiveSession:
         self._active_live_model: str = settings.gemini_live_model
         self.mobile_controller: MobileController | None = None
         self.openjarvis_bridge: OpenJarvisBridge | None = None
+        self.earthglide_bridge: EarthGlideBridge | None = None
 
     async def _notify_phone(self, packet: dict[str, Any]) -> None:
         """Push a JSON packet to the phone UI (overridden for mobile call sessions)."""
@@ -1255,6 +1316,7 @@ class _BaseGeminiLiveSession:
                 self.record,
                 mobile_controller=self.mobile_controller,
                 openjarvis_bridge=self.openjarvis_bridge,
+                earthglide_bridge=self.earthglide_bridge,
                 notify_phone=self._notify_phone,
                 settings=self.settings,
                 request_location_cb=self._request_phone_location,
@@ -1876,6 +1938,7 @@ def create_app(
     session_factory: Callable[[str, types.LiveConnectConfig], Any] | None = None,
     mobile_controller: MobileController | None = None,
     openjarvis_bridge: OpenJarvisBridge | None = None,
+    earthglide_bridge: EarthGlideBridge | None = None,
 ) -> Starlette:
     """Create the Starlette ASGI app serving Twilio webhooks and Gemini Live media streams."""
     cfg = settings or get_settings()
@@ -1883,6 +1946,7 @@ def create_app(
     store = context_store or CallContextStore()
     mobile = mobile_controller or MobileController(cfg, mem)
     jarvis = openjarvis_bridge or OpenJarvisBridge(cfg)
+    earthglide = earthglide_bridge or EarthGlideBridge(cfg)
     ultron = OpenUltronBridge(cfg)
     active_calls = {"count": 0}
 
@@ -1902,6 +1966,7 @@ def create_app(
             "active_calls": active_calls["count"],
             "openjarvis": jarvis.get_status_snapshot(),
             "openultron": ultron.get_status_snapshot(),
+            "earthglide": earthglide.get_status_snapshot(),
             "mobile": mobile.get_status_snapshot(),
         }
 
@@ -2073,6 +2138,7 @@ def create_app(
             )
             bridge.mobile_controller = mobile
             bridge.openjarvis_bridge = jarvis
+            bridge.earthglide_bridge = earthglide
             await bridge.run()
         finally:
             active_calls["count"] = max(0, active_calls["count"] - 1)
@@ -2117,6 +2183,7 @@ def create_app(
             )
             bridge.mobile_controller = mobile
             bridge.openjarvis_bridge = jarvis
+            bridge.earthglide_bridge = earthglide
             await bridge.run()
         finally:
             active_calls["count"] = max(0, active_calls["count"] - 1)
@@ -2193,6 +2260,7 @@ def create_app(
     app.state.context_store = store
     app.state.mobile_controller = mobile
     app.state.openjarvis_bridge = jarvis
+    app.state.earthglide_bridge = earthglide
     return app
 
 

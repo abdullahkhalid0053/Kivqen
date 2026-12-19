@@ -175,6 +175,15 @@ class ToolRegistry:
             "mobile_touch_input",
             "mobile_get_status",
         },
+        "earthglide": {
+            "earthglide_status",
+            "earthglide_observe",
+            "earthglide_do_task",
+            "earthglide_click",
+            "earthglide_type",
+            "earthglide_shortcut",
+            "earthglide_stop",
+        },
     }
 
     _GROUP_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
@@ -418,6 +427,28 @@ class ToolRegistry:
                 "navigate on phone",
                 "send sms",
                 "text on phone",
+            ),
+        ),
+        (
+            "earthglide",
+            (
+                "earthglide",
+                "earth glide",
+                "skydive",
+                "computer use",
+                "desktop control",
+                "teach mode",
+                "preview mode",
+                "observe screen",
+                "click button",
+                "on my pc",
+                "on my laptop",
+                "on my computer",
+                "scroll down",
+                "scroll up",
+                "close tab",
+                "zoom in",
+                "zoom out",
             ),
         ),
         (

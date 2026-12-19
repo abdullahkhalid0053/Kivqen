@@ -18,6 +18,7 @@ VENDOR_MCP_DIR = ROOT_DIR / "vendor" / "Windows-MCP"
 DEFAULT_FREELLMAPI_DIR = Path(r"C:\Users\Admin\.gemini\antigravity\scratch\freellmapi")
 DEFAULT_OPENJARVIS_DIR = Path(r"C:\Users\Admin\.gemini\antigravity\scratch\OpenJarvis")
 DEFAULT_OPENULTRON_DIR = Path(r"C:\Users\Admin\.gemini\antigravity\scratch\OpenUltron")
+DEFAULT_EARTHGLIDE_DIR = ROOT_DIR / "vendor" / "EarthGlide"
 MACROS_FILE = CONFIG_DIR / "macros.json"
 MEMORY_DB = DATA_DIR / "nuvos_memory.db"
 
@@ -92,6 +93,16 @@ class NuvosSettings:
     openjarvis_engine: str = "vllm"
     openjarvis_model: str = "auto"
     openultron_dir: Path = DEFAULT_OPENULTRON_DIR
+
+    # EarthGlide (Skydive-style Windows computer-use engine, owner-only)
+    earthglide_dir: Path = DEFAULT_EARTHGLIDE_DIR
+    earthglide_off_limits_apps: tuple[str, ...] = (
+        "1password",
+        "bitwarden",
+        "keepass",
+        "credential manager",
+        "lastpass",
+    )
 
     # Windows-MCP Backend
     windows_mcp_transport: Literal["stdio", "streamable-http"] = "stdio"
@@ -246,6 +257,9 @@ def reload_settings() -> NuvosSettings:
         openjarvis_model=(os.getenv("OPENJARVIS_MODEL") or "auto").strip(),
         openultron_dir=Path(
             (os.getenv("OPENULTRON_DIR") or str(DEFAULT_OPENULTRON_DIR)).strip()
+        ),
+        earthglide_dir=Path(
+            (os.getenv("EARTHGLIDE_DIR") or str(DEFAULT_EARTHGLIDE_DIR)).strip()
         ),
         windows_mcp_transport=transport,
         windows_mcp_http_url=(os.getenv("WINDOWS_MCP_HTTP_URL") or "http://localhost:8000/mcp/").strip(),

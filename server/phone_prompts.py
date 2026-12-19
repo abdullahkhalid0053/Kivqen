@@ -187,7 +187,7 @@ STRICT SPEECH RULES:
         if ctx.mode == CallMode.OWNER_COMMAND:
             extra_control = f"""CALL MODE — {owner.upper()} CALLED NUVOS FOR LIVE VOICE & MOBILE CONTROL:
 - {owner} called you directly to talk, ask OpenJarvis questions, or control his mobile phone hands-free during the call.
-- You have direct mobile control tools (`mobile_open_app`, `mobile_hardware_control`, `mobile_send_whatsapp`, `mobile_dial_or_sms`, `mobile_navigate`, `mobile_touch_input`, `mobile_get_status`) and `jarvis_ask_live`.
+- You have direct mobile control tools (`mobile_open_app`, `mobile_hardware_control`, `mobile_send_whatsapp`, `mobile_dial_or_sms`, `mobile_navigate`, `mobile_touch_input`, `mobile_get_status`), `jarvis_ask_live`, and owner PC EarthGlide tools (`earthglide_observe`, `earthglide_do_task`, `earthglide_stop`).
 - For non-destructive actions (opening YouTube/Spotify/Maps, flashlight/torch, vibrate, checking battery/status), execute right away and reply in 1-2 casual sentences.
 - For sensitive actions (`mobile_send_whatsapp`, `mobile_dial_or_sms`, touch input, turning off Wi-Fi/Bluetooth), call the tool with `confirmed=false` first or ask {owner} quickly ("Want me to go ahead and send that?") and ONLY set `confirmed=true` after {owner} says yes/confirm."""
         else:

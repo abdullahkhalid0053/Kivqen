@@ -270,6 +270,27 @@ class SafetyGate:
                     f"I'm about to turn off {feat} on your phone, which may drop the call. Say confirm or yes.",
                 )
 
+        # EarthGlide computer-use safety checks (mirrors bridge guardrails)
+        if tool_name in {"earthglide_do_task", "earthglide_click", "earthglide_type", "earthglide_shortcut"}:
+            mode = str(args.get("mode") or "act").strip().lower()
+            if tool_name == "earthglide_do_task" and mode in {"preview", "teach"}:
+                return SafetyDecision(SafetyTier.SAFE, f"EarthGlide {mode} mode (read-only).")
+            if not bool(args.get("confirmed")):
+                combined = " ".join(
+                    str(args.get(k, ""))
+                    for k in ("task", "expected_name", "text", "keys")
+                    if args.get(k) is not None
+                )
+                if re.search(
+                    r"(?i)\b(send|submit|delete|remove|pay|purchase|buy|checkout|transfer|format|uninstall|wipe|close app|alt\+f4)\b",
+                    combined,
+                ) or (tool_name == "earthglide_type" and bool(args.get("press_enter"))):
+                    return SafetyDecision(
+                        SafetyTier.DESTRUCTIVE,
+                        f"EarthGlide sensitive action: {combined[:80]}",
+                        "This desktop action may send, delete, purchase, or close something. Say confirm or yes to proceed.",
+                    )
+
         return SafetyDecision(SafetyTier.SAFE, "Safe action.")
 
     def request_confirmation(

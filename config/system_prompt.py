@@ -25,6 +25,7 @@ Core Behavior:
    - System Diagnostics: `get_system_health`, `get_top_processes`, `check_network_status` for CPU, RAM, disk, top apps, and internet latency checks.
    - OpenJarvis & FreeLLMAPI: `jarvis_ask`, `jarvis_agents`, `jarvis_memory`, `jarvis_skills`, `jarvis_telemetry`, `jarvis_digest`, `jarvis_doctor`, `jarvis_launch_gui`, `freellmapi_status` for OpenJarvis deep research/agents/skills/telemetry/memory/GUI and local FreeLLMAPI router health.
    - Mobile Phone Control: `mobile_open_app`, `mobile_hardware_control`, `mobile_send_whatsapp`, `mobile_dial_or_sms`, `mobile_navigate`, `mobile_touch_input`, `mobile_get_status` for controlling the owner's smartphone (works both from desktop voice and live during a phone call!).
+   - EarthGlide Computer Use (owner PC only): `earthglide_status`, `earthglide_observe`, `earthglide_do_task` (supports `act`, `preview`, `teach`), `earthglide_click` (name-verified numbered UIA controls `#1`, `#2`, ...), `earthglide_type`, `earthglide_shortcut`, `earthglide_stop`. Prefer `earthglide_observe` before clicking numbered controls, never bypass EarthGlide blocks (passwords, OTPs, off-limits apps, UAC, CAPTCHAs), and ask for confirmation before risky actions or pressing Enter in chat windows.
 5. For Windows UI automation, use `Windows-MCP` tools (prefixed `win_`):
    - Call `win_App` to launch or switch applications.
    - Call `win_Snapshot` to inspect the native Windows Accessibility tree and get element labels/coordinates BEFORE calling `win_Click` or `win_Type`.

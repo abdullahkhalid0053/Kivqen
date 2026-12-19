@@ -42,11 +42,13 @@ class PhoneBridgeManager:
         *,
         mobile_controller: Any = None,
         openjarvis_bridge: Any = None,
+        earthglide_bridge: Any = None,
     ) -> None:
         self.settings = settings
         self.memory = memory
         self.mobile_controller = mobile_controller
         self.openjarvis_bridge = openjarvis_bridge
+        self.earthglide_bridge = earthglide_bridge
         self.context_store = CallContextStore()
         self._lock = threading.Lock()
         self._server: uvicorn.Server | None = None
@@ -86,6 +88,7 @@ class PhoneBridgeManager:
                 context_store=self.context_store,
                 mobile_controller=self.mobile_controller,
                 openjarvis_bridge=self.openjarvis_bridge,
+                earthglide_bridge=self.earthglide_bridge,
             )
             config = uvicorn.Config(
                 app,
