@@ -1366,6 +1366,18 @@ function looksSecret(text) {
   return false;
 }
 
+function isAssistantSelfEchoFact(factText) {
+  const s = String(factText || "").trim();
+  if (!s) return false;
+  if (/\b(?:user(?:'s)?\s+name|name)\s+is\s+(?:zyvu|nuvos|zye[- ]?voo)\b/i.test(s)) {
+    return true;
+  }
+  if (/\b(?:i\s+am|call\s+me)\s+(?:zyvu|nuvos)\b/i.test(s)) {
+    return true;
+  }
+  return false;
+}
+
 function normalizeFactKey(raw, fallbackText = "") {
   const src = String(raw || fallbackText || "personal_fact")
     .trim()
@@ -1400,7 +1412,8 @@ async function loadUserMemories(env, userId, limit = PROMPT_MEMORY_LIMIT) {
   )
     .bind(userId, limit)
     .all();
-  return Array.isArray(res.results) ? res.results : [];
+  const rows = Array.isArray(res.results) ? res.results : [];
+  return rows.filter((r) => !isAssistantSelfEchoFact(r && r.fact_text));
 }
 
 async function saveUserMemory(env, userId, { category, fact_key, fact_text, source = "call" }) {
@@ -1410,6 +1423,9 @@ async function saveUserMemory(env, userId, { category, fact_key, fact_text, sour
   const factText = String(fact_text || "").trim().slice(0, 240);
   if (!factText || factText.length < 2) {
     return { ok: false, error: "Fact text is too short." };
+  }
+  if (isAssistantSelfEchoFact(factText)) {
+    return { ok: false, error: "Skipped assistant identity echo." };
   }
   if (looksSecret(factText)) {
     return {
@@ -1900,6 +1916,9 @@ async function handleMemoryExtract(request, env) {
   }
   if (looksSecret(userText)) {
     return jsonResponse({ ok: true, saved_count: 0, facts: [], skipped_secret: true });
+  }
+  if (userText.length < 90 && /^(?:hey[,.!]?\s*)?i\s+am\s+(?:zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)) {
+    return jsonResponse({ ok: true, saved_count: 0, facts: [], skipped_echo: true });
   }
 
   const extractorPrompt =

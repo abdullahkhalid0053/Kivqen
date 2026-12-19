@@ -1,10 +1,10 @@
-const CACHE_NAME = "zyvu-shell-v6";
+const CACHE_NAME = "zyvu-shell-v7";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=3",
   "./icon-512.png?v=3",
   "./favicon.png",
-  "./audio-worklet.js?v=4",
+  "./audio-worklet.js?v=5",
 ];
 
 self.addEventListener("install", (event) => {

@@ -95,6 +95,14 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
       const msg = ev && ev.data;
       if (!msg || typeof msg !== "object") return;
       if (msg.type === "chunk" && msg.samples) {
+        if (this._clearing) {
+          this._clearing = false;
+          this._readIdx = 0;
+          this._writeIdx = 0;
+          this._avail = 0;
+          this._frac = 0;
+          this._fadeGain = 0;
+        }
         const f32 =
           msg.samples instanceof Float32Array
             ? msg.samples
@@ -110,6 +118,10 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
       } else if (msg.type === "clear") {
         this._turnEnded = false;
         this._dryBlocks = 0;
+        this._readIdx = 0;
+        this._writeIdx = 0;
+        this._avail = 0;
+        this._frac = 0;
         if (this._playing && this._fadeGain > 0.01) {
           this._clearing = true;
         } else {
@@ -183,7 +195,7 @@ class NuvosPlaybackProcessor extends AudioWorkletProcessor {
       if (this._avail >= this._prebufferSamples || (this._turnEnded && this._avail > 0)) {
         this._playing = true;
         this._dryBlocks = 0;
-        this._postState(true, 0, true);
+        this._postState(true, -1, true);
       } else {
         out.fill(0);
         if (this._lastPostedPlaying) {

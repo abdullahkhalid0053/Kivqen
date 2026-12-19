@@ -577,47 +577,6 @@ def render_mobile_call_html(
       background: var(--accent);
       color: var(--accent-text);
     }}
-    .acc-mem-list {{
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      max-height: 140px;
-      overflow-y: auto;
-    }}
-    .acc-mem-row {{
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      background: var(--pill-bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 8px;
-      font-size: 11.5px;
-      color: var(--text);
-    }}
-    .acc-mem-text {{
-      flex: 1;
-      min-width: 0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }}
-    .acc-mem-del {{
-      border: none;
-      background: transparent;
-      color: var(--red);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 2px 5px;
-      flex-shrink: 0;
-    }}
-    .acc-empty {{
-      font-size: 11.5px;
-      color: var(--muted);
-      padding: 2px 0;
-    }}
     .acc-input {{
       width: 100%;
       padding: 8px 10px;
@@ -1168,13 +1127,6 @@ def render_mobile_call_html(
             <button class="acc-chip" type="button" data-mode-choice="tutor">Study Tutor</button>
           </div>
         </div>
-        <div class="acc-sec">
-          <div class="acc-label">Saved Memories</div>
-          <div class="acc-mem-list" id="memoryList">
-            <div class="acc-empty">Open menu to view saved items.</div>
-          </div>
-          <div class="acc-msg hidden" id="memoryMsg"></div>
-        </div>
         <div class="acc-sec hidden" id="changePwSection">
           <div class="acc-label">Change Password</div>
           <input class="acc-input" id="curPwInput" type="password" autocomplete="current-password" placeholder="Current password" />
@@ -1404,8 +1356,6 @@ def render_mobile_call_html(
     const accountPopover = document.getElementById("accountPopover");
     const voicePicker = document.getElementById("voicePicker");
     const modePicker = document.getElementById("modePicker");
-    const memoryListEl = document.getElementById("memoryList");
-    const memoryMsgEl = document.getElementById("memoryMsg");
     const changePwSection = document.getElementById("changePwSection");
     const curPwInput = document.getElementById("curPwInput");
     const newPwInput = document.getElementById("newPwInput");
@@ -1435,84 +1385,6 @@ def render_mobile_call_html(
       if (cls) el.classList.add(cls);
     }}
 
-    function renderMemoryItems(items) {{
-      if (!memoryListEl) return;
-      while (memoryListEl.firstChild) memoryListEl.removeChild(memoryListEl.firstChild);
-      if (!Array.isArray(items) || !items.length) {{
-        const empty = document.createElement("div");
-        empty.className = "acc-empty";
-        empty.textContent = "No saved memories yet.";
-        memoryListEl.appendChild(empty);
-        return;
-      }}
-      items.forEach((item) => {{
-        const row = document.createElement("div");
-        row.className = "acc-mem-row";
-        const txt = document.createElement("span");
-        txt.className = "acc-mem-text";
-        txt.textContent = String(item.fact_text || item.fact_key || "");
-        txt.title = txt.textContent;
-        const del = document.createElement("button");
-        del.type = "button";
-        del.className = "acc-mem-del";
-        del.textContent = "Delete";
-        del.addEventListener("click", async (ev) => {{
-          ev.stopPropagation();
-          del.disabled = true;
-          try {{
-            const edgeBase = await ensureAuthEdgeBase();
-            if (!edgeBase || !authToken) return;
-            const r = await fetch(`${{edgeBase}}/api/tool`, {{
-              method: "POST",
-              headers: {{
-                "Content-Type": "application/json",
-                "Authorization": "Bearer " + authToken,
-              }},
-              body: JSON.stringify({{
-                tool: "forget_user_memory",
-                args: {{ query_or_key: item.fact_key || item.fact_text || "" }},
-              }}),
-            }});
-            const d = await r.json().catch(() => ({{}}));
-            if (r.ok && d.ok) {{
-              row.remove();
-              if (!memoryListEl.children.length) renderMemoryItems([]);
-              showAccountMsg(memoryMsgEl, "Memory removed.", "ok");
-            }} else {{
-              del.disabled = false;
-              showAccountMsg(memoryMsgEl, d.error || "Could not remove item.", "err");
-            }}
-          }} catch (_) {{
-            del.disabled = false;
-            showAccountMsg(memoryMsgEl, "Could not remove item.", "err");
-          }}
-        }});
-        row.appendChild(txt);
-        row.appendChild(del);
-        memoryListEl.appendChild(row);
-      }});
-    }}
-
-    async function loadAccountMemories() {{
-      if (!memoryListEl || !AUTH_REQUIRED || !authToken) return;
-      showAccountMsg(memoryMsgEl, "", "");
-      try {{
-        const edgeBase = await ensureAuthEdgeBase();
-        if (!edgeBase) return;
-        const resp = await fetch(`${{edgeBase}}/api/memory`, {{
-          headers: {{ "Authorization": "Bearer " + authToken }},
-        }});
-        if (!resp.ok) {{
-          showAccountMsg(memoryMsgEl, "Unable to load memories right now.", "err");
-          return;
-        }}
-        const data = await resp.json();
-        renderMemoryItems(data.memories || data.items || []);
-      }} catch (_) {{
-        showAccountMsg(memoryMsgEl, "Unable to load memories right now.", "err");
-      }}
-    }}
-
     function toggleAccountPopover(forceOpen) {{
       if (!accountPopover || !accountBtn) return;
       const open = typeof forceOpen === "boolean"
@@ -1530,7 +1402,6 @@ def render_mobile_call_html(
           const isLocalPw = Boolean(currentUser && currentUser.provider === "password");
           changePwSection.classList.toggle("hidden", !isLocalPw);
         }}
-        loadAccountMemories();
       }}
     }}
 
@@ -1808,14 +1679,17 @@ def render_mobile_call_html(
     let playbackPc2 = null;
     let playbackWorkletActive = false;
     let agentPlaybackRms = 0;
+    let agentPlaybackPeakRms = 0;
+    let agentPlaybackStartedAt = 0;
     let lastAgentPlaybackEndAt = 0;
     let usingMediaAudioSink = false;
     let ambientMicRms = 0.006;
     let bargeInHotFrames = 0;
     let bargeInPreRoll = [];
-    const BARGE_IN_PREROLL_MAX = 6;
+    const BARGE_IN_PREROLL_MAX = 8;
     let bargeInAwaitingServerInterrupt = false;
     let bargeInIgnoreUntil = 0;
+    let cancelledToolCallIds = new Set();
     const playbackAudioEl = document.getElementById("nuvosPlaybackAudio");
     let silentGain = null;
     let torchTrack = null;
@@ -2026,9 +1900,19 @@ def render_mobile_call_html(
       if (playbackWorkletNode) {{
         try {{ playbackWorkletNode.port.postMessage({{ type: "clear" }}); }} catch (_) {{}}
       }}
+      if (immediate && playbackGainNode && playbackAudioCtx) {{
+        try {{
+          const now = playbackAudioCtx.currentTime;
+          playbackGainNode.gain.cancelScheduledValues(now);
+          playbackGainNode.gain.setValueAtTime(playbackGainNode.gain.value, now);
+          playbackGainNode.gain.linearRampToValueAtTime(0, now + 0.012);
+        }} catch (_) {{}}
+      }}
       playbackWorkletActive = false;
       agentPlaybackRms = 0;
-      lastAgentPlaybackEndAt = immediate ? 0 : Date.now();
+      agentPlaybackPeakRms = 0;
+      agentPlaybackStartedAt = 0;
+      lastAgentPlaybackEndAt = (immediate && preserveSpeech) ? 0 : Date.now();
       for (const src of activeSources) {{
         try {{ src.stop(); }} catch (_) {{}}
       }}
@@ -2044,6 +1928,8 @@ def render_mobile_call_html(
     function disconnectPlaybackNodes() {{
       playbackWorkletActive = false;
       agentPlaybackRms = 0;
+      agentPlaybackPeakRms = 0;
+      agentPlaybackStartedAt = 0;
       usingMediaAudioSink = false;
       if (playbackWorkletNode) {{
         try {{ playbackWorkletNode.port.postMessage({{ type: "clear" }}); }} catch (_) {{}}
@@ -2152,7 +2038,7 @@ def render_mobile_call_html(
       ) {{
         try {{
           if (!playbackAudioCtx._nuvosPbWorkletLoaded) {{
-            await playbackAudioCtx.audioWorklet.addModule("./audio-worklet.js?v=4");
+            await playbackAudioCtx.audioWorklet.addModule("./audio-worklet.js?v=5");
             playbackAudioCtx._nuvosPbWorkletLoaded = true;
           }}
           if (!playbackAudioCtx || !playbackGainNode || document.hidden || document.visibilityState !== "visible") return;
@@ -2165,15 +2051,23 @@ def render_mobile_call_html(
             const data = ev && ev.data;
             if (!data || data.type !== "state") return;
             if (data.playing) {{
+              if (!playbackWorkletActive) {{
+                agentPlaybackStartedAt = Date.now();
+              }}
               playbackWorkletActive = true;
-              agentPlaybackRms = Number(data.rms || 0);
-              if (agentPlaybackRms > 0) {{
-                audioEnergy = Math.max(audioEnergy * 0.8, Math.min(1.0, agentPlaybackRms * 4.5));
+              const r = Number(data.rms);
+              if (r >= 0) {{
+                agentPlaybackRms = r;
+                if (r > 0) {{
+                  agentPlaybackPeakRms = Math.max(r, agentPlaybackPeakRms * 0.90);
+                  audioEnergy = Math.max(audioEnergy * 0.8, Math.min(1.0, r * 4.5));
+                }}
               }}
               if (callLive) setVoiceState("speaking");
             }} else {{
               playbackWorkletActive = false;
               agentPlaybackRms = 0;
+              agentPlaybackStartedAt = 0;
               lastAgentPlaybackEndAt = Date.now();
               checkSpeakingDone();
             }}
@@ -2224,6 +2118,16 @@ def render_mobile_call_html(
       }}
       const chunkRms = Math.sqrt(sumSq / view.length);
       audioEnergy = Math.max(audioEnergy * 0.8, Math.min(1.0, chunkRms * 4.5));
+      if (playbackGainNode && playbackAudioCtx) {{
+        try {{
+          playbackGainNode.gain.cancelScheduledValues(playbackAudioCtx.currentTime);
+          playbackGainNode.gain.setValueAtTime(1.0, playbackAudioCtx.currentTime);
+        }} catch (_) {{}}
+      }}
+      if (!isAgentPlaying()) {{
+        agentPlaybackStartedAt = Date.now();
+      }}
+      agentPlaybackPeakRms = Math.max(chunkRms, agentPlaybackPeakRms * 0.92);
 
       if (playbackWorkletNode) {{
         playbackWorkletActive = true;
@@ -2253,7 +2157,10 @@ def render_mobile_call_html(
       if (callLive) setVoiceState("speaking");
       src.onended = () => {{
         activeSources = activeSources.filter(s => s !== src);
-        if (activeSources.length === 0) lastAgentPlaybackEndAt = Date.now();
+        if (activeSources.length === 0) {{
+          agentPlaybackStartedAt = 0;
+          lastAgentPlaybackEndAt = Date.now();
+        }}
         checkSpeakingDone();
       }};
     }}
@@ -2404,9 +2311,13 @@ def render_mobile_call_html(
       return r.json();
     }}
 
-    async function handleEdgeFunctionCalls(sessionUrl, functionCalls) {{
+    async function handleEdgeFunctionCalls(sessionUrl, functionCalls, targetWs) {{
       const responses = [];
       for (const fc of functionCalls) {{
+        if (fc.id && cancelledToolCallIds.has(fc.id)) {{
+          cancelledToolCallIds.delete(fc.id);
+          continue;
+        }}
         const name = fc.name || "";
         const args = fc.args || {{}};
         let result = {{ ok: false, error: "Tool unavailable" }};
@@ -2436,9 +2347,13 @@ def render_mobile_call_html(
         }} catch (err) {{
           result = {{ ok: false, error: err ? err.message : "Tool failed" }};
         }}
+        if (fc.id && cancelledToolCallIds.has(fc.id)) {{
+          cancelledToolCallIds.delete(fc.id);
+          continue;
+        }}
         responses.push({{ id: fc.id, name, response: result }});
       }}
-      if (ws && ws.readyState === WebSocket.OPEN && responses.length) {{
+      if (targetWs === ws && ws && ws.readyState === WebSocket.OPEN && responses.length) {{
         ws.send(JSON.stringify({{ toolResponse: {{ functionResponses: responses }} }}));
       }}
     }}
@@ -2505,7 +2420,7 @@ def render_mobile_call_html(
       bargeInHotFrames = 0;
       if (wasTurnActive) {{
         bargeInAwaitingServerInterrupt = true;
-        bargeInIgnoreUntil = Date.now() + 1200;
+        bargeInIgnoreUntil = Date.now() + 800;
       }}
       if (fromVoice) {{
         if (bargeInPreRoll.length) {{
@@ -2521,17 +2436,27 @@ def render_mobile_call_html(
 
     function sendMicPcmFrame(pcmBuf, micRms) {{
       if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
+      agentPlaybackPeakRms *= 0.94;
+      if (agentPlaybackPeakRms < 0.001) agentPlaybackPeakRms = 0;
+      const now = Date.now();
       const agentSpeaking = isAgentPlaying() || voiceState === "speaking";
-      const inEchoTail = !agentSpeaking && (Date.now() - lastAgentPlaybackEndAt < 80);
+      const inEchoTail = !agentSpeaking && lastAgentPlaybackEndAt > 0 && (now - lastAgentPlaybackEndAt < 240);
       if (agentSpeaking || inEchoTail) {{
-        bargeInPreRoll.push(pcmBuf);
-        if (bargeInPreRoll.length > BARGE_IN_PREROLL_MAX) bargeInPreRoll.shift();
+        const inAecWarmup = agentSpeaking && agentPlaybackStartedAt > 0 && (now - agentPlaybackStartedAt < 450);
+        if (inAecWarmup) {{
+          bargeInHotFrames = 0;
+          if (bargeInPreRoll.length) bargeInPreRoll = [];
+          return;
+        }}
+        const refPlayback = Math.max(agentPlaybackRms, agentPlaybackPeakRms);
         const thresh = usingMediaAudioSink
-          ? Math.max(0.024, ambientMicRms * 2.5, agentPlaybackRms * 0.14)
-          : Math.max(0.048, ambientMicRms * 3.0, agentPlaybackRms * 0.34);
-        const neededFrames = usingMediaAudioSink ? 3 : 4;
+          ? Math.max(0.065, ambientMicRms * 3.8, refPlayback * 0.42)
+          : Math.max(0.11, ambientMicRms * 4.5, refPlayback * 0.72);
+        const neededFrames = usingMediaAudioSink ? 7 : 9;
         if (micRms >= thresh) {{
           bargeInHotFrames += 1;
+          bargeInPreRoll.push(pcmBuf);
+          if (bargeInPreRoll.length > BARGE_IN_PREROLL_MAX) bargeInPreRoll.shift();
           if (bargeInHotFrames >= neededFrames) {{
             triggerLocalBargeIn(true);
             audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
@@ -2540,6 +2465,7 @@ def render_mobile_call_html(
           return;
         }}
         bargeInHotFrames = 0;
+        if (bargeInPreRoll.length) bargeInPreRoll = [];
         return;
       }}
       bargeInHotFrames = 0;
@@ -2585,7 +2511,7 @@ def render_mobile_call_html(
       if (micAudioCtx.audioWorklet && typeof window.AudioWorkletNode === "function" && INITIAL_CFG.authRequired) {{
         try {{
           if (!micAudioCtx._nuvosMicWorkletLoaded) {{
-            await micAudioCtx.audioWorklet.addModule("./audio-worklet.js?v=4");
+            await micAudioCtx.audioWorklet.addModule("./audio-worklet.js?v=5");
             micAudioCtx._nuvosMicWorkletLoaded = true;
           }}
           if (!micAudioCtx || !micStream || document.hidden || document.visibilityState !== "visible") return;
@@ -2730,17 +2656,20 @@ def render_mobile_call_html(
         try {{ oldWs.close(); }} catch (_) {{}}
       }}
       ws = new WebSocket(wsUrl);
-      ws.binaryType = "arraybuffer";
+      const thisWs = ws;
+      cancelledToolCallIds.clear();
+      thisWs.binaryType = "arraybuffer";
 
-      ws.onopen = () => {{
+      thisWs.onopen = () => {{
+        if (ws !== thisWs) return;
         if (gen !== callGeneration || document.hidden || document.visibilityState !== "visible" || !hasLiveMicStream()) {{
           endCall(true, "Tap Start Call to talk", {{ releaseHardware: true }});
           return;
         }}
         if (activeTransport === "edge") {{
-          ws.send(JSON.stringify({{ setup: {{ model: edgeModel }} }}));
+          thisWs.send(JSON.stringify({{ setup: {{ model: edgeModel }} }}));
         }} else {{
-          ws.send(JSON.stringify({{
+          thisWs.send(JSON.stringify({{
             type: "start",
             token: INITIAL_CFG.token || "",
             mode: selectedMode,
@@ -2773,12 +2702,18 @@ def render_mobile_call_html(
         }}
       }};
 
-      ws.onmessage = (ev) => {{
+      thisWs.onmessage = (ev) => {{
+        if (ws !== thisWs) return;
         if (activeTransport === "edge") {{
-          const rawText = typeof ev.data === "string"
-            ? ev.data
-            : new TextDecoder().decode(ev.data);
-          const msg = JSON.parse(rawText);
+          let msg;
+          try {{
+            const rawText = typeof ev.data === "string"
+              ? ev.data
+              : new TextDecoder().decode(ev.data);
+            msg = JSON.parse(rawText);
+          }} catch (_) {{
+            return;
+          }}
           if (msg.setupComplete) {{
             sessionReady = true;
             isReconnecting = false;
@@ -2786,7 +2721,7 @@ def render_mobile_call_html(
             setVoiceState("listening");
             startTurnMonitor();
             if (!isReconnect) {{
-              ws.send(JSON.stringify({{
+              thisWs.send(JSON.stringify({{
                 clientContent: {{
                   turns: [{{
                     role: "user",
@@ -2797,6 +2732,11 @@ def render_mobile_call_html(
               }}));
             }}
             return;
+          }}
+          if (msg.toolCallCancellation && Array.isArray(msg.toolCallCancellation.ids)) {{
+            for (const cid of msg.toolCallCancellation.ids) {{
+              if (cid) cancelledToolCallIds.add(cid);
+            }}
           }}
           const sc = msg.serverContent;
           if (sc) {{
@@ -2834,13 +2774,18 @@ def render_mobile_call_html(
           }}
           if (msg.toolCall && Array.isArray(msg.toolCall.functionCalls)) {{
             if (voiceState !== "speaking") setVoiceState("thinking");
-            handleEdgeFunctionCalls(activeEdgeUrl, msg.toolCall.functionCalls);
+            handleEdgeFunctionCalls(activeEdgeUrl, msg.toolCall.functionCalls, thisWs);
           }}
           return;
         }}
 
         if (typeof ev.data === "string") {{
-          const msg = JSON.parse(ev.data);
+          let msg;
+          try {{
+            msg = JSON.parse(ev.data);
+          }} catch (_) {{
+            return;
+          }}
           if (msg.type === "ready") {{
             sessionReady = true;
             isReconnecting = false;
@@ -2865,7 +2810,14 @@ def render_mobile_call_html(
         }}
       }};
 
+      let disconnected = false;
       const handleDisconnect = () => {{
+        if (disconnected || ws !== thisWs) return;
+        disconnected = true;
+        ws = null;
+        thisWs.onclose = null;
+        thisWs.onerror = null;
+        thisWs.onmessage = null;
         if (
           activeTransport === "edge" &&
           callLive &&
@@ -2880,10 +2832,14 @@ def render_mobile_call_html(
           attemptEdgeReconnect(gen);
           return;
         }}
-        endCall(false, sessionReady ? "Tap Start Call to talk" : "ZYVU server is offline right now. Try again shortly.");
+        if (isReconnecting) return;
+        endCall(false, sessionReady ? "Tap Start Call to talk" : "Connection issue. Tap Start Call to retry.");
       }};
-      ws.onclose = handleDisconnect;
-      ws.onerror = handleDisconnect;
+      thisWs.onclose = handleDisconnect;
+      thisWs.onerror = () => {{
+        try {{ thisWs.close(); }} catch (_) {{}}
+        handleDisconnect();
+      }};
     }}
 
     async function startCall() {{
@@ -2896,10 +2852,13 @@ def render_mobile_call_html(
       startBtn.disabled = true;
       isMuted = false;
       ambientMicRms = 0.006;
+      agentPlaybackPeakRms = 0;
+      agentPlaybackStartedAt = 0;
       bargeInHotFrames = 0;
       bargeInPreRoll = [];
       bargeInAwaitingServerInterrupt = false;
       bargeInIgnoreUntil = 0;
+      cancelledToolCallIds.clear();
       muteBtn.classList.remove("on");
       muteBtn.textContent = "Mute";
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {{
@@ -3019,7 +2978,9 @@ def render_mobile_call_html(
         }}
         openVoiceWebSocket(wsUrl, edgeModel, gen, false);
       }} catch (err) {{
-        statusText.textContent = "Mic or connection blocked: " + err.message;
+        const errMsg = (err && err.message) ? err.message : "Unable to connect right now. Tap Start Call to retry.";
+        const isMicErr = err && (err.name === "NotAllowedError" || err.name === "NotFoundError" || /microphone/i.test(errMsg));
+        statusText.textContent = isMicErr ? ("Microphone blocked: " + errMsg) : errMsg;
         startBtn.disabled = false;
       }}
     }}
@@ -3034,10 +2995,13 @@ def render_mobile_call_html(
       sessionReady = false;
       isMuted = false;
       ambientMicRms = 0.006;
+      agentPlaybackPeakRms = 0;
+      agentPlaybackStartedAt = 0;
       bargeInHotFrames = 0;
       bargeInPreRoll = [];
       bargeInAwaitingServerInterrupt = false;
       bargeInIgnoreUntil = 0;
+      cancelledToolCallIds.clear();
       flushTurnMemoryExtraction();
       if (activeSessionAbort) {{
         try {{ activeSessionAbort.abort(); }} catch (_) {{}}
