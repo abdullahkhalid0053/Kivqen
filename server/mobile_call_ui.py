@@ -12,7 +12,7 @@ def render_mobile_call_html(
     owner_name: str = "Abdullah",
     contact_name: str = "",
     purpose: str = "",
-    voice: str = "Leda",
+    voice: str = "Achernar",
     backend_url: str = "",
     manifest_href: str = "/manifest.webmanifest",
     base_path: str = "",
@@ -1154,10 +1154,10 @@ def render_mobile_call_html(
         <div class="acc-sec">
           <div class="acc-label">Voice Style</div>
           <div class="acc-chips" id="voicePicker">
-            <button class="acc-chip" type="button" data-voice-choice="Leda">Leda</button>
-            <button class="acc-chip" type="button" data-voice-choice="Zephyr">Zephyr</button>
-            <button class="acc-chip" type="button" data-voice-choice="Aoede">Aoede</button>
-            <button class="acc-chip" type="button" data-voice-choice="Puck">Puck</button>
+            <button class="acc-chip" type="button" data-voice-choice="Achernar">Cute</button>
+            <button class="acc-chip" type="button" data-voice-choice="Vindemiatrix">Sweet</button>
+            <button class="acc-chip" type="button" data-voice-choice="Zephyr">Bright</button>
+            <button class="acc-chip" type="button" data-voice-choice="Aoede">Breezy</button>
           </div>
         </div>
         <div class="acc-sec">
@@ -1387,11 +1387,11 @@ def render_mobile_call_html(
     }});
 
     // Voice & mode preferences + Account popover (DOM nodes only)
-    const VOICE_STORAGE_KEY = "nuvos_voice";
+    const VOICE_STORAGE_KEY = "nuvos_voice_v2";
     const MODE_STORAGE_KEY = "nuvos_call_mode";
-    const ALLOWED_VOICE_LIST = ["Leda", "Zephyr", "Aoede", "Puck"];
+    const ALLOWED_VOICE_LIST = ["Achernar", "Vindemiatrix", "Zephyr", "Aoede", "Leda", "Puck"];
     const ALLOWED_MODE_LIST = ["assistant", "translator", "tutor"];
-    let selectedVoice = "Leda";
+    let selectedVoice = "Achernar";
     let selectedCallMode = "assistant";
     try {{
       const sv = localStorage.getItem(VOICE_STORAGE_KEY) || "";
@@ -1547,7 +1547,7 @@ def render_mobile_call_html(
       voicePicker.addEventListener("click", (e) => {{
         const btn = e.target.closest("[data-voice-choice]");
         if (!btn) return;
-        const v = btn.getAttribute("data-voice-choice") || "Leda";
+        const v = btn.getAttribute("data-voice-choice") || "Achernar";
         if (ALLOWED_VOICE_LIST.indexOf(v) === -1) return;
         selectedVoice = v;
         try {{ localStorage.setItem(VOICE_STORAGE_KEY, v); }} catch (_) {{}}

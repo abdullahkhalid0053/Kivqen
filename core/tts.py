@@ -34,17 +34,17 @@ _DEVANAGARI_CHAR_RE = re.compile(r"[\u0900-\u097F]")
 
 def select_voice_for_text(
     text: str,
-    default_voice: str = "en-US-AndrewMultilingualNeural",
+    default_voice: str = "en-US-EmmaMultilingualNeural",
 ) -> str:
     """Pick the best natural neural voice based on script (Urdu/Arabic/Hindi/Multilingual)."""
     sample = text or ""
     if _URDU_CHAR_RE.search(sample):
-        return "ur-PK-AsadNeural"
+        return "ur-PK-UzmaNeural"
     if _ARABIC_CHAR_RE.search(sample):
-        return "ar-SA-HamedNeural"
+        return "ar-SA-ZariyahNeural"
     if _DEVANAGARI_CHAR_RE.search(sample):
-        return "hi-IN-MadhurNeural"
-    return default_voice or "en-US-AndrewMultilingualNeural"
+        return "hi-IN-SwaraNeural"
+    return default_voice or "en-US-EmmaMultilingualNeural"
 
 
 def clean_text_for_speech(text: str) -> str:

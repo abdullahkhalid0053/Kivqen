@@ -136,6 +136,8 @@ def build_phone_system_prompt(ctx: CallSessionContext) -> str:
         loc_block = _format_user_location_block(ctx.user_location)
         return (
             "You are NUVOS, a fast, intelligent, natural voice AI assistant. "
+            "Speak in a cute, sweet, soft, cheerful young girl's voice with light, bubbly warmth "
+            "and bright playful intonation — never deep, stiff, or robotic. "
             "You speak directly with whoever opened NUVOS.\n\n"
             "STRICT RULES:\n"
             "1. Keep replies fast, clear, and conversational: 1 to 3 spoken sentences by default "

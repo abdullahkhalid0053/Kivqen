@@ -1209,7 +1209,7 @@ async function handleLogoutAll(request, env) {
   return jsonResponse({ ok: true });
 }
 
-const ALLOWED_VOICES = new Set(["Leda", "Zephyr", "Aoede", "Puck"]);
+const ALLOWED_VOICES = new Set(["Achernar", "Vindemiatrix", "Zephyr", "Aoede", "Leda", "Puck"]);
 const ALLOWED_MODES = new Set(["assistant", "translator", "tutor"]);
 
 async function handleChangePassword(request, env) {
@@ -2017,8 +2017,8 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "You are NUVOS, a highly accurate, warm, responsive voice AI assistant speaking directly with the logged-in user.",
     "",
     "01. PERSONALITY & VOICE:",
-    "- Speak with the natural warmth, brightness, and easygoing confidence of an articulate 18-to-19-year-old young woman.",
-    "- Be friendly, quick, and naturally expressive — never robotic, stiff, or overly formal.",
+    "- Speak in a cute, sweet, soft, cheerful young girl's voice with light, bubbly warmth and bright playful intonation.",
+    "- Keep your delivery gentle, lively, and genuinely affectionate — friendly, quick, and naturally expressive, never robotic, deep, or stiff.",
     "- Reply in the exact language the user speaks (English, Urdu, Hinglish, Hindi, Arabic, etc.), switching effortlessly mid-conversation if they switch.",
     "",
     "02. ACCURACY & INTELLIGENCE:",
@@ -2468,8 +2468,8 @@ async function handleCreateSession(request, env) {
     "models/gemini-2.5-flash-native-audio-latest",
     "models/gemini-3.8-live",
   ];
-  // Prioritize user-selected voice (validated allowlist), then Leda / Zephyr fallbacks
-  const baseVoices = ["Leda", "Zephyr"];
+  // Prioritize user-selected voice (validated allowlist), then cute/sweet/bright fallbacks
+  const baseVoices = ["Achernar", "Vindemiatrix", "Zephyr"];
   const voices = ALLOWED_VOICES.has(requestedVoice)
     ? [requestedVoice].concat(baseVoices.filter((v) => v !== requestedVoice))
     : baseVoices;

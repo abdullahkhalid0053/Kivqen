@@ -494,7 +494,7 @@ def build_live_config(
     """Build Gemini Live config with warm voice, sensitive VAD barge-in, and dynamic persona."""
     voice = settings.gemini_live_voice.strip()
     if voice not in WARM_LIVE_VOICES:
-        voice = "Leda"
+        voice = "Achernar"
 
     model_name = (model_override or settings.gemini_live_model).strip().lower()
     is_25_model = "2.5" in model_name
