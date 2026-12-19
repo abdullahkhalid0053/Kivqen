@@ -1810,6 +1810,12 @@ def render_mobile_call_html(
     let agentPlaybackRms = 0;
     let lastAgentPlaybackEndAt = 0;
     let usingMediaAudioSink = false;
+    let ambientMicRms = 0.006;
+    let bargeInHotFrames = 0;
+    let bargeInPreRoll = [];
+    const BARGE_IN_PREROLL_MAX = 6;
+    let bargeInAwaitingServerInterrupt = false;
+    let bargeInIgnoreUntil = 0;
     const playbackAudioEl = document.getElementById("nuvosPlaybackAudio");
     let silentGain = null;
     let torchTrack = null;
@@ -2016,7 +2022,7 @@ def render_mobile_call_html(
       try {{ ws.send(JSON.stringify(payload)); }} catch (_) {{}}
     }}
 
-    function clearPlayback(immediate = false) {{
+    function clearPlayback(immediate = false, preserveSpeech = false) {{
       if (playbackWorkletNode) {{
         try {{ playbackWorkletNode.port.postMessage({{ type: "clear" }}); }} catch (_) {{}}
       }}
@@ -2030,7 +2036,7 @@ def render_mobile_call_html(
       if (playbackAudioCtx) nextPlayTime = playbackAudioCtx.currentTime + 0.015;
       if (callLive) {{
         serverTurnDone = false;
-        userSpokeSinceTurn = false;
+        if (!preserveSpeech) userSpokeSinceTurn = false;
         setVoiceState(isMuted ? "muted" : "listening");
       }}
     }}
@@ -2201,6 +2207,11 @@ def render_mobile_call_html(
     }}
 
     function playPcm24kChunk(arrayBuffer) {{
+      if (bargeInAwaitingServerInterrupt) {{
+        if (Date.now() < bargeInIgnoreUntil) return;
+        bargeInAwaitingServerInterrupt = false;
+        bargeInIgnoreUntil = 0;
+      }}
       if (!playbackAudioCtx) return;
       const view = new Int16Array(arrayBuffer);
       if (!view.length) return;
@@ -2475,15 +2486,8 @@ def render_mobile_call_html(
       return {{ type: "ws", wsUrl: `${{proto}}//${{location.host}}/ws/mobile-call` }};
     }}
 
-    function sendMicPcmFrame(pcmBuf, micRms) {{
-      if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
-      // Strict half-duplex echo suppression while NUVOS is speaking (without toggling micTrack.enabled,
-      // which can trigger OS/Bluetooth mute tones). Interrupt button clears immediately with 0 ms delay.
-      if (isAgentPlaying() || voiceState === "speaking" || (Date.now() - lastAgentPlaybackEndAt < 200)) {{
-        return;
-      }}
-      audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
-      noteMicLevel(micRms);
+    function transmitMicPcm(pcmBuf) {{
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
       if (activeTransport === "edge") {{
         ws.send(JSON.stringify({{
           realtimeInput: {{
@@ -2493,6 +2497,59 @@ def render_mobile_call_html(
       }} else {{
         ws.send(pcmBuf);
       }}
+    }}
+
+    function triggerLocalBargeIn(fromVoice = true) {{
+      const wasTurnActive = !serverTurnDone && (isAgentPlaying() || voiceState === "speaking");
+      clearPlayback(true, fromVoice);
+      bargeInHotFrames = 0;
+      if (wasTurnActive) {{
+        bargeInAwaitingServerInterrupt = true;
+        bargeInIgnoreUntil = Date.now() + 1200;
+      }}
+      if (fromVoice) {{
+        if (bargeInPreRoll.length) {{
+          const frames = bargeInPreRoll;
+          bargeInPreRoll = [];
+          for (let i = 0; i < frames.length; i++) {{
+            transmitMicPcm(frames[i]);
+          }}
+        }}
+        noteUserSpeech();
+      }}
+    }}
+
+    function sendMicPcmFrame(pcmBuf, micRms) {{
+      if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
+      const agentSpeaking = isAgentPlaying() || voiceState === "speaking";
+      const inEchoTail = !agentSpeaking && (Date.now() - lastAgentPlaybackEndAt < 80);
+      if (agentSpeaking || inEchoTail) {{
+        bargeInPreRoll.push(pcmBuf);
+        if (bargeInPreRoll.length > BARGE_IN_PREROLL_MAX) bargeInPreRoll.shift();
+        const thresh = usingMediaAudioSink
+          ? Math.max(0.024, ambientMicRms * 2.5, agentPlaybackRms * 0.14)
+          : Math.max(0.048, ambientMicRms * 3.0, agentPlaybackRms * 0.34);
+        const neededFrames = usingMediaAudioSink ? 3 : 4;
+        if (micRms >= thresh) {{
+          bargeInHotFrames += 1;
+          if (bargeInHotFrames >= neededFrames) {{
+            triggerLocalBargeIn(true);
+            audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
+            return;
+          }}
+          return;
+        }}
+        bargeInHotFrames = 0;
+        return;
+      }}
+      bargeInHotFrames = 0;
+      if (bargeInPreRoll.length) bargeInPreRoll = [];
+      if (micRms < 0.03) {{
+        ambientMicRms = Math.max(0.002, Math.min(0.025, ambientMicRms * 0.96 + micRms * 0.04));
+      }}
+      audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
+      noteMicLevel(micRms);
+      transmitMicPcm(pcmBuf);
     }}
 
     function processMicSamples(input) {{
@@ -2744,8 +2801,10 @@ def render_mobile_call_html(
           const sc = msg.serverContent;
           if (sc) {{
             if (sc.interrupted) {{
-              clearPlayback();
-              setVoiceState("listening");
+              bargeInAwaitingServerInterrupt = false;
+              bargeInIgnoreUntil = 0;
+              clearPlayback(true, Date.now() - lastUserSpeechAt < 1000);
+              setVoiceState(isMuted ? "muted" : "listening");
             }}
             if (sc.inputTranscription && sc.inputTranscription.text) {{
               turnUserTranscript += sc.inputTranscription.text;
@@ -2761,6 +2820,10 @@ def render_mobile_call_html(
               }}
             }}
             if (sc.turnComplete) {{
+              if (bargeInAwaitingServerInterrupt) {{
+                bargeInAwaitingServerInterrupt = false;
+                bargeInIgnoreUntil = 0;
+              }}
               serverTurnDone = true;
               if (playbackWorkletNode) {{
                 try {{ playbackWorkletNode.port.postMessage({{ type: "turnEnd" }}); }} catch (_) {{}}
@@ -2785,7 +2848,9 @@ def render_mobile_call_html(
             setVoiceState("listening");
             startTurnMonitor();
           }} else if (msg.type === "clear") {{
-            clearPlayback();
+            bargeInAwaitingServerInterrupt = false;
+            bargeInIgnoreUntil = 0;
+            clearPlayback(true, Date.now() - lastUserSpeechAt < 1000);
           }} else if (msg.type === "request_location") {{
             collectUserLocation(true);
           }} else if (msg.type === "mobile_command") {{
@@ -2830,6 +2895,11 @@ def render_mobile_call_html(
       if (reconnectTimer) {{ clearTimeout(reconnectTimer); reconnectTimer = null; }}
       startBtn.disabled = true;
       isMuted = false;
+      ambientMicRms = 0.006;
+      bargeInHotFrames = 0;
+      bargeInPreRoll = [];
+      bargeInAwaitingServerInterrupt = false;
+      bargeInIgnoreUntil = 0;
       muteBtn.classList.remove("on");
       muteBtn.textContent = "Mute";
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {{
@@ -2963,6 +3033,11 @@ def render_mobile_call_html(
       callLive = false;
       sessionReady = false;
       isMuted = false;
+      ambientMicRms = 0.006;
+      bargeInHotFrames = 0;
+      bargeInPreRoll = [];
+      bargeInAwaitingServerInterrupt = false;
+      bargeInIgnoreUntil = 0;
       flushTurnMemoryExtraction();
       if (activeSessionAbort) {{
         try {{ activeSessionAbort.abort(); }} catch (_) {{}}
@@ -3058,7 +3133,7 @@ def render_mobile_call_html(
         setVoiceState(isMuted ? "muted" : (isAgentPlaying() ? "speaking" : "listening"));
       }}
     }});
-    interruptBtn.addEventListener("click", () => clearPlayback(true));
+    interruptBtn.addEventListener("click", () => triggerLocalBargeIn(false));
 
     const AUTH_REQUIRED = Boolean(INITIAL_CFG.authRequired);
     const TOKEN_STORAGE_KEY = "nuvos_auth_token";
