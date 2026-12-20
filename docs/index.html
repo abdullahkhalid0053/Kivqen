@@ -143,6 +143,37 @@
       --input-bg: rgba(15, 23, 42, 0.92);
       --card-shadow: 0 18px 46px rgba(2, 6, 23, 0.72), 0 0 0 1px rgba(16, 185, 129, 0.18);
     }
+    body[data-theme="pink"] {
+      --bg: #fff5f8;
+      --bg-glow: radial-gradient(circle at 20% 14%, rgba(244, 114, 182, 0.20), transparent 48%),
+                 radial-gradient(circle at 82% 24%, rgba(251, 113, 133, 0.14), transparent 48%),
+                 radial-gradient(circle at 50% 88%, rgba(249, 168, 212, 0.20), transparent 52%);
+      --surface: rgba(255, 255, 255, 0.80);
+      --card: rgba(255, 255, 255, 0.90);
+      --pill-bg: rgba(255, 240, 246, 0.92);
+      --pill-text: #9d174d;
+      --border: rgba(244, 114, 182, 0.26);
+      --border-strong: rgba(236, 72, 153, 0.44);
+      --accent: #ec4899;
+      --accent-hover: #db2777;
+      --accent-text: #ffffff;
+      --accent-shadow: 0 10px 26px rgba(236, 72, 153, 0.24);
+      --brand-blue: #ec4899;
+      --brand-cyan: #fb7185;
+      --cyan: #f472b6;
+      --indigo: #fb7185;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --text: #4a1530;
+      --muted: #8b5a73;
+      --orb-glow: radial-gradient(circle, rgba(244, 114, 182, 0.22), rgba(251, 113, 133, 0.10) 56%, transparent 74%);
+      --hud-ring-color: rgba(236, 72, 153, 0.36);
+      --wave-bg: rgba(255, 245, 248, 0.86);
+      --wave-border: rgba(244, 114, 182, 0.28);
+      --input-bg: rgba(255, 255, 255, 0.96);
+      --card-shadow: 0 14px 38px rgba(236, 72, 153, 0.10), 0 1px 3px rgba(236, 72, 153, 0.06);
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
@@ -287,17 +318,6 @@
     }
     .chat-search-input:focus {
       border-color: var(--brand-blue);
-    }
-    .chat-new-btn {
-      border: 1px solid var(--border-strong);
-      border-radius: 10px;
-      padding: 9px 11px;
-      background: var(--accent);
-      color: var(--accent-text);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
     }
     .chat-list {
       display: flex;
@@ -1347,12 +1367,6 @@
       </div>
 
       <div class="rail-mid-group">
-        <button class="rail-btn" id="railNewChatBtn" type="button" title="New Chat" aria-label="New Chat">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M12 20h9"/>
-            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
-          </svg>
-        </button>
         <button class="rail-btn" id="railSearchBtn" type="button" title="Search Chats" aria-label="Search Chats">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="11" cy="11" r="7"/>
@@ -1417,7 +1431,6 @@
         <div id="chatListView" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
           <div class="chat-toolbar">
             <input class="chat-search-input" id="chatSearchInput" type="search" placeholder="Search your chats..." aria-label="Search your chats" />
-            <button class="chat-new-btn" id="panelNewChatBtn" type="button">+ New</button>
           </div>
           <div class="chat-list" id="chatListHost">
             <div class="chat-empty">Up to 10 recent call chats are saved here in English, private to your account.</div>
@@ -1464,6 +1477,13 @@
                 <span class="design-opt-name">Midnight</span>
               </span>
               <span class="design-opt-sub">Emerald dark</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="pink">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#fff0f6,#f472b6);"></span>
+                <span class="design-opt-name">Light Pink</span>
+              </span>
+              <span class="design-opt-sub">Soft rose blush</span>
             </button>
           </div>
         </div>
@@ -1584,6 +1604,7 @@
       cosmic: "#070815",
       aurora: "#faf7ff",
       midnight: "#060b14",
+      pink: "#fff5f8",
     };
     const THEME_ORB_PALETTES = {
       light: {
@@ -1613,6 +1634,13 @@
         ring1: 0x10b981, ring2: 0x38bdf8,
         light1: 0x10b981, light2: 0x06b6d4,
         waveFrom: "#10b981", waveTo: "#38bdf8",
+      },
+      pink: {
+        idleCore: 0xf472b6, liveCore: 0xec4899,
+        idleInner: 0xfb7185, liveInner: 0xf9a8d4,
+        ring1: 0xec4899, ring2: 0xfda4af,
+        light1: 0xf472b6, light2: 0xfb7185,
+        waveFrom: "#f472b6", waveTo: "#fb7185",
       },
     };
     let activeTheme = "light";
@@ -1681,7 +1709,6 @@
     const panelMode = document.getElementById("panelMode");
     const panelAccount = document.getElementById("panelAccount");
     const railHomeBtn = document.getElementById("railHomeBtn");
-    const railNewChatBtn = document.getElementById("railNewChatBtn");
     const railSearchBtn = document.getElementById("railSearchBtn");
     const railDesignBtn = document.getElementById("railDesignBtn");
     const railVoiceBtn = document.getElementById("railVoiceBtn");
@@ -1691,7 +1718,6 @@
     const chatListView = document.getElementById("chatListView");
     const chatThreadView = document.getElementById("chatThreadView");
     const chatSearchInput = document.getElementById("chatSearchInput");
-    const panelNewChatBtn = document.getElementById("panelNewChatBtn");
     const chatListHost = document.getElementById("chatListHost");
     const chatBackBtn = document.getElementById("chatBackBtn");
     const chatThreadTitle = document.getElementById("chatThreadTitle");
@@ -1884,17 +1910,6 @@
       }
     }
 
-    function startNewConversation() {
-      activeConversationId = "";
-      viewingConversationId = "";
-      showChatListMode();
-      if (chatSearchInput) chatSearchInput.value = "";
-      toggleAccountPopover(false);
-      if (!callLive && statusText) {
-        statusText.textContent = "New chat ready — tap Start Call";
-      }
-    }
-
     function setRailActive(panelName) {
       const map = {
         chats: railHistoryBtn,
@@ -1904,7 +1919,7 @@
         mode: railModeBtn,
         account: railLogoutBtn,
       };
-      [railNewChatBtn, railSearchBtn, railDesignBtn, railVoiceBtn, railHistoryBtn, railModeBtn, railLogoutBtn].forEach((b) => {
+      [railSearchBtn, railDesignBtn, railVoiceBtn, railHistoryBtn, railModeBtn, railLogoutBtn].forEach((b) => {
         if (b) b.classList.remove("active");
       });
       const activeBtn = map[panelName];
@@ -1974,14 +1989,12 @@
     }
 
     if (railHomeBtn) railHomeBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleAccountPopover(false); });
-    if (railNewChatBtn) railNewChatBtn.addEventListener("click", (e) => { e.stopPropagation(); startNewConversation(); });
     if (railSearchBtn) railSearchBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("search", true); });
     if (railDesignBtn) railDesignBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("design", false); });
     if (railVoiceBtn) railVoiceBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("voice", false); });
     if (railHistoryBtn) railHistoryBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("chats", false); });
     if (railModeBtn) railModeBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("mode", false); });
     if (railLogoutBtn) railLogoutBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("account", false); });
-    if (panelNewChatBtn) panelNewChatBtn.addEventListener("click", () => startNewConversation());
     if (chatBackBtn) chatBackBtn.addEventListener("click", () => showChatListMode());
     if (chatContinueBtn) {
       chatContinueBtn.addEventListener("click", () => {
