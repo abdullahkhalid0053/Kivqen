@@ -84,8 +84,8 @@ def render_mobile_call_html(
   <link rel="apple-touch-icon" sizes="167x167" href="{icon_base}/apple-touch-icon.png?v=3" />
   <link rel="apple-touch-icon" sizes="152x152" href="{icon_base}/apple-touch-icon.png?v=3" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="{icon_base}/apple-touch-icon-precomposed.png?v=3" />
-  <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=3" />
-  <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=4" />
+  <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=4" />
   <link rel="manifest" href="{safe_manifest}" />
   <title>ZYVU</title>
   <style>
@@ -304,11 +304,11 @@ def render_mobile_call_html(
       padding: 0;
     }}
     .rail-brand-img {{
-      width: 30px;
-      height: 30px;
-      border-radius: 9px;
-      object-fit: cover;
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
       display: block;
+      background: transparent;
     }}
     .rail-btn.rail-logout {{
       color: var(--red);
@@ -1226,10 +1226,7 @@ def render_mobile_call_html(
     <header class="auth-topbar">
       <div class="auth-left-nav">
         <span class="brand-link">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5" stroke="#2563eb" stroke-width="1.8" stroke-opacity="0.9"/>
-            <polygon points="12,5.5 17.5,12 12,18.5 6.5,12" fill="#0891b2" fill-opacity="0.92"/>
-          </svg>
+          <img src="{icon_base}/icon-192.png?v=4" alt="" width="24" height="24" style="display:block;object-fit:contain;background:transparent;" />
           ZYVU
         </span>
       </div>
@@ -1413,7 +1410,7 @@ def render_mobile_call_html(
     <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
       <div class="rail-top-group">
         <button class="rail-brand-btn" id="railHomeBtn" type="button" title="ZYVU Home" aria-label="ZYVU Home">
-          <img class="rail-brand-img" src="{icon_base}/icon-192.png?v=3" alt="ZYVU" />
+          <img class="rail-brand-img" src="{icon_base}/icon-192.png?v=4" alt="ZYVU" />
         </button>
       </div>
 
