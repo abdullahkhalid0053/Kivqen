@@ -3401,7 +3401,8 @@ async function handleToolCall(request, env) {
   return jsonResponse({ ok: false, error: "Unknown tool." }, 400);
 }
 
-const MAX_CHAT_CONVERSATIONS_PER_USER = 100;
+const MAX_CHAT_CONVERSATIONS_PER_USER = 10;
+const CHAT_REDACTED_TEXT = "[Sensitive detail omitted]";
 
 function sanitizeChatContent(raw) {
   const cleaned = String(raw || "")
@@ -3410,7 +3411,7 @@ function sanitizeChatContent(raw) {
     .trim()
     .slice(0, 2000);
   if (!cleaned) return "";
-  if (looksSecret(cleaned)) return "[Sensitive detail omitted]";
+  if (looksSecret(cleaned)) return CHAT_REDACTED_TEXT;
   return cleaned;
 }
 
@@ -3418,6 +3419,112 @@ function buildChatTitle(rawText) {
   const s = sanitizeChatContent(rawText);
   if (!s) return "Voice Conversation";
   return s.length > 52 ? s.slice(0, 52).trim() + "..." : s;
+}
+
+function parseJsonObjectFromLlm(raw) {
+  const text = String(raw || "").trim();
+  if (!text) return null;
+  const fenced = text.match(/\x60\x60\x60(?:json)?\s*([\s\S]*?)\x60\x60\x60/i);
+  const candidate = fenced ? fenced[1].trim() : text;
+  const first = candidate.indexOf("{");
+  const last = candidate.lastIndexOf("}");
+  if (first === -1 || last === -1 || last <= first) return null;
+  try {
+    const parsed = JSON.parse(candidate.slice(first, last + 1));
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+async function translateChatTurnToEnglish(env, userText, assistantText) {
+  const uIn = String(userText || "");
+  const aIn = String(assistantText || "");
+  const needUser = Boolean(uIn && uIn !== CHAT_REDACTED_TEXT);
+  const needAssistant = Boolean(aIn && aIn !== CHAT_REDACTED_TEXT);
+  if (!needUser && !needAssistant) {
+    return { userText: uIn, assistantText: aIn };
+  }
+
+  const systemPrompt =
+    "You translate spoken voice-call chat messages into clear, natural English.\n" +
+    "Convert text from ANY language (including Punjabi in Gurmukhi, Shahmukhi, or Roman Punjabi, Urdu, Hindi, Hinglish, Arabic, or mixed languages) into accurate English while preserving the exact meaning.\n" +
+    "If a field is already natural English, keep it clean and natural English.\n" +
+    "Do NOT add notes, explanations, language labels, quotes, or brackets. Preserve empty strings as empty strings.\n" +
+    'Return ONLY valid JSON with exact keys: {"user_text":"...","assistant_text":"..."}.';
+
+  try {
+    const raw = await runCloudChatCompletion(env, {
+      systemPrompt,
+      userPrompt: JSON.stringify({
+        user_text: needUser ? uIn : "",
+        assistant_text: needAssistant ? aIn : "",
+      }),
+      temperature: 0.0,
+      maxTokens: 1024,
+      responseMimeType: "application/json",
+    });
+    const parsed = parseJsonObjectFromLlm(raw);
+    if (!parsed) {
+      return { userText: uIn, assistantText: aIn };
+    }
+    let uOut = uIn;
+    let aOut = aIn;
+    if (needUser && typeof parsed.user_text === "string" && parsed.user_text.trim()) {
+      uOut = sanitizeChatContent(parsed.user_text) || uIn;
+    }
+    if (needAssistant && typeof parsed.assistant_text === "string" && parsed.assistant_text.trim()) {
+      aOut = sanitizeChatContent(parsed.assistant_text) || aIn;
+    }
+    return {
+      userText: uIn === CHAT_REDACTED_TEXT ? CHAT_REDACTED_TEXT : uOut,
+      assistantText: aIn === CHAT_REDACTED_TEXT ? CHAT_REDACTED_TEXT : aOut,
+    };
+  } catch {
+    return { userText: uIn, assistantText: aIn };
+  }
+}
+
+async function nextConversationTimestamp(env, userId, now) {
+  try {
+    const row = await env.DB.prepare(
+      "SELECT MAX(created_at) AS max_ts FROM chat_conversations WHERE user_id = ?"
+    )
+      .bind(userId)
+      .first();
+    const maxTs = Number((row && row.max_ts) || 0);
+    return Math.max(now, maxTs + 1);
+  } catch {
+    return now;
+  }
+}
+
+async function pruneChatConversations(env, userId) {
+  try {
+    const rowsRes = await env.DB.prepare(
+      "SELECT id FROM chat_conversations WHERE user_id = ? ORDER BY created_at ASC"
+    )
+      .bind(userId)
+      .all();
+    const rows = Array.isArray(rowsRes.results) ? rowsRes.results : [];
+    if (rows.length <= MAX_CHAT_CONVERSATIONS_PER_USER) return;
+    const toDelete = rows.slice(0, rows.length - MAX_CHAT_CONVERSATIONS_PER_USER);
+    for (const r of toDelete) {
+      if (!r || !r.id) continue;
+      await env.DB.prepare(
+        "DELETE FROM chat_messages WHERE conversation_id = ? AND user_id = ?"
+      )
+        .bind(r.id, userId)
+        .run();
+      await env.DB.prepare(
+        "DELETE FROM chat_conversations WHERE id = ? AND user_id = ?"
+      )
+        .bind(r.id, userId)
+        .run();
+    }
+  } catch {
+    // Non-critical FIFO cap cleanup
+  }
 }
 
 async function handleChatList(request, env, url) {
@@ -3444,7 +3551,7 @@ async function handleChatList(request, env, url) {
         "FROM chat_conversations c " +
         "WHERE c.user_id = ? AND (LOWER(c.title) LIKE ? OR EXISTS (" +
         "SELECT 1 FROM chat_messages ms WHERE ms.conversation_id = c.id AND ms.user_id = ? AND LOWER(ms.content) LIKE ?" +
-        ")) ORDER BY c.updated_at DESC LIMIT 50"
+        ")) ORDER BY c.created_at DESC LIMIT 10"
     )
       .bind(auth.user.id, auth.user.id, auth.user.id, pat, auth.user.id, pat)
       .all();
@@ -3454,15 +3561,18 @@ async function handleChatList(request, env, url) {
         "(SELECT m.content FROM chat_messages m WHERE m.conversation_id = c.id AND m.user_id = ? ORDER BY m.created_at DESC LIMIT 1) AS preview, " +
         "(SELECT COUNT(*) FROM chat_messages m WHERE m.conversation_id = c.id AND m.user_id = ?) AS message_count " +
         "FROM chat_conversations c " +
-        "WHERE c.user_id = ? ORDER BY c.updated_at DESC LIMIT 50"
+        "WHERE c.user_id = ? ORDER BY c.created_at DESC LIMIT 10"
     )
       .bind(auth.user.id, auth.user.id, auth.user.id)
       .all();
   }
 
+  const rows = Array.isArray(rowsRes.results) ? rowsRes.results.slice() : [];
+  rows.reverse();
+
   return jsonResponse({
     ok: true,
-    conversations: Array.isArray(rowsRes.results) ? rowsRes.results : [],
+    conversations: rows,
   });
 }
 
@@ -3515,20 +3625,27 @@ async function handleChatCreate(request, env) {
 
   const { data: body, errorResponse } = await parseJsonOrError(request, { allowEmpty: true });
   if (errorResponse) return errorResponse;
-  const title = sanitizeChatContent(body.title || "New Conversation").slice(0, 80) || "New Conversation";
-  const now = Date.now();
+  let rawTitle = sanitizeChatContent(body.title || "").slice(0, 80);
+  if (rawTitle && rawTitle !== "New Conversation" && rawTitle !== "Voice Conversation") {
+    const tr = await translateChatTurnToEnglish(env, rawTitle, "");
+    rawTitle = tr.userText.slice(0, 80);
+  }
+  const title = rawTitle || "New Conversation";
+  const createdAt = await nextConversationTimestamp(env, auth.user.id, Date.now());
   const id = crypto.randomUUID();
 
   await env.DB.prepare(
     "INSERT INTO chat_conversations (id, user_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"
   )
-    .bind(id, auth.user.id, title, now, now)
+    .bind(id, auth.user.id, title, createdAt, createdAt)
     .run();
+
+  await pruneChatConversations(env, auth.user.id);
 
   return jsonResponse(
     {
       ok: true,
-      conversation: { id, title, created_at: now, updated_at: now, preview: "", message_count: 0 },
+      conversation: { id, title, created_at: createdAt, updated_at: createdAt, preview: "", message_count: 0 },
     },
     201
   );
@@ -3548,7 +3665,7 @@ async function handleChatSaveTurn(request, env) {
 
   let conversationId = String(body.conversation_id || "").trim().slice(0, 80);
   let userText = sanitizeChatContent(body.user_text);
-  const assistantText = sanitizeChatContent(body.assistant_text);
+  let assistantText = sanitizeChatContent(body.assistant_text);
 
   if (
     userText &&
@@ -3560,6 +3677,10 @@ async function handleChatSaveTurn(request, env) {
   if (!userText && !assistantText) {
     return jsonResponse({ ok: true, saved: 0, conversation_id: conversationId });
   }
+
+  const translated = await translateChatTurnToEnglish(env, userText, assistantText);
+  userText = translated.userText;
+  assistantText = translated.assistantText;
 
   const now = Date.now();
   let conv = null;
@@ -3574,15 +3695,16 @@ async function handleChatSaveTurn(request, env) {
   let title = "";
   if (!conv) {
     conversationId = crypto.randomUUID();
+    const createdAt = await nextConversationTimestamp(env, auth.user.id, now);
     title = buildChatTitle(userText || assistantText);
     await env.DB.prepare(
       "INSERT INTO chat_conversations (id, user_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"
     )
-      .bind(conversationId, auth.user.id, title, now, now)
+      .bind(conversationId, auth.user.id, title, createdAt, createdAt)
       .run();
   } else {
     title = String(conv.title || "Voice Conversation");
-    if ((title === "New Conversation" || title === "Voice Conversation") && userText) {
+    if ((title === "New Conversation" || title === "Voice Conversation") && userText && userText !== CHAT_REDACTED_TEXT) {
       title = buildChatTitle(userText);
       await env.DB.prepare(
         "UPDATE chat_conversations SET title = ?, updated_at = ? WHERE id = ? AND user_id = ?"
@@ -3616,17 +3738,7 @@ async function handleChatSaveTurn(request, env) {
     saved += 1;
   }
 
-  try {
-    await env.DB.prepare(
-      "DELETE FROM chat_conversations WHERE user_id = ? AND id NOT IN (" +
-        "SELECT id FROM chat_conversations WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?" +
-        ")"
-    )
-      .bind(auth.user.id, auth.user.id, MAX_CHAT_CONVERSATIONS_PER_USER)
-      .run();
-  } catch {
-    // Non-critical cap cleanup
-  }
+  await pruneChatConversations(env, auth.user.id);
 
   return jsonResponse({ ok: true, conversation_id: conversationId, title, saved });
 }

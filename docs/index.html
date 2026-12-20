@@ -1423,7 +1423,7 @@
             <button class="chat-new-btn" id="panelNewChatBtn" type="button">+ New</button>
           </div>
           <div class="chat-list" id="chatListHost">
-            <div class="chat-empty">Your voice conversations will appear here as messages, private to your account.</div>
+            <div class="chat-empty">Up to 10 recent call chats are saved here in English, private to your account.</div>
           </div>
         </div>
         <div class="hidden" id="chatThreadView" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">
@@ -1777,13 +1777,13 @@
         renderChatEmpty("No conversations yet. Tap Start Call to create your first chat.");
         return;
       }
-      items.forEach((c) => {
+      items.forEach((c, idx) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "chat-row";
         const t = document.createElement("span");
         t.className = "chat-row-title";
-        t.textContent = String(c.title || "Voice Conversation");
+        t.textContent = `#${idx + 1} · ${String(c.title || "Voice Conversation")}`;
         const p = document.createElement("span");
         p.className = "chat-row-preview";
         p.textContent = String(c.preview || "Open to view messages");
@@ -3637,6 +3637,7 @@
       bargeInIgnoreUntil = 0;
       cancelledToolCallIds.clear();
       flushTurnMemoryExtraction();
+      activeConversationId = "";
       if (activeSessionAbort) {
         try { activeSessionAbort.abort(); } catch (_) {}
         activeSessionAbort = null;
@@ -4338,7 +4339,25 @@
         .catch(() => {});
     }
 
-    async function runAuthGate() {
+    function checkCookieSessionInBackground(edgeBase) {
+      if (!edgeBase || !AUTH_REQUIRED || authToken) return;
+      fetchWithTimeout(`${edgeBase}/api/auth/me`, {
+        credentials: "include",
+        cache: "no-store",
+      }, 3500)
+        .then(async (res) => {
+          if (authToken || !res.ok) return;
+          const data = await res.json();
+          if (authToken) return;
+          if (data.csrf_token) setStoredCsrf(data.csrf_token);
+          if (data.ok && data.user) {
+            enterApp(data.user);
+          }
+        })
+        .catch(() => {});
+    }
+
+    function runAuthGate() {
       resetSocialButtons();
       if (!AUTH_REQUIRED) {
         enterApp(null);
@@ -4350,58 +4369,24 @@
         showAuthScreen("reset_confirm");
         return;
       }
-      const edgeBase = await ensureAuthEdgeBase();
-      loadOAuthProviders(edgeBase);
+      // Compute edge base synchronously so Frame 0 renders immediately with ZERO blocking awaits or spinner lag
+      const edgeBase = authEdgeBase || "https://nuvos-voice-api.nuvos-ai.workers.dev";
+      ensureAuthEdgeBase().then((eb) => loadOAuthProviders(eb || edgeBase)).catch(() => {});
 
-      // Fresh OAuth return: show app immediately with zero blank screen or blocking spinner
-      if (hashResult.hadFreshToken && authToken) {
+      // Instant optimistic entry for returning signed-in users AND fresh OAuth returns (validate silently in background)
+      if (authToken) {
         enterApp(getStoredUser());
         hydrateSessionInBackground(edgeBase, authToken);
         return;
       }
 
-      if (authToken) {
-        if (authShell) authShell.classList.remove("hidden");
-        if (appShell) appShell.classList.add("hidden");
-        if (loginPane) loginPane.classList.add("hidden");
-        if (signupPane) signupPane.classList.add("hidden");
-        if (resetRequestPane) resetRequestPane.classList.add("hidden");
-        if (resetConfirmPane) resetConfirmPane.classList.add("hidden");
-        if (authChecking) authChecking.classList.remove("hidden");
-        if (!edgeBase) {
-          enterApp(getStoredUser());
-          return;
-        }
-        try {
-          const res = await fetchWithTimeout(`${edgeBase}/api/auth/me`, {
-            credentials: "include",
-            headers: { "Authorization": "Bearer " + authToken },
-            cache: "no-store",
-          }, 4500);
-          if (res.status === 401) {
-            setStoredToken("");
-          } else if (res.ok) {
-            const data = await res.json();
-            if (data.csrf_token) setStoredCsrf(data.csrf_token);
-            if (data.ok && data.user) {
-              enterApp(data.user);
-              return;
-            }
-          } else {
-            enterApp(getStoredUser());
-            return;
-          }
-        } catch (_) {
-          // Keep user signed in across temporary network interruptions until explicit logout
-          enterApp(getStoredUser());
-          return;
-        }
-      }
+      // Instant login screen for signed-out visitors (check cookie session silently in background)
       if (hashResult.error) {
         showAuthScreen("login", hashResult.error, "error");
       } else {
         showAuthScreen("login");
       }
+      checkCookieSessionInBackground(edgeBase);
     }
 
     window.addEventListener("pageshow", (ev) => {

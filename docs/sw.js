@@ -1,4 +1,4 @@
-const CACHE_NAME = "zyvu-shell-v11";
+const CACHE_NAME = "zyvu-shell-v12";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=3",
@@ -51,17 +51,57 @@ self.addEventListener("fetch", (event) => {
       req.mode === "navigate" ||
       url.pathname.endsWith("/") ||
       url.pathname.endsWith(".html");
-    event.respondWith(
-      fetch(req)
-        .then((resp) => {
-          if (resp && resp.ok && resp.type === "basic" && (isHtmlNav || url.pathname.endsWith("audio-worklet.js"))) {
-            const clone = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
-          }
-          return resp;
+    const netFetch = fetch(req).then((resp) => {
+      if (resp && resp.ok && resp.type === "basic" && (isHtmlNav || url.pathname.endsWith("audio-worklet.js"))) {
+        const clone = resp.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
+      }
+      return resp;
+    });
+    if (isHtmlNav) {
+      event.waitUntil(netFetch.catch(() => {}));
+      event.respondWith(
+        new Promise((resolve, reject) => {
+          let settled = false;
+          const timer = setTimeout(() => {
+            caches.match(req).then((cached) => {
+              if (!settled && cached) {
+                settled = true;
+                resolve(cached);
+              }
+            }).catch(() => {});
+          }, 1500);
+          netFetch.then(
+            (resp) => {
+              clearTimeout(timer);
+              if (!settled) {
+                settled = true;
+                resolve(resp);
+              }
+            },
+            (err) => {
+              clearTimeout(timer);
+              if (!settled) {
+                caches.match(req).then((cached) => {
+                  if (cached) {
+                    settled = true;
+                    resolve(cached);
+                  } else {
+                    settled = true;
+                    reject(err);
+                  }
+                }).catch(() => {
+                  settled = true;
+                  reject(err);
+                });
+              }
+            }
+          );
         })
-        .catch(() => caches.match(req))
-    );
+      );
+      return;
+    }
+    event.respondWith(netFetch.catch(() => caches.match(req)));
     return;
   }
 
