@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://nuvos-voice-api.nuvos-ai.workers.dev wss://generativelanguage.googleapis.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://nuvos-voice-api.nuvos-ai.workers.dev wss://generativelanguage.googleapis.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://nuvos-voice-api.nuvos-ai.workers.dev" crossorigin />
@@ -16,8 +16,8 @@
   <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon.png?v=3" />
   <link rel="apple-touch-icon" sizes="152x152" href="./apple-touch-icon.png?v=3" />
   <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./apple-touch-icon-precomposed.png?v=3" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=4" />
-  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=4" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=5" />
+  <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=5" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <title>ZYVU</title>
   <style>
@@ -341,6 +341,44 @@
       cursor: pointer;
       transition: border-color 0.15s ease;
     }
+    .chat-row-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      width: 100%;
+    }
+    .chat-row-wrap .chat-row {
+      flex: 1;
+      min-width: 0;
+    }
+    .chat-del-btn {
+      flex: 0 0 36px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--red);
+      cursor: pointer;
+      font-size: 14px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .chat-del-btn:hover {
+      border-color: var(--red);
+      background: rgba(220, 38, 38, 0.08);
+    }
+    .chat-thread-del-btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      background: var(--pill-bg);
+      color: var(--red);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
     .chat-row:hover {
       border-color: var(--brand-blue);
     }
@@ -580,22 +618,6 @@
       width: 204px;
       height: 204px;
       display: block;
-    }
-    .orb-fallback {
-      position: absolute;
-      z-index: 3;
-      width: 104px;
-      height: 104px;
-      border-radius: 50%;
-      border: 2px solid #bfdbfe;
-      background: radial-gradient(circle at 30% 30%, #38bdf8, #2563eb 55%, #1e3a8a 100%);
-      color: #ffffff;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 34px;
-      font-weight: 800;
-      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.22);
     }
     .caller-title {
       font-size: 24px;
@@ -1178,7 +1200,7 @@
     <header class="auth-topbar">
       <div class="auth-left-nav">
         <span class="brand-link">
-          <img src="./icon-192.png?v=4" alt="" width="24" height="24" style="display:block;object-fit:contain;background:transparent;" />
+          <img src="./icon-192.png?v=5" alt="" width="24" height="24" style="display:block;object-fit:contain;background:transparent;" />
           ZYVU
         </span>
       </div>
@@ -1362,7 +1384,7 @@
     <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
       <div class="rail-top-group">
         <button class="rail-brand-btn" id="railHomeBtn" type="button" title="ZYVU Home" aria-label="ZYVU Home">
-          <img class="rail-brand-img" src="./icon-192.png?v=4" alt="ZYVU" />
+          <img class="rail-brand-img" src="./icon-192.png?v=5" alt="ZYVU" />
         </button>
       </div>
 
@@ -1433,13 +1455,14 @@
             <input class="chat-search-input" id="chatSearchInput" type="search" placeholder="Search your chats..." aria-label="Search your chats" />
           </div>
           <div class="chat-list" id="chatListHost">
-            <div class="chat-empty">Up to 10 recent call chats are saved here in English, private to your account.</div>
+            <div class="chat-empty">Up to 10 recent call chats are saved here (Roman Urdu for Urdu, English for all other languages), private to your account.</div>
           </div>
         </div>
         <div class="hidden" id="chatThreadView" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">
           <div class="chat-thread-head">
             <button class="chat-back-btn" id="chatBackBtn" type="button">&larr; Back</button>
             <span class="chat-thread-title" id="chatThreadTitle">Conversation</span>
+            <button class="chat-thread-del-btn" id="chatThreadDelBtn" type="button" aria-label="Delete this chat">Delete</button>
           </div>
           <div class="chat-bubbles" id="chatBubblesHost"></div>
           <button class="acc-action-btn" id="chatContinueBtn" type="button">Continue Voice Call</button>
@@ -1536,7 +1559,6 @@
           <g id="hudTicksGroup" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55"></g>
         </svg>
         <canvas id="nuvosCall3dCanvas"></canvas>
-        <div class="orb-fallback" id="orbFallback">Z</div>
       </div>
       <h1 class="caller-title" id="callerTitle">ZYVU</h1>
       <p class="status-sub" id="statusText">Tap Start Call to talk</p>
@@ -1562,7 +1584,6 @@
     <audio id="nuvosPlaybackAudio" autoplay playsinline class="hidden"></audio>
   </main>
 
-  <script id="threeJsScript" async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     if (window.top !== window.self) {
       try { window.top.location = window.self.location; } catch (_) { document.documentElement.textContent = ""; }
@@ -1658,16 +1679,12 @@
         btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
       });
       if (persist) {
-        try { localStorage.setItem(THEME_STORAGE_KEY, chosen); } catch (_) {}
+        saveScopedPreferences();
+        syncUserPreferencesToServer();
       }
     }
 
-    try {
-      const savedTheme = localStorage.getItem(THEME_STORAGE_KEY) || "light";
-      applyDesignTheme(savedTheme, false);
-    } catch (_) {
-      applyDesignTheme("light", false);
-    }
+    applyDesignTheme("light", false);
 
     if (designPicker) {
       designPicker.addEventListener("click", (e) => {
@@ -1693,12 +1710,8 @@
     const ALLOWED_MODE_LIST = ["assistant", "translator", "tutor"];
     let selectedVoice = "Achernar";
     let selectedCallMode = "assistant";
-    try {
-      const sv = localStorage.getItem(VOICE_STORAGE_KEY) || "";
-      if (ALLOWED_VOICE_LIST.indexOf(sv) !== -1) selectedVoice = sv;
-      const sm = localStorage.getItem(MODE_STORAGE_KEY) || "";
-      if (ALLOWED_MODE_LIST.indexOf(sm) !== -1) selectedCallMode = sm;
-    } catch (_) {}
+    selectedVoice = "Achernar";
+    selectedCallMode = "assistant";
 
     const accountBtn = document.getElementById("railHistoryBtn");
     const accountPopover = document.getElementById("accountPopover");
@@ -1720,6 +1733,7 @@
     const chatSearchInput = document.getElementById("chatSearchInput");
     const chatListHost = document.getElementById("chatListHost");
     const chatBackBtn = document.getElementById("chatBackBtn");
+    const chatThreadDelBtn = document.getElementById("chatThreadDelBtn");
     const chatThreadTitle = document.getElementById("chatThreadTitle");
     const chatBubblesHost = document.getElementById("chatBubblesHost");
     const chatContinueBtn = document.getElementById("chatContinueBtn");
@@ -1737,6 +1751,96 @@
     let viewingConversationId = "";
     let chatSearchTimer = null;
     let isConnectingCall = false;
+
+    function getPrefsStorageKey(userId) {
+      const uid = String(userId || (currentUser && currentUser.id) || "").trim();
+      return uid ? "zyvu_prefs_" + uid : "";
+    }
+
+    function saveScopedPreferences(userId) {
+      const key = getPrefsStorageKey(userId);
+      if (!key) return;
+      try {
+        localStorage.setItem(key, JSON.stringify({
+          design_theme: activeTheme || "light",
+          voice_style: selectedVoice || "Achernar",
+          call_mode: selectedCallMode || "assistant",
+        }));
+      } catch (_) {}
+    }
+
+    function loadScopedPreferences(userId) {
+      const key = getPrefsStorageKey(userId);
+      if (!key) return null;
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function applyUserPreferences(prefs, userId) {
+      const p = prefs && typeof prefs === "object" ? prefs : null;
+      if (!p) return;
+      if (p.design_theme && THEME_ORB_PALETTES[p.design_theme]) {
+        applyDesignTheme(p.design_theme, false);
+      }
+      if (p.voice_style && ALLOWED_VOICE_LIST.indexOf(p.voice_style) !== -1) {
+        selectedVoice = p.voice_style;
+      }
+      if (p.call_mode && ALLOWED_MODE_LIST.indexOf(p.call_mode) !== -1) {
+        selectedCallMode = p.call_mode;
+      }
+      refreshPickerChips();
+      saveScopedPreferences(userId);
+    }
+
+    function syncUserPreferencesToServer() {
+      if (!AUTH_REQUIRED || !authToken) return;
+      const tok = authToken;
+      const edgeBase = authEdgeBase || "https://nuvos-voice-api.nuvos-ai.workers.dev";
+      fetchWithTimeout(`${edgeBase}/api/user/preferences`, {
+        method: "POST",
+        credentials: "include",
+        headers: buildApiHeaders(true, tok),
+        body: JSON.stringify({
+          design_theme: activeTheme || "light",
+          voice_style: selectedVoice || "Achernar",
+          call_mode: selectedCallMode || "assistant",
+        }),
+      }, 4500).catch(() => {});
+    }
+
+    function resetClientAccountState() {
+      setStoredToken("");
+      activeConversationId = "";
+      viewingConversationId = "";
+      currentUser = null;
+      knownMemoryCount = 0;
+      activeTheme = "light";
+      selectedVoice = "Achernar";
+      selectedCallMode = "assistant";
+      try {
+        localStorage.removeItem(THEME_STORAGE_KEY);
+        localStorage.removeItem(VOICE_STORAGE_KEY);
+        localStorage.removeItem(MODE_STORAGE_KEY);
+      } catch (_) {}
+      applyDesignTheme("light", false);
+      refreshPickerChips();
+      if (chatSearchInput) chatSearchInput.value = "";
+      if (chatListHost) {
+        chatListHost.textContent = "";
+        const empty = document.createElement("div");
+        empty.className = "chat-empty";
+        empty.textContent = "Up to 10 recent call chats are saved here (Roman Urdu for Urdu, English for all other languages), private to your account.";
+        chatListHost.appendChild(empty);
+      }
+      if (chatBubblesHost) chatBubblesHost.textContent = "";
+      showChatListMode();
+    }
 
     function refreshPickerChips() {
       if (voicePicker) {
@@ -1801,6 +1905,9 @@
         return;
       }
       items.forEach((c, idx) => {
+        const convId = String(c.id || "");
+        const wrap = document.createElement("div");
+        wrap.className = "chat-row-wrap";
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "chat-row";
@@ -1818,9 +1925,46 @@
         btn.appendChild(t);
         btn.appendChild(p);
         btn.appendChild(m);
-        btn.addEventListener("click", () => openChatThread(String(c.id || ""), String(c.title || "Conversation")));
-        chatListHost.appendChild(btn);
+        btn.addEventListener("click", () => openChatThread(convId, String(c.title || "Conversation")));
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "chat-del-btn";
+        delBtn.title = "Delete chat";
+        delBtn.setAttribute("aria-label", "Delete chat");
+        delBtn.textContent = "🗑";
+        delBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          deleteChatConversation(convId);
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(delBtn);
+        chatListHost.appendChild(wrap);
       });
+    }
+
+    async function deleteChatConversation(convId) {
+      if (!convId || !AUTH_REQUIRED || !authToken) return;
+      try {
+        const edgeBase = await ensureAuthEdgeBase();
+        if (!edgeBase) return;
+        const resp = await fetchWithTimeout(`${edgeBase}/api/chats/delete`, {
+          method: "POST",
+          credentials: "include",
+          headers: buildApiHeaders(true, authToken),
+          body: JSON.stringify({ conversation_id: convId }),
+        }, 5000);
+        if (resp.status === 401) { handleExpiredSession(); return; }
+        if (!resp.ok) return;
+        if (activeConversationId === convId) activeConversationId = "";
+        if (viewingConversationId === convId) {
+          viewingConversationId = "";
+          showChatListMode();
+        }
+        const q = (chatSearchInput && chatSearchInput.value || "").trim();
+        loadChatConversations(q);
+      } catch (_) {}
     }
 
     async function loadChatConversations(query = "") {
@@ -1996,6 +2140,7 @@
     if (railModeBtn) railModeBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("mode", false); });
     if (railLogoutBtn) railLogoutBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("account", false); });
     if (chatBackBtn) chatBackBtn.addEventListener("click", () => showChatListMode());
+    if (chatThreadDelBtn) chatThreadDelBtn.addEventListener("click", () => { if (viewingConversationId) deleteChatConversation(viewingConversationId); });
     if (chatContinueBtn) {
       chatContinueBtn.addEventListener("click", () => {
         if (viewingConversationId) activeConversationId = viewingConversationId;
@@ -2033,8 +2178,9 @@
         const v = btn.getAttribute("data-voice-choice") || "Achernar";
         if (ALLOWED_VOICE_LIST.indexOf(v) === -1) return;
         selectedVoice = v;
-        try { localStorage.setItem(VOICE_STORAGE_KEY, v); } catch (_) {}
         refreshPickerChips();
+        saveScopedPreferences();
+        syncUserPreferencesToServer();
       });
     }
     if (modePicker) {
@@ -2044,8 +2190,9 @@
         const m = btn.getAttribute("data-mode-choice") || "assistant";
         if (ALLOWED_MODE_LIST.indexOf(m) === -1) return;
         selectedCallMode = m;
-        try { localStorage.setItem(MODE_STORAGE_KEY, m); } catch (_) {}
         refreshPickerChips();
+        saveScopedPreferences();
+        syncUserPreferencesToServer();
       });
     }
     if (changePwSubmitBtn) {
@@ -2095,10 +2242,7 @@
             });
           }
         } catch (_) {}
-        setStoredToken("");
-        activeConversationId = "";
-        viewingConversationId = "";
-        currentUser = null;
+        resetClientAccountState();
         teardownAudioAndMic("logout_all");
         showAuthScreen("login", "Signed out from all devices.", "info");
       });
@@ -3886,17 +4030,27 @@
     }
 
     function handleExpiredSession() {
-      setStoredToken("");
-      activeConversationId = "";
-      viewingConversationId = "";
-      currentUser = null;
+      resetClientAccountState();
       teardownAudioAndMic("session-expired");
       showAuthScreen("login", "Please log in to continue.", "info");
     }
 
-    function enterApp(user) {
+    function enterApp(user, serverPrefs) {
       currentUser = user || null;
       if (user) setStoredUser(user);
+      if (serverPrefs) {
+        applyUserPreferences(serverPrefs, user && user.id);
+      } else if (user && user.id) {
+        const cachedPrefs = loadScopedPreferences(user.id);
+        if (cachedPrefs) {
+          applyUserPreferences(cachedPrefs, user.id);
+        } else {
+          applyDesignTheme("light", false);
+          selectedVoice = "Achernar";
+          selectedCallMode = "assistant";
+          refreshPickerChips();
+        }
+      }
       if (authChecking) authChecking.classList.add("hidden");
       if (authShell) authShell.classList.add("hidden");
       if (appShell) appShell.classList.remove("hidden");
@@ -4076,7 +4230,7 @@
           setStoredToken(data.token);
           if (data.csrf_token) setStoredCsrf(data.csrf_token);
           loginPasswordInput.value = "";
-          enterApp(data.user);
+          enterApp(data.user, data.preferences);
         } catch (err) {
           showAuthBanner(authMessage, err.message || "Unable to log in right now.", "error");
         } finally {
@@ -4270,7 +4424,7 @@
           signupPasswordInput.value = "";
           signupConfirmInput.value = "";
           updatePasswordChecklist();
-          enterApp(data.user);
+          enterApp(data.user, data.preferences);
         } catch (err) {
           showAuthBanner(signupMessage, err.message || "Unable to sign up right now.", "error");
         } finally {
@@ -4284,10 +4438,7 @@
       logoutBtn.addEventListener("click", async () => {
         const tok = authToken;
         toggleAccountPopover(false);
-        setStoredToken("");
-        activeConversationId = "";
-        viewingConversationId = "";
-        currentUser = null;
+        resetClientAccountState();
         teardownAudioAndMic("logout");
         try {
           const edgeBase = await ensureAuthEdgeBase();
@@ -4343,6 +4494,7 @@
             if (data.ok && data.user) {
               currentUser = data.user;
               setStoredUser(data.user);
+              if (data.preferences) applyUserPreferences(data.preferences, data.user.id);
             }
           }
         })
@@ -4361,7 +4513,7 @@
           if (authToken) return;
           if (data.csrf_token) setStoredCsrf(data.csrf_token);
           if (data.ok && data.user) {
-            enterApp(data.user);
+            enterApp(data.user, data.preferences);
           }
         })
         .catch(() => {});
@@ -4511,120 +4663,195 @@
       drawWave();
     })();
 
-    // Three.js 3D Audio-Reactive Neural Core for Mobile Call Screen (non-blocking async boot)
+    // Zero-dependency 60fps Canvas 2D 3D-projected Neural Core (instant Frame 0 render, zero CDN lag)
     (function initCall3DCore() {
       const canvas = document.getElementById("nuvosCall3dCanvas");
-      const fallback = document.getElementById("orbFallback");
-      let core3dBooted = false;
+      if (!canvas) return;
+      const ctx2d = canvas.getContext("2d");
+      if (!ctx2d) return;
 
-      function bootCall3DCore() {
-        if (core3dBooted || !canvas || !window.THREE) return;
-        core3dBooted = true;
-        try {
-          const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-          renderer.setSize(204, 204, false);
-          const scene = new THREE.Scene();
-          const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
-          camera.position.set(0, 0, 4.6);
+      const size = 204;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(size * dpr);
+      canvas.height = Math.round(size * dpr);
+      ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-          scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-          const pLight = new THREE.PointLight(0x2563eb, 1.8, 16);
-          pLight.position.set(2.5, 2.5, 3);
-          scene.add(pLight);
-          const sLight = new THREE.PointLight(0x06b6d4, 1.1, 14);
-          sLight.position.set(-2.5, -1.5, 2.5);
-          scene.add(sLight);
+      const hexStr = (n) => "#" + (Number(n) & 0xffffff).toString(16).padStart(6, "0");
 
-          const coreGroup = new THREE.Group();
-          scene.add(coreGroup);
-
-          const icoMat = new THREE.MeshStandardMaterial({
-            color: 0x2563eb,
-            emissive: 0x1d4ed8,
-            emissiveIntensity: 0.25,
-            wireframe: true,
-          });
-          const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(0.96, 1), icoMat);
-          coreGroup.add(ico);
-
-          const innerMat = new THREE.MeshStandardMaterial({
-            color: 0x0284c7,
-            emissive: 0x0369a1,
-            emissiveIntensity: 0.25,
-            roughness: 0.18,
-            metalness: 0.55,
-          });
-          const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), innerMat);
-          coreGroup.add(inner);
-
-          const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.78 });
-          const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.026, 8, 56), ring1Mat);
-          ring1.rotation.x = 1.05;
-          coreGroup.add(ring1);
-
-          const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.58 });
-          const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.022, 8, 56), ring2Mat);
-          ring2.rotation.y = 0.85;
-          coreGroup.add(ring2);
-
-          let dragging = false, px = 0, py = 0, rotX = 0.2, rotY = 0, hudAngle = 0;
-          const wrap = document.getElementById("orbWrap");
-          wrap.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; });
-          window.addEventListener("pointerup", () => { dragging = false; });
-          window.addEventListener("pointermove", (e) => {
-            if (!dragging) return;
-            rotY += (e.clientX - px) * 0.012;
-            rotX += (e.clientY - py) * 0.01;
-            px = e.clientX; py = e.clientY;
-          });
-
-          function tick() {
-            requestAnimationFrame(tick);
-            if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
-            audioEnergy *= 0.9;
-            const speed = callLive ? (1.8 + audioEnergy * 2.2) : 1.0;
-            const scale = 1.0 + audioEnergy * 0.24;
-            ico.scale.setScalar(scale);
-            inner.scale.setScalar(1.0 + audioEnergy * 0.18);
-            if (!dragging) rotY += 0.008 * speed;
-            coreGroup.rotation.y += (rotY - coreGroup.rotation.y) * 0.14;
-            coreGroup.rotation.x += (rotX - coreGroup.rotation.x) * 0.14;
-            ring1.rotation.z += 0.018 * speed;
-            ring2.rotation.x -= 0.015 * speed;
-
-            hudAngle = (hudAngle + (callLive ? 0.45 + audioEnergy * 1.4 : 0.16)) % 360;
-            if (orbHudRing) {
-              orbHudRing.style.transform = `rotate(${hudAngle.toFixed(1)}deg) scale(${(1 + audioEnergy * 0.04).toFixed(3)})`;
-            }
-
-            const pal = THEME_ORB_PALETTES[activeTheme] || THEME_ORB_PALETTES.light;
-            icoMat.color.setHex(callLive ? pal.liveCore : pal.idleCore);
-            icoMat.emissive.setHex(callLive ? pal.liveCore : pal.idleCore);
-            innerMat.color.setHex(callLive ? pal.liveInner : pal.idleInner);
-            innerMat.emissive.setHex(callLive ? pal.liveInner : pal.idleInner);
-            ring1Mat.color.setHex(pal.ring1);
-            ring2Mat.color.setHex(pal.ring2);
-            pLight.color.setHex(pal.light1);
-            sLight.color.setHex(pal.light2);
-            renderer.render(scene, camera);
-          }
-          if (fallback) fallback.style.display = "none";
-          tick();
-        } catch (_) {
-          if (fallback) fallback.style.display = "flex";
+      // Build unit icosahedron vertices & edges
+      const phi = (1 + Math.sqrt(5)) / 2;
+      const rawVerts = [
+        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
+        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
+        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
+      ];
+      const normV = (v) => {
+        const l = Math.hypot(v[0], v[1], v[2]) || 1;
+        return [v[0] / l, v[1] / l, v[2] / l];
+      };
+      const icoVerts = rawVerts.map((v) => normV(v));
+      const icoEdges = [];
+      for (let i = 0; i < icoVerts.length; i++) {
+        for (let j = i + 1; j < icoVerts.length; j++) {
+          const d = Math.hypot(
+            icoVerts[i][0] - icoVerts[j][0],
+            icoVerts[i][1] - icoVerts[j][1],
+            icoVerts[i][2] - icoVerts[j][2]
+          );
+          if (d < 1.15) icoEdges.push([i, j]);
         }
       }
 
-      if (window.THREE) {
-        bootCall3DCore();
-      } else {
-        if (fallback) fallback.style.display = "flex";
-        const threeScript = document.getElementById("threeJsScript");
-        if (threeScript) {
-          threeScript.addEventListener("load", bootCall3DCore, { once: true });
+      // Inner octahedron crystal vertices & faces
+      const octVerts = [
+        [0, 1, 0], [1, 0, 0], [0, 0, 1],
+        [-1, 0, 0], [0, 0, -1], [0, -1, 0],
+      ];
+      const octFaces = [
+        [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1],
+        [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4],
+      ];
+
+      function rotPoint(v, rx, ry, rz) {
+        let x = v[0], y = v[1], z = v[2];
+        if (rz) {
+          const cz = Math.cos(rz), sz = Math.sin(rz);
+          const nx = x * cz - y * sz, ny = x * sz + y * cz;
+          x = nx; y = ny;
         }
+        if (rx) {
+          const cx = Math.cos(rx), sx = Math.sin(rx);
+          const ny = y * cx - z * sx, nz = y * sx + z * cx;
+          y = ny; z = nz;
+        }
+        if (ry) {
+          const cy = Math.cos(ry), sy = Math.sin(ry);
+          const nx = x * cy + z * sy, nz = -x * sy + z * cy;
+          x = nx; z = nz;
+        }
+        return [x, y, z];
       }
+
+      function proj(v, s) {
+        const fov = 3.9;
+        const zOff = fov / (fov - v[2]);
+        return [size / 2 + v[0] * s * zOff, size / 2 + v[1] * s * zOff, v[2]];
+      }
+
+      function drawRing(radius, tiltX, tiltY, spinZ, color, alpha, widthPx) {
+        const segs = 56;
+        ctx2d.beginPath();
+        for (let i = 0; i <= segs; i++) {
+          const a = (i / segs) * Math.PI * 2 + spinZ;
+          const p0 = [Math.cos(a) * radius, Math.sin(a) * radius, 0];
+          const p1 = rotPoint(p0, tiltX, tiltY, 0);
+          const sp = proj(p1, 56);
+          if (i === 0) ctx2d.moveTo(sp[0], sp[1]);
+          else ctx2d.lineTo(sp[0], sp[1]);
+        }
+        ctx2d.strokeStyle = color;
+        ctx2d.globalAlpha = alpha;
+        ctx2d.lineWidth = widthPx;
+        ctx2d.stroke();
+      }
+
+      let dragging = false, px = 0, py = 0, rotX = 0.22, rotY = 0, ringSpin1 = 0, ringSpin2 = 0, hudAngle = 0;
+      const wrap = document.getElementById("orbWrap");
+      if (wrap) {
+        wrap.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; });
+      }
+      window.addEventListener("pointerup", () => { dragging = false; });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        rotY += (e.clientX - px) * 0.012;
+        rotX += (e.clientY - py) * 0.01;
+        px = e.clientX; py = e.clientY;
+      });
+
+      function renderFrame() {
+        requestAnimationFrame(renderFrame);
+        if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
+        audioEnergy *= 0.9;
+        const speed = callLive ? (1.8 + audioEnergy * 2.2) : 1.0;
+        if (!dragging) rotY += 0.0085 * speed;
+        ringSpin1 += 0.016 * speed;
+        ringSpin2 -= 0.013 * speed;
+
+        hudAngle = (hudAngle + (callLive ? 0.45 + audioEnergy * 1.4 : 0.16)) % 360;
+        if (orbHudRing) {
+          orbHudRing.style.transform = `rotate(${hudAngle.toFixed(1)}deg) scale(${(1 + audioEnergy * 0.04).toFixed(3)})`;
+        }
+
+        const pal = THEME_ORB_PALETTES[activeTheme] || THEME_ORB_PALETTES.light;
+        const coreColor = hexStr(callLive ? pal.liveCore : pal.idleCore);
+        const innerColor = hexStr(callLive ? pal.liveInner : pal.idleInner);
+        const r1Color = hexStr(pal.ring1);
+        const r2Color = hexStr(pal.ring2);
+
+        ctx2d.clearRect(0, 0, size, size);
+
+        // Soft glowing backdrop
+        const grad = ctx2d.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, 84);
+        grad.addColorStop(0, innerColor + "40");
+        grad.addColorStop(0.55, coreColor + "18");
+        grad.addColorStop(1, "rgba(0,0,0,0)");
+        ctx2d.globalAlpha = 1;
+        ctx2d.fillStyle = grad;
+        ctx2d.beginPath();
+        ctx2d.arc(size / 2, size / 2, 84, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        const icoScale = 52 * (1 + audioEnergy * 0.22);
+        const octScale = 29 * (1 + audioEnergy * 0.18);
+
+        // Dual orbital rings
+        drawRing(1.34, 1.08, 0.28, ringSpin1, r1Color, 0.72, 2.2);
+        drawRing(1.50, -0.58, 0.92, ringSpin2, r2Color, 0.56, 1.8);
+
+        // Inner faceted octahedron crystal (painter's sorted)
+        const rotOct = octVerts.map((v) => rotPoint(v, rotX * 0.9, -rotY * 1.15, 0));
+        const facesSorted = octFaces.map((f) => {
+          const a = rotOct[f[0]], b = rotOct[f[1]], c = rotOct[f[2]];
+          const cz = (a[2] + b[2] + c[2]) / 3;
+          return { f, cz };
+        }).sort((m, n) => m.cz - n.cz);
+
+        facesSorted.forEach((item, idx) => {
+          const pa = proj(rotOct[item.f[0]], octScale);
+          const pb = proj(rotOct[item.f[1]], octScale);
+          const pc = proj(rotOct[item.f[2]], octScale);
+          ctx2d.beginPath();
+          ctx2d.moveTo(pa[0], pa[1]);
+          ctx2d.lineTo(pb[0], pb[1]);
+          ctx2d.lineTo(pc[0], pc[1]);
+          ctx2d.closePath();
+          ctx2d.globalAlpha = 0.22 + (idx / facesSorted.length) * 0.42;
+          ctx2d.fillStyle = innerColor;
+          ctx2d.fill();
+          ctx2d.globalAlpha = 0.55;
+          ctx2d.strokeStyle = coreColor;
+          ctx2d.lineWidth = 0.9;
+          ctx2d.stroke();
+        });
+
+        // Outer wireframe icosahedron
+        const rotIco = icoVerts.map((v) => rotPoint(v, rotX, rotY, 0));
+        const projIco = rotIco.map((v) => proj(v, icoScale));
+        ctx2d.strokeStyle = coreColor;
+        ctx2d.lineWidth = 1.25;
+        for (let i = 0; i < icoEdges.length; i++) {
+          const e = icoEdges[i];
+          const a = projIco[e[0]], b = projIco[e[1]];
+          const depth = (a[2] + b[2]) / 2;
+          ctx2d.globalAlpha = Math.max(0.20, Math.min(0.92, 0.52 + depth * 0.36));
+          ctx2d.beginPath();
+          ctx2d.moveTo(a[0], a[1]);
+          ctx2d.lineTo(b[0], b[1]);
+          ctx2d.stroke();
+        }
+        ctx2d.globalAlpha = 1;
+      }
+      renderFrame();
     })();
 
     if (INITIAL_CFG.authRequired && "serviceWorker" in navigator && location.protocol === "https:") {

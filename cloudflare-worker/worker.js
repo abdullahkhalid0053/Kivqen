@@ -472,6 +472,15 @@ async function ensureSecuritySchema(env) {
         "FOREIGN KEY (conversation_id) REFERENCES chat_conversations(id) ON DELETE CASCADE, " +
         "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)"
     ).run();
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS user_preferences (" +
+        "user_id TEXT PRIMARY KEY, " +
+        "design_theme TEXT NOT NULL DEFAULT 'light', " +
+        "voice_style TEXT NOT NULL DEFAULT 'Achernar', " +
+        "call_mode TEXT NOT NULL DEFAULT 'assistant', " +
+        "updated_at INTEGER NOT NULL, " +
+        "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)"
+    ).run();
     try {
       await env.DB.prepare(
         "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'"
@@ -1373,12 +1382,14 @@ async function handleSignup(request, env) {
     severity: "info",
     details: "Account created via password signup",
   });
+  const preferences = await loadUserPreferences(env, userId);
   return jsonResponseWithCookies(
     {
       ok: true,
       token,
       csrf_token: csrfToken,
       user: createdUser,
+      preferences,
     },
     201,
     buildSessionCookieHeaders(token, csrfToken)
@@ -1481,12 +1492,14 @@ async function handleLogin(request, env, ctx = null) {
     const token = await createSession(env, user.id);
     const csrfToken = generateCsrfToken();
     await detectAndLogNewLogin(env, request, shaped, ctx);
+    const preferences = await loadUserPreferences(env, user.id);
     return jsonResponseWithCookies(
       {
         ok: true,
         token,
         csrf_token: csrfToken,
         user: shaped,
+        preferences,
       },
       200,
       buildSessionCookieHeaders(token, csrfToken)
@@ -1582,8 +1595,9 @@ async function handleGoogleAuth(request, env, ctx = null) {
     const token = await createSession(env, user.id);
     const csrfToken = generateCsrfToken();
     await detectAndLogNewLogin(env, request, user, ctx);
+    const preferences = await loadUserPreferences(env, user.id);
     return jsonResponseWithCookies(
-      { ok: true, token, csrf_token: csrfToken, user },
+      { ok: true, token, csrf_token: csrfToken, user, preferences },
       200,
       buildSessionCookieHeaders(token, csrfToken)
     );
@@ -1635,8 +1649,9 @@ async function handleAppleAuth(request, env, ctx = null) {
     const token = await createSession(env, user.id);
     const csrfToken = generateCsrfToken();
     await detectAndLogNewLogin(env, request, user, ctx);
+    const preferences = await loadUserPreferences(env, user.id);
     return jsonResponseWithCookies(
-      { ok: true, token, csrf_token: csrfToken, user },
+      { ok: true, token, csrf_token: csrfToken, user, preferences },
       200,
       buildSessionCookieHeaders(token, csrfToken)
     );
@@ -1662,8 +1677,9 @@ async function handleAuthMe(request, env) {
   const extraCookies = cookies[CSRF_COOKIE_NAME]
     ? []
     : buildSessionCookieHeaders("", csrfToken);
+  const preferences = await loadUserPreferences(env, auth.user.id);
   return jsonResponseWithCookies(
-    { ok: true, user: auth.user, csrf_token: csrfToken },
+    { ok: true, user: auth.user, csrf_token: csrfToken, preferences },
     200,
     extraCookies
   );
@@ -1918,6 +1934,72 @@ async function handleAdminSummary(request, env, ctx = null) {
 }
 
 const ALLOWED_VOICES = new Set(["Achernar", "Vindemiatrix", "Zephyr", "Aoede", "Leda", "Puck"]);
+const ALLOWED_THEMES = new Set(["light", "cosmic", "aurora", "midnight", "pink"]);
+const ALLOWED_CALL_MODES = new Set(["assistant", "translator", "tutor"]);
+
+function defaultUserPreferences() {
+  return { design_theme: "light", voice_style: "Achernar", call_mode: "assistant" };
+}
+
+async function loadUserPreferences(env, userId) {
+  const def = defaultUserPreferences();
+  if (!env || !env.DB || !userId) return def;
+  try {
+    await ensureSecuritySchema(env);
+    const row = await env.DB.prepare(
+      "SELECT design_theme, voice_style, call_mode FROM user_preferences WHERE user_id = ?"
+    )
+      .bind(userId)
+      .first();
+    if (!row) return def;
+    return {
+      design_theme: ALLOWED_THEMES.has(row.design_theme) ? row.design_theme : def.design_theme,
+      voice_style: ALLOWED_VOICES.has(row.voice_style) ? row.voice_style : def.voice_style,
+      call_mode: ALLOWED_CALL_MODES.has(row.call_mode) ? row.call_mode : def.call_mode,
+    };
+  } catch {
+    return def;
+  }
+}
+
+async function handleUpdatePreferences(request, env) {
+  const auth = await requireAuth(request, env);
+  if (!auth) {
+    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+  }
+  const rl = await enforceRateLimit(env, "rl:prefs:u:" + auth.user.id, 60, 10 * 60 * 1000);
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
+  await ensureSecuritySchema(env);
+
+  const { data: body, errorResponse } = await parseJsonOrError(request);
+  if (errorResponse) return errorResponse;
+
+  const current = await loadUserPreferences(env, auth.user.id);
+  const next = {
+    design_theme:
+      typeof body.design_theme === "string" && ALLOWED_THEMES.has(body.design_theme)
+        ? body.design_theme
+        : current.design_theme,
+    voice_style:
+      typeof body.voice_style === "string" && ALLOWED_VOICES.has(body.voice_style)
+        ? body.voice_style
+        : current.voice_style,
+    call_mode:
+      typeof body.call_mode === "string" && ALLOWED_CALL_MODES.has(body.call_mode)
+        ? body.call_mode
+        : current.call_mode,
+  };
+  const now = Date.now();
+  await env.DB.prepare(
+    "INSERT INTO user_preferences (user_id, design_theme, voice_style, call_mode, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?) " +
+      "ON CONFLICT(user_id) DO UPDATE SET design_theme = excluded.design_theme, voice_style = excluded.voice_style, call_mode = excluded.call_mode, updated_at = excluded.updated_at"
+  )
+    .bind(auth.user.id, next.design_theme, next.voice_style, next.call_mode, now)
+    .run();
+
+  return jsonResponse({ ok: true, preferences: next });
+}
 const ALLOWED_MODES = new Set(["assistant", "translator", "tutor"]);
 
 async function handleChangePassword(request, env) {
@@ -3447,9 +3529,10 @@ async function translateChatTurnToEnglish(env, userText, assistantText) {
   }
 
   const systemPrompt =
-    "You translate spoken voice-call chat messages into clear, natural English.\n" +
-    "Convert text from ANY language (including Punjabi in Gurmukhi, Shahmukhi, or Roman Punjabi, Urdu, Hindi, Hinglish, Arabic, or mixed languages) into accurate English while preserving the exact meaning.\n" +
-    "If a field is already natural English, keep it clean and natural English.\n" +
+    "You normalize spoken voice-call chat messages for storage using this STRICT language rule independently for each field (user_text and assistant_text):\n" +
+    "1. If the message is in Urdu (whether written in Urdu/Perso-Arabic script or Roman Urdu), write it in clear, natural Roman Urdu using ONLY the Latin alphabet (NO Urdu/Arabic script).\n" +
+    "2. If the message is in ANY OTHER language (including English, Punjabi in Gurmukhi/Shahmukhi/Roman Punjabi, Hindi, Arabic, French, Spanish, or anything other than Urdu), translate it into clear, natural English.\n" +
+    "3. If a field is already clean English, keep it as clean English. If a field is already clean Roman Urdu, keep it as clean Roman Urdu.\n" +
     "Do NOT add notes, explanations, language labels, quotes, or brackets. Preserve empty strings as empty strings.\n" +
     'Return ONLY valid JSON with exact keys: {"user_text":"...","assistant_text":"..."}.';
 
@@ -3743,6 +3826,46 @@ async function handleChatSaveTurn(request, env) {
   return jsonResponse({ ok: true, conversation_id: conversationId, title, saved });
 }
 
+async function handleChatDelete(request, env) {
+  const auth = await requireAuth(request, env);
+  if (!auth) {
+    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+  }
+  const rl = await enforceRateLimit(env, "rl:chatdel:u:" + auth.user.id, 60, 10 * 60 * 1000);
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
+  await ensureSecuritySchema(env);
+
+  const { data: body, errorResponse } = await parseJsonOrError(request);
+  if (errorResponse) return errorResponse;
+
+  const convId = String(body.conversation_id || "").trim().slice(0, 80);
+  if (!convId) {
+    return jsonResponse({ ok: false, error: "conversation_id is required." }, 400);
+  }
+
+  const owned = await env.DB.prepare(
+    "SELECT id FROM chat_conversations WHERE id = ? AND user_id = ?"
+  )
+    .bind(convId, auth.user.id)
+    .first();
+  if (!owned) {
+    return jsonResponse({ ok: false, error: "Conversation not found." }, 404);
+  }
+
+  await env.DB.prepare(
+    "DELETE FROM chat_messages WHERE conversation_id = ? AND user_id = ?"
+  )
+    .bind(convId, auth.user.id)
+    .run();
+  await env.DB.prepare(
+    "DELETE FROM chat_conversations WHERE id = ? AND user_id = ?"
+  )
+    .bind(convId, auth.user.id)
+    .run();
+
+  return jsonResponse({ ok: true, deleted_id: convId });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -3836,6 +3959,10 @@ export default {
         resp = await handleChatCreate(request, env);
       } else if (request.method === "POST" && url.pathname === "/api/chats/messages") {
         resp = await handleChatSaveTurn(request, env);
+      } else if (request.method === "POST" && url.pathname === "/api/chats/delete") {
+        resp = await handleChatDelete(request, env);
+      } else if (request.method === "POST" && url.pathname === "/api/user/preferences") {
+        resp = await handleUpdatePreferences(request, env);
       } else if (request.method === "POST" && url.pathname === "/api/session") {
         resp = await handleCreateSession(request, env);
       } else if (request.method === "POST" && url.pathname === "/api/tool") {
