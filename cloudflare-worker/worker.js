@@ -1,4 +1,5 @@
 const ALLOWED_ORIGINS = new Set([
+  "https://zyvu.pages.dev",
   "https://abdullahkhalid0053.github.io",
 ]);
 
@@ -26,8 +27,9 @@ const SESSION_COOKIE_NAME = "zyvu_session";
 const CSRF_COOKIE_NAME = "zyvu_csrf";
 const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
-const DEFAULT_APP_RETURN_URL = "https://abdullahkhalid0053.github.io/ZYVU/";
+const DEFAULT_APP_RETURN_URL = "https://zyvu.pages.dev/";
 const ALLOWED_RETURN_PREFIXES = [
+  "https://zyvu.pages.dev",
   "https://abdullahkhalid0053.github.io/ZYVU",
   "https://abdullahkhalid0053.github.io/NUVOS",
 ];

@@ -1781,18 +1781,7 @@ def render_mobile_call_html(
     let activeConversationId = "";
     let viewingConversationId = "";
     let chatSearchTimer = null;
-    const autoListenEnabled = true;
-    let standbyActive = false;
     let isConnectingCall = false;
-    let standbyHotFrames = 0;
-    let standbyRing = [];
-    let autoStartPreRoll = [];
-    let pendingAutoStartFrames = [];
-    const AUTO_START_PREROLL_MAX = 150;
-    let callWasAutoTriggered = false;
-    let backgroundPaused = false;
-    let standbyCooldownUntil = 0;
-    let standbyUnlockBound = false;
 
     function refreshPickerChips() {{
       if (voicePicker) {{
@@ -1973,7 +1962,7 @@ def render_mobile_call_html(
       if (chatSearchInput) chatSearchInput.value = "";
       toggleAccountPopover(false);
       if (!callLive && statusText) {{
-        statusText.textContent = standbyActive ? "New chat ready — just speak or tap Start Call" : "New chat ready — tap Start Call";
+        statusText.textContent = "New chat ready — tap Start Call";
       }}
     }}
 
@@ -2069,7 +2058,7 @@ def render_mobile_call_html(
       chatContinueBtn.addEventListener("click", () => {{
         if (viewingConversationId) activeConversationId = viewingConversationId;
         toggleAccountPopover(false);
-        if (!callLive) startCall({{ autoTriggered: false }});
+        if (!callLive) startCall();
       }});
     }}
     if (chatSearchInput) {{
@@ -3139,99 +3128,9 @@ def render_mobile_call_html(
       }}
     }}
 
-    function stopVoiceStandby() {{
-      standbyActive = false;
-      standbyHotFrames = 0;
-      standbyRing = [];
-      autoStartPreRoll = [];
-    }}
-
-    async function armVoiceStandby() {{
-      if (!autoListenEnabled || callLive || isConnectingCall || backgroundPaused) return;
-      if (document.hidden || document.visibilityState !== "visible") return;
-      if (appShell && appShell.classList.contains("hidden")) return;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      try {{
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!micAudioCtx || micAudioCtx.state === "closed") micAudioCtx = new AudioCtx();
-        if (micAudioCtx.state === "suspended") {{
-          try {{ await micAudioCtx.resume(); }} catch (_) {{}}
-        }}
-        if (micAudioCtx.state !== "running") {{
-          bindStandbyUnlock();
-          return;
-        }}
-        await acquireMicStream(callGeneration);
-        if (!micStream || callLive || isConnectingCall || document.hidden || backgroundPaused) return;
-        micStream.getAudioTracks().forEach((t) => {{ t.enabled = true; }});
-        await attachMicCapture();
-        standbyActive = true;
-        standbyHotFrames = 0;
-        standbyRing = [];
-        autoStartPreRoll = [];
-        if (statusText && !callLive && !isConnectingCall) {{
-          statusText.textContent = "Just start speaking or tap Start Call";
-        }}
-      }} catch (_) {{
-        standbyActive = false;
-      }}
-    }}
-
-    function bindStandbyUnlock() {{
-      if (standbyUnlockBound) return;
-      standbyUnlockBound = true;
-      const unlock = () => {{
-        document.removeEventListener("pointerdown", unlock, true);
-        document.removeEventListener("keydown", unlock, true);
-        standbyUnlockBound = false;
-        if (!autoListenEnabled || callLive || isConnectingCall || document.hidden) return;
-        if (appShell && appShell.classList.contains("hidden")) return;
-        backgroundPaused = false;
-        armVoiceStandby();
-      }};
-      document.addEventListener("pointerdown", unlock, true);
-      document.addEventListener("keydown", unlock, true);
-    }}
-
     function sendMicPcmFrame(pcmBuf, micRms) {{
       if (isMuted || document.hidden) return;
-      // Hands-free standby onset detection (before a call is live)
-      if (!sessionReady) {{
-        if (callWasAutoTriggered && isConnectingCall) {{
-          pendingAutoStartFrames.push(pcmBuf);
-          if (pendingAutoStartFrames.length > AUTO_START_PREROLL_MAX) pendingAutoStartFrames.shift();
-          audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
-          return;
-        }}
-        if (!standbyActive || callLive || isConnectingCall || Date.now() < standbyCooldownUntil) return;
-        if (micRms < 0.025) {{
-          ambientMicRms = Math.max(0.002, Math.min(0.02, ambientMicRms * 0.96 + micRms * 0.04));
-        }}
-        standbyRing.push(pcmBuf);
-        if (standbyRing.length > 8) standbyRing.shift();
-        const onsetThresh = Math.max(0.032, ambientMicRms * 3.2);
-        if (micRms >= onsetThresh) {{
-          standbyHotFrames += 1;
-          autoStartPreRoll.push(pcmBuf);
-          if (autoStartPreRoll.length > AUTO_START_PREROLL_MAX) autoStartPreRoll.shift();
-          audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
-          if (standbyHotFrames >= 6) {{
-            pendingAutoStartFrames = standbyRing.slice(0).concat(autoStartPreRoll.slice(0));
-            if (pendingAutoStartFrames.length > AUTO_START_PREROLL_MAX) {{
-              pendingAutoStartFrames = pendingAutoStartFrames.slice(-AUTO_START_PREROLL_MAX);
-            }}
-            standbyActive = false;
-            standbyHotFrames = 0;
-            standbyRing = [];
-            autoStartPreRoll = [];
-            startCall({{ autoTriggered: true }});
-          }}
-        }} else if (standbyHotFrames > 0) {{
-          standbyHotFrames = 0;
-          autoStartPreRoll = [];
-        }}
-        return;
-      }}
+      if (!sessionReady) return;
       if (!ws || ws.readyState !== WebSocket.OPEN) return;
       agentPlaybackPeakRms *= 0.94;
       if (agentPlaybackPeakRms < 0.001) agentPlaybackPeakRms = 0;
@@ -3277,7 +3176,7 @@ def render_mobile_call_html(
 
     function processMicSamples(input) {{
       if (isMuted || document.hidden) return;
-      if (!sessionReady && !standbyActive && !(callWasAutoTriggered && isConnectingCall)) return;
+      if (!sessionReady) return;
       let sum = 0;
       for (let i = 0; i < input.length; i += 8) sum += input[i] * input[i];
       const micRms = Math.sqrt(sum / Math.max(1, input.length / 8));
@@ -3520,27 +3419,15 @@ def render_mobile_call_html(
             setVoiceState("listening");
             startTurnMonitor();
             if (!isReconnect) {{
-              if (callWasAutoTriggered) {{
-                callWasAutoTriggered = false;
-                if (pendingAutoStartFrames.length) {{
-                  const queued = pendingAutoStartFrames;
-                  pendingAutoStartFrames = [];
-                  for (let i = 0; i < queued.length; i++) {{
-                    transmitMicPcm(queued[i]);
-                  }}
-                }}
-                noteUserSpeech();
-              }} else {{
-                thisWs.send(JSON.stringify({{
-                  clientContent: {{
-                    turns: [{{
-                      role: "user",
-                      parts: [{{ text: "A user just connected to ZYVU. Pronounce ZYVU as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am ZYVU, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }}],
-                    }}],
-                    turnComplete: true,
-                  }},
-                }}));
-              }}
+              thisWs.send(JSON.stringify({{
+                clientContent: {{
+                  turns: [{{
+                    role: "user",
+                    parts: [{{ text: "A user just connected to ZYVU. Pronounce ZYVU as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am ZYVU, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }}],
+                  }}],
+                  turnComplete: true,
+                }},
+              }}));
             }}
             return;
           }}
@@ -3653,17 +3540,9 @@ def render_mobile_call_html(
       }};
     }}
 
-    async function startCall(opts = {{}}) {{
-      const isEvt = Boolean(opts && typeof opts.preventDefault === "function");
-      const autoTriggered = !isEvt && Boolean(opts && opts.autoTriggered);
+    async function startCall() {{
       if (callLive || isConnectingCall || document.hidden || document.visibilityState !== "visible") return;
-      backgroundPaused = false;
       isConnectingCall = true;
-      callWasAutoTriggered = autoTriggered;
-      if (!autoTriggered) {{
-        stopVoiceStandby();
-        pendingAutoStartFrames = [];
-      }}
       const gen = ++callGeneration;
       manualEnd = false;
       reconnectAttempts = 0;
@@ -3684,11 +3563,10 @@ def render_mobile_call_html(
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {{
         statusText.textContent = "Microphone requires HTTPS on mobile browsers.";
         isConnectingCall = false;
-        callWasAutoTriggered = false;
         startBtn.disabled = false;
         return;
       }}
-      statusText.textContent = autoTriggered ? "Listening..." : "Connecting...";
+      statusText.textContent = "Connecting...";
       sessionReady = false;
       try {{
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -3801,8 +3679,6 @@ def render_mobile_call_html(
         openVoiceWebSocket(wsUrl, edgeModel, gen, false);
       }} catch (err) {{
         isConnectingCall = false;
-        callWasAutoTriggered = false;
-        pendingAutoStartFrames = [];
         const errMsg = (err && err.message) ? err.message : "Unable to connect right now. Tap Start Call to retry.";
         const isMicErr = err && (err.name === "NotAllowedError" || err.name === "NotFoundError" || /microphone/i.test(errMsg));
         statusText.textContent = isMicErr ? ("Microphone blocked: " + errMsg) : errMsg;
@@ -3814,9 +3690,6 @@ def render_mobile_call_html(
       const releaseHardware = Boolean(opts && opts.releaseHardware);
       manualEnd = true;
       isConnectingCall = false;
-      callWasAutoTriggered = false;
-      pendingAutoStartFrames = [];
-      stopVoiceStandby();
       isReconnecting = false;
       reconnectAttempts = 0;
       if (reconnectTimer) {{ clearTimeout(reconnectTimer); reconnectTimer = null; }}
@@ -3897,20 +3770,10 @@ def render_mobile_call_html(
       muteBtn.classList.remove("on");
       muteBtn.textContent = "Mute";
       timerPill.classList.add("hidden");
-      statusText.textContent = endStatus || (autoListenEnabled && !backgroundPaused ? "Just start speaking or tap Start Call" : "Tap Start Call to talk");
-      if (!releaseHardware && autoListenEnabled && !backgroundPaused && !document.hidden && document.visibilityState === "visible") {{
-        standbyCooldownUntil = Date.now() + 1400;
-        setTimeout(() => {{
-          if (!callLive && !isConnectingCall && !backgroundPaused && autoListenEnabled && !document.hidden) {{
-            armVoiceStandby();
-          }}
-        }}, 250);
-      }}
+      statusText.textContent = endStatus || "Tap Start Call to talk";
     }}
 
     function teardownAudioAndMic(_reason) {{
-      backgroundPaused = true;
-      stopVoiceStandby();
       callGeneration++;
       endCall(true, "Tap Start Call to talk", {{ releaseHardware: true }});
     }}
@@ -3990,7 +3853,6 @@ def render_mobile_call_html(
     let currentAuthPane = "login";
     let authEdgeBase = "";
     let oauthProviders = {{ google: {{ enabled: false, client_id: "" }}, apple: {{ enabled: false, client_id: "" }} }};
-    let quickWakeTriggered = false;
 
     function setStoredCsrf(val) {{
       csrfToken = String(val || "").trim();
@@ -4089,26 +3951,6 @@ def render_mobile_call_html(
       showAuthScreen("login", "Please log in to continue.", "info");
     }}
 
-    function armQuickWakeIfRequested() {{
-      if (quickWakeTriggered) return;
-      if (document.hidden || document.visibilityState !== "visible") return;
-      const qp = new URLSearchParams(location.search);
-      if (qp.get("wake") === "1" || qp.get("autostart") === "1") {{
-        quickWakeTriggered = true;
-        statusText.textContent = "Tap anywhere to talk to ZYVU";
-        setTimeout(() => {{
-          if (!document.hidden && document.visibilityState === "visible") {{
-            startCall().catch(() => {{}});
-          }}
-        }}, 150);
-        const onFirstTap = () => {{
-          document.removeEventListener("click", onFirstTap);
-          if (!callLive && !document.hidden) startCall();
-        }};
-        document.addEventListener("click", onFirstTap, {{ once: true }});
-      }}
-    }}
-
     function enterApp(user) {{
       currentUser = user || null;
       if (user) setStoredUser(user);
@@ -4121,17 +3963,8 @@ def render_mobile_call_html(
       if (railLogoutBtn) {{
         railLogoutBtn.classList.toggle("hidden", !AUTH_REQUIRED);
       }}
-      armQuickWakeIfRequested();
-      if (autoListenEnabled && !backgroundPaused && !callLive && !isConnectingCall && !document.hidden) {{
-        checkMicPermissionState().then((perm) => {{
-          if (perm === "granted") {{
-            armVoiceStandby();
-          }} else {{
-            bindStandbyUnlock();
-          }}
-        }}).catch(() => {{
-          bindStandbyUnlock();
-        }});
+      if (!callLive && !isConnectingCall && statusText) {{
+        statusText.textContent = "Tap Start Call to talk";
       }}
     }}
 
