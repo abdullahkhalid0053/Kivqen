@@ -1842,7 +1842,7 @@ def render_mobile_call_html(
       if (!chatListHost) return;
       chatListHost.textContent = "";
       if (!Array.isArray(items) || !items.length) {{
-        renderChatEmpty("No conversations yet. Start talking or tap Start Call to create your first chat.");
+        renderChatEmpty("No conversations yet. Tap Start Call to create your first chat.");
         return;
       }}
       items.forEach((c) => {{
