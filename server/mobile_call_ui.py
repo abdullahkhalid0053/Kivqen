@@ -242,6 +242,160 @@ def render_mobile_call_html(
       --input-bg: rgba(255, 255, 255, 0.96);
       --card-shadow: 0 14px 38px rgba(236, 72, 153, 0.10), 0 1px 3px rgba(236, 72, 153, 0.06);
     }}
+    body[data-theme="ocean"] {{
+      --bg: #f0f9ff;
+      --bg-glow: radial-gradient(circle at 18% 12%, rgba(2, 132, 199, 0.18), transparent 48%),
+                 radial-gradient(circle at 82% 24%, rgba(6, 182, 212, 0.16), transparent 48%),
+                 radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.16), transparent 52%);
+      --surface: rgba(255, 255, 255, 0.80);
+      --card: rgba(255, 255, 255, 0.90);
+      --pill-bg: rgba(224, 242, 254, 0.88);
+      --pill-text: #075985;
+      --border: rgba(2, 132, 199, 0.24);
+      --border-strong: rgba(2, 132, 199, 0.42);
+      --accent: #0284c7;
+      --accent-hover: #0369a1;
+      --accent-text: #ffffff;
+      --accent-shadow: 0 10px 26px rgba(2, 132, 199, 0.24);
+      --brand-blue: #0284c7;
+      --brand-cyan: #06b6d4;
+      --cyan: #06b6d4;
+      --indigo: #0ea5e9;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --text: #0c4a6e;
+      --muted: #4b748f;
+      --orb-glow: radial-gradient(circle, rgba(2, 132, 199, 0.20), rgba(6, 182, 212, 0.10) 56%, transparent 74%);
+      --hud-ring-color: rgba(2, 132, 199, 0.34);
+      --wave-bg: rgba(240, 249, 255, 0.88);
+      --wave-border: rgba(2, 132, 199, 0.26);
+      --input-bg: rgba(255, 255, 255, 0.96);
+      --card-shadow: 0 14px 38px rgba(2, 132, 199, 0.10), 0 1px 3px rgba(2, 132, 199, 0.06);
+    }}
+    body[data-theme="sunset"] {{
+      --bg: #fff7ed;
+      --bg-glow: radial-gradient(circle at 20% 14%, rgba(249, 115, 22, 0.20), transparent 48%),
+                 radial-gradient(circle at 80% 22%, rgba(251, 113, 133, 0.18), transparent 48%),
+                 radial-gradient(circle at 50% 88%, rgba(253, 186, 116, 0.22), transparent 52%);
+      --surface: rgba(255, 255, 255, 0.82);
+      --card: rgba(255, 255, 255, 0.92);
+      --pill-bg: rgba(255, 237, 213, 0.92);
+      --pill-text: #9a3412;
+      --border: rgba(249, 115, 22, 0.24);
+      --border-strong: rgba(234, 88, 12, 0.42);
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --accent-text: #ffffff;
+      --accent-shadow: 0 10px 26px rgba(249, 115, 22, 0.24);
+      --brand-blue: #f97316;
+      --brand-cyan: #fb7185;
+      --cyan: #fb7185;
+      --indigo: #fb923c;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --text: #7c2d12;
+      --muted: #9a6347;
+      --orb-glow: radial-gradient(circle, rgba(249, 115, 22, 0.22), rgba(251, 113, 133, 0.10) 56%, transparent 74%);
+      --hud-ring-color: rgba(249, 115, 22, 0.34);
+      --wave-bg: rgba(255, 247, 237, 0.88);
+      --wave-border: rgba(249, 115, 22, 0.26);
+      --input-bg: rgba(255, 255, 255, 0.96);
+      --card-shadow: 0 14px 38px rgba(249, 115, 22, 0.10), 0 1px 3px rgba(249, 115, 22, 0.06);
+    }}
+    body[data-theme="mint"] {{
+      --bg: #f0fdf4;
+      --bg-glow: radial-gradient(circle at 20% 14%, rgba(16, 185, 129, 0.18), transparent 48%),
+                 radial-gradient(circle at 82% 24%, rgba(20, 184, 166, 0.16), transparent 48%),
+                 radial-gradient(circle at 50% 88%, rgba(110, 231, 183, 0.18), transparent 52%);
+      --surface: rgba(255, 255, 255, 0.82);
+      --card: rgba(255, 255, 255, 0.92);
+      --pill-bg: rgba(220, 252, 231, 0.90);
+      --pill-text: #065f46;
+      --border: rgba(16, 185, 129, 0.24);
+      --border-strong: rgba(5, 150, 105, 0.42);
+      --accent: #059669;
+      --accent-hover: #047857;
+      --accent-text: #ffffff;
+      --accent-shadow: 0 10px 26px rgba(5, 150, 105, 0.24);
+      --brand-blue: #059669;
+      --brand-cyan: #14b8a6;
+      --cyan: #14b8a6;
+      --indigo: #10b981;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --text: #064e3b;
+      --muted: #4b7d6c;
+      --orb-glow: radial-gradient(circle, rgba(16, 185, 129, 0.20), rgba(20, 184, 166, 0.10) 56%, transparent 74%);
+      --hud-ring-color: rgba(5, 150, 105, 0.34);
+      --wave-bg: rgba(240, 253, 244, 0.88);
+      --wave-border: rgba(16, 185, 129, 0.26);
+      --input-bg: rgba(255, 255, 255, 0.96);
+      --card-shadow: 0 14px 38px rgba(5, 150, 105, 0.10), 0 1px 3px rgba(5, 150, 105, 0.06);
+    }}
+    body[data-theme="gold"] {{
+      --bg: #0b0a09;
+      --bg-glow: radial-gradient(circle at 50% 14%, rgba(234, 179, 8, 0.20), transparent 50%),
+                 radial-gradient(circle at 82% 80%, rgba(245, 158, 11, 0.14), transparent 46%);
+      --surface: rgba(22, 19, 15, 0.86);
+      --card: rgba(20, 17, 13, 0.92);
+      --pill-bg: rgba(34, 28, 18, 0.88);
+      --pill-text: #fde68a;
+      --border: rgba(234, 179, 8, 0.28);
+      --border-strong: rgba(250, 204, 21, 0.48);
+      --accent: #eab308;
+      --accent-hover: #ca8a04;
+      --accent-text: #14110b;
+      --accent-shadow: 0 10px 28px rgba(234, 179, 8, 0.26);
+      --brand-blue: #eab308;
+      --brand-cyan: #f59e0b;
+      --cyan: #f59e0b;
+      --indigo: #facc15;
+      --green: #34d399;
+      --amber: #f59e0b;
+      --red: #f87171;
+      --text: #fef9c3;
+      --muted: #a89f8b;
+      --orb-glow: radial-gradient(circle, rgba(234, 179, 8, 0.22), rgba(245, 158, 11, 0.10) 56%, transparent 74%);
+      --hud-ring-color: rgba(250, 204, 21, 0.44);
+      --wave-bg: rgba(22, 18, 13, 0.82);
+      --wave-border: rgba(234, 179, 8, 0.28);
+      --input-bg: rgba(26, 22, 16, 0.94);
+      --card-shadow: 0 18px 46px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(234, 179, 8, 0.20);
+    }}
+    body[data-theme="lavender"] {{
+      --bg: #f5f3ff;
+      --bg-glow: radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.18), transparent 48%),
+                 radial-gradient(circle at 82% 24%, rgba(167, 139, 250, 0.20), transparent 48%),
+                 radial-gradient(circle at 50% 88%, rgba(196, 181, 253, 0.22), transparent 52%);
+      --surface: rgba(255, 255, 255, 0.82);
+      --card: rgba(255, 255, 255, 0.92);
+      --pill-bg: rgba(237, 233, 254, 0.90);
+      --pill-text: #5b21b6;
+      --border: rgba(139, 92, 246, 0.24);
+      --border-strong: rgba(124, 58, 237, 0.42);
+      --accent: #7c3aed;
+      --accent-hover: #6d28d9;
+      --accent-text: #ffffff;
+      --accent-shadow: 0 10px 26px rgba(124, 58, 237, 0.24);
+      --brand-blue: #7c3aed;
+      --brand-cyan: #a78bfa;
+      --cyan: #a78bfa;
+      --indigo: #8b5cf6;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --text: #3b0764;
+      --muted: #6f5a96;
+      --orb-glow: radial-gradient(circle, rgba(139, 92, 246, 0.20), rgba(167, 139, 250, 0.10) 56%, transparent 74%);
+      --hud-ring-color: rgba(124, 58, 237, 0.34);
+      --wave-bg: rgba(245, 243, 255, 0.88);
+      --wave-border: rgba(139, 92, 246, 0.26);
+      --input-bg: rgba(255, 255, 255, 0.96);
+      --card-shadow: 0 14px 38px rgba(124, 58, 237, 0.10), 0 1px 3px rgba(124, 58, 237, 0.06);
+    }}
     * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
     body {{
       margin: 0;
@@ -1576,6 +1730,41 @@ def render_mobile_call_html(
               </span>
               <span class="design-opt-sub">Soft rose blush</span>
             </button>
+            <button class="design-option" type="button" data-theme-choice="ocean">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#e0f2fe,#0284c7);"></span>
+                <span class="design-opt-name">Ocean Breeze</span>
+              </span>
+              <span class="design-opt-sub">Sky &amp; teal</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="sunset">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#ffedd5,#f97316);"></span>
+                <span class="design-opt-name">Sunset Peach</span>
+              </span>
+              <span class="design-opt-sub">Warm coral glow</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="mint">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#dcfce7,#10b981);"></span>
+                <span class="design-opt-name">Mint Matcha</span>
+              </span>
+              <span class="design-opt-sub">Fresh pastel green</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="gold">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#1c1917,#eab308);"></span>
+                <span class="design-opt-name">Obsidian Gold</span>
+              </span>
+              <span class="design-opt-sub">Luxury dark gold</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="lavender">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#ede9fe,#8b5cf6);"></span>
+                <span class="design-opt-name">Soft Lavender</span>
+              </span>
+              <span class="design-opt-sub">Dreamy lilac</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1694,6 +1883,11 @@ def render_mobile_call_html(
       aurora: "#faf7ff",
       midnight: "#060b14",
       pink: "#fff5f8",
+      ocean: "#f0f9ff",
+      sunset: "#fff7ed",
+      mint: "#f0fdf4",
+      gold: "#0b0a09",
+      lavender: "#f5f3ff",
     }};
     const THEME_ORB_PALETTES = {{
       light: {{
@@ -1730,6 +1924,41 @@ def render_mobile_call_html(
         ring1: 0xec4899, ring2: 0xfda4af,
         light1: 0xf472b6, light2: 0xfb7185,
         waveFrom: "#f472b6", waveTo: "#fb7185",
+      }},
+      ocean: {{
+        idleCore: 0x0284c7, liveCore: 0x0ea5e9,
+        idleInner: 0x06b6d4, liveInner: 0x38bdf8,
+        ring1: 0x0284c7, ring2: 0x06b6d4,
+        light1: 0x0284c7, light2: 0x06b6d4,
+        waveFrom: "#0284c7", waveTo: "#06b6d4",
+      }},
+      sunset: {{
+        idleCore: 0xf97316, liveCore: 0xea580c,
+        idleInner: 0xfb7185, liveInner: 0xfdba74,
+        ring1: 0xf97316, ring2: 0xfb7185,
+        light1: 0xf97316, light2: 0xfb7185,
+        waveFrom: "#f97316", waveTo: "#fb7185",
+      }},
+      mint: {{
+        idleCore: 0x10b981, liveCore: 0x059669,
+        idleInner: 0x14b8a6, liveInner: 0x6ee7b7,
+        ring1: 0x10b981, ring2: 0x14b8a6,
+        light1: 0x10b981, light2: 0x14b8a6,
+        waveFrom: "#10b981", waveTo: "#14b8a6",
+      }},
+      gold: {{
+        idleCore: 0xeab308, liveCore: 0xfacc15,
+        idleInner: 0xf59e0b, liveInner: 0xfde68a,
+        ring1: 0xeab308, ring2: 0xf59e0b,
+        light1: 0xeab308, light2: 0xf59e0b,
+        waveFrom: "#eab308", waveTo: "#f59e0b",
+      }},
+      lavender: {{
+        idleCore: 0x8b5cf6, liveCore: 0x7c3aed,
+        idleInner: 0xa78bfa, liveInner: 0xc4b5fd,
+        ring1: 0x7c3aed, ring2: 0xa78bfa,
+        light1: 0x8b5cf6, light2: 0xa78bfa,
+        waveFrom: "#8b5cf6", waveTo: "#a78bfa",
       }},
     }};
     let activeTheme = "light";

@@ -1,4 +1,4 @@
-const CACHE_NAME = "zyvu-shell-v15";
+const CACHE_NAME = "zyvu-shell-v16";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=5",

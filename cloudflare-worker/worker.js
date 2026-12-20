@@ -1934,7 +1934,7 @@ async function handleAdminSummary(request, env, ctx = null) {
 }
 
 const ALLOWED_VOICES = new Set(["Achernar", "Vindemiatrix", "Zephyr", "Aoede", "Leda", "Puck"]);
-const ALLOWED_THEMES = new Set(["light", "cosmic", "aurora", "midnight", "pink"]);
+const ALLOWED_THEMES = new Set(["light", "cosmic", "aurora", "midnight", "pink", "ocean", "sunset", "mint", "gold", "lavender"]);
 const ALLOWED_CALL_MODES = new Set(["assistant", "translator", "tutor"]);
 
 function defaultUserPreferences() {
