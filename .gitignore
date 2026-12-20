@@ -9,3 +9,10 @@ __pycache__/
 *.db
 *.log
 .pytest_cache/
+*.bak
+*.sql
+*.dump
+*.pem
+*.key
+.env.*
+!.env.example

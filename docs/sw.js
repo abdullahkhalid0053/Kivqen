@@ -1,4 +1,4 @@
-const CACHE_NAME = "zyvu-shell-v7";
+const CACHE_NAME = "zyvu-shell-v9";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=3",
@@ -47,10 +47,14 @@ self.addEventListener("fetch", (event) => {
     url.pathname.endsWith(".js");
 
   if (isNavOrCode) {
+    const isHtmlNav =
+      req.mode === "navigate" ||
+      url.pathname.endsWith("/") ||
+      url.pathname.endsWith(".html");
     event.respondWith(
       fetch(req)
         .then((resp) => {
-          if (resp && resp.ok && resp.type === "basic" && url.pathname.endsWith("audio-worklet.js")) {
+          if (resp && resp.ok && resp.type === "basic" && (isHtmlNav || url.pathname.endsWith("audio-worklet.js"))) {
             const clone = resp.clone();
             caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
           }

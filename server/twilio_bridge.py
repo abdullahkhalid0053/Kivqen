@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import dataclasses
+import hashlib
 import hmac
 import ipaddress
 import json
@@ -15,6 +16,7 @@ import threading
 import time
 import uuid
 import warnings
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable
 import urllib.parse
@@ -30,6 +32,7 @@ from google import genai
 from google.genai import types
 from starlette.applications import Starlette
 from starlette.middleware import Middleware
+from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import FileResponse, HTMLResponse, JSONResponse, Response
@@ -55,6 +58,137 @@ from server.phone_prompts import (
 logger = logging.getLogger("nuvos.phone_bridge")
 
 _PROXY_HEADERS = ("cf-connecting-ip", "x-forwarded-for", "forwarded", "x-real-ip")
+_DEFAULT_ALLOWED_CORS_ORIGINS = [
+    "https://abdullahkhalid0053.github.io",
+    "http://localhost:8080",
+    "http://127.0.0.1:8080",
+]
+_MAX_HTTP_BODY_BYTES = 65536
+_MAX_WS_TEXT_BYTES = 262144
+_RATE_LIMIT_MAX_REQ = 60
+_RATE_LIMIT_WINDOW_SEC = 60.0
+
+
+def _allowed_cors_origins() -> list[str]:
+    extra_raw = os.getenv("ALLOWED_CORS_ORIGINS", "").strip()
+    extras = [o.strip().rstrip("/") for o in extra_raw.split(",") if o.strip()]
+    seen: list[str] = []
+    for o in _DEFAULT_ALLOWED_CORS_ORIGINS + extras:
+        if o not in seen:
+            seen.append(o)
+    return seen
+
+
+def verify_twilio_signature(
+    request: Request,
+    form_params: dict[str, str],
+    auth_token: str,
+    public_url: str = "",
+) -> bool:
+    """Validate Twilio X-Twilio-Signature header using HMAC-SHA1."""
+    token = (auth_token or "").strip()
+    sig_header = (request.headers.get("x-twilio-signature") or "").strip()
+    if not token or not sig_header:
+        return False
+    if public_url:
+        base = public_url.rstrip("/")
+        path = request.url.path
+        query = f"?{request.url.query}" if request.url.query else ""
+        candidate_urls = [f"{base}{path}{query}", str(request.url)]
+    else:
+        candidate_urls = [str(request.url)]
+    sorted_items = "".join(f"{k}{form_params[k]}" for k in sorted(form_params.keys()))
+    for url_str in candidate_urls:
+        data = (url_str + sorted_items).encode("utf-8")
+        digest = hmac.new(token.encode("utf-8"), data, hashlib.sha1).digest()
+        expected = base64.b64encode(digest).decode("ascii")
+        if hmac.compare_digest(expected, sig_header):
+            return True
+    return False
+
+
+class SecurityHeadersMiddleware(BaseHTTPMiddleware):
+    """Attach strict defensive security headers to every HTTP response."""
+
+    async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "no-referrer")
+        response.headers.setdefault("Permissions-Policy", "camera=(self), microphone=(self), geolocation=(self)")
+        response.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
+        if "content-security-policy" not in {k.lower() for k in response.headers.keys()}:
+            ct = (response.headers.get("content-type") or "").lower()
+            if "text/html" in ct:
+                response.headers["Content-Security-Policy"] = (
+                    "default-src 'self'; "
+                    "script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; "
+                    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+                    "font-src 'self' https://fonts.gstatic.com; "
+                    "img-src 'self' data:; "
+                    "connect-src 'self' ws: wss: http: https:; "
+                    "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+                )
+            else:
+                response.headers["Content-Security-Policy"] = (
+                    "default-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
+                )
+        fwd_proto = (request.headers.get("x-forwarded-proto") or "").split(",")[0].strip().lower()
+        if request.url.scheme == "https" or fwd_proto == "https":
+            response.headers.setdefault(
+                "Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload"
+            )
+        return response
+
+
+class RequestSizeAndRateLimitMiddleware(BaseHTTPMiddleware):
+    """Enforce per-IP sliding-window rate limits and maximum HTTP body size."""
+
+    def __init__(self, app: Any, max_body_bytes: int = _MAX_HTTP_BODY_BYTES, max_requests: int = _RATE_LIMIT_MAX_REQ, window_sec: float = _RATE_LIMIT_WINDOW_SEC) -> None:
+        super().__init__(app)
+        self._max_body_bytes = max_body_bytes
+        self._max_requests = max_requests
+        self._window_sec = window_sec
+        self._hits: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+        cl_raw = request.headers.get("content-length")
+        if cl_raw is not None:
+            try:
+                if int(cl_raw) > self._max_body_bytes:
+                    return JSONResponse({"ok": False, "error": "Payload too large."}, status_code=413)
+            except ValueError:
+                return JSONResponse({"ok": False, "error": "Invalid Content-Length."}, status_code=400)
+
+        ip_key = (
+            (request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+            or (request.client.host if request.client else "unknown")
+        )
+        now = time.monotonic()
+        with self._lock:
+            dq = self._hits.setdefault(ip_key, deque())
+            cutoff = now - self._window_sec
+            while dq and dq[0] < cutoff:
+                dq.popleft()
+            if len(dq) >= self._max_requests:
+                return JSONResponse(
+                    {"ok": False, "error": "Too many requests."},
+                    status_code=429,
+                    headers={"Retry-After": str(int(self._window_sec))},
+                )
+            dq.append(now)
+            if len(self._hits) > 2048:
+                stale = [k for k, v in self._hits.items() if not v or v[-1] < cutoff]
+                for k in stale:
+                    self._hits.pop(k, None)
+
+        if request.method in {"POST", "PUT", "PATCH"}:
+            body = await request.body()
+            if len(body) > self._max_body_bytes:
+                return JSONResponse({"ok": False, "error": "Payload too large."}, status_code=413)
+
+        return await call_next(request)
 
 
 def is_trusted_connection(
@@ -1728,7 +1862,16 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                 raw_text = msg.get("text")
                 if not raw_text:
                     continue
-                payload = json.loads(raw_text)
+                if len(raw_text) > _MAX_WS_TEXT_BYTES:
+                    await self.ws.send_json({"type": "error", "message": "Message too large."})
+                    continue
+                try:
+                    payload = json.loads(raw_text)
+                except ValueError:
+                    await self.ws.send_json({"type": "error", "message": "Invalid JSON message."})
+                    continue
+                if not isinstance(payload, dict):
+                    continue
                 msg_type = payload.get("type")
 
                 if msg_type == "mobile_telemetry" and self.mobile_controller is not None:
@@ -1791,7 +1934,7 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
         except Exception as exc:
             logger.exception("Mobile call WebSocket error: %s", exc)
             try:
-                await self.ws.send_json({"type": "error", "message": str(exc)})
+                await self.ws.send_json({"type": "error", "message": "Call connection error."})
             except Exception:
                 pass
         finally:
@@ -2036,9 +2179,14 @@ def create_app(
     async def api_mobile_command(request: Request) -> JSONResponse:
         if not _request_trusted(request):
             return JSONResponse({"error": "forbidden"}, status_code=403)
-        data = await request.json()
+        try:
+            data = await request.json()
+        except ValueError:
+            return JSONResponse({"ok": False, "error": "Invalid JSON payload."}, status_code=400)
+        if not isinstance(data, dict):
+            return JSONResponse({"ok": False, "error": "JSON object required."}, status_code=400)
         action = str(data.get("action") or "").strip()
-        params = data.get("params") or {}
+        params = data.get("params") if isinstance(data.get("params"), dict) else {}
         # Sensitive actions are never fired from the HTTP API; they need the live voice confirm gate.
         if action in {"send_whatsapp", "dial_or_sms", "touch"}:
             return JSONResponse(
@@ -2050,7 +2198,12 @@ def create_app(
     async def api_openjarvis_execute(request: Request) -> JSONResponse:
         if not _request_trusted(request):
             return JSONResponse({"error": "forbidden"}, status_code=403)
-        data = await request.json()
+        try:
+            data = await request.json()
+        except ValueError:
+            return JSONResponse({"ok": False, "error": "Invalid JSON payload."}, status_code=400)
+        if not isinstance(data, dict):
+            return JSONResponse({"ok": False, "error": "JSON object required."}, status_code=400)
         command = str(data.get("command") or "status").strip().lower()
         if command == "status":
             snap = _status_payload()
@@ -2071,7 +2224,9 @@ def create_app(
             return JSONResponse({"ok": True, "notes": mem.get_recent_calls(limit=5)})
         return JSONResponse({"ok": False, "error": f"Unsupported command '{command}'."}, status_code=400)
 
-    async def health(_request: Request) -> JSONResponse:
+    async def health(request: Request) -> JSONResponse:
+        if not _request_trusted(request):
+            return JSONResponse({"status": "ok"})
         return JSONResponse(
             {
                 "status": "ok",
@@ -2085,8 +2240,12 @@ def create_app(
 
     async def twiml_inbound(request: Request) -> Response:
         form = await request.form()
-        from_number = str(form.get("From") or "").strip()
-        call_sid = str(form.get("CallSid") or "").strip()
+        form_dict = {str(k): str(v) for k, v in form.items()}
+        if cfg.twilio_auth_token or not _request_trusted(request):
+            if not verify_twilio_signature(request, form_dict, cfg.twilio_auth_token, cfg.twilio_public_url):
+                return JSONResponse({"ok": False, "error": "Invalid webhook signature."}, status_code=403)
+        from_number = form_dict.get("From", "").strip()
+        call_sid = form_dict.get("CallSid", "").strip()
         ws_url = _derive_ws_url(request, cfg)
         twiml = _build_stream_twiml(
             ws_url,
@@ -2099,31 +2258,47 @@ def create_app(
         return Response(content=twiml, media_type="application/xml")
 
     async def twiml_outbound(request: Request) -> Response:
+        form_dict: dict[str, str] = {}
+        try:
+            form = await request.form()
+            form_dict = {str(k): str(v) for k, v in form.items()}
+        except Exception:
+            form_dict = {}
+        if cfg.twilio_auth_token or not _request_trusted(request):
+            if not verify_twilio_signature(request, form_dict, cfg.twilio_auth_token, cfg.twilio_public_url):
+                return JSONResponse({"ok": False, "error": "Invalid webhook signature."}, status_code=403)
         token = str(request.query_params.get("token") or "").strip()
         ws_url = _derive_ws_url(request, cfg)
         twiml = _build_stream_twiml(ws_url, {"token": token})
         return Response(content=twiml, media_type="application/xml")
 
     async def register_call(request: Request) -> JSONResponse:
-        data = await request.json()
+        try:
+            data = await request.json()
+        except ValueError:
+            return JSONResponse({"ok": False, "error": "Invalid JSON payload."}, status_code=400)
+        if not isinstance(data, dict):
+            return JSONResponse({"ok": False, "error": "JSON object required."}, status_code=400)
+        trusted = _request_trusted(request)
         mode_str = str(data.get("mode") or CallMode.OUTBOUND_OTHER.value)
         try:
             mode = CallMode(mode_str)
         except ValueError:
             mode = CallMode.OUTBOUND_OTHER
-        if mode in OWNER_CONTROL_MODES and not _request_trusted(request):
+        if mode in OWNER_CONTROL_MODES and not trusted:
             return JSONResponse(
                 {"error": "Owner-mode call tokens can only be registered by the owner."},
                 status_code=403,
             )
+        requested_token = str(data.get("token") or "").strip() if trusted else None
         ctx = CallSessionContext(
             mode=mode,
-            owner_name=str(data.get("owner_name") or cfg.owner_name),
-            contact_name=str(data.get("contact_name") or ""),
-            phone_number=str(data.get("phone_number") or ""),
-            purpose=str(data.get("purpose") or ""),
+            owner_name=str(data.get("owner_name") or cfg.owner_name)[:80],
+            contact_name=str(data.get("contact_name") or "")[:80],
+            phone_number=str(data.get("phone_number") or "")[:32],
+            purpose=str(data.get("purpose") or "")[:240],
         )
-        token = store.put(ctx, token=data.get("token"))
+        token = store.put(ctx, token=requested_token or None)
         return JSONResponse({"token": token})
 
     async def media_stream_ws(websocket: WebSocket) -> None:
@@ -2224,6 +2399,7 @@ def create_app(
             mobile.unregister_ws(session_id)
 
     app = Starlette(
+        debug=False,
         routes=[
             Route("/", dashboard, methods=["GET"]),
             Route("/dashboard", dashboard, methods=["GET"]),
@@ -2247,12 +2423,15 @@ def create_app(
             WebSocketRoute("/ws/mobile-companion", mobile_companion_ws),
         ],
         middleware=[
+            Middleware(SecurityHeadersMiddleware),
+            Middleware(RequestSizeAndRateLimitMiddleware),
             Middleware(
                 CORSMiddleware,
-                allow_origins=["*"],
-                allow_methods=["*"],
-                allow_headers=["*"],
-            )
+                allow_origins=_allowed_cors_origins(),
+                allow_credentials=True,
+                allow_methods=["GET", "POST", "OPTIONS"],
+                allow_headers=["Content-Type", "Authorization", "X-Nuvos-Secret", "X-CSRF-Token"],
+            ),
         ],
     )
     app.state.settings = cfg

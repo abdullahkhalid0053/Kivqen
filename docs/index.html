@@ -158,12 +158,295 @@
     .phone-shell {
       position: relative;
       width: 100%;
-      max-width: 440px;
+      max-width: 480px;
       min-height: calc(100dvh - 36px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      padding-left: 52px;
+    }
+    .icon-rail {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 54px;
+      height: 100dvh;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 0 18px;
+      z-index: 65;
+      backdrop-filter: blur(18px);
+    }
+    .rail-top-group,
+    .rail-mid-group,
+    .rail-bottom-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+    .rail-mid-group {
+      flex: 1;
+      justify-content: flex-start;
+      padding-top: 20px;
+      gap: 12px;
+    }
+    .rail-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .rail-btn:hover {
+      color: var(--text);
+      background: var(--pill-bg);
+    }
+    .rail-btn:active {
+      transform: scale(0.94);
+    }
+    .rail-btn.active {
+      color: var(--brand-blue);
+      background: var(--pill-bg);
+      border-color: var(--border-strong);
+    }
+    .rail-brand-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .rail-brand-img {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      object-fit: cover;
+      display: block;
+    }
+    .rail-btn.rail-logout {
+      color: var(--red);
+    }
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.34);
+      backdrop-filter: blur(3px);
+      z-index: 55;
+    }
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      left: 54px;
+      width: min(326px, calc(100vw - 54px));
+      height: 100dvh;
+      background: var(--card);
+      border-right: 1px solid var(--border);
+      box-shadow: 14px 0 42px rgba(15, 23, 42, 0.16);
+      backdrop-filter: blur(20px);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 16px 14px 24px;
+      overflow-y: auto;
+      z-index: 62;
+    }
+    .chat-toolbar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .chat-search-input {
+      flex: 1;
+      min-width: 0;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    .chat-search-input:focus {
+      border-color: var(--brand-blue);
+    }
+    .chat-new-btn {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 11px;
+      background: var(--accent);
+      color: var(--accent-text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .chat-row {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+    .chat-row:hover {
+      border-color: var(--brand-blue);
+    }
+    .chat-row-title {
+      width: 100%;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-row-preview {
+      width: 100%;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-row-meta {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .chat-empty {
+      font-size: 12.5px;
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 10px;
+      line-height: 1.5;
+    }
+    .chat-thread-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .chat-back-btn {
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .chat-thread-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chat-bubbles {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 0;
+    }
+    .chat-bubble {
+      max-width: 90%;
+      padding: 9px 11px;
+      border-radius: 13px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      word-break: break-word;
+    }
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: var(--accent-text);
+      border-bottom-right-radius: 4px;
+    }
+    .chat-bubble.assistant {
+      align-self: flex-start;
+      background: var(--pill-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .chat-bubble-meta {
+      font-size: 9.5px;
+      opacity: 0.72;
+      margin-top: 3px;
+    }
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: -16px;
+      background: var(--card);
+      z-index: 2;
+      padding-top: 2px;
+    }
+    .drawer-title {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--text);
+    }
+    .drawer-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 20px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .drawer-design-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
     }
     .top-bar {
       position: relative;
@@ -181,7 +464,7 @@
     }
     .top-pills {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
       flex-wrap: nowrap;
       justify-content: flex-end;
@@ -196,39 +479,6 @@
       border-radius: 999px;
       backdrop-filter: blur(10px);
       white-space: nowrap;
-    }
-    .design-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      cursor: pointer;
-      transition: border-color 0.2s ease, transform 0.14s ease, background 0.2s ease;
-    }
-    .design-pill:hover {
-      border-color: var(--border-strong);
-    }
-    .design-swatch-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--brand-blue), var(--brand-cyan));
-      display: inline-block;
-    }
-    .design-popover {
-      position: absolute;
-      top: 38px;
-      right: 4px;
-      width: 248px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px;
-      box-shadow: var(--card-shadow);
-      backdrop-filter: blur(16px);
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      z-index: 50;
     }
     .design-option {
       display: flex;
@@ -540,6 +790,20 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .acc-logout-btn {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 9px 10px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .acc-logout-btn:hover {
+      border-color: var(--brand-blue);
+    }
     .acc-danger-btn {
       border: 1px solid var(--red);
       border-radius: 10px;
@@ -630,21 +894,6 @@
       font-weight: 800;
       letter-spacing: 2.4px;
       font-size: 14px;
-    }
-    .top-signup-btn {
-      border: 1px solid var(--border-strong);
-      background: var(--pill-bg);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 700;
-      padding: 7px 14px;
-      border-radius: 999px;
-      cursor: pointer;
-      letter-spacing: 0.3px;
-      transition: all 0.2s ease;
-    }
-    .top-signup-btn:hover {
-      border-color: var(--brand-blue);
     }
     .auth-stage {
       flex: 1;
@@ -915,7 +1164,6 @@
           </svg>
           ZYVU
         </span>
-        <button class="top-signup-btn" id="topSignUpBtn" type="button">Sign Up</button>
       </div>
     </header>
 
@@ -967,8 +1215,61 @@
           </form>
 
           <p class="auth-footer">
+            <button class="auth-link-btn" id="forgotPwLink" type="button">Forgot password?</button>
+          </p>
+
+          <p class="auth-footer">
             Don't have an account?
             <button class="auth-link-btn" id="switchToSignupLink" type="button">Sign up</button>
+          </p>
+        </div>
+
+        <div class="hidden" id="resetRequestPane">
+          <h1 class="auth-title">Reset your password</h1>
+          <p class="auth-subtitle">Enter your email or Login ID and we'll prepare a 15-minute reset link.</p>
+          <form class="auth-form" id="resetRequestForm" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="resetLoginIdInput">Email or Login ID</label>
+              <input class="field-input" id="resetLoginIdInput" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com or username" required />
+            </div>
+            <div class="auth-msg hidden" id="resetRequestMessage" role="alert"></div>
+            <button class="auth-submit" id="resetRequestSubmitBtn" type="submit">Send Reset Link</button>
+          </form>
+          <p class="auth-footer">
+            Remembered your password?
+            <button class="auth-link-btn" id="backToLoginFromReqLink" type="button">Back to log in</button>
+          </p>
+        </div>
+
+        <div class="hidden" id="resetConfirmPane">
+          <h1 class="auth-title">Set a new password</h1>
+          <p class="auth-subtitle">Choose a strong new password to secure your account.</p>
+          <form class="auth-form" id="resetConfirmForm" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="resetNewPwInput">New Password</label>
+              <div class="pw-wrap">
+                <input class="field-input" id="resetNewPwInput" type="password" minlength="8" autocomplete="new-password" placeholder="Create a strong password" required />
+                <button class="pw-toggle" type="button" data-pw-target="resetNewPwInput">Show</button>
+              </div>
+              <div class="pw-rules" aria-live="polite">
+                <span class="pw-rule" id="rpwReqLen">8+ characters</span>
+                <span class="pw-rule" id="rpwReqUpper">1 uppercase (A-Z)</span>
+                <span class="pw-rule" id="rpwReqLower">1 lowercase (a-z)</span>
+                <span class="pw-rule" id="rpwReqSpecial">1 special (!@#$...)</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="resetConfirmPwInput">Confirm New Password</label>
+              <div class="pw-wrap">
+                <input class="field-input" id="resetConfirmPwInput" type="password" autocomplete="new-password" placeholder="Re-enter new password" required />
+                <button class="pw-toggle" type="button" data-pw-target="resetConfirmPwInput">Show</button>
+              </div>
+            </div>
+            <div class="auth-msg hidden" id="resetConfirmMessage" role="alert"></div>
+            <button class="auth-submit" id="resetConfirmSubmitBtn" type="submit">Update Password</button>
+          </form>
+          <p class="auth-footer">
+            <button class="auth-link-btn" id="backToLoginFromConfLink" type="button">Back to log in</button>
           </p>
         </div>
 
@@ -1041,19 +1342,137 @@
   </div>
 
   <main class="phone-shell hidden" id="appShell">
+    <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
+      <div class="rail-top-group">
+        <button class="rail-brand-btn" id="railHomeBtn" type="button" title="ZYVU Home" aria-label="ZYVU Home">
+          <img class="rail-brand-img" src="/ZYVU/icon-192.png?v=3" alt="ZYVU" />
+        </button>
+      </div>
+
+      <div class="rail-mid-group">
+        <button class="rail-btn" id="railNewChatBtn" type="button" title="New Chat" aria-label="New Chat">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+          </svg>
+        </button>
+        <button class="rail-btn" id="railSearchBtn" type="button" title="Search Chats" aria-label="Search Chats">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+          </svg>
+        </button>
+        <button class="rail-btn" id="railDesignBtn" type="button" title="Design Themes" aria-label="Design Themes">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="4" y="4" width="6.5" height="6.5" rx="2"/>
+            <rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/>
+            <rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/>
+            <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/>
+          </svg>
+        </button>
+        <button class="rail-btn" id="railVoiceBtn" type="button" title="Voice & Settings" aria-label="Voice and Settings">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="3" width="6" height="11" rx="3"/>
+            <path d="M5 11a7 7 0 0 0 14 0"/>
+            <line x1="12" y1="18" x2="12" y2="21"/>
+          </svg>
+        </button>
+        <button class="rail-btn" id="railHistoryBtn" type="button" title="Chat History" aria-label="Chat History">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="8.5"/>
+            <polyline points="12 7.5 12 12 15.2 13.8"/>
+          </svg>
+        </button>
+        <button class="rail-btn" id="railModeBtn" type="button" title="Call Mode" aria-label="Call Mode">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 10 12 5 2 10l10 5 10-5Z"/>
+            <path d="M6 12.5V16c0 1.4 2.7 3 6 3s6-1.6 6-3v-3.5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="rail-bottom-group">
+        <button class="rail-btn rail-logout hidden" id="railLogoutBtn" type="button" title="Account & Log Out" aria-label="Account and Log Out">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
     <div class="top-bar">
       <span class="brand">ZYVU</span>
       <div class="top-pills">
         <span class="timer-pill hidden" id="timerPill">00:00</span>
-        <button class="timer-pill design-pill" id="designBtn" type="button" aria-expanded="false" aria-controls="designPopover">
-          <span class="design-swatch-dot" aria-hidden="true"></span>
-          Design
-        </button>
-        <button class="timer-pill design-pill hidden" id="accountBtn" type="button" aria-expanded="false" aria-controls="accountPopover">Menu</button>
-        <button class="timer-pill logout-pill hidden" id="logoutBtn" type="button">Log Out</button>
+      </div>
+    </div>
+
+    <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+    <aside class="side-drawer hidden" id="accountPopover" role="dialog" aria-label="Chats, design, voice, and account settings">
+      <div class="drawer-header">
+        <span class="drawer-title" id="drawerPanelTitle">CHATS</span>
+        <button class="drawer-close-btn" id="drawerCloseBtn" type="button" aria-label="Close panel">&times;</button>
       </div>
 
-      <div class="account-popover hidden" id="accountPopover" role="dialog" aria-label="Voice, mode, and account settings">
+      <div class="hidden" id="panelChats" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
+        <div id="chatListView" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
+          <div class="chat-toolbar">
+            <input class="chat-search-input" id="chatSearchInput" type="search" placeholder="Search your chats..." aria-label="Search your chats" />
+            <button class="chat-new-btn" id="panelNewChatBtn" type="button">+ New</button>
+          </div>
+          <div class="chat-list" id="chatListHost">
+            <div class="chat-empty">Your voice conversations will appear here as messages, private to your account.</div>
+          </div>
+        </div>
+        <div class="hidden" id="chatThreadView" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">
+          <div class="chat-thread-head">
+            <button class="chat-back-btn" id="chatBackBtn" type="button">&larr; Back</button>
+            <span class="chat-thread-title" id="chatThreadTitle">Conversation</span>
+          </div>
+          <div class="chat-bubbles" id="chatBubblesHost"></div>
+          <button class="acc-action-btn" id="chatContinueBtn" type="button">Continue Voice Call</button>
+        </div>
+      </div>
+
+      <div class="hidden" id="panelDesign">
+        <div class="acc-sec">
+          <div class="acc-label">Choose Theme</div>
+          <div class="drawer-design-grid" id="designPicker">
+            <button class="design-option active" type="button" data-theme-choice="light">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#ffffff,#2563eb);"></span>
+                <span class="design-opt-name">Pure White</span>
+              </span>
+              <span class="design-opt-sub">Clean minimal</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="cosmic">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#070815,#8b5cf6);"></span>
+                <span class="design-opt-name">Cosmic HUD</span>
+              </span>
+              <span class="design-opt-sub">Violet starfield</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="aurora">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);"></span>
+                <span class="design-opt-name">Aurora Glass</span>
+              </span>
+              <span class="design-opt-sub">Soft pastel</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="midnight">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#060b14,#10b981);"></span>
+                <span class="design-opt-name">Midnight</span>
+              </span>
+              <span class="design-opt-sub">Emerald dark</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hidden" id="panelVoice">
         <div class="acc-sec">
           <div class="acc-label">Voice Style</div>
           <div class="acc-chips" id="voicePicker">
@@ -1063,6 +1482,16 @@
             <button class="acc-chip" type="button" data-voice-choice="Aoede">Breezy</button>
           </div>
         </div>
+        <div class="acc-sec hidden" id="changePwSection">
+          <div class="acc-label">Change Password</div>
+          <input class="acc-input" id="curPwInput" type="password" autocomplete="current-password" placeholder="Current password" />
+          <input class="acc-input" id="newPwInput" type="password" autocomplete="new-password" placeholder="New password (8+, Aa, symbol)" />
+          <button class="acc-action-btn" id="changePwSubmitBtn" type="button">Update Password</button>
+          <div class="acc-msg hidden" id="changePwMsg"></div>
+        </div>
+      </div>
+
+      <div class="hidden" id="panelMode">
         <div class="acc-sec">
           <div class="acc-label">Call Mode</div>
           <div class="acc-chips three" id="modePicker">
@@ -1071,49 +1500,16 @@
             <button class="acc-chip" type="button" data-mode-choice="tutor">Study Tutor</button>
           </div>
         </div>
-        <div class="acc-sec hidden" id="changePwSection">
-          <div class="acc-label">Change Password</div>
-          <input class="acc-input" id="curPwInput" type="password" autocomplete="current-password" placeholder="Current password" />
-          <input class="acc-input" id="newPwInput" type="password" autocomplete="new-password" placeholder="New password (8+, Aa, symbol)" />
-          <button class="acc-action-btn" id="changePwSubmitBtn" type="button">Update Password</button>
-          <div class="acc-msg hidden" id="changePwMsg"></div>
-        </div>
-        <div class="acc-sec">
+      </div>
+
+      <div class="hidden" id="panelAccount">
+        <div class="acc-sec" id="drawerAuthActions">
+          <div class="acc-label">Account</div>
+          <button class="acc-logout-btn" id="logoutBtn" type="button">Log Out</button>
           <button class="acc-danger-btn" id="logoutAllBtn" type="button">Log Out All Devices</button>
         </div>
       </div>
-
-      <div class="design-popover hidden" id="designPopover" role="dialog" aria-label="Choose visual design">
-        <button class="design-option active" type="button" data-theme-choice="light">
-          <span class="design-opt-head">
-            <span class="design-opt-orb" style="background:linear-gradient(135deg,#ffffff,#2563eb);"></span>
-            <span class="design-opt-name">Pure White</span>
-          </span>
-          <span class="design-opt-sub">Clean minimal</span>
-        </button>
-        <button class="design-option" type="button" data-theme-choice="cosmic">
-          <span class="design-opt-head">
-            <span class="design-opt-orb" style="background:linear-gradient(135deg,#070815,#8b5cf6);"></span>
-            <span class="design-opt-name">Cosmic HUD</span>
-          </span>
-          <span class="design-opt-sub">Violet starfield</span>
-        </button>
-        <button class="design-option" type="button" data-theme-choice="aurora">
-          <span class="design-opt-head">
-            <span class="design-opt-orb" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);"></span>
-            <span class="design-opt-name">Aurora Glass</span>
-          </span>
-          <span class="design-opt-sub">Soft pastel</span>
-        </button>
-        <button class="design-option" type="button" data-theme-choice="midnight">
-          <span class="design-opt-head">
-            <span class="design-opt-orb" style="background:linear-gradient(135deg,#060b14,#10b981);"></span>
-            <span class="design-opt-name">Midnight</span>
-          </span>
-          <span class="design-opt-sub">Emerald dark</span>
-        </button>
-      </div>
-    </div>
+    </aside>
 
     <section class="caller-stage">
       <div class="orb-3d-wrap" id="orbWrap">
@@ -1149,7 +1545,7 @@
     <audio id="nuvosPlaybackAudio" autoplay playsinline class="hidden"></audio>
   </main>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script id="threeJsScript" async src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     if (window.top !== window.self) {
       try { window.top.location = window.self.location; } catch (_) { document.documentElement.textContent = ""; }
@@ -1178,8 +1574,10 @@
     const statusText = document.getElementById("statusText");
     const timerPill = document.getElementById("timerPill");
     const mobActionHost = document.getElementById("mobActionHost");
-    const designBtn = document.getElementById("designBtn");
-    const designPopover = document.getElementById("designPopover");
+    const designPicker = document.getElementById("designPicker");
+    const drawerBackdrop = document.getElementById("drawerBackdrop");
+    const drawerCloseBtn = document.getElementById("drawerCloseBtn");
+    const drawerAuthActions = document.getElementById("drawerAuthActions");
     const orbHudRing = document.getElementById("orbHudRing");
     const hudTicksGroup = document.getElementById("hudTicksGroup");
 
@@ -1246,38 +1644,19 @@
       applyDesignTheme("light", false);
     }
 
-    function toggleDesignPopover(forceOpen) {
-      if (!designPopover || !designBtn) return;
-      const open = typeof forceOpen === "boolean"
-        ? forceOpen
-        : designPopover.classList.contains("hidden");
-      if (open && typeof toggleAccountPopover === "function") toggleAccountPopover(false);
-      designPopover.classList.toggle("hidden", !open);
-      designBtn.setAttribute("aria-expanded", open ? "true" : "false");
-    }
-
-    if (designBtn) {
-      designBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleDesignPopover();
-      });
-    }
-    if (designPopover) {
-      designPopover.addEventListener("click", (e) => {
+    if (designPicker) {
+      designPicker.addEventListener("click", (e) => {
         e.stopPropagation();
         const opt = e.target.closest("[data-theme-choice]");
         if (!opt) return;
         applyDesignTheme(opt.getAttribute("data-theme-choice") || "light", true);
-        toggleDesignPopover(false);
       });
     }
     document.addEventListener("click", () => {
-      toggleDesignPopover(false);
       if (typeof toggleAccountPopover === "function") toggleAccountPopover(false);
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
-        toggleDesignPopover(false);
         if (typeof toggleAccountPopover === "function") toggleAccountPopover(false);
       }
     });
@@ -1296,8 +1675,31 @@
       if (ALLOWED_MODE_LIST.indexOf(sm) !== -1) selectedCallMode = sm;
     } catch (_) {}
 
-    const accountBtn = document.getElementById("accountBtn");
+    const accountBtn = document.getElementById("railHistoryBtn");
     const accountPopover = document.getElementById("accountPopover");
+    const drawerPanelTitle = document.getElementById("drawerPanelTitle");
+    const panelChats = document.getElementById("panelChats");
+    const panelDesign = document.getElementById("panelDesign");
+    const panelVoice = document.getElementById("panelVoice");
+    const panelMode = document.getElementById("panelMode");
+    const panelAccount = document.getElementById("panelAccount");
+    const railHomeBtn = document.getElementById("railHomeBtn");
+    const railNewChatBtn = document.getElementById("railNewChatBtn");
+    const railSearchBtn = document.getElementById("railSearchBtn");
+    const railDesignBtn = document.getElementById("railDesignBtn");
+    const railVoiceBtn = document.getElementById("railVoiceBtn");
+    const railHistoryBtn = document.getElementById("railHistoryBtn");
+    const railModeBtn = document.getElementById("railModeBtn");
+    const railLogoutBtn = document.getElementById("railLogoutBtn");
+    const chatListView = document.getElementById("chatListView");
+    const chatThreadView = document.getElementById("chatThreadView");
+    const chatSearchInput = document.getElementById("chatSearchInput");
+    const panelNewChatBtn = document.getElementById("panelNewChatBtn");
+    const chatListHost = document.getElementById("chatListHost");
+    const chatBackBtn = document.getElementById("chatBackBtn");
+    const chatThreadTitle = document.getElementById("chatThreadTitle");
+    const chatBubblesHost = document.getElementById("chatBubblesHost");
+    const chatContinueBtn = document.getElementById("chatContinueBtn");
     const voicePicker = document.getElementById("voicePicker");
     const modePicker = document.getElementById("modePicker");
     const changePwSection = document.getElementById("changePwSection");
@@ -1306,6 +1708,23 @@
     const changePwSubmitBtn = document.getElementById("changePwSubmitBtn");
     const changePwMsg = document.getElementById("changePwMsg");
     const logoutAllBtn = document.getElementById("logoutAllBtn");
+
+    let activePanelName = "";
+    let activeConversationId = "";
+    let viewingConversationId = "";
+    let chatSearchTimer = null;
+    const autoListenEnabled = true;
+    let standbyActive = false;
+    let isConnectingCall = false;
+    let standbyHotFrames = 0;
+    let standbyRing = [];
+    let autoStartPreRoll = [];
+    let pendingAutoStartFrames = [];
+    const AUTO_START_PREROLL_MAX = 150;
+    let callWasAutoTriggered = false;
+    let backgroundPaused = false;
+    let standbyCooldownUntil = 0;
+    let standbyUnlockBound = false;
 
     function refreshPickerChips() {
       if (voicePicker) {
@@ -1329,30 +1748,280 @@
       if (cls) el.classList.add(cls);
     }
 
-    function toggleAccountPopover(forceOpen) {
-      if (!accountPopover || !accountBtn) return;
-      const open = typeof forceOpen === "boolean"
-        ? forceOpen
-        : accountPopover.classList.contains("hidden");
-      if (open && designPopover && designBtn) {
-        designPopover.classList.add("hidden");
-        designBtn.setAttribute("aria-expanded", "false");
+    function formatShortTime(ts) {
+      const n = Number(ts || 0);
+      if (!n) return "";
+      try {
+        const d = new Date(n);
+        const sameDay = d.toDateString() === new Date().toDateString();
+        return sameDay
+          ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : d.toLocaleDateString([], { month: "short", day: "numeric" });
+      } catch (_) {
+        return "";
       }
-      accountPopover.classList.toggle("hidden", !open);
-      accountBtn.setAttribute("aria-expanded", open ? "true" : "false");
-      if (open) {
+    }
+
+    function showChatListMode() {
+      if (chatThreadView) chatThreadView.classList.add("hidden");
+      if (chatListView) chatListView.classList.remove("hidden");
+    }
+
+    function showChatThreadMode() {
+      if (chatListView) chatListView.classList.add("hidden");
+      if (chatThreadView) chatThreadView.classList.remove("hidden");
+    }
+
+    function renderChatEmpty(msg) {
+      if (!chatListHost) return;
+      chatListHost.textContent = "";
+      const empty = document.createElement("div");
+      empty.className = "chat-empty";
+      empty.textContent = msg;
+      chatListHost.appendChild(empty);
+    }
+
+    function renderChatRows(items) {
+      if (!chatListHost) return;
+      chatListHost.textContent = "";
+      if (!Array.isArray(items) || !items.length) {
+        renderChatEmpty("No conversations yet. Start talking or tap Start Call to create your first chat.");
+        return;
+      }
+      items.forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chat-row";
+        const t = document.createElement("span");
+        t.className = "chat-row-title";
+        t.textContent = String(c.title || "Voice Conversation");
+        const p = document.createElement("span");
+        p.className = "chat-row-preview";
+        p.textContent = String(c.preview || "Open to view messages");
+        const m = document.createElement("span");
+        m.className = "chat-row-meta";
+        const cnt = Number(c.message_count || 0);
+        const dt = formatShortTime(c.updated_at || c.created_at);
+        m.textContent = `${cnt} msg${cnt === 1 ? "" : "s"}${dt ? " · " + dt : ""}`;
+        btn.appendChild(t);
+        btn.appendChild(p);
+        btn.appendChild(m);
+        btn.addEventListener("click", () => openChatThread(String(c.id || ""), String(c.title || "Conversation")));
+        chatListHost.appendChild(btn);
+      });
+    }
+
+    async function loadChatConversations(query = "") {
+      if (!chatListHost) return;
+      if (!AUTH_REQUIRED || !authToken) {
+        renderChatEmpty("Sign in to view your personal conversation history.");
+        return;
+      }
+      renderChatEmpty("Loading chats...");
+      try {
+        const edgeBase = await ensureAuthEdgeBase();
+        if (!edgeBase) { renderChatEmpty("Unable to load chats right now."); return; }
+        const qs = query ? `?q=${encodeURIComponent(query)}` : "";
+        const resp = await fetchWithTimeout(`${edgeBase}/api/chats${qs}`, {
+          credentials: "include",
+          headers: buildApiHeaders(false, authToken),
+          cache: "no-store",
+        }, 5000);
+        if (resp.status === 401) { handleExpiredSession(); return; }
+        if (!resp.ok) { renderChatEmpty("Unable to load chats right now."); return; }
+        const data = await resp.json();
+        renderChatRows(data.conversations || []);
+      } catch (_) {
+        renderChatEmpty("Unable to load chats right now.");
+      }
+    }
+
+    async function openChatThread(convId, fallbackTitle) {
+      if (!convId || !chatBubblesHost) return;
+      viewingConversationId = convId;
+      if (chatThreadTitle) chatThreadTitle.textContent = fallbackTitle || "Conversation";
+      chatBubblesHost.textContent = "";
+      const loading = document.createElement("div");
+      loading.className = "chat-empty";
+      loading.textContent = "Loading messages...";
+      chatBubblesHost.appendChild(loading);
+      showChatThreadMode();
+      try {
+        const edgeBase = await ensureAuthEdgeBase();
+        if (!edgeBase || !authToken) return;
+        const resp = await fetchWithTimeout(`${edgeBase}/api/chats/messages?conversation_id=${encodeURIComponent(convId)}`, {
+          credentials: "include",
+          headers: buildApiHeaders(false, authToken),
+          cache: "no-store",
+        }, 5000);
+        if (resp.status === 401) { handleExpiredSession(); return; }
+        if (!resp.ok) {
+          chatBubblesHost.textContent = "";
+          const errDiv = document.createElement("div");
+          errDiv.className = "chat-empty";
+          errDiv.textContent = "Could not load this conversation.";
+          chatBubblesHost.appendChild(errDiv);
+          return;
+        }
+        const data = await resp.json();
+        if (data.conversation && data.conversation.title && chatThreadTitle) {
+          chatThreadTitle.textContent = String(data.conversation.title);
+        }
+        const msgs = Array.isArray(data.messages) ? data.messages : [];
+        chatBubblesHost.textContent = "";
+        if (!msgs.length) {
+          const empty = document.createElement("div");
+          empty.className = "chat-empty";
+          empty.textContent = "No messages in this conversation yet.";
+          chatBubblesHost.appendChild(empty);
+          return;
+        }
+        msgs.forEach((msg) => {
+          const b = document.createElement("div");
+          b.className = "chat-bubble " + (msg.role === "user" ? "user" : "assistant");
+          const txt = document.createElement("div");
+          txt.textContent = String(msg.content || "");
+          const meta = document.createElement("div");
+          meta.className = "chat-bubble-meta";
+          meta.textContent = (msg.role === "user" ? "You" : "ZYVU") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
+          b.appendChild(txt);
+          b.appendChild(meta);
+          chatBubblesHost.appendChild(b);
+        });
+        chatBubblesHost.scrollTop = chatBubblesHost.scrollHeight;
+      } catch (_) {
+        chatBubblesHost.textContent = "";
+        const errDiv = document.createElement("div");
+        errDiv.className = "chat-empty";
+        errDiv.textContent = "Could not load this conversation.";
+        chatBubblesHost.appendChild(errDiv);
+      }
+    }
+
+    function startNewConversation() {
+      activeConversationId = "";
+      viewingConversationId = "";
+      showChatListMode();
+      if (chatSearchInput) chatSearchInput.value = "";
+      toggleAccountPopover(false);
+      if (!callLive && statusText) {
+        statusText.textContent = standbyActive ? "New chat ready — just speak or tap Start Call" : "New chat ready — tap Start Call";
+      }
+    }
+
+    function setRailActive(panelName) {
+      const map = {
+        chats: railHistoryBtn,
+        search: railSearchBtn,
+        design: railDesignBtn,
+        voice: railVoiceBtn,
+        mode: railModeBtn,
+        account: railLogoutBtn,
+      };
+      [railNewChatBtn, railSearchBtn, railDesignBtn, railVoiceBtn, railHistoryBtn, railModeBtn, railLogoutBtn].forEach((b) => {
+        if (b) b.classList.remove("active");
+      });
+      const activeBtn = map[panelName];
+      if (activeBtn) activeBtn.classList.add("active");
+    }
+
+    function openRailPanel(panelName, focusSearch = false) {
+      if (!accountPopover) return;
+      if (activePanelName === panelName && !accountPopover.classList.contains("hidden") && !focusSearch) {
+        toggleAccountPopover(false);
+        return;
+      }
+      activePanelName = panelName;
+      const titles = {
+        chats: "CHAT HISTORY",
+        search: "SEARCH CHATS",
+        design: "DESIGN",
+        voice: "VOICE & SETTINGS",
+        mode: "CALL MODE",
+        account: "ACCOUNT",
+      };
+      if (drawerPanelTitle) drawerPanelTitle.textContent = titles[panelName] || "MENU";
+      const isChat = panelName === "chats" || panelName === "search";
+      if (panelChats) panelChats.classList.toggle("hidden", !isChat);
+      if (panelDesign) panelDesign.classList.toggle("hidden", panelName !== "design");
+      if (panelVoice) panelVoice.classList.toggle("hidden", panelName !== "voice");
+      if (panelMode) panelMode.classList.toggle("hidden", panelName !== "mode");
+      if (panelAccount) panelAccount.classList.toggle("hidden", panelName !== "account");
+
+      accountPopover.classList.remove("hidden");
+      if (drawerBackdrop) drawerBackdrop.classList.remove("hidden");
+      setRailActive(panelName);
+
+      if (panelName === "voice") {
         refreshPickerChips();
         if (changePwSection) {
           const isLocalPw = Boolean(currentUser && currentUser.provider === "password");
           changePwSection.classList.toggle("hidden", !isLocalPw);
         }
+      } else if (panelName === "mode") {
+        refreshPickerChips();
+      } else if (panelName === "account") {
+        if (drawerAuthActions) drawerAuthActions.classList.toggle("hidden", !AUTH_REQUIRED);
+      } else if (isChat) {
+        showChatListMode();
+        const q = (chatSearchInput && chatSearchInput.value || "").trim();
+        loadChatConversations(q);
+        if (focusSearch && chatSearchInput) {
+          setTimeout(() => { try { chatSearchInput.focus(); } catch (_) {} }, 60);
+        }
       }
     }
 
-    if (accountBtn) {
-      accountBtn.addEventListener("click", (e) => {
+    function toggleAccountPopover(forceOpen) {
+      if (!accountPopover) return;
+      const open = typeof forceOpen === "boolean"
+        ? forceOpen
+        : accountPopover.classList.contains("hidden");
+      if (!open) {
+        accountPopover.classList.add("hidden");
+        if (drawerBackdrop) drawerBackdrop.classList.add("hidden");
+        activePanelName = "";
+        setRailActive("");
+        return;
+      }
+      openRailPanel(activePanelName || "chats", false);
+    }
+
+    if (railHomeBtn) railHomeBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleAccountPopover(false); });
+    if (railNewChatBtn) railNewChatBtn.addEventListener("click", (e) => { e.stopPropagation(); startNewConversation(); });
+    if (railSearchBtn) railSearchBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("search", true); });
+    if (railDesignBtn) railDesignBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("design", false); });
+    if (railVoiceBtn) railVoiceBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("voice", false); });
+    if (railHistoryBtn) railHistoryBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("chats", false); });
+    if (railModeBtn) railModeBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("mode", false); });
+    if (railLogoutBtn) railLogoutBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("account", false); });
+    if (panelNewChatBtn) panelNewChatBtn.addEventListener("click", () => startNewConversation());
+    if (chatBackBtn) chatBackBtn.addEventListener("click", () => showChatListMode());
+    if (chatContinueBtn) {
+      chatContinueBtn.addEventListener("click", () => {
+        if (viewingConversationId) activeConversationId = viewingConversationId;
+        toggleAccountPopover(false);
+        if (!callLive) startCall({ autoTriggered: false });
+      });
+    }
+    if (chatSearchInput) {
+      chatSearchInput.addEventListener("input", () => {
+        if (chatSearchTimer) clearTimeout(chatSearchTimer);
+        chatSearchTimer = setTimeout(() => {
+          loadChatConversations((chatSearchInput.value || "").trim());
+        }, 220);
+      });
+    }
+    if (drawerBackdrop) {
+      drawerBackdrop.addEventListener("click", (e) => {
         e.stopPropagation();
-        toggleAccountPopover();
+        toggleAccountPopover(false);
+      });
+    }
+    if (drawerCloseBtn) {
+      drawerCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleAccountPopover(false);
       });
     }
     if (accountPopover) {
@@ -1394,10 +2063,8 @@
           if (!edgeBase || !authToken) return;
           const resp = await fetch(`${edgeBase}/api/auth/change-password`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + authToken,
-            },
+            credentials: "include",
+            headers: buildApiHeaders(true, authToken),
             body: JSON.stringify({ current_password: curPw, new_password: newPw }),
           });
           const data = await resp.json().catch(() => ({}));
@@ -1424,11 +2091,14 @@
           if (edgeBase && tok) {
             await fetch(`${edgeBase}/api/auth/logout-all`, {
               method: "POST",
-              headers: { "Authorization": "Bearer " + tok },
+              credentials: "include",
+              headers: buildApiHeaders(false, tok),
             });
           }
         } catch (_) {}
         setStoredToken("");
+        activeConversationId = "";
+        viewingConversationId = "";
         currentUser = null;
         teardownAudioAndMic("logout_all");
         showAuthScreen("login", "Signed out from all devices.", "info");
@@ -2162,19 +2832,43 @@
     let turnUserTranscript = "";
     let turnAssistantTranscript = "";
 
+    function saveTurnToChatHistory(uTxt, aTxt) {
+      if (activeTransport !== "edge" || !activeEdgeUrl || !authToken) return;
+      if (!uTxt && !aTxt) return;
+      try {
+        fetch(`${activeEdgeUrl}/api/chats/messages`, {
+          method: "POST",
+          credentials: "include",
+          headers: buildApiHeaders(true, authToken),
+          body: JSON.stringify({
+            conversation_id: activeConversationId || "",
+            user_text: uTxt,
+            assistant_text: aTxt,
+          }),
+          keepalive: true,
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((d) => {
+            if (d && d.ok && d.conversation_id) {
+              activeConversationId = String(d.conversation_id);
+            }
+          })
+          .catch(() => {});
+      } catch (_) {}
+    }
+
     function flushTurnMemoryExtraction() {
       const uTxt = turnUserTranscript.trim();
       const aTxt = turnAssistantTranscript.trim();
       turnUserTranscript = "";
       turnAssistantTranscript = "";
+      saveTurnToChatHistory(uTxt, aTxt);
       if (activeTransport !== "edge" || !activeEdgeUrl || !authToken || uTxt.length < 6) return;
       try {
         fetch(`${activeEdgeUrl}/api/memory/extract`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Authorization": "Bearer " + authToken,
-          },
+          credentials: "include",
+          headers: buildApiHeaders(true, authToken),
           body: JSON.stringify({ user_text: uTxt, assistant_text: aTxt }),
           keepalive: true,
         })
@@ -2241,11 +2935,10 @@
     }
 
     async function callEdgeTool(sessionUrl, tool, args) {
-      const headers = { "Content-Type": "application/json" };
-      if (authToken) headers["Authorization"] = "Bearer " + authToken;
       const r = await fetch(`${sessionUrl}/api/tool`, {
         method: "POST",
-        headers,
+        credentials: "include",
+        headers: buildApiHeaders(true, authToken),
         body: JSON.stringify({ tool, args: args || {}, location: cachedLocation }),
       });
       if (r.status === 401 && AUTH_REQUIRED) {
@@ -2378,8 +3071,100 @@
       }
     }
 
+    function stopVoiceStandby() {
+      standbyActive = false;
+      standbyHotFrames = 0;
+      standbyRing = [];
+      autoStartPreRoll = [];
+    }
+
+    async function armVoiceStandby() {
+      if (!autoListenEnabled || callLive || isConnectingCall || backgroundPaused) return;
+      if (document.hidden || document.visibilityState !== "visible") return;
+      if (appShell && appShell.classList.contains("hidden")) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!micAudioCtx || micAudioCtx.state === "closed") micAudioCtx = new AudioCtx();
+        if (micAudioCtx.state === "suspended") {
+          try { await micAudioCtx.resume(); } catch (_) {}
+        }
+        if (micAudioCtx.state !== "running") {
+          bindStandbyUnlock();
+          return;
+        }
+        await acquireMicStream(callGeneration);
+        if (!micStream || callLive || isConnectingCall || document.hidden || backgroundPaused) return;
+        micStream.getAudioTracks().forEach((t) => { t.enabled = true; });
+        await attachMicCapture();
+        standbyActive = true;
+        standbyHotFrames = 0;
+        standbyRing = [];
+        autoStartPreRoll = [];
+        if (statusText && !callLive && !isConnectingCall) {
+          statusText.textContent = "Just start speaking or tap Start Call";
+        }
+      } catch (_) {
+        standbyActive = false;
+      }
+    }
+
+    function bindStandbyUnlock() {
+      if (standbyUnlockBound) return;
+      standbyUnlockBound = true;
+      const unlock = () => {
+        document.removeEventListener("pointerdown", unlock, true);
+        document.removeEventListener("keydown", unlock, true);
+        standbyUnlockBound = false;
+        if (!autoListenEnabled || callLive || isConnectingCall || document.hidden) return;
+        if (appShell && appShell.classList.contains("hidden")) return;
+        backgroundPaused = false;
+        armVoiceStandby();
+      };
+      document.addEventListener("pointerdown", unlock, true);
+      document.addEventListener("keydown", unlock, true);
+    }
+
     function sendMicPcmFrame(pcmBuf, micRms) {
-      if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
+      if (isMuted || document.hidden) return;
+      // Hands-free standby onset detection (before a call is live)
+      if (!sessionReady) {
+        if (callWasAutoTriggered && isConnectingCall) {
+          pendingAutoStartFrames.push(pcmBuf);
+          if (pendingAutoStartFrames.length > AUTO_START_PREROLL_MAX) pendingAutoStartFrames.shift();
+          audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
+          return;
+        }
+        if (!standbyActive || callLive || isConnectingCall || Date.now() < standbyCooldownUntil) return;
+        if (micRms < 0.025) {
+          ambientMicRms = Math.max(0.002, Math.min(0.02, ambientMicRms * 0.96 + micRms * 0.04));
+        }
+        standbyRing.push(pcmBuf);
+        if (standbyRing.length > 8) standbyRing.shift();
+        const onsetThresh = Math.max(0.032, ambientMicRms * 3.2);
+        if (micRms >= onsetThresh) {
+          standbyHotFrames += 1;
+          autoStartPreRoll.push(pcmBuf);
+          if (autoStartPreRoll.length > AUTO_START_PREROLL_MAX) autoStartPreRoll.shift();
+          audioEnergy = Math.max(audioEnergy * 0.85, Math.min(1.0, micRms * 5));
+          if (standbyHotFrames >= 6) {
+            pendingAutoStartFrames = standbyRing.slice(0).concat(autoStartPreRoll.slice(0));
+            if (pendingAutoStartFrames.length > AUTO_START_PREROLL_MAX) {
+              pendingAutoStartFrames = pendingAutoStartFrames.slice(-AUTO_START_PREROLL_MAX);
+            }
+            standbyActive = false;
+            standbyHotFrames = 0;
+            standbyRing = [];
+            autoStartPreRoll = [];
+            startCall({ autoTriggered: true });
+          }
+        } else if (standbyHotFrames > 0) {
+          standbyHotFrames = 0;
+          autoStartPreRoll = [];
+        }
+        return;
+      }
+      if (!ws || ws.readyState !== WebSocket.OPEN) return;
       agentPlaybackPeakRms *= 0.94;
       if (agentPlaybackPeakRms < 0.001) agentPlaybackPeakRms = 0;
       const now = Date.now();
@@ -2423,7 +3208,8 @@
     }
 
     function processMicSamples(input) {
-      if (!sessionReady || !ws || ws.readyState !== WebSocket.OPEN || isMuted || document.hidden) return;
+      if (isMuted || document.hidden) return;
+      if (!sessionReady && !standbyActive && !(callWasAutoTriggered && isConnectingCall)) return;
       let sum = 0;
       for (let i = 0; i < input.length; i += 8) sum += input[i] * input[i];
       const micRms = Math.sqrt(sum / Math.max(1, input.length / 8));
@@ -2497,12 +3283,12 @@
       activeSessionAbort = window.AbortController ? new AbortController() : null;
       let sResp = null;
       let lastFetchErr = null;
-      const sessionHeaders = { "Content-Type": "application/json" };
-      if (authToken) sessionHeaders["Authorization"] = "Bearer " + authToken;
+      const sessionHeaders = buildApiHeaders(true, authToken);
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           const fetchOpts = {
             method: "POST",
+            credentials: "include",
             headers: sessionHeaders,
             body: JSON.stringify({
               location: cachedLocation,
@@ -2660,20 +3446,33 @@
           }
           if (msg.setupComplete) {
             sessionReady = true;
+            isConnectingCall = false;
             isReconnecting = false;
             reconnectAttempts = 0;
             setVoiceState("listening");
             startTurnMonitor();
             if (!isReconnect) {
-              thisWs.send(JSON.stringify({
-                clientContent: {
-                  turns: [{
-                    role: "user",
-                    parts: [{ text: "A user just connected to ZYVU. Pronounce ZYVU as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am ZYVU, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }],
-                  }],
-                  turnComplete: true,
-                },
-              }));
+              if (callWasAutoTriggered) {
+                callWasAutoTriggered = false;
+                if (pendingAutoStartFrames.length) {
+                  const queued = pendingAutoStartFrames;
+                  pendingAutoStartFrames = [];
+                  for (let i = 0; i < queued.length; i++) {
+                    transmitMicPcm(queued[i]);
+                  }
+                }
+                noteUserSpeech();
+              } else {
+                thisWs.send(JSON.stringify({
+                  clientContent: {
+                    turns: [{
+                      role: "user",
+                      parts: [{ text: "A user just connected to ZYVU. Pronounce ZYVU as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am ZYVU, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }],
+                    }],
+                    turnComplete: true,
+                  },
+                }));
+              }
             }
             return;
           }
@@ -2786,8 +3585,17 @@
       };
     }
 
-    async function startCall() {
-      if (callLive || document.hidden || document.visibilityState !== "visible") return;
+    async function startCall(opts = {}) {
+      const isEvt = Boolean(opts && typeof opts.preventDefault === "function");
+      const autoTriggered = !isEvt && Boolean(opts && opts.autoTriggered);
+      if (callLive || isConnectingCall || document.hidden || document.visibilityState !== "visible") return;
+      backgroundPaused = false;
+      isConnectingCall = true;
+      callWasAutoTriggered = autoTriggered;
+      if (!autoTriggered) {
+        stopVoiceStandby();
+        pendingAutoStartFrames = [];
+      }
       const gen = ++callGeneration;
       manualEnd = false;
       reconnectAttempts = 0;
@@ -2807,10 +3615,12 @@
       muteBtn.textContent = "Mute";
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         statusText.textContent = "Microphone requires HTTPS on mobile browsers.";
+        isConnectingCall = false;
+        callWasAutoTriggered = false;
         startBtn.disabled = false;
         return;
       }
-      statusText.textContent = "Connecting...";
+      statusText.textContent = autoTriggered ? "Listening..." : "Connecting...";
       sessionReady = false;
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -2922,6 +3732,9 @@
         }
         openVoiceWebSocket(wsUrl, edgeModel, gen, false);
       } catch (err) {
+        isConnectingCall = false;
+        callWasAutoTriggered = false;
+        pendingAutoStartFrames = [];
         const errMsg = (err && err.message) ? err.message : "Unable to connect right now. Tap Start Call to retry.";
         const isMicErr = err && (err.name === "NotAllowedError" || err.name === "NotFoundError" || /microphone/i.test(errMsg));
         statusText.textContent = isMicErr ? ("Microphone blocked: " + errMsg) : errMsg;
@@ -2932,6 +3745,10 @@
     function endCall(sendStop = true, endStatus = "Tap Start Call to talk", opts = {}) {
       const releaseHardware = Boolean(opts && opts.releaseHardware);
       manualEnd = true;
+      isConnectingCall = false;
+      callWasAutoTriggered = false;
+      pendingAutoStartFrames = [];
+      stopVoiceStandby();
       isReconnecting = false;
       reconnectAttempts = 0;
       if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
@@ -3012,10 +3829,20 @@
       muteBtn.classList.remove("on");
       muteBtn.textContent = "Mute";
       timerPill.classList.add("hidden");
-      statusText.textContent = endStatus || "Tap Start Call to talk";
+      statusText.textContent = endStatus || (autoListenEnabled && !backgroundPaused ? "Just start speaking or tap Start Call" : "Tap Start Call to talk");
+      if (!releaseHardware && autoListenEnabled && !backgroundPaused && !document.hidden && document.visibilityState === "visible") {
+        standbyCooldownUntil = Date.now() + 1400;
+        setTimeout(() => {
+          if (!callLive && !isConnectingCall && !backgroundPaused && autoListenEnabled && !document.hidden) {
+            armVoiceStandby();
+          }
+        }, 250);
+      }
     }
 
     function teardownAudioAndMic(_reason) {
+      backgroundPaused = true;
+      stopVoiceStandby();
       callGeneration++;
       endCall(true, "Tap Start Call to talk", { releaseHardware: true });
     }
@@ -3046,26 +3873,40 @@
     const AUTH_REQUIRED = Boolean(INITIAL_CFG.authRequired);
     const TOKEN_STORAGE_KEY = "nuvos_auth_token";
     const USER_STORAGE_KEY = "nuvos_auth_user";
+    const CSRF_STORAGE_KEY = "zyvu_csrf_token";
     const authShell = document.getElementById("authShell");
     const appShell = document.getElementById("appShell");
     const authChecking = document.getElementById("authChecking");
     const loginPane = document.getElementById("loginPane");
     const signupPane = document.getElementById("signupPane");
-    const topSignUpBtn = document.getElementById("topSignUpBtn");
+    const resetRequestPane = document.getElementById("resetRequestPane");
+    const resetConfirmPane = document.getElementById("resetConfirmPane");
     const switchToSignupLink = document.getElementById("switchToSignupLink");
     const switchToLoginLink = document.getElementById("switchToLoginLink");
+    const forgotPwLink = document.getElementById("forgotPwLink");
+    const backToLoginFromReqLink = document.getElementById("backToLoginFromReqLink");
+    const backToLoginFromConfLink = document.getElementById("backToLoginFromConfLink");
     const loginForm = document.getElementById("loginForm");
     const signupForm = document.getElementById("signupForm");
+    const resetRequestForm = document.getElementById("resetRequestForm");
+    const resetConfirmForm = document.getElementById("resetConfirmForm");
     const loginIdInput = document.getElementById("loginIdInput");
     const loginPasswordInput = document.getElementById("loginPasswordInput");
     const signupNameInput = document.getElementById("signupNameInput");
     const signupIdInput = document.getElementById("signupIdInput");
     const signupPasswordInput = document.getElementById("signupPasswordInput");
     const signupConfirmInput = document.getElementById("signupConfirmInput");
+    const resetLoginIdInput = document.getElementById("resetLoginIdInput");
+    const resetNewPwInput = document.getElementById("resetNewPwInput");
+    const resetConfirmPwInput = document.getElementById("resetConfirmPwInput");
     const loginSubmitBtn = document.getElementById("loginSubmitBtn");
     const signupSubmitBtn = document.getElementById("signupSubmitBtn");
+    const resetRequestSubmitBtn = document.getElementById("resetRequestSubmitBtn");
+    const resetConfirmSubmitBtn = document.getElementById("resetConfirmSubmitBtn");
     const authMessage = document.getElementById("authMessage");
     const signupMessage = document.getElementById("signupMessage");
+    const resetRequestMessage = document.getElementById("resetRequestMessage");
+    const resetConfirmMessage = document.getElementById("resetConfirmMessage");
     const logoutBtn = document.getElementById("logoutBtn");
     const googleLoginBtn = document.getElementById("googleLoginBtn");
     const googleSignupBtn = document.getElementById("googleSignupBtn");
@@ -3074,11 +3915,31 @@
 
     let authToken = "";
     try { authToken = localStorage.getItem(TOKEN_STORAGE_KEY) || ""; } catch (_) { authToken = ""; }
+    let csrfToken = "";
+    try { csrfToken = localStorage.getItem(CSRF_STORAGE_KEY) || ""; } catch (_) { csrfToken = ""; }
+    let pendingResetToken = "";
     let currentUser = null;
     let currentAuthPane = "login";
     let authEdgeBase = "";
     let oauthProviders = { google: { enabled: false, client_id: "" }, apple: { enabled: false, client_id: "" } };
     let quickWakeTriggered = false;
+
+    function setStoredCsrf(val) {
+      csrfToken = String(val || "").trim();
+      try {
+        if (csrfToken) localStorage.setItem(CSRF_STORAGE_KEY, csrfToken);
+        else localStorage.removeItem(CSRF_STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    function buildApiHeaders(withJson = false, tokOverride = null) {
+      const headers = {};
+      if (withJson) headers["Content-Type"] = "application/json";
+      const tok = tokOverride === null ? authToken : tokOverride;
+      if (tok) headers["Authorization"] = "Bearer " + tok;
+      if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+      return headers;
+    }
 
     function setStoredToken(token) {
       authToken = token || "";
@@ -3087,6 +3948,8 @@
         else {
           localStorage.removeItem(TOKEN_STORAGE_KEY);
           localStorage.removeItem(USER_STORAGE_KEY);
+          localStorage.removeItem(CSRF_STORAGE_KEY);
+          csrfToken = "";
         }
       } catch (_) {}
     }
@@ -3121,31 +3984,38 @@
     }
 
     function switchAuthPane(pane) {
-      currentAuthPane = pane === "signup" ? "signup" : "login";
+      const allowed = ["login", "signup", "reset_request", "reset_confirm"];
+      currentAuthPane = allowed.includes(pane) ? pane : "login";
       if (authChecking) authChecking.classList.add("hidden");
-      if (currentAuthPane === "signup") {
-        if (loginPane) loginPane.classList.add("hidden");
-        if (signupPane) signupPane.classList.remove("hidden");
-        if (topSignUpBtn) topSignUpBtn.textContent = "Log In";
-      } else {
-        if (signupPane) signupPane.classList.add("hidden");
-        if (loginPane) loginPane.classList.remove("hidden");
-        if (topSignUpBtn) topSignUpBtn.textContent = "Sign Up";
-      }
+      if (loginPane) loginPane.classList.toggle("hidden", currentAuthPane !== "login");
+      if (signupPane) signupPane.classList.toggle("hidden", currentAuthPane !== "signup");
+      if (resetRequestPane) resetRequestPane.classList.toggle("hidden", currentAuthPane !== "reset_request");
+      if (resetConfirmPane) resetConfirmPane.classList.toggle("hidden", currentAuthPane !== "reset_confirm");
       showAuthBanner(authMessage, "");
       showAuthBanner(signupMessage, "");
+      showAuthBanner(resetRequestMessage, "");
+      showAuthBanner(resetConfirmMessage, "");
     }
 
     function showAuthScreen(pane = "login", bannerMsg = "", bannerKind = "info") {
       if (appShell) appShell.classList.add("hidden");
       if (authShell) authShell.classList.remove("hidden");
       switchAuthPane(pane);
-      const targetEl = pane === "signup" ? signupMessage : authMessage;
+      const targetEl =
+        pane === "signup"
+          ? signupMessage
+          : pane === "reset_request"
+          ? resetRequestMessage
+          : pane === "reset_confirm"
+          ? resetConfirmMessage
+          : authMessage;
       if (bannerMsg) showAuthBanner(targetEl, bannerMsg, bannerKind);
     }
 
     function handleExpiredSession() {
       setStoredToken("");
+      activeConversationId = "";
+      viewingConversationId = "";
       currentUser = null;
       teardownAudioAndMic("session-expired");
       showAuthScreen("login", "Please log in to continue.", "info");
@@ -3174,21 +4044,59 @@
     function enterApp(user) {
       currentUser = user || null;
       if (user) setStoredUser(user);
+      if (authChecking) authChecking.classList.add("hidden");
       if (authShell) authShell.classList.add("hidden");
       if (appShell) appShell.classList.remove("hidden");
-      if (logoutBtn) {
-        if (AUTH_REQUIRED) logoutBtn.classList.remove("hidden");
-        else logoutBtn.classList.add("hidden");
+      if (drawerAuthActions) {
+        drawerAuthActions.classList.toggle("hidden", !AUTH_REQUIRED);
       }
-      if (accountBtn) {
-        if (AUTH_REQUIRED) accountBtn.classList.remove("hidden");
-        else accountBtn.classList.add("hidden");
+      if (railLogoutBtn) {
+        railLogoutBtn.classList.toggle("hidden", !AUTH_REQUIRED);
       }
       armQuickWakeIfRequested();
+      if (autoListenEnabled && !backgroundPaused && !callLive && !isConnectingCall && !document.hidden) {
+        checkMicPermissionState().then((perm) => {
+          if (perm === "granted") {
+            armVoiceStandby();
+          } else {
+            bindStandbyUnlock();
+          }
+        }).catch(() => {
+          bindStandbyUnlock();
+        });
+      }
     }
 
+    function fetchWithTimeout(url, opts = {}, timeoutMs = 4500) {
+      if (!window.AbortController) return fetch(url, opts);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    }
+
+    let edgeBaseRefreshStarted = false;
     async function ensureAuthEdgeBase() {
       if (authEdgeBase) return authEdgeBase;
+      if (AUTH_REQUIRED) {
+        authEdgeBase = "https://nuvos-voice-api.nuvos-ai.workers.dev";
+        if (!edgeBaseRefreshStarted) {
+          edgeBaseRefreshStarted = true;
+          fetchWithTimeout(`./backend.json?t=${Date.now()}`, { cache: "no-store" }, 2000)
+            .then((r) => (r.ok ? r.json() : null))
+            .then((cfg) => {
+              if (cfg && cfg.session_url) {
+                try {
+                  const parsed = new URL(String(cfg.session_url).trim());
+                  if (parsed.protocol === "https:" && parsed.hostname === "nuvos-voice-api.nuvos-ai.workers.dev") {
+                    authEdgeBase = parsed.origin;
+                  }
+                } catch (_) {}
+              }
+            })
+            .catch(() => {});
+        }
+        return authEdgeBase;
+      }
       const ep = await resolveEndpoint();
       if (ep && ep.type === "edge" && ep.sessionUrl) {
         authEdgeBase = ep.sessionUrl;
@@ -3201,7 +4109,7 @@
       if (!edgeBase) return;
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
-          const r = await fetch(`${edgeBase}/api/auth/providers`, { cache: "no-store" });
+          const r = await fetchWithTimeout(`${edgeBase}/api/auth/providers`, { cache: "no-store" }, 4000);
           if (r.ok) {
             const data = await r.json();
             if (data.google) oauthProviders.google = data.google;
@@ -3212,24 +4120,22 @@
             return;
           }
         } catch (_) {}
-        if (attempt === 0) await new Promise((res) => setTimeout(res, 350));
+        if (attempt === 0) await new Promise((res) => setTimeout(res, 300));
       }
     }
 
-    function loadExternalScript(src) {
-      return new Promise((resolve, reject) => {
-        const existing = Array.from(document.scripts).find((s) => s.src === src);
-        if (existing) { resolve(); return; }
-        const script = document.createElement("script");
-        script.src = src;
-        script.async = true;
-        script.onload = () => resolve();
-        script.onerror = () => reject(new Error("Unable to load provider script."));
-        document.head.appendChild(script);
+    let socialAuthInFlight = false;
+    function resetSocialButtons() {
+      socialAuthInFlight = false;
+      [googleLoginBtn, googleSignupBtn, appleLoginBtn, appleSignupBtn].forEach((b) => {
+        if (!b) return;
+        b.disabled = false;
+        b.style.opacity = "";
       });
     }
 
     async function handleSocialAuthClick(providerName) {
+      if (socialAuthInFlight) return;
       const bannerEl = currentAuthPane === "signup" ? signupMessage : authMessage;
       showAuthBanner(bannerEl, "");
       const edgeBase = await ensureAuthEdgeBase();
@@ -3237,19 +4143,28 @@
         showAuthBanner(bannerEl, "Authentication server is unreachable right now.", "error");
         return;
       }
-      await loadOAuthProviders(edgeBase);
-      const prov = oauthProviders[providerName];
-      if (!prov || !prov.enabled) {
-        const label = providerName === "google" ? "Google" : "Apple";
-        showAuthBanner(
-          bannerEl,
-          `${label} Sign-In is not connected yet. Please use your Login ID and password.`,
-          "info"
-        );
-        return;
+      if (providerName === "apple") {
+        if (!oauthProviders.apple || !oauthProviders.apple.enabled) {
+          await loadOAuthProviders(edgeBase);
+        }
+        if (!oauthProviders.apple || !oauthProviders.apple.enabled) {
+          showAuthBanner(
+            bannerEl,
+            "Apple Sign-In is not connected yet. Please use your Login ID and password.",
+            "info"
+          );
+          return;
+        }
       }
+      socialAuthInFlight = true;
+      [googleLoginBtn, googleSignupBtn, appleLoginBtn, appleSignupBtn].forEach((b) => {
+        if (!b) return;
+        b.disabled = true;
+        b.style.opacity = "0.7";
+      });
       teardownAudioAndMic("oauth-redirect");
       const returnTo = location.origin + location.pathname;
+      const prov = oauthProviders[providerName] || {};
       const startPath = prov.start_url || `/api/auth/${providerName}/start`;
       const dest = `${edgeBase}${startPath}?return_to=${encodeURIComponent(returnTo)}`;
       window.location.assign(dest);
@@ -3265,16 +4180,23 @@
       });
     });
 
-    if (topSignUpBtn) {
-      topSignUpBtn.addEventListener("click", () => {
-        switchAuthPane(currentAuthPane === "login" ? "signup" : "login");
-      });
-    }
     if (switchToSignupLink) {
       switchToSignupLink.addEventListener("click", () => switchAuthPane("signup"));
     }
     if (switchToLoginLink) {
       switchToLoginLink.addEventListener("click", () => switchAuthPane("login"));
+    }
+    if (forgotPwLink) {
+      forgotPwLink.addEventListener("click", () => switchAuthPane("reset_request"));
+    }
+    if (backToLoginFromReqLink) {
+      backToLoginFromReqLink.addEventListener("click", () => switchAuthPane("login"));
+    }
+    if (backToLoginFromConfLink) {
+      backToLoginFromConfLink.addEventListener("click", () => {
+        pendingResetToken = "";
+        switchAuthPane("login");
+      });
     }
     if (googleLoginBtn) googleLoginBtn.addEventListener("click", () => handleSocialAuthClick("google"));
     if (googleSignupBtn) googleSignupBtn.addEventListener("click", () => handleSocialAuthClick("google"));
@@ -3298,6 +4220,7 @@
           if (!edgeBase) throw new Error("Unable to reach login server.");
           const res = await fetch(`${edgeBase}/api/auth/login`, {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ login_id: loginId, password }),
           });
@@ -3307,6 +4230,7 @@
             return;
           }
           setStoredToken(data.token);
+          if (data.csrf_token) setStoredCsrf(data.csrf_token);
           loginPasswordInput.value = "";
           enterApp(data.user);
         } catch (err) {
@@ -3314,6 +4238,112 @@
         } finally {
           loginSubmitBtn.disabled = false;
           loginSubmitBtn.textContent = "Log In";
+        }
+      });
+    }
+
+    const rpwReqLen = document.getElementById("rpwReqLen");
+    const rpwReqUpper = document.getElementById("rpwReqUpper");
+    const rpwReqLower = document.getElementById("rpwReqLower");
+    const rpwReqSpecial = document.getElementById("rpwReqSpecial");
+
+    function updateResetPasswordChecklist() {
+      const val = resetNewPwInput ? resetNewPwInput.value || "" : "";
+      const c = checkStrongPassword(val);
+      if (rpwReqLen) rpwReqLen.classList.toggle("met", c.len);
+      if (rpwReqUpper) rpwReqUpper.classList.toggle("met", c.upper);
+      if (rpwReqLower) rpwReqLower.classList.toggle("met", c.lower);
+      if (rpwReqSpecial) rpwReqSpecial.classList.toggle("met", c.special);
+      return c.len && c.upper && c.lower && c.special;
+    }
+    if (resetNewPwInput) {
+      resetNewPwInput.addEventListener("input", updateResetPasswordChecklist);
+    }
+
+    if (resetRequestForm) {
+      resetRequestForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showAuthBanner(resetRequestMessage, "");
+        const loginId = (resetLoginIdInput && resetLoginIdInput.value || "").trim();
+        if (!loginId || loginId.length < 3) {
+          showAuthBanner(resetRequestMessage, "Please enter your email or Login ID.", "error");
+          return;
+        }
+        resetRequestSubmitBtn.disabled = true;
+        resetRequestSubmitBtn.textContent = "Sending...";
+        try {
+          const edgeBase = await ensureAuthEdgeBase();
+          if (!edgeBase) throw new Error("Unable to reach server.");
+          const res = await fetch(`${edgeBase}/api/auth/password-reset/request`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ login_id: loginId }),
+          });
+          const data = await res.json().catch(() => ({}));
+          showAuthBanner(
+            resetRequestMessage,
+            data.message || "If an account exists for that email or login ID, a password reset link has been prepared.",
+            res.ok ? "info" : "error"
+          );
+        } catch (err) {
+          showAuthBanner(resetRequestMessage, err.message || "Unable to send reset request right now.", "error");
+        } finally {
+          resetRequestSubmitBtn.disabled = false;
+          resetRequestSubmitBtn.textContent = "Send Reset Link";
+        }
+      });
+    }
+
+    if (resetConfirmForm) {
+      resetConfirmForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        showAuthBanner(resetConfirmMessage, "");
+        const newPw = resetNewPwInput ? resetNewPwInput.value || "" : "";
+        const confirmPw = resetConfirmPwInput ? resetConfirmPwInput.value || "" : "";
+        if (!pendingResetToken) {
+          showAuthBanner(resetConfirmMessage, "Reset link is missing or expired.", "error");
+          return;
+        }
+        if (!updateResetPasswordChecklist()) {
+          showAuthBanner(
+            resetConfirmMessage,
+            "Password must be at least 8 characters with 1 uppercase letter, 1 lowercase letter, and 1 special character.",
+            "error"
+          );
+          return;
+        }
+        if (newPw !== confirmPw) {
+          showAuthBanner(resetConfirmMessage, "Passwords do not match.", "error");
+          return;
+        }
+        resetConfirmSubmitBtn.disabled = true;
+        resetConfirmSubmitBtn.textContent = "Updating...";
+        try {
+          const edgeBase = await ensureAuthEdgeBase();
+          if (!edgeBase) throw new Error("Unable to reach server.");
+          const res = await fetch(`${edgeBase}/api/auth/password-reset/confirm`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token: pendingResetToken, new_password: newPw }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok || !data.ok) {
+            showAuthBanner(resetConfirmMessage, data.error || "Reset link is invalid or expired.", "error");
+            return;
+          }
+          pendingResetToken = "";
+          if (resetNewPwInput) resetNewPwInput.value = "";
+          if (resetConfirmPwInput) resetConfirmPwInput.value = "";
+          updateResetPasswordChecklist();
+          setStoredToken("");
+          showAuthScreen("login", data.message || "Password updated. Please log in.", "info");
+        } catch (err) {
+          showAuthBanner(resetConfirmMessage, err.message || "Unable to update password right now.", "error");
+        } finally {
+          resetConfirmSubmitBtn.disabled = false;
+          resetConfirmSubmitBtn.textContent = "Update Password";
         }
       });
     }
@@ -3382,6 +4412,7 @@
           if (!edgeBase) throw new Error("Unable to reach signup server.");
           const res = await fetch(`${edgeBase}/api/auth/signup`, {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ full_name: fullName, login_id: loginId, password }),
           });
@@ -3391,6 +4422,7 @@
             return;
           }
           setStoredToken(data.token);
+          if (data.csrf_token) setStoredCsrf(data.csrf_token);
           signupPasswordInput.value = "";
           signupConfirmInput.value = "";
           updatePasswordChecklist();
@@ -3407,16 +4439,20 @@
     if (logoutBtn) {
       logoutBtn.addEventListener("click", async () => {
         const tok = authToken;
+        toggleAccountPopover(false);
         setStoredToken("");
+        activeConversationId = "";
+        viewingConversationId = "";
         currentUser = null;
         teardownAudioAndMic("logout");
         try {
           const edgeBase = await ensureAuthEdgeBase();
           if (edgeBase && tok) {
-            await fetch(`${edgeBase}/api/auth/logout`, {
+            await fetchWithTimeout(`${edgeBase}/api/auth/logout`, {
               method: "POST",
-              headers: { "Authorization": "Bearer " + tok },
-            });
+              credentials: "include",
+              headers: buildApiHeaders(false, tok),
+            }, 4000);
           }
         } catch (_) {}
         showAuthScreen("login", "You have logged out.", "info");
@@ -3425,11 +4461,12 @@
 
     function consumeAuthHashParams() {
       const rawHash = String(location.hash || "").replace(/^#/, "");
-      if (!rawHash) return { error: "" };
+      if (!rawHash) return { error: "", resetToken: "", hadFreshToken: false };
       const params = new URLSearchParams(rawHash);
       const hashToken = params.get("auth_token") || "";
       const hashError = params.get("auth_error") || "";
-      if (hashToken || hashError) {
+      const hashReset = params.get("reset_token") || "";
+      if (hashToken || hashError || hashReset) {
         try {
           history.replaceState(null, "", location.pathname + location.search);
         } catch (_) {
@@ -3439,37 +4476,80 @@
       if (hashToken) {
         setStoredToken(hashToken);
       }
-      return { error: hashError };
+      return { error: hashError, resetToken: hashReset, hadFreshToken: Boolean(hashToken) };
     }
 
-    (async function initAuthGate() {
+    function hydrateSessionInBackground(edgeBase, expectedToken) {
+      if (!edgeBase || !expectedToken) return;
+      fetchWithTimeout(`${edgeBase}/api/auth/me`, {
+        credentials: "include",
+        headers: { "Authorization": "Bearer " + expectedToken },
+        cache: "no-store",
+      }, 4500)
+        .then(async (res) => {
+          if (authToken !== expectedToken) return;
+          if (res.status === 401) {
+            handleExpiredSession();
+            return;
+          }
+          if (res.ok) {
+            const data = await res.json();
+            if (authToken !== expectedToken) return;
+            if (data.csrf_token) setStoredCsrf(data.csrf_token);
+            if (data.ok && data.user) {
+              currentUser = data.user;
+              setStoredUser(data.user);
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    async function runAuthGate() {
+      resetSocialButtons();
       if (!AUTH_REQUIRED) {
         enterApp(null);
         return;
       }
       const hashResult = consumeAuthHashParams();
-      if (authShell) authShell.classList.remove("hidden");
-      if (appShell) appShell.classList.add("hidden");
+      if (hashResult.resetToken) {
+        pendingResetToken = hashResult.resetToken;
+        showAuthScreen("reset_confirm");
+        return;
+      }
       const edgeBase = await ensureAuthEdgeBase();
       loadOAuthProviders(edgeBase);
 
+      // Fresh OAuth return: show app immediately with zero blank screen or blocking spinner
+      if (hashResult.hadFreshToken && authToken) {
+        enterApp(getStoredUser());
+        hydrateSessionInBackground(edgeBase, authToken);
+        return;
+      }
+
       if (authToken) {
+        if (authShell) authShell.classList.remove("hidden");
+        if (appShell) appShell.classList.add("hidden");
         if (loginPane) loginPane.classList.add("hidden");
         if (signupPane) signupPane.classList.add("hidden");
+        if (resetRequestPane) resetRequestPane.classList.add("hidden");
+        if (resetConfirmPane) resetConfirmPane.classList.add("hidden");
         if (authChecking) authChecking.classList.remove("hidden");
         if (!edgeBase) {
           enterApp(getStoredUser());
           return;
         }
         try {
-          const res = await fetch(`${edgeBase}/api/auth/me`, {
+          const res = await fetchWithTimeout(`${edgeBase}/api/auth/me`, {
+            credentials: "include",
             headers: { "Authorization": "Bearer " + authToken },
             cache: "no-store",
-          });
+          }, 4500);
           if (res.status === 401) {
             setStoredToken("");
           } else if (res.ok) {
             const data = await res.json();
+            if (data.csrf_token) setStoredCsrf(data.csrf_token);
             if (data.ok && data.user) {
               enterApp(data.user);
               return;
@@ -3489,7 +4569,59 @@
       } else {
         showAuthScreen("login");
       }
-    })();
+    }
+
+    window.addEventListener("pageshow", (ev) => {
+      resetSocialButtons();
+      const hr = consumeAuthHashParams();
+      if (hr.hadFreshToken || hr.error || hr.resetToken) {
+        if (hr.hadFreshToken && authToken) {
+          ensureAuthEdgeBase().then((eb) => {
+            enterApp(getStoredUser());
+            hydrateSessionInBackground(eb, authToken);
+          });
+          return;
+        }
+        if (hr.resetToken) {
+          pendingResetToken = hr.resetToken;
+          showAuthScreen("reset_confirm");
+          return;
+        }
+        if (hr.error) {
+          showAuthScreen("login", hr.error, "error");
+          return;
+        }
+      }
+      const bothHidden =
+        authShell &&
+        appShell &&
+        authShell.classList.contains("hidden") &&
+        appShell.classList.contains("hidden");
+      if (ev.persisted || bothHidden) {
+        runAuthGate();
+      }
+    });
+
+    window.addEventListener("hashchange", () => {
+      const hr = consumeAuthHashParams();
+      if (hr.hadFreshToken && authToken) {
+        ensureAuthEdgeBase().then((eb) => {
+          enterApp(getStoredUser());
+          hydrateSessionInBackground(eb, authToken);
+        });
+        return;
+      }
+      if (hr.resetToken) {
+        pendingResetToken = hr.resetToken;
+        showAuthScreen("reset_confirm");
+        return;
+      }
+      if (hr.error) {
+        showAuthScreen("login", hr.error, "error");
+      }
+    });
+
+    runAuthGate();
 
     (function handleQuickPopup() {
       const orbWrap = document.getElementById("orbWrap");
@@ -3551,106 +4683,119 @@
       drawWave();
     })();
 
-    // Three.js 3D Audio-Reactive Neural Core for Mobile Call Screen
+    // Three.js 3D Audio-Reactive Neural Core for Mobile Call Screen (non-blocking async boot)
     (function initCall3DCore() {
       const canvas = document.getElementById("nuvosCall3dCanvas");
       const fallback = document.getElementById("orbFallback");
-      if (!canvas || !window.THREE) {
-        if (fallback) fallback.style.display = "flex";
-        return;
-      }
-      try {
-        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(204, 204, false);
-        const scene = new THREE.Scene();
-        const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
-        camera.position.set(0, 0, 4.6);
+      let core3dBooted = false;
 
-        scene.add(new THREE.AmbientLight(0xffffff, 1.15));
-        const pLight = new THREE.PointLight(0x2563eb, 1.8, 16);
-        pLight.position.set(2.5, 2.5, 3);
-        scene.add(pLight);
-        const sLight = new THREE.PointLight(0x06b6d4, 1.1, 14);
-        sLight.position.set(-2.5, -1.5, 2.5);
-        scene.add(sLight);
+      function bootCall3DCore() {
+        if (core3dBooted || !canvas || !window.THREE) return;
+        core3dBooted = true;
+        try {
+          const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+          renderer.setSize(204, 204, false);
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 50);
+          camera.position.set(0, 0, 4.6);
 
-        const coreGroup = new THREE.Group();
-        scene.add(coreGroup);
+          scene.add(new THREE.AmbientLight(0xffffff, 1.15));
+          const pLight = new THREE.PointLight(0x2563eb, 1.8, 16);
+          pLight.position.set(2.5, 2.5, 3);
+          scene.add(pLight);
+          const sLight = new THREE.PointLight(0x06b6d4, 1.1, 14);
+          sLight.position.set(-2.5, -1.5, 2.5);
+          scene.add(sLight);
 
-        const icoMat = new THREE.MeshStandardMaterial({
-          color: 0x2563eb,
-          emissive: 0x1d4ed8,
-          emissiveIntensity: 0.25,
-          wireframe: true,
-        });
-        const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(0.96, 1), icoMat);
-        coreGroup.add(ico);
+          const coreGroup = new THREE.Group();
+          scene.add(coreGroup);
 
-        const innerMat = new THREE.MeshStandardMaterial({
-          color: 0x0284c7,
-          emissive: 0x0369a1,
-          emissiveIntensity: 0.25,
-          roughness: 0.18,
-          metalness: 0.55,
-        });
-        const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), innerMat);
-        coreGroup.add(inner);
+          const icoMat = new THREE.MeshStandardMaterial({
+            color: 0x2563eb,
+            emissive: 0x1d4ed8,
+            emissiveIntensity: 0.25,
+            wireframe: true,
+          });
+          const ico = new THREE.Mesh(new THREE.IcosahedronGeometry(0.96, 1), icoMat);
+          coreGroup.add(ico);
 
-        const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.78 });
-        const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.026, 8, 56), ring1Mat);
-        ring1.rotation.x = 1.05;
-        coreGroup.add(ring1);
+          const innerMat = new THREE.MeshStandardMaterial({
+            color: 0x0284c7,
+            emissive: 0x0369a1,
+            emissiveIntensity: 0.25,
+            roughness: 0.18,
+            metalness: 0.55,
+          });
+          const inner = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), innerMat);
+          coreGroup.add(inner);
 
-        const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.58 });
-        const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.022, 8, 56), ring2Mat);
-        ring2.rotation.y = 0.85;
-        coreGroup.add(ring2);
+          const ring1Mat = new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.78 });
+          const ring1 = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.026, 8, 56), ring1Mat);
+          ring1.rotation.x = 1.05;
+          coreGroup.add(ring1);
 
-        let dragging = false, px = 0, py = 0, rotX = 0.2, rotY = 0, hudAngle = 0;
-        const wrap = document.getElementById("orbWrap");
-        wrap.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; });
-        window.addEventListener("pointerup", () => { dragging = false; });
-        window.addEventListener("pointermove", (e) => {
-          if (!dragging) return;
-          rotY += (e.clientX - px) * 0.012;
-          rotX += (e.clientY - py) * 0.01;
-          px = e.clientX; py = e.clientY;
-        });
+          const ring2Mat = new THREE.MeshBasicMaterial({ color: 0x6366f1, transparent: true, opacity: 0.58 });
+          const ring2 = new THREE.Mesh(new THREE.TorusGeometry(1.56, 0.022, 8, 56), ring2Mat);
+          ring2.rotation.y = 0.85;
+          coreGroup.add(ring2);
 
-        function tick() {
-          requestAnimationFrame(tick);
-          if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
-          audioEnergy *= 0.9;
-          const speed = callLive ? (1.8 + audioEnergy * 2.2) : 1.0;
-          const scale = 1.0 + audioEnergy * 0.24;
-          ico.scale.setScalar(scale);
-          inner.scale.setScalar(1.0 + audioEnergy * 0.18);
-          if (!dragging) rotY += 0.008 * speed;
-          coreGroup.rotation.y += (rotY - coreGroup.rotation.y) * 0.14;
-          coreGroup.rotation.x += (rotX - coreGroup.rotation.x) * 0.14;
-          ring1.rotation.z += 0.018 * speed;
-          ring2.rotation.x -= 0.015 * speed;
+          let dragging = false, px = 0, py = 0, rotX = 0.2, rotY = 0, hudAngle = 0;
+          const wrap = document.getElementById("orbWrap");
+          wrap.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; });
+          window.addEventListener("pointerup", () => { dragging = false; });
+          window.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            rotY += (e.clientX - px) * 0.012;
+            rotX += (e.clientY - py) * 0.01;
+            px = e.clientX; py = e.clientY;
+          });
 
-          hudAngle = (hudAngle + (callLive ? 0.45 + audioEnergy * 1.4 : 0.16)) % 360;
-          if (orbHudRing) {
-            orbHudRing.style.transform = `rotate(${hudAngle.toFixed(1)}deg) scale(${(1 + audioEnergy * 0.04).toFixed(3)})`;
+          function tick() {
+            requestAnimationFrame(tick);
+            if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
+            audioEnergy *= 0.9;
+            const speed = callLive ? (1.8 + audioEnergy * 2.2) : 1.0;
+            const scale = 1.0 + audioEnergy * 0.24;
+            ico.scale.setScalar(scale);
+            inner.scale.setScalar(1.0 + audioEnergy * 0.18);
+            if (!dragging) rotY += 0.008 * speed;
+            coreGroup.rotation.y += (rotY - coreGroup.rotation.y) * 0.14;
+            coreGroup.rotation.x += (rotX - coreGroup.rotation.x) * 0.14;
+            ring1.rotation.z += 0.018 * speed;
+            ring2.rotation.x -= 0.015 * speed;
+
+            hudAngle = (hudAngle + (callLive ? 0.45 + audioEnergy * 1.4 : 0.16)) % 360;
+            if (orbHudRing) {
+              orbHudRing.style.transform = `rotate(${hudAngle.toFixed(1)}deg) scale(${(1 + audioEnergy * 0.04).toFixed(3)})`;
+            }
+
+            const pal = THEME_ORB_PALETTES[activeTheme] || THEME_ORB_PALETTES.light;
+            icoMat.color.setHex(callLive ? pal.liveCore : pal.idleCore);
+            icoMat.emissive.setHex(callLive ? pal.liveCore : pal.idleCore);
+            innerMat.color.setHex(callLive ? pal.liveInner : pal.idleInner);
+            innerMat.emissive.setHex(callLive ? pal.liveInner : pal.idleInner);
+            ring1Mat.color.setHex(pal.ring1);
+            ring2Mat.color.setHex(pal.ring2);
+            pLight.color.setHex(pal.light1);
+            sLight.color.setHex(pal.light2);
+            renderer.render(scene, camera);
           }
-
-          const pal = THEME_ORB_PALETTES[activeTheme] || THEME_ORB_PALETTES.light;
-          icoMat.color.setHex(callLive ? pal.liveCore : pal.idleCore);
-          icoMat.emissive.setHex(callLive ? pal.liveCore : pal.idleCore);
-          innerMat.color.setHex(callLive ? pal.liveInner : pal.idleInner);
-          innerMat.emissive.setHex(callLive ? pal.liveInner : pal.idleInner);
-          ring1Mat.color.setHex(pal.ring1);
-          ring2Mat.color.setHex(pal.ring2);
-          pLight.color.setHex(pal.light1);
-          sLight.color.setHex(pal.light2);
-          renderer.render(scene, camera);
+          if (fallback) fallback.style.display = "none";
+          tick();
+        } catch (_) {
+          if (fallback) fallback.style.display = "flex";
         }
-        tick();
-      } catch (_) {
+      }
+
+      if (window.THREE) {
+        bootCall3DCore();
+      } else {
         if (fallback) fallback.style.display = "flex";
+        const threeScript = document.getElementById("threeJsScript");
+        if (threeScript) {
+          threeScript.addEventListener("load", bootCall3DCore, { once: true });
+        }
       }
     })();
 

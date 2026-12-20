@@ -6,6 +6,18 @@ import html
 import json
 
 
+def _safe_json_for_script(obj: object) -> str:
+    """Serialize JSON safely for inline <script> blocks to prevent </script> XSS."""
+    return (
+        json.dumps(obj)
+        .replace("&", "\\u0026")
+        .replace("<", "\\u003c")
+        .replace(">", "\\u003e")
+        .replace("\u2028", "\\u2028")
+        .replace("\u2029", "\\u2029")
+    )
+
+
 def render_dashboard_3d_html(
     owner_name: str = "Abdullah",
     live_model: str = "gemini-4-live",
@@ -14,7 +26,7 @@ def render_dashboard_3d_html(
     mobile_status: dict | None = None,
 ) -> str:
     """Render the interactive Three.js 3D NUVOS x OpenJarvis Web Command Deck."""
-    cfg_json = json.dumps(
+    cfg_json = _safe_json_for_script(
         {
             "ownerName": owner_name,
             "liveModel": live_model,
@@ -30,6 +42,8 @@ def render_dashboard_3d_html(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" />
   <title>ZYVU × OpenJarvis — 3D Holographic Command Deck</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -419,7 +433,7 @@ def render_dashboard_3d_html(
     </section>
   </div>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   <script>
     const INITIAL_DATA = {cfg_json};
 
