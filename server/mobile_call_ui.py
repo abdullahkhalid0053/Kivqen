@@ -414,8 +414,22 @@ def render_mobile_call_html(
       padding: 18px 16px 24px;
       transition: background 0.28s ease, color 0.25s ease;
     }}
+    #themeAmbientCanvas {{
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 0;
+      display: block;
+    }}
+    .auth-shell {{
+      position: relative;
+      z-index: 1;
+    }}
     .phone-shell {{
       position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 480px;
       min-height: calc(100dvh - 36px);
@@ -1424,6 +1438,7 @@ def render_mobile_call_html(
   </style>
 </head>
 <body data-theme="light">
+  <canvas id="themeAmbientCanvas" aria-hidden="true"></canvas>
   <div class="auth-shell hidden" id="authShell">
     <header class="auth-topbar">
       <div class="auth-left-nav">
@@ -5165,6 +5180,606 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         ctx2d.globalAlpha = 1;
       }
       renderFrame();
+    })();
+
+    (function initThemeAmbientArt() {
+      const ambCanvas = document.getElementById("themeAmbientCanvas");
+      if (!ambCanvas || !ambCanvas.getContext) return;
+      const ctx = ambCanvas.getContext("2d");
+      let w = 0, h = 0, dpr = 1, t = 0;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        w = window.innerWidth || document.documentElement.clientWidth || 390;
+        h = window.innerHeight || document.documentElement.clientHeight || 844;
+        ambCanvas.width = Math.max(1, Math.floor(w * dpr));
+        ambCanvas.height = Math.max(1, Math.floor(h * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      resize();
+      window.addEventListener("resize", resize);
+
+      // Deterministic PRNG so layout looks balanced on every load
+      let seed = 1337;
+      function rand() {
+        seed = (seed * 16807) % 2147483647;
+        return (seed - 1) / 2147483646;
+      }
+
+      const items = [];
+      for (let i = 0; i < 42; i++) {
+        items.push({
+          x: rand(),
+          y: rand(),
+          size: 4 + rand() * 14,
+          speed: 0.00018 + rand() * 0.00055,
+          drift: (rand() - 0.5) * 0.00032,
+          phase: rand() * Math.PI * 2,
+          rot: rand() * Math.PI * 2,
+          rotSpd: (rand() - 0.5) * 0.022,
+          kind: Math.floor(rand() * 3),
+          edgeBias: i % 5 !== 0,
+        });
+      }
+
+      const stars = [];
+      for (let i = 0; i < 72; i++) {
+        stars.push({
+          x: rand(),
+          y: rand(),
+          r: 0.7 + rand() * 2.1,
+          phase: rand() * Math.PI * 2,
+          spd: 0.015 + rand() * 0.035,
+        });
+      }
+
+      const shooters = [];
+      const ripples = [
+        { x: 0.14, y: 0.24, r: 0.0, max: 110, spd: 0.45 },
+        { x: 0.86, y: 0.72, r: 45, max: 120, spd: 0.38 },
+        { x: 0.82, y: 0.20, r: 80, max: 95, spd: 0.32 },
+        { x: 0.18, y: 0.78, r: 20, max: 105, spd: 0.41 },
+      ];
+
+      const nodes = [];
+      for (let i = 0; i < 24; i++) {
+        const side = i % 2 === 0 ? rand() * 0.30 : 0.70 + rand() * 0.30;
+        nodes.push({
+          x: side,
+          y: rand(),
+          vx: (rand() - 0.5) * 0.00025,
+          vy: (rand() - 0.5) * 0.00025,
+          r: 2 + rand() * 2.5,
+        });
+      }
+
+      function edgeX(normX, avoidCenter) {
+        if (!avoidCenter || w < 640) return normX * w;
+        if (normX > 0.34 && normX < 0.66) {
+          return normX < 0.5 ? (normX - 0.18) * w : (normX + 0.18) * w;
+        }
+        return normX * w;
+      }
+
+      function drawSparkle(x, y, r, color, alpha, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot || 0);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+          const a2 = a + Math.PI / 4;
+          ctx.lineTo(Math.cos(a2) * (r * 0.22), Math.sin(a2) * (r * 0.22));
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawHexagon(x, y, r, rot, stroke, alpha, lineW) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.strokeStyle = stroke;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = lineW || 1.2;
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const a = (i * Math.PI) / 3;
+          const px = Math.cos(a) * r, py = Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPetal(x, y, size, rot, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 0.5);
+        ctx.bezierCurveTo(size * 0.65, -size * 0.35, size * 0.55, size * 0.48, 0, size * 0.6);
+        ctx.bezierCurveTo(-size * 0.55, size * 0.48, -size * 0.65, -size * 0.35, 0, -size * 0.5);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawLeaf(x, y, size, rot, color, alpha) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.moveTo(0, -size);
+        ctx.quadraticCurveTo(size * 0.72, -size * 0.1, 0, size);
+        ctx.quadraticCurveTo(-size * 0.72, -size * 0.1, 0, -size);
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = Math.min(1, alpha * 1.4);
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(0, -size * 0.8);
+        ctx.lineTo(0, size * 0.85);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawMoon(x, y, r, color, alpha, rot) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(rot);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0.25 * Math.PI, 1.75 * Math.PI, false);
+        ctx.arc(r * 0.36, 0, r * 0.82, 1.68 * Math.PI, 0.32 * Math.PI, true);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCornerArcs(color, alpha, rads) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.2;
+        const corners = [[0, 0], [w, 0], [0, h], [w, h]];
+        corners.forEach(([cx, cy]) => {
+          rads.forEach((r, idx) => {
+            ctx.globalAlpha = alpha * (1 - idx * 0.22);
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + Math.sin(t * 0.5 + idx) * 6, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+        });
+        ctx.restore();
+      }
+
+      function drawWaveBand(baseY, amp, freq, spd, color, alpha) {
+        ctx.save();
+        ctx.fillStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        for (let x = 0; x <= w + 24; x += 24) {
+          const y = baseY + Math.sin(x * freq + t * spd) * amp + Math.cos(x * freq * 0.55 - t * spd * 0.7) * (amp * 0.45);
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function renderAmbient() {
+        requestAnimationFrame(renderAmbient);
+        if (document.hidden) return;
+        const energyBoost = typeof audioEnergy === "number" ? audioEnergy * 0.6 : 0;
+        t += 0.014 + energyBoost * 0.03;
+        ctx.clearRect(0, 0, w, h);
+
+        const theme = typeof activeTheme === "string" ? activeTheme : "light";
+
+        if (theme === "pink") {
+          drawCornerArcs("#ec4899", 0.14, [90, 150, 215]);
+          // Floating pastel bokeh orbs
+          items.slice(0, 10).forEach((it, idx) => {
+            const x = edgeX(it.x, true) + Math.sin(t * 0.55 + it.phase) * 18;
+            const y = ((it.y * h + t * 8 * (idx % 2 === 0 ? 1 : -0.6)) % (h + 120) + h + 120) % (h + 120) - 60;
+            const grad = ctx.createRadialGradient(x, y, 2, x, y, it.size * 3.8);
+            grad.addColorStop(0, idx % 2 === 0 ? "rgba(244,114,182,0.22)" : "rgba(251,113,133,0.18)");
+            grad.addColorStop(1, "rgba(244,114,182,0)");
+            ctx.fillStyle = grad;
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.arc(x, y, it.size * 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // Soft bottom rose wave silhouette
+          drawWaveBand(h * 0.87, 16, 0.005, 0.85, "#fbcfe8", 0.24);
+          drawWaveBand(h * 0.92, 12, 0.007, -0.7, "#f9a8d4", 0.20);
+          // Tumbling cherry-blossom petals
+          const petalCols = ["#f472b6", "#fb7185", "#f9a8d4"];
+          items.slice(0, 26).forEach((it) => {
+            it.y = (it.y + it.speed * 1.15) % 1.08;
+            it.x = (it.x + it.drift + Math.sin(t * 0.9 + it.phase) * 0.00035 + 1) % 1;
+            it.rot += it.rotSpd;
+            const x = it.x * w;
+            const y = (it.y - 0.04) * h;
+            drawPetal(x, y, it.size * 1.15, it.rot, petalCols[it.kind], 0.34);
+          });
+          // Twinkling 4-point rose-gold sparkles
+          stars.slice(0, 22).forEach((s) => {
+            const tw = 0.22 + 0.58 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.1 + s.phase), 2);
+            drawSparkle(edgeX(s.x, true), s.y * h, 4.5 + s.r * 3.2, "#ec4899", tw * 0.55, t * 0.25 + s.phase);
+          });
+        } else if (theme === "light") {
+          // Subtle architectural blueprint dot grid
+          ctx.fillStyle = "rgba(37, 99, 235, 0.11)";
+          const step = w < 640 ? 42 : 52;
+          ctx.globalAlpha = 1;
+          for (let gx = 26; gx < w; gx += step) {
+            for (let gy = 26; gy < h; gy += step) {
+              const dist = Math.hypot(gx - w / 2, gy - h / 2);
+              if (dist < Math.min(w, h) * 0.24) continue;
+              ctx.fillRect(gx, gy, 1.8, 1.8);
+            }
+          }
+          // Edge neural constellation network
+          nodes.forEach((n) => {
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 0.02 || n.x > 0.98) n.vx *= -1;
+            if (n.y < 0.03 || n.y > 0.97) n.vy *= -1;
+          });
+          ctx.strokeStyle = "#2563eb";
+          ctx.lineWidth = 1;
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const d = Math.hypot((nodes[i].x - nodes[j].x) * w, (nodes[i].y - nodes[j].y) * h);
+              if (d < 155) {
+                ctx.globalAlpha = (1 - d / 155) * 0.18;
+                ctx.beginPath();
+                ctx.moveTo(nodes[i].x * w, nodes[i].y * h);
+                ctx.lineTo(nodes[j].x * w, nodes[j].y * h);
+                ctx.stroke();
+              }
+            }
+            ctx.fillStyle = i % 2 === 0 ? "#2563eb" : "#0891b2";
+            ctx.globalAlpha = 0.26;
+            ctx.beginPath();
+            ctx.arc(nodes[i].x * w, nodes[i].y * h, nodes[i].r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Floating geometric glass hexagons & rings
+          drawCornerArcs("#2563eb", 0.10, [110, 185]);
+          items.slice(0, 10).forEach((it, idx) => {
+            const x = edgeX(it.x, true) + Math.sin(t * 0.45 + it.phase) * 14;
+            const y = it.y * h + Math.cos(t * 0.35 + it.phase) * 16;
+            if (idx % 2 === 0) {
+              drawHexagon(x, y, it.size * 1.9, t * 0.12 + it.phase, "#2563eb", 0.16, 1.2);
+            } else {
+              ctx.strokeStyle = "#0891b2";
+              ctx.globalAlpha = 0.14;
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(x, y, it.size * 1.7, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          });
+        } else if (theme === "cosmic") {
+          // Nebula glow clouds
+          const neb = [
+            [w * 0.15, h * 0.22, 220, "rgba(139,92,246,0.16)"],
+            [w * 0.86, h * 0.28, 200, "rgba(34,211,238,0.13)"],
+            [w * 0.80, h * 0.82, 240, "rgba(245,158,11,0.10)"],
+            [w * 0.20, h * 0.80, 210, "rgba(168,85,247,0.14)"],
+          ];
+          neb.forEach(([nx, ny, nr, col]) => {
+            const g = ctx.createRadialGradient(nx, ny, 8, nx, ny, nr);
+            g.addColorStop(0, col);
+            g.addColorStop(1, "rgba(0,0,0,0)");
+            ctx.globalAlpha = 1;
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.arc(nx, ny, nr, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          drawCornerArcs("#a855f7", 0.14, [130, 220]);
+          // Twinkling starfield
+          stars.forEach((s, idx) => {
+            const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.8 * s.spd * 30 + s.phase), 2);
+            ctx.fillStyle = idx % 7 === 0 ? "#fde68a" : (idx % 5 === 0 ? "#67e8f9" : "#f5f3ff");
+            ctx.globalAlpha = tw * 0.78;
+            ctx.beginPath();
+            ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
+            ctx.fill();
+            if (idx % 9 === 0) {
+              drawSparkle(s.x * w, s.y * h, 5 + s.r * 2.5, "#c4b5fd", tw * 0.55, 0);
+            }
+          });
+          // Occasional shooting stars
+          if (shooters.length < 2 && Math.random() < 0.008) {
+            shooters.push({ x: Math.random() * w * 0.7, y: Math.random() * h * 0.45, vx: 6.5 + Math.random() * 4, vy: 3.2 + Math.random() * 2, life: 1 });
+          }
+          for (let i = shooters.length - 1; i >= 0; i--) {
+            const sh = shooters[i];
+            sh.x += sh.vx; sh.y += sh.vy; sh.life -= 0.022;
+            if (sh.life <= 0) { shooters.splice(i, 1); continue; }
+            const sg = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 11, sh.y - sh.vy * 11);
+            sg.addColorStop(0, "rgba(255,255,255," + (sh.life * 0.85).toFixed(2) + ")");
+            sg.addColorStop(1, "rgba(168,85,247,0)");
+            ctx.strokeStyle = sg;
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.moveTo(sh.x, sh.y);
+            ctx.lineTo(sh.x - sh.vx * 11, sh.y - sh.vy * 11);
+            ctx.stroke();
+          }
+        } else if (theme === "aurora") {
+          // Flowing northern-lights ribbons
+          const ribbons = [
+            { y: h * 0.14, amp: 26, freq: 0.0042, spd: 0.7, col: "rgba(236,72,153,0.14)", lw: 52 },
+            { y: h * 0.22, amp: 32, freq: 0.0036, spd: -0.55, col: "rgba(139,92,246,0.13)", lw: 60 },
+            { y: h * 0.82, amp: 24, freq: 0.0048, spd: 0.62, col: "rgba(56,189,248,0.14)", lw: 54 },
+            { y: h * 0.89, amp: 20, freq: 0.0055, spd: -0.8, col: "rgba(168,85,247,0.12)", lw: 42 },
+          ];
+          ribbons.forEach((rb) => {
+            ctx.save();
+            ctx.strokeStyle = rb.col;
+            ctx.lineWidth = rb.lw;
+            ctx.lineCap = "round";
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            for (let x = -20; x <= w + 20; x += 28) {
+              const y = rb.y + Math.sin(x * rb.freq + t * rb.spd) * rb.amp;
+              if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          });
+          // Floating prism diamonds & sparkles
+          items.slice(0, 16).forEach((it, idx) => {
+            const x = edgeX(it.x, true) + Math.sin(t * 0.5 + it.phase) * 16;
+            const y = it.y * h + Math.cos(t * 0.4 + it.phase) * 14;
+            const col = idx % 3 === 0 ? "#ec4899" : (idx % 3 === 1 ? "#8b5cf6" : "#0ea5e9");
+            drawSparkle(x, y, 5 + it.size * 0.55, col, 0.34, t * 0.25 + it.phase);
+          });
+          drawCornerArcs("#a855f7", 0.12, [95, 160]);
+        } else if (theme === "midnight") {
+          // Perspective cyber grid
+          ctx.save();
+          ctx.strokeStyle = "#10b981";
+          ctx.lineWidth = 1;
+          const gyStep = 56;
+          for (let x = 0; x < w; x += 64) {
+            ctx.globalAlpha = 0.06;
+            ctx.beginPath();
+            ctx.moveTo(x, 0);
+            ctx.lineTo(x, h);
+            ctx.stroke();
+          }
+          for (let y = (t * 14) % gyStep; y < h; y += gyStep) {
+            ctx.globalAlpha = 0.05;
+            ctx.beginPath();
+            ctx.moveTo(0, y);
+            ctx.lineTo(w, y);
+            ctx.stroke();
+          }
+          ctx.restore();
+          // Corner radar arcs & cyber brackets
+          drawCornerArcs("#10b981", 0.16, [85, 145, 210]);
+          // Rising data-stream light pulses on sides
+          items.slice(0, 18).forEach((it, idx) => {
+            it.y = (it.y - it.speed * 1.6 + 1) % 1;
+            const x = edgeX(it.x, true);
+            const y = it.y * h;
+            const len = 26 + it.size * 2.4;
+            const col = idx % 2 === 0 ? "rgba(16,185,129," : "rgba(6,182,212,";
+            const g = ctx.createLinearGradient(x, y, x, y + len);
+            g.addColorStop(0, col + "0.48)");
+            g.addColorStop(1, col + "0)");
+            ctx.strokeStyle = g;
+            ctx.lineWidth = 2;
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+            ctx.lineTo(x, y + len);
+            ctx.stroke();
+            ctx.fillStyle = idx % 2 === 0 ? "#34d399" : "#22d3ee";
+            ctx.globalAlpha = 0.65;
+            ctx.beginPath();
+            ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (theme === "ocean") {
+          // Sunlit water caustic rays from top
+          ctx.save();
+          for (let i = 0; i < 5; i++) {
+            const rx = w * (0.12 + i * 0.20) + Math.sin(t * 0.4 + i) * 28;
+            const g = ctx.createLinearGradient(rx, 0, rx + 70, h * 0.68);
+            g.addColorStop(0, "rgba(56,189,248,0.16)");
+            g.addColorStop(1, "rgba(56,189,248,0)");
+            ctx.fillStyle = g;
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.moveTo(rx - 22, 0);
+            ctx.lineTo(rx + 28, 0);
+            ctx.lineTo(rx + 125, h * 0.72);
+            ctx.lineTo(rx + 18, h * 0.72);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+          // Layered translucent ocean waves
+          drawWaveBand(h * 0.80, 18, 0.0045, 0.9, "#7dd3fc", 0.22);
+          drawWaveBand(h * 0.86, 15, 0.0060, -0.75, "#38bdf8", 0.20);
+          drawWaveBand(h * 0.92, 11, 0.0078, 1.05, "#0284c7", 0.16);
+          // Rising shimmering bubbles
+          items.slice(0, 24).forEach((it) => {
+            it.y = (it.y - it.speed * 1.15 + 1.08) % 1.08;
+            const x = edgeX(it.x, true) + Math.sin(t * 1.1 + it.phase) * 14;
+            const y = it.y * h;
+            const r = 3 + it.size * 0.72;
+            ctx.strokeStyle = "#0284c7";
+            ctx.fillStyle = "rgba(186,230,253,0.34)";
+            ctx.globalAlpha = 0.48;
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#ffffff";
+            ctx.globalAlpha = 0.7;
+            ctx.beginPath();
+            ctx.arc(x - r * 0.32, y - r * 0.32, Math.max(1.2, r * 0.24), 0, Math.PI * 2);
+            ctx.fill();
+          });
+        } else if (theme === "sunset") {
+          // Warm golden-hour sun halos
+          const sx = w * 0.5, sy = h * 0.16;
+          [260, 180, 115].forEach((r, idx) => {
+            const g = ctx.createRadialGradient(sx, sy, 6, sx, sy, r);
+            g.addColorStop(0, idx === 2 ? "rgba(251,146,60,0.20)" : "rgba(251,113,133,0.12)");
+            g.addColorStop(1, "rgba(251,146,60,0)");
+            ctx.fillStyle = g;
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.arc(sx, sy, r + Math.sin(t * 0.6 + idx) * 8, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          // Layered horizon sunset waves
+          drawWaveBand(h * 0.80, 15, 0.0042, 0.6, "#fed7aa", 0.34);
+          drawWaveBand(h * 0.86, 13, 0.0056, -0.5, "#fdba74", 0.28);
+          drawWaveBand(h * 0.92, 10, 0.0072, 0.7, "#fb7185", 0.20);
+          // Rising warm glowing firefly embers & coral bokeh
+          items.slice(0, 24).forEach((it, idx) => {
+            it.y = (it.y - it.speed * 0.9 + 1.06) % 1.06;
+            const x = edgeX(it.x, true) + Math.sin(t * 0.8 + it.phase) * 18;
+            const y = it.y * h;
+            const col = idx % 2 === 0 ? "#f97316" : "#fb7185";
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.26 + 0.18 * Math.sin(t * 2 + it.phase);
+            ctx.beginPath();
+            ctx.arc(x, y, 2.5 + it.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+            if (idx % 4 === 0) {
+              drawSparkle(x, y, 6.5, "#f97316", 0.30, t * 0.2 + it.phase);
+            }
+          });
+        } else if (theme === "mint") {
+          // Zen water-droplet concentric ripples
+          ripples.forEach((rp) => {
+            rp.r += rp.spd;
+            if (rp.r > rp.max) rp.r = 0;
+            const fade = 1 - rp.r / rp.max;
+            ctx.strokeStyle = "#10b981";
+            ctx.lineWidth = 1.3;
+            ctx.globalAlpha = fade * 0.28;
+            ctx.beginPath();
+            ctx.arc(rp.x * w, rp.y * h, rp.r, 0, Math.PI * 2);
+            ctx.stroke();
+            if (rp.r > 22) {
+              ctx.globalAlpha = fade * 0.16;
+              ctx.beginPath();
+              ctx.arc(rp.x * w, rp.y * h, rp.r - 20, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          });
+          drawWaveBand(h * 0.88, 12, 0.005, 0.7, "#a7f3d0", 0.26);
+          drawWaveBand(h * 0.93, 9, 0.007, -0.6, "#6ee7b7", 0.20);
+          // Swaying botanical leaves
+          const leafCols = ["#10b981", "#14b8a6", "#34d399"];
+          items.slice(0, 22).forEach((it) => {
+            it.y = (it.y + it.speed * 0.85) % 1.08;
+            it.rot += it.rotSpd * 0.7;
+            const x = edgeX(it.x, true) + Math.sin(t * 0.75 + it.phase) * 20;
+            const y = (it.y - 0.04) * h;
+            drawLeaf(x, y, it.size * 0.95, it.rot, leafCols[it.kind], 0.28);
+          });
+        } else if (theme === "gold") {
+          // Luxury Art-Deco sunburst rays from corners + delicate corner filigree
+          ctx.save();
+          ctx.strokeStyle = "#eab308";
+          ctx.lineWidth = 1;
+          [[0, 0], [w, 0]].forEach(([cx, cy], ci) => {
+            for (let i = 0; i < 8; i++) {
+              const ang = (ci === 0 ? 0.12 : Math.PI - 0.12) + (ci === 0 ? 1 : -1) * i * 0.18;
+              ctx.globalAlpha = 0.09 + (i % 2 === 0 ? 0.04 : 0);
+              ctx.beginPath();
+              ctx.moveTo(cx, cy);
+              ctx.lineTo(cx + Math.cos(ang) * 320, cy + Math.sin(ang) * 320);
+              ctx.stroke();
+            }
+          });
+          ctx.restore();
+          drawCornerArcs("#facc15", 0.17, [80, 140, 205]);
+          // Drifting champagne gold-dust particles & diamond glints
+          stars.slice(0, 48).forEach((s, idx) => {
+            const tw = 0.20 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9 + s.phase), 2);
+            const y = ((s.y * h - t * 6 * (idx % 3 === 0 ? 1 : 0.45)) % h + h) % h;
+            const x = edgeX(s.x, true) + Math.sin(t * 0.5 + s.phase) * 10;
+            ctx.fillStyle = idx % 3 === 0 ? "#fde68a" : "#eab308";
+            ctx.globalAlpha = tw * 0.65;
+            ctx.beginPath();
+            ctx.arc(x, y, s.r * 1.15, 0, Math.PI * 2);
+            ctx.fill();
+            if (idx % 6 === 0) {
+              drawSparkle(x, y, 5.5 + s.r * 2.8, "#facc15", tw * 0.60, t * 0.2);
+            }
+          });
+        } else if (theme === "lavender") {
+          // Billowing soft violet mist clouds
+          const clouds = [
+            [w * 0.14, h * 0.20, 180, "rgba(167,139,250,0.20)"],
+            [w * 0.86, h * 0.24, 175, "rgba(196,181,253,0.22)"],
+            [w * 0.18, h * 0.82, 200, "rgba(139,92,246,0.16)"],
+            [w * 0.84, h * 0.78, 195, "rgba(167,139,250,0.18)"],
+          ];
+          clouds.forEach(([cx, cy, cr, col], idx) => {
+            const ox = cx + Math.sin(t * 0.32 + idx) * 16;
+            const g = ctx.createRadialGradient(ox, cy, 8, ox, cy, cr);
+            g.addColorStop(0, col);
+            g.addColorStop(1, "rgba(167,139,250,0)");
+            ctx.fillStyle = g;
+            ctx.globalAlpha = 1;
+            ctx.beginPath();
+            ctx.arc(ox, cy, cr, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          drawCornerArcs("#8b5cf6", 0.13, [95, 160]);
+          drawWaveBand(h * 0.89, 12, 0.005, 0.65, "#ddd6fe", 0.30);
+          // Dreamy floating crescent moons & lilac stars
+          items.slice(0, 8).forEach((it, idx) => {
+            const x = edgeX(it.x, true) + Math.sin(t * 0.4 + it.phase) * 14;
+            const y = it.y * h + Math.cos(t * 0.35 + it.phase) * 14;
+            if (idx % 2 === 0) {
+              drawMoon(x, y, 8 + it.size * 0.55, "#8b5cf6", 0.24, Math.sin(t * 0.3 + it.phase) * 0.25);
+            } else {
+              ctx.strokeStyle = "#7c3aed";
+              ctx.globalAlpha = 0.20;
+              ctx.lineWidth = 1.3;
+              ctx.beginPath();
+              ctx.arc(x, y, it.size * 1.4, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+          });
+          stars.slice(0, 26).forEach((s) => {
+            const tw = 0.20 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.0 + s.phase), 2);
+            drawSparkle(edgeX(s.x, true), s.y * h, 4.2 + s.r * 3.0, "#7c3aed", tw * 0.46, t * 0.18 + s.phase);
+          });
+        }
+        ctx.globalAlpha = 1;
+      }
+      renderAmbient();
     })();
 
     if (INITIAL_CFG.authRequired && "serviceWorker" in navigator && location.protocol === "https:") {

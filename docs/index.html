@@ -340,8 +340,22 @@
       padding: 18px 16px 24px;
       transition: background 0.28s ease, color 0.25s ease;
     }
+    #themeAmbientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 0;
+      display: block;
+    }
+    .auth-shell {
+      position: relative;
+      z-index: 1;
+    }
     .phone-shell {
       position: relative;
+      z-index: 1;
       width: 100%;
       max-width: 480px;
       min-height: calc(100dvh - 36px);
@@ -1350,6 +1364,7 @@
   </style>
 </head>
 <body data-theme="light">
+  <canvas id="themeAmbientCanvas" aria-hidden="true"></canvas>
   <div class="auth-shell hidden" id="authShell">
     <header class="auth-topbar">
       <div class="auth-left-nav">
@@ -1774,6 +1789,6 @@
   </main>
 
   <script type="application/json" id="zyvu-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=17" defer></script>
+  <script src="./app.js?v=18" defer></script>
 </body>
 </html>
