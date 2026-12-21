@@ -102,6 +102,12 @@ nuvos/
    .venv\Scripts\python.exe tools\install_shortcut.py
    ```
 
+### Security Configuration (Required Before LAN / Remote Access)
+
+- **`MOBILE_COMPANION_SECRET`:** Mandatory for any non-localhost, LAN, or remote tunnel access to `server/twilio_bridge.py`. Without it, owner trust is restricted strictly to direct loopback connections without proxy headers (`NUVOS_ALLOW_LAN_TRUST=false` by default).
+- **`NTFY_TOPIC` (+ optional `NTFY_TOKEN`):** Public `ntfy.sh` topics are readable and writable by anyone who guesses the name. Generate a high-entropy random topic (e.g., `zyvu-<32 random hex chars>`), and set `NTFY_TOKEN` when using an authenticated ntfy server or reserved topic.
+- **`TWILIO_PUBLIC_URL` & `TWILIO_AUTH_TOKEN`:** Always set both in Twilio mode so webhook signatures are enforced and TwiML `<Stream>` URLs never fall back to the request `Host` header.
+
 ## Running & Controls
 
 - **Launch silently:** double-click `run_nuvos.bat` or `restart_nuvos.bat` (or press **Windows** -> `NUVOS`).

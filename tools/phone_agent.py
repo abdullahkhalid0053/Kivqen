@@ -205,6 +205,9 @@ class PhoneBridgeManager:
             "Click": call_url,
             "Actions": f"view, Answer Call, {call_url}, clear=true",
         }
+        ntfy_token = (getattr(self.settings, "ntfy_token", "") or "").strip()
+        if ntfy_token:
+            headers["Authorization"] = f"Bearer {ntfy_token}"
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:
                 resp = await client.post(endpoint, content=message.encode("utf-8"), headers=headers)

@@ -147,11 +147,13 @@ class NuvosSettings:
     phone_bridge_port: int = 8080
     ntfy_server: str = "https://ntfy.sh"
     ntfy_topic: str = ""
+    ntfy_token: str = ""
 
     # Mobile Device Control (Live Call WS + Wireless ADB + Companion Secret)
     adb_executable: str = ""
     mobile_adb_target: str = ""
     mobile_companion_secret: str = ""
+    allow_lan_trust: bool = False
 
     # Extra runtime limits
     max_tool_steps: int = 10
@@ -293,9 +295,11 @@ def reload_settings() -> NuvosSettings:
         phone_bridge_port=_as_int(os.getenv("PHONE_BRIDGE_PORT"), 8080),
         ntfy_server=(os.getenv("NTFY_SERVER") or "https://ntfy.sh").strip().rstrip("/"),
         ntfy_topic=(os.getenv("NTFY_TOPIC") or "").strip(),
+        ntfy_token=(os.getenv("NTFY_TOKEN") or "").strip(),
         adb_executable=(os.getenv("ADB_EXECUTABLE") or "").strip(),
         mobile_adb_target=(os.getenv("MOBILE_ADB_TARGET") or "").strip(),
         mobile_companion_secret=(os.getenv("MOBILE_COMPANION_SECRET") or "").strip(),
+        allow_lan_trust=_as_bool(os.getenv("NUVOS_ALLOW_LAN_TRUST"), False),
         env_loaded_from=loaded_from,
     )
     settings.ensure_directories()

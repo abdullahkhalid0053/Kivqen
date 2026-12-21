@@ -21,8 +21,8 @@ const LOCKOUT_MESSAGE =
   "Too many incorrect password attempts. Please try again after some time.";
 const MAX_MEMORIES_PER_USER = 120;
 const PROMPT_MEMORY_LIMIT = 60;
-const SESSION_TTL_MS = 100 * 365 * 24 * 60 * 60 * 1000;
-const SESSION_COOKIE_MAX_AGE_SEC = 365 * 24 * 60 * 60;
+const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+const SESSION_COOKIE_MAX_AGE_SEC = 30 * 24 * 60 * 60;
 const SESSION_COOKIE_NAME = "zyvu_session";
 const CSRF_COOKIE_NAME = "zyvu_csrf";
 const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
@@ -307,7 +307,10 @@ async function enforceRateLimit(env, bucketKey, maxHits, windowMs) {
     }
     return { allowed: true };
   } catch {
-    return { allowed: true };
+    const failClosed = /^(?:rl:login:|rl:signup:|rl:oauth:|rl:gauth:|rl:aauth:|rl:pwreset_|rl:chpw:|rl:admin:)/.test(
+      String(bucketKey || "")
+    );
+    return failClosed ? { allowed: false, retryAfterSec: 15 } : { allowed: true };
   }
 }
 
@@ -742,15 +745,6 @@ async function requireAuth(request, env) {
       .first();
   }
   if (!row) return null;
-  if (Number(row.expires_at || 0) < now + 50 * 365 * 24 * 60 * 60 * 1000) {
-    try {
-      await env.DB.prepare("UPDATE sessions SET expires_at = ? WHERE token_hash = ?")
-        .bind(now + SESSION_TTL_MS, row.token_hash)
-        .run();
-    } catch {
-      // Non-critical session extension failure
-    }
-  }
   return {
     user: publicUserShape(row),
     tokenHash: row.token_hash,
@@ -833,9 +827,9 @@ async function verifyOidcJwt(idToken, { jwksUrl, validIssuers, expectedAud }) {
   return payload;
 }
 
-async function upsertOAuthUser(env, { provider, sub, email, fullName }) {
+async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerified = false }) {
   const now = Date.now();
-  const cleanEmail = normalizeLoginId(email);
+  const cleanEmail = emailVerified ? normalizeLoginId(email) : "";
   const fallbackId = normalizeLoginId(
     provider + "_" + String(sub).replace(/[^a-z0-9._+-]/gi, "_")
   );
@@ -848,7 +842,7 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName }) {
     .bind(provider, String(sub))
     .first();
 
-  if (!user && cleanEmail) {
+  if (!user && emailVerified && cleanEmail) {
     user = await env.DB.prepare(
       "SELECT id, login_id, email, full_name, provider, provider_sub FROM users WHERE login_id = ?"
     )
@@ -924,17 +918,12 @@ function resolveReturnUrl(raw) {
   try {
     const parsed = new URL(candidate);
     if (parsed.protocol !== "https:") return DEFAULT_APP_RETURN_URL;
-    if (parsed.hostname !== "abdullahkhalid0053.github.io") return DEFAULT_APP_RETURN_URL;
     if (parsed.username || parsed.password || parsed.port) return DEFAULT_APP_RETURN_URL;
-    if (
-      parsed.pathname === "/ZYVU" ||
-      parsed.pathname === "/ZYVU/" ||
-      parsed.pathname.startsWith("/ZYVU/") ||
-      parsed.pathname === "/NUVOS" ||
-      parsed.pathname === "/NUVOS/" ||
-      parsed.pathname.startsWith("/NUVOS/")
-    ) {
-      return parsed.origin + parsed.pathname;
+    const normalized = parsed.origin + parsed.pathname;
+    for (const prefix of ALLOWED_RETURN_PREFIXES) {
+      if (normalized === prefix || normalized.startsWith(prefix + "/")) {
+        return normalized;
+      }
     }
   } catch {
     return DEFAULT_APP_RETURN_URL;
@@ -1136,6 +1125,7 @@ async function handleGoogleCallback(request, env, url, ctx = null) {
       sub: payload.sub,
       email: payload.email || "",
       fullName: payload.name || payload.given_name || "",
+      emailVerified: payload.email_verified === true,
     });
     const sessionToken = await createSession(env, user.id);
     const csrfToken = generateCsrfToken();
@@ -1261,11 +1251,14 @@ async function handleAppleCallback(request, env, ctx = null) {
       }
     }
 
+    const appleEmailVerified =
+      payload.email_verified === true || payload.email_verified === "true";
     const user = await upsertOAuthUser(env, {
       provider: "apple",
       sub: payload.sub,
       email: payload.email || "",
       fullName,
+      emailVerified: appleEmailVerified,
     });
     const sessionToken = await createSession(env, user.id);
     const csrfToken = generateCsrfToken();
@@ -1591,6 +1584,7 @@ async function handleGoogleAuth(request, env, ctx = null) {
       sub: payload.sub,
       email: payload.email || "",
       fullName: payload.name || payload.given_name || "",
+      emailVerified: payload.email_verified === true,
     });
     const token = await createSession(env, user.id);
     const csrfToken = generateCsrfToken();
@@ -1640,11 +1634,14 @@ async function handleAppleAuth(request, env, ctx = null) {
       validIssuers: ["https://appleid.apple.com"],
       expectedAud: clientId,
     });
+    const appleEmailVerified =
+      payload.email_verified === true || payload.email_verified === "true";
     const user = await upsertOAuthUser(env, {
       provider: "apple",
       sub: payload.sub,
       email: payload.email || "",
       fullName: body.full_name || "",
+      emailVerified: appleEmailVerified,
     });
     const token = await createSession(env, user.id);
     const csrfToken = generateCsrfToken();

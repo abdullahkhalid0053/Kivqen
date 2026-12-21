@@ -1,10 +1,11 @@
-const CACHE_NAME = "zyvu-shell-v16";
+const CACHE_NAME = "zyvu-shell-v17";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=5",
   "./icon-512.png?v=5",
   "./favicon.png?v=5",
   "./audio-worklet.js?v=5",
+  "./app.js?v=17",
 ];
 
 self.addEventListener("install", (event) => {
@@ -52,7 +53,12 @@ self.addEventListener("fetch", (event) => {
       url.pathname.endsWith("/") ||
       url.pathname.endsWith(".html");
     const netFetch = fetch(req).then((resp) => {
-      if (resp && resp.ok && resp.type === "basic" && (isHtmlNav || url.pathname.endsWith("audio-worklet.js"))) {
+      if (
+        resp &&
+        resp.ok &&
+        resp.type === "basic" &&
+        (isHtmlNav || url.pathname.endsWith("audio-worklet.js") || url.pathname.endsWith("app.js"))
+      ) {
         const clone = resp.clone();
         caches.open(CACHE_NAME).then((cache) => cache.put(req, clone)).catch(() => {});
       }

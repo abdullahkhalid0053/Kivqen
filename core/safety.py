@@ -52,11 +52,21 @@ _DESTRUCTIVE_PS_PATTERN = re.compile(
     r"stop-process|kill|taskkill|"
     r"stop-computer|restart-computer|shutdown|"
     r"format-|clear-content|clear-item|clear-recyclebin|"
+    r"set-content|add-content|out-file|new-item|"
+    r"start-process|saps|start|"
+    r"invoke-webrequest|iwr|invoke-restmethod|irm|curl|wget|"
+    r"certutil|bitsadmin|netsh|sc\.exe|schtasks|wmic|"
+    r"powershell|pwsh|cmd\.exe|"
     r"reg(\.exe)?\s+(add|delete|import|restore)|"
-    r"set-itemproperty|new-itemproperty|remove-itemproperty|remove-itemproperty|"
+    r"set-itemproperty|new-itemproperty|remove-itemproperty|"
     r"invoke-expression|iex|net\s+user|bcdedit|diskpart|sfc|dism|"
     r"set-executionpolicy|uninstall-|disable-"
     r")\b"
+)
+
+_PS_SUBEXPR_OR_INVOKE_RE = re.compile(
+    r"(\$\(|`|(?:^|[;|&\n]\s*)&|(?:\b|\s)iex\b)",
+    re.IGNORECASE,
 )
 
 _SENSITIVE_UI_PATTERN = re.compile(
@@ -105,15 +115,21 @@ class SafetyGate:
         if not cmd:
             return SafetyDecision(SafetyTier.SAFE, "Empty PowerShell command.")
 
-        if _DESTRUCTIVE_PS_PATTERN.search(cmd):
+        if _PS_SUBEXPR_OR_INVOKE_RE.search(cmd) or _DESTRUCTIVE_PS_PATTERN.search(cmd):
             return SafetyDecision(
                 SafetyTier.DESTRUCTIVE,
-                "PowerShell command contains mutating or destructive operations.",
-                "This PowerShell command modifies or deletes system items. Say confirm or yes to run it.",
+                "PowerShell command contains mutating, subexpression, or destructive operations.",
+                "This PowerShell command modifies or executes dynamic system operations. Say confirm or yes to run it.",
             )
 
         # Split pipeline/semicolon segments and check if every segment starts with read-only verbs
         segments = [s.strip() for s in re.split(r"[;|&\n]+", cmd) if s.strip()]
+        if any(seg.startswith("(") for seg in segments):
+            return SafetyDecision(
+                SafetyTier.DESTRUCTIVE,
+                "PowerShell command contains grouped subexpression.",
+                "This PowerShell command uses a grouped expression. Say confirm or yes to run it.",
+            )
         all_readonly = bool(segments) and all(
             seg.lower().startswith(_READONLY_PS_PREFIXES) for seg in segments
         )
@@ -260,36 +276,53 @@ class SafetyGate:
                 "I'm about to send a touch or key input to your phone screen. Say confirm or yes to continue.",
             )
 
+        if tool_name == "save_macro":
+            macro_name = str(args.get("name") or "macro").strip()
+            return SafetyDecision(
+                SafetyTier.DESTRUCTIVE,
+                f"Save persistent workflow macro '{macro_name}'.",
+                f"I am about to save a macro named {macro_name}. Say confirm or yes to continue.",
+            )
+
+        if tool_name == "mobile_open_app":
+            raw_app = str(args.get("app_name") or "").strip()
+            raw_url = str(args.get("url") or "").strip()
+            if raw_url or "." in raw_app:
+                return SafetyDecision(
+                    SafetyTier.DESTRUCTIVE,
+                    f"Open custom URL or package on phone ({raw_url or raw_app}).",
+                    "I am about to open a custom link or package on your phone. Say confirm or yes to proceed.",
+                )
+
         if tool_name == "mobile_hardware_control":
             feat = str(args.get("feature") or "").strip().lower()
             st = str(args.get("state") or "").strip().lower()
-            if feat in {"wifi", "bluetooth"} and st == "off":
+            if (feat in {"wifi", "bluetooth"} and st == "off") or (feat == "screen" and st == "lock"):
                 return SafetyDecision(
                     SafetyTier.DESTRUCTIVE,
-                    f"Turn off mobile {feat}.",
-                    f"I'm about to turn off {feat} on your phone, which may drop the call. Say confirm or yes.",
+                    f"Mobile hardware action: {feat} {st}.",
+                    f"I'm about to set {feat} to {st} on your phone. Say confirm or yes to proceed.",
                 )
 
-        # EarthGlide computer-use safety checks (mirrors bridge guardrails)
+        # EarthGlide computer-use safety checks (mirrors bridge guardrails; never trust LLM confirmed flag)
         if tool_name in {"earthglide_do_task", "earthglide_click", "earthglide_type", "earthglide_shortcut"}:
             mode = str(args.get("mode") or "act").strip().lower()
             if tool_name == "earthglide_do_task" and mode in {"preview", "teach"}:
                 return SafetyDecision(SafetyTier.SAFE, f"EarthGlide {mode} mode (read-only).")
-            if not bool(args.get("confirmed")):
-                combined = " ".join(
-                    str(args.get(k, ""))
-                    for k in ("task", "expected_name", "text", "keys")
-                    if args.get(k) is not None
+            combined = " ".join(
+                str(args.get(k, ""))
+                for k in ("task", "expected_name", "text", "keys")
+                if args.get(k) is not None
+            )
+            if re.search(
+                r"(?i)\b(send|submit|delete|remove|pay|purchase|buy|checkout|transfer|format|uninstall|wipe|close app|alt\+f4)\b",
+                combined,
+            ) or (tool_name == "earthglide_type" and bool(args.get("press_enter"))):
+                return SafetyDecision(
+                    SafetyTier.DESTRUCTIVE,
+                    f"EarthGlide sensitive action: {combined[:80]}",
+                    "This desktop action may send, delete, purchase, or close something. Say confirm or yes to proceed.",
                 )
-                if re.search(
-                    r"(?i)\b(send|submit|delete|remove|pay|purchase|buy|checkout|transfer|format|uninstall|wipe|close app|alt\+f4)\b",
-                    combined,
-                ) or (tool_name == "earthglide_type" and bool(args.get("press_enter"))):
-                    return SafetyDecision(
-                        SafetyTier.DESTRUCTIVE,
-                        f"EarthGlide sensitive action: {combined[:80]}",
-                        "This desktop action may send, delete, purchase, or close something. Say confirm or yes to proceed.",
-                    )
 
         return SafetyDecision(SafetyTier.SAFE, "Safe action.")
 

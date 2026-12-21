@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import json
 import logging
+import re
+import shlex
 import subprocess
 from pathlib import Path
 from typing import Any
@@ -17,6 +19,10 @@ from tools.system_controls import set_brightness, set_volume, toggle_mute
 from tools.web_actions import open_url, play_youtube
 
 logger = logging.getLogger("nuvos.tools.macros")
+
+
+_MACRO_UNSAFE_SHELL_RE = re.compile(r"[\x00-\x1f\x7f;&|$`><]")
+_BLOCKED_MACRO_EXES = {"cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh", "pwsh.exe", "wscript", "wscript.exe", "cscript", "cscript.exe", "mshta", "mshta.exe"}
 
 
 class MacroEngine:
@@ -114,8 +120,19 @@ class MacroEngine:
             if action == "launch_app":
                 target = str(step.get("target", "")).strip()
                 if target:
+                    if _MACRO_UNSAFE_SHELL_RE.search(target):
+                        results.append(f"blocked unsafe launch target: {target}")
+                        continue
                     try:
-                        subprocess.Popen(target, shell=True)
+                        argv = shlex.split(target, posix=False)
+                        if not argv:
+                            continue
+                        exe_name = Path(argv[0].strip('"')).name.lower()
+                        if exe_name in _BLOCKED_MACRO_EXES:
+                            results.append(f"blocked shell interpreter target: {exe_name}")
+                            continue
+                        clean_argv = [part.strip('"') for part in argv]
+                        subprocess.Popen(clean_argv, shell=False)
                         results.append(f"launched {target}")
                     except Exception as exc:
                         results.append(f"failed to launch {target}: {exc}")

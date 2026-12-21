@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 import logging
 import os
 from pathlib import Path
+import re
 import shutil
 import threading
 import time
@@ -24,6 +25,62 @@ logger = logging.getLogger("nuvos.mobile_controller")
 
 AdbRunner = Callable[[list[str], float], Awaitable[tuple[int, str, str]]]
 WsSender = Callable[[dict[str, Any]], Awaitable[None]]
+
+_ADB_UNSAFE_RE = re.compile(r"[\x00-\x1f\x7f;&|$`'\"\\<>()\[\]{}*?~!]")
+_SAFE_PKG_RE = re.compile(r"^[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+$")
+_SAFE_ADB_TEXT_RE = re.compile(r"^[A-Za-z0-9 .,:@/_+-]{1,240}$")
+_SAFE_URL_SCHEMES = {"http", "https", "tel", "sms", "smsto", "mailto", "geo", "google.navigation"}
+_MAX_SMS_BODY_LEN = 500
+_MAX_COORD = 10000
+
+
+def _sanitize_adb_url(url: str) -> str | None:
+    clean = (url or "").strip()
+    if not clean or any(ch.isspace() for ch in clean) or _ADB_UNSAFE_RE.search(clean):
+        return None
+    parsed = urllib.parse.urlparse(clean)
+    if (parsed.scheme or "").lower() not in _SAFE_URL_SCHEMES:
+        return None
+    return clean
+
+
+def _sanitize_adb_package(pkg: str) -> str | None:
+    clean = (pkg or "").strip()
+    if not _SAFE_PKG_RE.fullmatch(clean):
+        return None
+    return clean
+
+
+def _sanitize_adb_text(raw: Any) -> str | None:
+    clean = str(raw if raw is not None else "").strip()
+    if not clean or _ADB_UNSAFE_RE.search(clean) or not _SAFE_ADB_TEXT_RE.fullmatch(clean):
+        return None
+    return clean.replace(" ", "%s")
+
+
+def _sanitize_sms_body(raw: str) -> str | None:
+    clean = (raw or "").strip()
+    if len(clean) > _MAX_SMS_BODY_LEN:
+        return None
+    if _ADB_UNSAFE_RE.search(clean):
+        return None
+    return clean
+
+
+def _redact_uri_query(uri: str) -> str:
+    """Strip sensitive query parameters (SMS/WhatsApp text, tokens) before logging or ntfy."""
+    raw = (uri or "").strip()
+    if not raw or "?" not in raw:
+        return raw
+    parts = urllib.parse.urlsplit(raw)
+    if not parts.query:
+        return raw
+    # Preserve destination coordinates for maps navigation, strip message/text/token bodies.
+    qs = urllib.parse.parse_qsl(parts.query, keep_blank_values=False)
+    safe_qs = [(k, v) for k, v in qs if k.lower() not in {"text", "body", "token", "secret", "message"}]
+    return urllib.parse.urlunsplit(
+        parts._replace(query=urllib.parse.urlencode(safe_qs))
+    )
 
 APP_PACKAGES: dict[str, dict[str, str]] = {
     "whatsapp": {"pkg": "com.whatsapp", "uri": "whatsapp://"},
@@ -208,9 +265,13 @@ class MobileController:
             "Priority": "high",
             "Tags": "iphone,zap",
         }
+        ntfy_token = (getattr(self.settings, "ntfy_token", "") or "").strip()
+        if ntfy_token:
+            headers["Authorization"] = f"Bearer {ntfy_token}"
         if click_url:
-            headers["Click"] = click_url
-            headers["Actions"] = f"view, Open on Phone, {click_url}, clear=true"
+            safe_url = _redact_uri_query(click_url)
+            headers["Click"] = safe_url
+            headers["Actions"] = f"view, Open on Phone, {safe_url}, clear=true"
         client_cm = (
             self._http_factory()
             if self._http_factory is not None
@@ -280,9 +341,12 @@ class MobileController:
             app_key = raw_app.lower()
             spec = APP_PACKAGES.get(app_key, {})
             if url:
-                deep_link = url
-                adb_cmds.append(["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", url])
-                summary_label = f"Open URL {url}"
+                safe_url = _sanitize_adb_url(url)
+                if safe_url is None:
+                    return {"ok": False, "error": "invalid parameters: unsafe or unsupported URL"}
+                deep_link = safe_url
+                adb_cmds.append(["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", safe_url])
+                summary_label = f"Open URL {safe_url}"
             elif spec.get("pkg"):
                 deep_link = spec.get("uri") or ""
                 adb_cmds.append(
@@ -294,10 +358,13 @@ class MobileController:
                 adb_cmds.append(["shell", "am", "start", "-a", spec["action"]])
                 summary_label = f"Open {raw_app.title()}"
             elif "." in raw_app:
+                safe_pkg = _sanitize_adb_package(raw_app)
+                if safe_pkg is None:
+                    return {"ok": False, "error": "invalid parameters: invalid Android package name"}
                 adb_cmds.append(
-                    ["shell", "monkey", "-p", raw_app, "-c", "android.intent.category.LAUNCHER", "1"]
+                    ["shell", "monkey", "-p", safe_pkg, "-c", "android.intent.category.LAUNCHER", "1"]
                 )
-                summary_label = f"Open {raw_app}"
+                summary_label = f"Open {safe_pkg}"
             else:
                 search_url = f"https://www.google.com/search?q={urllib.parse.quote(raw_app)}"
                 deep_link = search_url
@@ -328,9 +395,12 @@ class MobileController:
             if not clean_phone:
                 return {"ok": False, "error": f"No phone number found for '{label or rec}'."}
             if mode == "sms":
+                safe_sms = _sanitize_sms_body(msg) if msg else ""
+                if msg and safe_sms is None:
+                    return {"ok": False, "error": "invalid parameters: unsafe characters in SMS body"}
                 deep_link = f"sms:{clean_phone}" + (f"?body={urllib.parse.quote(msg)}" if msg else "")
                 adb_cmds.append(
-                    ["shell", "am", "start", "-a", "android.intent.action.SENDTO", "-d", f"smsto:{clean_phone}", "--es", "sms_body", msg]
+                    ["shell", "am", "start", "-a", "android.intent.action.SENDTO", "-d", f"smsto:{clean_phone}", "--es", "sms_body", safe_sms]
                 )
                 summary_label = f"SMS -> {label}"
             else:
@@ -359,6 +429,8 @@ class MobileController:
 
             if feature in {"flashlight", "torch"}:
                 adb_cmds.append(["shell", "cmd", "statusbar", "click-tile", "flashlight"])
+            elif feature == "vibrate":
+                adb_cmds.append(["shell", "cmd", "vibrator", "vibrate", "300", "zyvu"])
             elif feature == "volume":
                 if state in {"mute", "off"}:
                     adb_cmds.append(["shell", "input", "keyevent", "164"])
@@ -370,7 +442,10 @@ class MobileController:
                 key_id = "87" if state == "next" else ("88" if state == "previous" else "85")
                 adb_cmds.append(["shell", "input", "keyevent", key_id])
             elif feature == "brightness" and value is not None:
-                lvl = max(10, min(255, int(value)))
+                try:
+                    lvl = max(10, min(255, int(value)))
+                except (TypeError, ValueError):
+                    return {"ok": False, "error": "invalid parameters"}
                 adb_cmds.append(["shell", "settings", "put", "system", "screen_brightness", str(lvl)])
             elif feature == "wifi":
                 sub = "disable" if state == "off" else "enable"
@@ -389,16 +464,30 @@ class MobileController:
             gesture = str(args.get("gesture") or "tap").strip().lower()
             summary_label = f"Mobile {gesture}"
             if gesture == "tap":
-                adb_cmds.append(["shell", "input", "tap", str(int(args.get("x", 500))), str(int(args.get("y", 500)))])
+                try:
+                    tx = max(0, min(_MAX_COORD, int(args.get("x", 500))))
+                    ty = max(0, min(_MAX_COORD, int(args.get("y", 500))))
+                except (TypeError, ValueError):
+                    return {"ok": False, "error": "invalid parameters"}
+                adb_cmds.append(["shell", "input", "tap", str(tx), str(ty)])
             elif gesture == "swipe":
+                try:
+                    sx = max(0, min(_MAX_COORD, int(args.get("x", 500))))
+                    sy = max(0, min(_MAX_COORD, int(args.get("y", 1400))))
+                    sx2 = max(0, min(_MAX_COORD, int(args.get("x2", 500))))
+                    sy2 = max(0, min(_MAX_COORD, int(args.get("y2", 400))))
+                except (TypeError, ValueError):
+                    return {"ok": False, "error": "invalid parameters"}
                 adb_cmds.append([
                     "shell", "input", "swipe",
-                    str(int(args.get("x", 500))), str(int(args.get("y", 1400))),
-                    str(int(args.get("x2", 500))), str(int(args.get("y2", 400))),
+                    str(sx), str(sy),
+                    str(sx2), str(sy2),
                     "250",
                 ])
             elif gesture == "text":
-                txt = str(args.get("text") or "").strip().replace(" ", "%s")
+                txt = _sanitize_adb_text(args.get("text"))
+                if txt is None:
+                    return {"ok": False, "error": "invalid parameters: unsafe characters in text"}
                 adb_cmds.append(["shell", "input", "text", txt])
             elif gesture == "key":
                 kc = str(args.get("keycode") or "home").strip().lower()
@@ -450,7 +539,7 @@ class MobileController:
                 "command_id": cmd_id,
                 "action": act,
                 "label": summary_label,
-                "uri": deep_link,
+                "uri": _redact_uri_query(deep_link),
                 "transports": transports_used,
                 "ts": round(time.time(), 2),
             }

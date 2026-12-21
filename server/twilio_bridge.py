@@ -59,6 +59,7 @@ logger = logging.getLogger("nuvos.phone_bridge")
 
 _PROXY_HEADERS = ("cf-connecting-ip", "x-forwarded-for", "forwarded", "x-real-ip")
 _DEFAULT_ALLOWED_CORS_ORIGINS = [
+    "https://zyvu.pages.dev",
     "https://abdullahkhalid0053.github.io",
     "http://localhost:8080",
     "http://127.0.0.1:8080",
@@ -67,6 +68,95 @@ _MAX_HTTP_BODY_BYTES = 65536
 _MAX_WS_TEXT_BYTES = 262144
 _RATE_LIMIT_MAX_REQ = 60
 _RATE_LIMIT_WINDOW_SEC = 60.0
+_WS_RATE_LIMIT_MAX_REQ = 15
+_WS_RATE_LIMIT_WINDOW_SEC = 60.0
+_WS_MAX_CONCURRENT_PER_IP = 3
+_WS_MAX_CONCURRENT_GLOBAL = 20
+_MAX_TRANSCRIPT_LINES = 500
+_CONFIRM_TTL_SEC = 60.0
+
+
+def _is_loopback_peer(client_host: str) -> bool:
+    host = (client_host or "").strip()
+    if host in {"testclient", "localhost"}:
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def _resolve_client_ip(headers: dict[str, str], client_host: str) -> str:
+    """Only honor forwarded IP headers when the immediate peer is loopback/trusted local proxy."""
+    peer = (client_host or "").strip() or "unknown"
+    if _is_loopback_peer(peer):
+        lowered = {str(k).lower(): str(v) for k, v in (headers or {}).items()}
+        forwarded = (lowered.get("cf-connecting-ip") or lowered.get("x-forwarded-for") or "").split(",")[0].strip()
+        if forwarded:
+            return forwarded[:64]
+    return peer
+
+
+class _WebSocketRateLimiter:
+    """Thread-safe per-IP sliding-window accept limiter and concurrent session cap for WebSockets."""
+
+    def __init__(
+        self,
+        max_accepts: int = _WS_RATE_LIMIT_MAX_REQ,
+        window_sec: float = _WS_RATE_LIMIT_WINDOW_SEC,
+        max_concurrent_per_ip: int = _WS_MAX_CONCURRENT_PER_IP,
+        max_concurrent_global: int = _WS_MAX_CONCURRENT_GLOBAL,
+    ) -> None:
+        self._max_accepts = max_accepts
+        self._window_sec = window_sec
+        self._max_per_ip = max_concurrent_per_ip
+        self._max_global = max_concurrent_global
+        self._hits: dict[str, deque[float]] = {}
+        self._active_per_ip: dict[str, int] = {}
+        self._active_global = 0
+        self._lock = threading.Lock()
+
+    def try_acquire(self, ip_key: str) -> tuple[bool, str]:
+        now = time.monotonic()
+        with self._lock:
+            dq = self._hits.setdefault(ip_key, deque())
+            cutoff = now - self._window_sec
+            while dq and dq[0] < cutoff:
+                dq.popleft()
+            if len(dq) >= self._max_accepts:
+                return False, "rate_limited"
+            if self._active_global >= self._max_global:
+                return False, "global_cap"
+            if self._active_per_ip.get(ip_key, 0) >= self._max_per_ip:
+                return False, "ip_cap"
+            dq.append(now)
+            self._active_per_ip[ip_key] = self._active_per_ip.get(ip_key, 0) + 1
+            self._active_global += 1
+            if len(self._hits) > 2048:
+                stale = [k for k, v in self._hits.items() if not v or v[-1] < cutoff]
+                for k in stale:
+                    self._hits.pop(k, None)
+            return True, ""
+
+    def release(self, ip_key: str) -> None:
+        with self._lock:
+            cur = self._active_per_ip.get(ip_key, 0)
+            if cur <= 1:
+                self._active_per_ip.pop(ip_key, None)
+            else:
+                self._active_per_ip[ip_key] = cur - 1
+            self._active_global = max(0, self._active_global - 1)
+
+
+def _append_transcript_line(record: "_ActiveCallRecord", line: str) -> None:
+    record.transcript_lines.append(line)
+    if len(record.transcript_lines) > _MAX_TRANSCRIPT_LINES:
+        del record.transcript_lines[: len(record.transcript_lines) - _MAX_TRANSCRIPT_LINES]
+
+
+def _confirm_key(tool_name: str, clean_args: dict[str, Any]) -> str:
+    payload = json.dumps({"tool": tool_name, "args": clean_args}, sort_keys=True, default=str)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()[:24]
 
 
 def _allowed_cors_origins() -> list[str]:
@@ -161,9 +251,9 @@ class RequestSizeAndRateLimitMiddleware(BaseHTTPMiddleware):
             except ValueError:
                 return JSONResponse({"ok": False, "error": "Invalid Content-Length."}, status_code=400)
 
-        ip_key = (
-            (request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
-            or (request.client.host if request.client else "unknown")
+        ip_key = _resolve_client_ip(
+            dict(request.headers),
+            request.client.host if request.client else "unknown",
         )
         now = time.monotonic()
         with self._lock:
@@ -196,12 +286,16 @@ def is_trusted_connection(
     client_host: str,
     configured_secret: str,
     provided_secret: str,
+    *,
+    allow_lan_trust: bool = False,
 ) -> bool:
     """Decide whether a request/socket may use owner-only device control.
 
-    Trusted when the pairing secret matches, or when the connection is a direct
-    loopback (or, without a configured secret, private LAN) client that did not
-    arrive through a public tunnel/proxy.
+    Fail-closed policy:
+    - Trusted when the pairing secret matches.
+    - Otherwise, denied if any proxy/tunnel forwarding header is present.
+    - Direct loopback clients are trusted.
+    - Private/LAN clients are DENIED unless allow_lan_trust=True and no secret is configured.
     """
     secret = (configured_secret or "").strip()
     if secret and provided_secret and hmac.compare_digest(secret, provided_secret):
@@ -218,7 +312,7 @@ def is_trusted_connection(
         return False
     if addr.is_loopback:
         return True
-    return addr.is_private and not secret
+    return addr.is_private and allow_lan_trust and not secret
 
 WARM_LIVE_VOICES = {
     "Zephyr",
@@ -308,11 +402,11 @@ class CallContextStore:
             self._by_token[tok] = _StoredContext(ctx=ctx, created_at=now)
         return tok
 
-    def get(self, token: str) -> CallSessionContext | None:
+    def get(self, token: str, *, consume: bool = False) -> CallSessionContext | None:
         now = time.monotonic()
         with self._lock:
             self._prune_locked(now)
-            item = self._by_token.get(token)
+            item = self._by_token.pop(token, None) if consume else self._by_token.get(token)
             return item.ctx if item else None
 
     def _prune_locked(self, now: float) -> None:
@@ -785,10 +879,14 @@ def _needs_owner_confirmation(name: str, args: dict[str, Any]) -> bool:
             rec = str(args.get("recipient") or "").strip().lower()
             return rec not in {"", "me", "myself", "my phone", "self"}
         return True
+    if name == "mobile_open_app":
+        raw_app = str(args.get("app_name") or "").strip()
+        raw_url = str(args.get("url") or "").strip()
+        return bool(raw_url or "." in raw_app)
     if name == "mobile_hardware_control":
         feat = str(args.get("feature") or "").strip().lower()
         state = str(args.get("state") or "").strip().lower()
-        return feat in {"wifi", "bluetooth"} and state == "off"
+        return (feat in {"wifi", "bluetooth"} and state == "off") or (feat == "screen" and state == "lock")
     return False
 
 
@@ -1159,6 +1257,7 @@ async def execute_phone_tool_async(
     notify_phone: Callable[[dict[str, Any]], Any] | None = None,
     settings: NuvosSettings | None = None,
     request_location_cb: Callable[[], Awaitable[dict[str, Any]]] | None = None,
+    pending_confirmations: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Execute an in-call tool, including public assistant tools and owner mobile control."""
     if name == "get_user_location":
@@ -1226,11 +1325,57 @@ async def execute_phone_tool_async(
             }
         task = str(clean_args.get("task") or "").strip()
         mode = str(clean_args.get("mode") or "act").strip().lower()
+        is_sensitive_eg = mode == "act" and bool(
+            re.search(
+                r"(?i)\b(send|submit|delete|remove|pay|purchase|buy|checkout|transfer|format|uninstall|wipe|close app|alt\+f4)\b",
+                task,
+            )
+        )
+        eg_confirmed = False
+        if is_sensitive_eg:
+            c_key = _confirm_key(name, clean_args)
+            now_m = time.monotonic()
+            pending = pending_confirmations.get(c_key) if pending_confirmations is not None else None
+            if pending is not None and (now_m - float(pending.get("created_at", 0.0))) <= _CONFIRM_TTL_SEC:
+                if pending.get("acked_via_ui") or (pending.get("audio_after_prompt") and bool(args.get("confirmed"))):
+                    eg_confirmed = True
+            if not eg_confirmed:
+                challenge_id = uuid.uuid4().hex[:12]
+                if pending_confirmations is not None:
+                    pending_confirmations[c_key] = {
+                        "challenge_id": challenge_id,
+                        "tool": name,
+                        "created_at": now_m,
+                        "acked_via_ui": False,
+                        "audio_after_prompt": False,
+                    }
+                if notify_phone is not None:
+                    try:
+                        res = notify_phone(
+                            {
+                                "type": "mobile_confirm_prompt",
+                                "challenge_id": challenge_id,
+                                "tool": name,
+                                "reason": f"EarthGlide sensitive task: {task[:140]}",
+                            }
+                        )
+                        if asyncio.iscoroutine(res):
+                            await res
+                    except Exception:
+                        pass
+                return {
+                    "ok": False,
+                    "needs_confirmation": True,
+                    "challenge_id": challenge_id,
+                    "instruction": "Ask the owner to confirm this desktop action via voice or screen button, then retry.",
+                }
+            if pending_confirmations is not None:
+                pending_confirmations.pop(c_key, None)
         return await asyncio.to_thread(
             earthglide_bridge.run_task,
             task,
             mode=mode,
-            confirmed=bool((args or {}).get("confirmed")),
+            confirmed=eg_confirmed,
         )
 
     if mobile_controller is None:
@@ -1239,27 +1384,52 @@ async def execute_phone_tool_async(
     if name == "mobile_get_status":
         return {"ok": True, "status": mobile_controller.get_status_snapshot()}
 
-    if _needs_owner_confirmation(name, args) and not bool(args.get("confirmed")):
-        if notify_phone is not None:
-            try:
-                res = notify_phone(
-                    {
-                        "type": "mobile_confirm_prompt",
-                        "tool": name,
-                        "reason": f"{name} {json.dumps(clean_args)[:160]}",
-                    }
-                )
-                if asyncio.iscoroutine(res):
-                    await res
-            except Exception:
-                pass
-        return {
-            "ok": False,
-            "needs_confirmation": True,
-            "instruction": (
-                "Ask the owner verbally to confirm, then call this tool again with confirmed=true."
-            ),
-        }
+    if _needs_owner_confirmation(name, args):
+        c_key = _confirm_key(name, clean_args)
+        now_m = time.monotonic()
+        pending = pending_confirmations.get(c_key) if pending_confirmations is not None else None
+        is_verified = False
+        if pending is not None and (now_m - float(pending.get("created_at", 0.0))) <= _CONFIRM_TTL_SEC:
+            if pending.get("acked_via_ui"):
+                is_verified = True
+            elif pending.get("audio_after_prompt") and bool(args.get("confirmed")):
+                is_verified = True
+
+        if not is_verified:
+            challenge_id = uuid.uuid4().hex[:12]
+            if pending_confirmations is not None:
+                pending_confirmations[c_key] = {
+                    "challenge_id": challenge_id,
+                    "tool": name,
+                    "created_at": now_m,
+                    "acked_via_ui": False,
+                    "audio_after_prompt": False,
+                }
+            if notify_phone is not None:
+                try:
+                    res = notify_phone(
+                        {
+                            "type": "mobile_confirm_prompt",
+                            "challenge_id": challenge_id,
+                            "tool": name,
+                            "reason": f"{name} {json.dumps(clean_args)[:160]}",
+                        }
+                    )
+                    if asyncio.iscoroutine(res):
+                        await res
+                except Exception:
+                    pass
+            return {
+                "ok": False,
+                "needs_confirmation": True,
+                "challenge_id": challenge_id,
+                "instruction": (
+                    "Ask the owner to confirm via voice or tap Confirm on screen, "
+                    "then call this tool again with confirmed=true."
+                ),
+            }
+        if pending_confirmations is not None:
+            pending_confirmations.pop(c_key, None)
 
     action_map = {
         "mobile_open_app": "open_app",
@@ -1301,6 +1471,7 @@ class _BaseGeminiLiveSession:
         self._live_cm: Any = None
         self._gemini_session: Any = None
         self._active_live_model: str = settings.gemini_live_model
+        self._pending_confirmations: dict[str, dict[str, Any]] = {}
         self.mobile_controller: MobileController | None = None
         self.openjarvis_bridge: OpenJarvisBridge | None = None
         self.earthglide_bridge: EarthGlideBridge | None = None
@@ -1442,19 +1613,27 @@ class _BaseGeminiLiveSession:
             if fn_id is not None and str(fn_id) in self._cancelled_tool_ids:
                 logger.info("Skipping cancelled tool call %s (%s).", fn_name, fn_id)
                 continue
-            result = await execute_phone_tool_async(
-                fn_name,
-                fn_args,
-                self.memory,
-                self.ctx,
-                self.record,
-                mobile_controller=self.mobile_controller,
-                openjarvis_bridge=self.openjarvis_bridge,
-                earthglide_bridge=self.earthglide_bridge,
-                notify_phone=self._notify_phone,
-                settings=self.settings,
-                request_location_cb=self._request_phone_location,
-            )
+            try:
+                result = await execute_phone_tool_async(
+                    fn_name,
+                    fn_args,
+                    self.memory,
+                    self.ctx,
+                    self.record,
+                    mobile_controller=self.mobile_controller,
+                    openjarvis_bridge=self.openjarvis_bridge,
+                    earthglide_bridge=self.earthglide_bridge,
+                    notify_phone=self._notify_phone,
+                    settings=self.settings,
+                    request_location_cb=self._request_phone_location,
+                    pending_confirmations=self._pending_confirmations,
+                )
+            except Exception as exc:
+                logger.warning("Tool call %s failed safely: %s", fn_name, exc)
+                result = {
+                    "ok": False,
+                    "error": f"Tool execution error ({exc.__class__.__name__}).",
+                }
             responses.append(
                 _build_function_response(
                     fn_id,
@@ -1505,7 +1684,7 @@ class TwilioGeminiBridgeSession(_BaseGeminiLiveSession):
     def _resolve_context_from_start(self, start_obj: dict[str, Any]) -> CallSessionContext:
         custom = start_obj.get("customParameters") or {}
         token = str(custom.get("token") or "").strip()
-        stored = self.context_store.get(token) if token else None
+        stored = self.context_store.get(token, consume=True) if token else None
 
         if stored is not None:
             ctx = stored
@@ -1578,6 +1757,8 @@ class TwilioGeminiBridgeSession(_BaseGeminiLiveSession):
                     media = event_msg.get("media") or {}
                     payload = media.get("payload")
                     if payload:
+                        for entry in self._pending_confirmations.values():
+                            entry["audio_after_prompt"] = True
                         ulaw_bytes = base64.b64decode(payload)
                         pcm16k = self.transcoder.twilio_ulaw_to_gemini_pcm16k(ulaw_bytes)
                         if pcm16k:
@@ -1631,15 +1812,15 @@ class TwilioGeminiBridgeSession(_BaseGeminiLiveSession):
 
                         in_tr = getattr(sc, "input_transcription", None)
                         if in_tr and getattr(in_tr, "text", None):
-                            self.record.transcript_lines.append(
-                                f"Caller: {in_tr.text.strip()}"
+                            _append_transcript_line(
+                                self.record, f"Caller: {in_tr.text.strip()}"
                             )
 
                         if not interrupted:
                             out_tr = getattr(sc, "output_transcription", None)
                             if out_tr and getattr(out_tr, "text", None):
-                                self.record.transcript_lines.append(
-                                    f"ZYVU: {out_tr.text.strip()}"
+                                _append_transcript_line(
+                                    self.record, f"ZYVU: {out_tr.text.strip()}"
                                 )
 
                             model_turn = getattr(sc, "model_turn", None)
@@ -1780,7 +1961,7 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
 
     def _resolve_context(self, start_msg: dict[str, Any]) -> CallSessionContext:
         token = str(start_msg.get("token") or "").strip()
-        stored = self.context_store.get(token) if token else None
+        stored = self.context_store.get(token, consume=True) if token else None
         self._token_auth = stored is not None
         trusted = self._owner_trusted(start_msg)
         initial_loc = self._clean_location(start_msg.get("location"))
@@ -1836,6 +2017,7 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
             client_host,
             self.settings.mobile_companion_secret,
             str(start_msg.get("secret") or ""),
+            allow_lan_trust=getattr(self.settings, "allow_lan_trust", False),
         )
 
     async def run(self) -> None:
@@ -1851,6 +2033,8 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
 
                 raw_bytes = msg.get("bytes")
                 if raw_bytes and self._gemini_session is not None:
+                    for entry in self._pending_confirmations.values():
+                        entry["audio_after_prompt"] = True
                     await self._gemini_session.send_realtime_input(
                         audio=types.Blob(
                             data=raw_bytes,
@@ -1888,7 +2072,18 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                     await self._apply_location_payload(payload)
                     continue
                 if msg_type == "mobile_action_ack":
-                    logger.info("Phone ack for %s ok=%s", payload.get("command_id"), payload.get("ok"))
+                    ack_cid = str(payload.get("challenge_id") or "").strip()
+                    ack_ok = bool(payload.get("confirmed"))
+                    if ack_cid and ack_ok:
+                        for entry in self._pending_confirmations.values():
+                            if entry.get("challenge_id") == ack_cid:
+                                entry["acked_via_ui"] = True
+                    logger.info(
+                        "Phone ack for %s ok=%s challenge=%s",
+                        payload.get("command_id"),
+                        payload.get("ok"),
+                        ack_cid,
+                    )
                     continue
 
                 if msg_type == "start" and not self._started:
@@ -1974,7 +2169,7 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                         in_tr = getattr(sc, "input_transcription", None)
                         if in_tr and getattr(in_tr, "text", None):
                             txt = in_tr.text.strip()
-                            self.record.transcript_lines.append(f"Caller: {txt}")
+                            _append_transcript_line(self.record, f"Caller: {txt}")
                             await self.ws.send_json(
                                 {"type": "transcript", "speaker": "caller", "text": txt}
                             )
@@ -1983,7 +2178,7 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
                             out_tr = getattr(sc, "output_transcription", None)
                             if out_tr and getattr(out_tr, "text", None):
                                 txt = out_tr.text.strip()
-                                self.record.transcript_lines.append(f"ZYVU: {txt}")
+                                _append_transcript_line(self.record, f"ZYVU: {txt}")
                                 await self.ws.send_json(
                                     {"type": "transcript", "speaker": "nuvos", "text": txt}
                                 )
@@ -2033,6 +2228,19 @@ class MobileGeminiBridgeSession(_BaseGeminiLiveSession):
             logger.error("Failed to persist mobile call log: %s", exc)
 
 
+def _allowed_bridge_hosts(settings: NuvosSettings) -> set[str]:
+    hosts = {"localhost", "127.0.0.1", "::1", "[::1]", "testserver"}
+    bind_host = (settings.phone_bridge_host or "").strip().lower()
+    if bind_host and bind_host not in {"0.0.0.0", "::"}:
+        hosts.add(bind_host)
+    extra_raw = os.getenv("ALLOWED_BRIDGE_HOSTS", "").strip()
+    for item in extra_raw.split(","):
+        clean = item.strip().lower()
+        if clean:
+            hosts.add(clean)
+    return hosts
+
+
 def _derive_ws_url(request: Request, settings: NuvosSettings) -> str:
     if settings.twilio_public_url:
         base = settings.twilio_public_url.rstrip("/")
@@ -2042,7 +2250,13 @@ def _derive_ws_url(request: Request, settings: NuvosSettings) -> str:
             return "ws://" + base[len("http://") :] + "/ws/media-stream"
         return base + "/ws/media-stream"
 
-    host = request.headers.get("host") or f"localhost:{settings.phone_bridge_port}"
+    raw_host = (request.headers.get("host") or "").strip()
+    fallback_host = f"localhost:{settings.phone_bridge_port}"
+    host_only = raw_host.split(":")[0].strip().lower() if raw_host and not raw_host.startswith("[") else raw_host.split("]")[0].strip().lower() + ("]" if raw_host.startswith("[") else "")
+    if raw_host and host_only in _allowed_bridge_hosts(settings) and re.fullmatch(r"[A-Za-z0-9.\[\]:-]+", raw_host):
+        host = raw_host
+    else:
+        host = fallback_host
     scheme = "wss" if request.url.scheme == "https" else "ws"
     return f"{scheme}://{host}/ws/media-stream"
 
@@ -2092,12 +2306,19 @@ def create_app(
     earthglide = earthglide_bridge or EarthGlideBridge(cfg)
     ultron = OpenUltronBridge(cfg)
     active_calls = {"count": 0}
+    ws_limiter = _WebSocketRateLimiter()
+    register_hits: dict[str, deque[float]] = {}
+    register_lock = threading.Lock()
 
     def _request_trusted(request: Request) -> bool:
         provided = request.headers.get("x-nuvos-secret") or request.query_params.get("secret") or ""
         client_host = request.client.host if request.client else ""
         return is_trusted_connection(
-            dict(request.headers), client_host, cfg.mobile_companion_secret, provided
+            dict(request.headers),
+            client_host,
+            cfg.mobile_companion_secret,
+            provided,
+            allow_lan_trust=getattr(cfg, "allow_lan_trust", False),
         )
 
     def _status_payload() -> dict[str, Any]:
@@ -2273,13 +2494,27 @@ def create_app(
         return Response(content=twiml, media_type="application/xml")
 
     async def register_call(request: Request) -> JSONResponse:
+        trusted = _request_trusted(request)
+        if not trusted:
+            ip_key = _resolve_client_ip(
+                dict(request.headers),
+                request.client.host if request.client else "unknown",
+            )
+            now_m = time.monotonic()
+            with register_lock:
+                dq = register_hits.setdefault(ip_key, deque())
+                cutoff = now_m - 60.0
+                while dq and dq[0] < cutoff:
+                    dq.popleft()
+                if len(dq) >= 10:
+                    return JSONResponse({"ok": False, "error": "Too many call registrations."}, status_code=429)
+                dq.append(now_m)
         try:
             data = await request.json()
         except ValueError:
             return JSONResponse({"ok": False, "error": "Invalid JSON payload."}, status_code=400)
         if not isinstance(data, dict):
             return JSONResponse({"ok": False, "error": "JSON object required."}, status_code=400)
-        trusted = _request_trusted(request)
         mode_str = str(data.get("mode") or CallMode.OUTBOUND_OTHER.value)
         try:
             mode = CallMode(mode_str)
@@ -2288,6 +2523,11 @@ def create_app(
         if mode in OWNER_CONTROL_MODES and not trusted:
             return JSONResponse(
                 {"error": "Owner-mode call tokens can only be registered by the owner."},
+                status_code=403,
+            )
+        if cfg.mobile_companion_secret and mode != CallMode.PUBLIC_ASSISTANT and not trusted:
+            return JSONResponse(
+                {"error": "Authentication required to register non-public calls."},
                 status_code=403,
             )
         requested_token = str(data.get("token") or "").strip() if trusted else None
@@ -2302,6 +2542,22 @@ def create_app(
         return JSONResponse({"token": token})
 
     async def media_stream_ws(websocket: WebSocket) -> None:
+        client_host = websocket.client.host if websocket.client else "unknown"
+        ip_key = _resolve_client_ip(dict(websocket.headers), client_host)
+        allowed, reason = ws_limiter.try_acquire(ip_key)
+        if not allowed:
+            await websocket.close(code=4429, reason=reason)
+            return
+        if cfg.twilio_auth_token and not is_trusted_connection(
+            dict(websocket.headers),
+            client_host,
+            cfg.mobile_companion_secret,
+            websocket.query_params.get("secret") or "",
+            allow_lan_trust=getattr(cfg, "allow_lan_trust", False),
+        ):
+            ws_limiter.release(ip_key)
+            await websocket.close(code=4403, reason="unauthorized")
+            return
         active_calls["count"] += 1
         try:
             bridge = TwilioGeminiBridgeSession(
@@ -2317,10 +2573,11 @@ def create_app(
             await bridge.run()
         finally:
             active_calls["count"] = max(0, active_calls["count"] - 1)
+            ws_limiter.release(ip_key)
 
     async def mobile_call_page(request: Request) -> HTMLResponse:
         token = str(request.query_params.get("token") or "").strip()
-        stored = store.get(token) if token else None
+        stored = store.get(token, consume=False) if token else None
         if stored is not None:
             html_doc = render_mobile_call_html(
                 token=token,
@@ -2332,14 +2589,19 @@ def create_app(
             )
         else:
             trusted = _request_trusted(request)
-            default_mode = CallMode.OWNER_COMMAND.value if trusted else CallMode.PUBLIC_ASSISTANT.value
-            mode = str(request.query_params.get("mode") or default_mode).strip()
+            if trusted:
+                mode = str(request.query_params.get("mode") or CallMode.OWNER_COMMAND.value).strip()
+                owner_name = "" if mode == CallMode.PUBLIC_ASSISTANT.value else cfg.owner_name
+            else:
+                # Never leak owner identity or private config on untrusted /call?mode=... requests.
+                mode = CallMode.PUBLIC_ASSISTANT.value
+                owner_name = ""
             contact_name = str(request.query_params.get("contact_name") or "").strip()
             purpose = str(request.query_params.get("purpose") or "").strip()
             html_doc = render_mobile_call_html(
                 token="",
                 mode=mode,
-                owner_name="" if mode == CallMode.PUBLIC_ASSISTANT.value else cfg.owner_name,
+                owner_name=owner_name,
                 contact_name=contact_name,
                 purpose=purpose,
                 voice=cfg.gemini_live_voice,
@@ -2347,6 +2609,12 @@ def create_app(
         return HTMLResponse(content=html_doc)
 
     async def mobile_call_ws(websocket: WebSocket) -> None:
+        client_host = websocket.client.host if websocket.client else "unknown"
+        ip_key = _resolve_client_ip(dict(websocket.headers), client_host)
+        allowed, reason = ws_limiter.try_acquire(ip_key)
+        if not allowed:
+            await websocket.close(code=4429, reason=reason)
+            return
         active_calls["count"] += 1
         try:
             bridge = MobileGeminiBridgeSession(
@@ -2362,15 +2630,26 @@ def create_app(
             await bridge.run()
         finally:
             active_calls["count"] = max(0, active_calls["count"] - 1)
+            ws_limiter.release(ip_key)
 
     async def mobile_companion_ws(websocket: WebSocket) -> None:
         """Lightweight pairing socket so a phone on a regular call can receive device commands."""
         client_host = websocket.client.host if websocket.client else ""
+        ip_key = _resolve_client_ip(dict(websocket.headers), client_host or "unknown")
+        allowed, reason = ws_limiter.try_acquire(ip_key)
+        if not allowed:
+            await websocket.close(code=4429, reason=reason)
+            return
         provided = websocket.query_params.get("secret") or ""
         await websocket.accept()
         if not is_trusted_connection(
-            dict(websocket.headers), client_host, cfg.mobile_companion_secret, provided
+            dict(websocket.headers),
+            client_host,
+            cfg.mobile_companion_secret,
+            provided,
+            allow_lan_trust=getattr(cfg, "allow_lan_trust", False),
         ):
+            ws_limiter.release(ip_key)
             await websocket.send_json({"type": "error", "message": "Pairing not authorized."})
             await websocket.close(code=4403)
             return
@@ -2380,11 +2659,15 @@ def create_app(
             await websocket.send_json({"type": "ready", "mode": "companion"})
             while True:
                 text = await websocket.receive_text()
+                if len(text) > _MAX_WS_TEXT_BYTES:
+                    await websocket.send_json({"type": "error", "message": "Message too large."})
+                    await websocket.close(code=1009)
+                    return
                 try:
                     payload = json.loads(text)
                 except ValueError:
                     continue
-                if payload.get("type") == "mobile_telemetry":
+                if isinstance(payload, dict) and payload.get("type") == "mobile_telemetry":
                     mobile.update_telemetry(
                         session_id,
                         {
@@ -2397,6 +2680,7 @@ def create_app(
             pass
         finally:
             mobile.unregister_ws(session_id)
+            ws_limiter.release(ip_key)
 
     app = Starlette(
         debug=False,
