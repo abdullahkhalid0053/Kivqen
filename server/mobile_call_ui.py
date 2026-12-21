@@ -44,7 +44,7 @@ def render_mobile_call_html(
             "authRequired": auth_required,
         }
     )
-    safe_title = html.escape(contact_name) if contact_name else "ZYVU"
+    safe_title = html.escape(contact_name) if contact_name else "Kivqen"
     safe_status = html.escape(purpose) if purpose else "Tap Start Call to talk"
     safe_manifest = html.escape(manifest_href or "/manifest.webmanifest")
     if external_script_src:
@@ -84,16 +84,29 @@ def render_mobile_call_html(
   <link rel="preconnect" href="https://nuvos-voice-api.nuvos-ai.workers.dev" crossorigin />
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="ZYVU" />
-  <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=3" />
-  <link rel="apple-touch-icon" sizes="180x180" href="{icon_base}/apple-touch-icon-180x180.png?v=3" />
-  <link rel="apple-touch-icon" sizes="167x167" href="{icon_base}/apple-touch-icon.png?v=3" />
-  <link rel="apple-touch-icon" sizes="152x152" href="{icon_base}/apple-touch-icon.png?v=3" />
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="{icon_base}/apple-touch-icon-precomposed.png?v=3" />
-  <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=5" />
-  <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=5" />
+  <meta name="apple-mobile-web-app-title" content="Kivqen" />
+  <meta name="description" content="Kivqen is an AI voice assistant, real-time translator, and interactive study tutor supporting Roman Urdu and English with private account memory and customizable visual themes." />
+  <link rel="canonical" href="https://kivqen.pages.dev/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Kivqen" />
+  <meta property="og:title" content="Kivqen — AI Voice Assistant, Translator &amp; Study Tutor" />
+  <meta property="og:description" content="Real-time AI voice assistant, live translator, and interactive study tutor supporting Roman Urdu and English." />
+  <meta property="og:url" content="https://kivqen.pages.dev/" />
+  <meta property="og:image" content="https://kivqen.pages.dev/og-image.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kivqen — AI Voice Assistant, Translator &amp; Study Tutor" />
+  <meta name="twitter:description" content="Real-time AI voice assistant, live translator, and interactive study tutor supporting Roman Urdu and English." />
+  <meta name="twitter:image" content="https://kivqen.pages.dev/og-image.png" />
+  <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=6" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{icon_base}/apple-touch-icon-180x180.png?v=6" />
+  <link rel="apple-touch-icon" sizes="167x167" href="{icon_base}/apple-touch-icon.png?v=6" />
+  <link rel="apple-touch-icon" sizes="152x152" href="{icon_base}/apple-touch-icon.png?v=6" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="{icon_base}/apple-touch-icon-precomposed.png?v=6" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=6" />
+  <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=6" />
   <link rel="manifest" href="{safe_manifest}" />
-  <title>ZYVU</title>
+  <title>Kivqen — AI Voice Assistant, Translator &amp; Study Tutor</title>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebApplication","name":"Kivqen","alternateName":"Kivqen Voice AI","url":"https://kivqen.pages.dev/","applicationCategory":"ProductivityApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","inLanguage":["en","ur"],"description":"Kivqen is an AI voice assistant, real-time translator, and interactive study tutor supporting Roman Urdu and English.","offers":{{"@type":"Offer","price":"0","priceCurrency":"USD"}}}}</script>
   <style>
     :root,
     body[data-theme="light"] {{
@@ -1434,6 +1447,15 @@ def render_mobile_call_html(
       text-decoration: underline;
       text-underline-offset: 2px;
     }}
+    .auth-seo-intro {{
+      max-width: 420px;
+      margin: 14px auto 0;
+      text-align: center;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--muted);
+      padding: 0 8px;
+    }}
     .hidden {{ display: none !important; }}
   </style>
 </head>
@@ -1443,8 +1465,8 @@ def render_mobile_call_html(
     <header class="auth-topbar">
       <div class="auth-left-nav">
         <span class="brand-link">
-          <img src="{icon_base}/icon-192.png?v=5" alt="" width="24" height="24" style="display:block;object-fit:contain;background:transparent;" />
-          ZYVU
+          <img src="{icon_base}/icon-192.png?v=6" alt="" width="24" height="24" style="display:block;object-fit:contain;background:transparent;" />
+          Kivqen
         </span>
       </div>
     </header>
@@ -1457,7 +1479,7 @@ def render_mobile_call_html(
         </div>
 
         <div id="loginPane">
-          <h1 class="auth-title">Sign in to ZYVU</h1>
+          <h1 class="auth-title">Sign in to Kivqen</h1>
           <p class="auth-subtitle">Enter your credentials to access your voice assistant.</p>
 
           <div class="social-stack">
@@ -1556,8 +1578,8 @@ def render_mobile_call_html(
         </div>
 
         <div class="hidden" id="signupPane">
-          <h1 class="auth-title">Create your ZYVU account</h1>
-          <p class="auth-subtitle">Sign up once to access ZYVU anywhere.</p>
+          <h1 class="auth-title">Create your Kivqen account</h1>
+          <p class="auth-subtitle">Sign up once to access Kivqen anywhere.</p>
 
           <div class="social-stack">
             <button class="social-btn google" id="googleSignupBtn" type="button">
@@ -1620,14 +1642,15 @@ def render_mobile_call_html(
       </div>
     </section>
 
-    <footer class="auth-footnote">ZYVU Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
+    <p class="auth-seo-intro">Kivqen is an AI voice assistant, real-time translator, and study tutor built for fast, natural spoken conversations. It supports Roman Urdu and English seamlessly with private account history and customizable visual themes.</p>
+    <footer class="auth-footnote">Kivqen Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
   </div>
 
   <main class="phone-shell hidden" id="appShell">
     <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
       <div class="rail-top-group">
-        <button class="rail-brand-btn" id="railHomeBtn" type="button" title="ZYVU Home" aria-label="ZYVU Home">
-          <img class="rail-brand-img" src="{icon_base}/icon-192.png?v=5" alt="ZYVU" />
+        <button class="rail-brand-btn" id="railHomeBtn" type="button" title="Kivqen Home" aria-label="Kivqen Home">
+          <img class="rail-brand-img" src="{icon_base}/icon-192.png?v=6" alt="Kivqen" />
         </button>
       </div>
 
@@ -1679,7 +1702,7 @@ def render_mobile_call_html(
     </nav>
 
     <div class="top-bar">
-      <span class="brand">ZYVU</span>
+      <span class="brand">Kivqen</span>
       <div class="top-pills">
         <span class="timer-pill hidden" id="timerPill">00:00</span>
       </div>
@@ -1862,21 +1885,21 @@ def render_mobile_call_html(
     <audio id="nuvosPlaybackAudio" autoplay playsinline class="hidden"></audio>
   </main>
 
-  <script type="application/json" id="zyvu-config">{cfg_json}</script>
+  <script type="application/json" id="kivqen-config">{cfg_json}</script>
 {script_block}
 </body>
 </html>
 """
 
 def render_mobile_call_js() -> str:
-    """Return the standalone JavaScript bundle for ZYVU (used inline locally or as docs/app.js)."""
+    """Return the standalone JavaScript bundle for Kivqen (used inline locally or as docs/app.js)."""
     return _MOBILE_CALL_JS
 
 
 _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       try { window.top.location = window.self.location; } catch (_) { document.documentElement.textContent = ""; }
     }
-    const INITIAL_CFG = JSON.parse((document.getElementById("zyvu-config") && document.getElementById("zyvu-config").textContent) || "{}");
+    const INITIAL_CFG = JSON.parse((document.getElementById("kivqen-config") && document.getElementById("kivqen-config").textContent) || "{}");
     let selectedMode = INITIAL_CFG.mode || "owner_command";
 
     const _urlSecret = INITIAL_CFG.authRequired ? "" : (new URLSearchParams(location.search).get("secret") || "");
@@ -2083,7 +2106,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
 
     function getPrefsStorageKey(userId) {
       const uid = String(userId || (currentUser && currentUser.id) || "").trim();
-      return uid ? "zyvu_prefs_" + uid : "";
+      return uid ? "kivqen_prefs_" + uid : "";
     }
 
     function saveScopedPreferences(userId) {
@@ -2368,7 +2391,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           txt.textContent = String(msg.content || "");
           const meta = document.createElement("div");
           meta.className = "chat-bubble-meta";
-          meta.textContent = (msg.role === "user" ? "You" : "ZYVU") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
+          meta.textContent = (msg.role === "user" ? "You" : "Kivqen") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
           b.appendChild(txt);
           b.appendChild(meta);
           chatBubblesHost.appendChild(b);
@@ -3838,7 +3861,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
                 clientContent: {
                   turns: [{
                     role: "user",
-                    parts: [{ text: "A user just connected to ZYVU. Pronounce ZYVU as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am ZYVU, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }],
+                    parts: [{ text: "A user just connected to Kivqen. Pronounce Kivqen as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am Kivqen, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }],
                   }],
                   turnComplete: true,
                 },
@@ -4028,7 +4051,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         if (!endpoint) {
           const m = await micPromise;
           if (m && !m.__micErr) stopStreamTracks(m);
-          statusText.textContent = "ZYVU server is offline right now. Try again shortly.";
+          statusText.textContent = "Kivqen server is offline right now. Try again shortly.";
           startBtn.disabled = false;
           return;
         }
@@ -4220,7 +4243,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
     const AUTH_REQUIRED = Boolean(INITIAL_CFG.authRequired);
     const TOKEN_STORAGE_KEY = "nuvos_auth_token";
     const USER_STORAGE_KEY = "nuvos_auth_user";
-    const CSRF_STORAGE_KEY = "zyvu_csrf_token";
+    const CSRF_STORAGE_KEY = "kivqen_csrf_token";
     const authShell = document.getElementById("authShell");
     const appShell = document.getElementById("appShell");
     const authChecking = document.getElementById("authChecking");

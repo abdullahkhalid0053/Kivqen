@@ -124,7 +124,7 @@ class NuvosSettings:
 
     # Wake word & hotkeys
     wake_word_enabled: bool = True
-    wake_word_phrase: str = "zyvu"
+    wake_word_phrase: str = "kivqen"
     wake_word_engine: Literal["auto", "openwakeword", "whisper"] = "auto"
     wake_word_model_path: str = ""
 
@@ -276,7 +276,7 @@ def reload_settings() -> NuvosSettings:
         fish_voice_id=(os.getenv("FISH_VOICE_ID") or "").strip(),
         barge_in_enabled=_as_bool(os.getenv("BARGE_IN_ENABLED"), True),
         wake_word_enabled=_as_bool(os.getenv("WAKE_WORD_ENABLED"), True),
-        wake_word_phrase=(os.getenv("WAKE_WORD_PHRASE") or "zyvu").strip().lower(),
+        wake_word_phrase=(os.getenv("WAKE_WORD_PHRASE") or "kivqen").strip().lower(),
         wake_word_engine=wake_engine,
         wake_word_model_path=(os.getenv("WAKE_WORD_MODEL_PATH") or "").strip(),
         safety_confirm_timeout=_as_float(os.getenv("SAFETY_CONFIRM_TIMEOUT"), 8.0),

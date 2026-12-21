@@ -1,11 +1,11 @@
-const CACHE_NAME = "zyvu-shell-v20";
+const CACHE_NAME = "kivqen-shell-v21";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
-  "./icon-192.png?v=5",
-  "./icon-512.png?v=5",
-  "./favicon.png?v=5",
-  "./audio-worklet.js?v=5",
-  "./app.js?v=20",
+  "./icon-192.png?v=6",
+  "./icon-512.png?v=6",
+  "./favicon.png?v=6",
+  "./audio-worklet.js?v=6",
+  "./app.js?v=21",
 ];
 
 self.addEventListener("install", (event) => {

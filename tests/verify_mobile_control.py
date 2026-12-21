@@ -239,7 +239,7 @@ async def verify_mobile_control_async() -> None:
             user_location={"city": "Lahore", "country": "Pakistan", "timezone": "Asia/Karachi"},
         )
         public_prompt = build_phone_system_prompt(public_ctx)
-        assert "ZYVU" in public_prompt and "Abdullah" not in public_prompt and "Gemini" not in public_prompt
+        assert "Kivqen" in public_prompt and "Abdullah" not in public_prompt and "Gemini" not in public_prompt
         public_tools = {d.name for d in _phone_tool_declarations(public_ctx)}
         assert {"get_user_location", "get_live_weather", "lookup_live_info"}.issubset(public_tools)
         assert not ({"mobile_open_app", "save_caller_message", "jarvis_ask_live"} & public_tools)

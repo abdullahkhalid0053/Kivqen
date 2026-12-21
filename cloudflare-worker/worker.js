@@ -1,5 +1,5 @@
 const ALLOWED_ORIGINS = new Set([
-  "https://zyvu.pages.dev",
+  "https://kivqen.pages.dev",
   "https://abdullahkhalid0053.github.io",
 ]);
 
@@ -23,13 +23,16 @@ const MAX_MEMORIES_PER_USER = 120;
 const PROMPT_MEMORY_LIMIT = 60;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const SESSION_COOKIE_MAX_AGE_SEC = 30 * 24 * 60 * 60;
-const SESSION_COOKIE_NAME = "zyvu_session";
-const CSRF_COOKIE_NAME = "zyvu_csrf";
+const SESSION_COOKIE_NAME = "kivqen_session";
+const CSRF_COOKIE_NAME = "kivqen_csrf";
+const LEGACY_SESSION_COOKIE_NAME = "zyvu_session";
+const LEGACY_CSRF_COOKIE_NAME = "zyvu_csrf";
 const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
-const DEFAULT_APP_RETURN_URL = "https://zyvu.pages.dev/";
+const DEFAULT_APP_RETURN_URL = "https://kivqen.pages.dev/";
 const ALLOWED_RETURN_PREFIXES = [
-  "https://zyvu.pages.dev",
+  "https://kivqen.pages.dev",
+  "https://abdullahkhalid0053.github.io/Kivqen",
   "https://abdullahkhalid0053.github.io/ZYVU",
   "https://abdullahkhalid0053.github.io/NUVOS",
 ];
@@ -115,6 +118,8 @@ function buildSessionCookieHeaders(token, csrfToken, { clear = false } = {}) {
     return [
       SESSION_COOKIE_NAME + "=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0",
       CSRF_COOKIE_NAME + "=; Secure; SameSite=None; Path=/; Max-Age=0",
+      LEGACY_SESSION_COOKIE_NAME + "=; HttpOnly; Secure; SameSite=None; Path=/; Max-Age=0",
+      LEGACY_CSRF_COOKIE_NAME + "=; Secure; SameSite=None; Path=/; Max-Age=0",
     ];
   }
   const cookies = [];
@@ -163,13 +168,17 @@ function verifyCsrfAndOrigin(request, url) {
 
   const bearer = extractBearerToken(request);
   const cookies = parseCookies(request);
-  const hasSessionCookie = Boolean(cookies[SESSION_COOKIE_NAME]);
+  const hasSessionCookie = Boolean(
+    cookies[SESSION_COOKIE_NAME] || cookies[LEGACY_SESSION_COOKIE_NAME]
+  );
   if (hasSessionCookie && !bearer) {
     const secFetchSite = String(request.headers.get("Sec-Fetch-Site") || "").trim().toLowerCase();
     if (!origin && secFetchSite !== "same-origin") {
       return { ok: false, reason: "Missing Origin on cookie-authenticated POST" };
     }
-    const csrfCookie = String(cookies[CSRF_COOKIE_NAME] || "").trim();
+    const csrfCookie = String(
+      cookies[CSRF_COOKIE_NAME] || cookies[LEGACY_CSRF_COOKIE_NAME] || ""
+    ).trim();
     const csrfHeader = String(request.headers.get("X-CSRF-Token") || "").trim();
     if (!csrfCookie || !csrfHeader) {
       return { ok: false, reason: "Missing CSRF token" };
@@ -560,7 +569,7 @@ async function recordSecurityEvent(env, request, { userId = null, loginId = "", 
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        service: "zyvu-security",
+        service: "kivqen-security",
         event_type: cleanType,
         severity: cleanSeverity,
         login_id: cleanLoginId,
@@ -716,7 +725,9 @@ function extractAuthToken(request) {
   const bearer = extractBearerToken(request);
   if (bearer) return bearer;
   const cookies = parseCookies(request);
-  return String(cookies[SESSION_COOKIE_NAME] || "").trim();
+  return String(
+    cookies[SESSION_COOKIE_NAME] || cookies[LEGACY_SESSION_COOKIE_NAME] || ""
+  ).trim();
 }
 
 async function requireAuth(request, env) {
@@ -873,7 +884,7 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
         userId,
         preferredLoginId,
         cleanEmail || null,
-        displayName || "ZYVU User",
+        displayName || "Kivqen User",
         provider,
         String(sub),
         now,
@@ -883,7 +894,7 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
     user = {
       id: userId,
       login_id: preferredLoginId,
-      full_name: displayName || "ZYVU User",
+      full_name: displayName || "Kivqen User",
       provider,
     };
   }
@@ -1788,9 +1799,9 @@ async function handlePasswordResetRequest(request, env, ctx = null) {
         body: JSON.stringify({
           from: emailFrom,
           to: [recipient],
-          subject: "Reset your ZYVU password",
+          subject: "Reset your Kivqen password",
           text:
-            "Use this link within 15 minutes to reset your ZYVU password:\n\n" +
+            "Use this link within 15 minutes to reset your Kivqen password:\n\n" +
             resetLink +
             "\n\nIf you did not request this, you can safely ignore this email.",
         }),
@@ -2159,10 +2170,10 @@ function looksSecret(text) {
 function isAssistantSelfEchoFact(factText) {
   const s = String(factText || "").trim();
   if (!s) return false;
-  if (/\b(?:user(?:'s)?\s+name|name)\s+is\s+(?:zyvu|nuvos|zye[- ]?voo)\b/i.test(s)) {
+  if (/\b(?:user(?:'s)?\s+name|name)\s+is\s+(?:kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(s)) {
     return true;
   }
-  if (/\b(?:i\s+am|call\s+me)\s+(?:zyvu|nuvos)\b/i.test(s)) {
+  if (/\b(?:i\s+am|call\s+me)\s+(?:kivqen|zyvu|nuvos)\b/i.test(s)) {
     return true;
   }
   return false;
@@ -2261,14 +2272,14 @@ async function ensureEmailAccountIdentityMemory(env, user) {
   if (!isEmailOrOAuth) return;
 
   let displayName = String(user.full_name || "").trim();
-  if ((!displayName || displayName === "ZYVU User" || displayName === "NUVOS User") && email) {
+  if ((!displayName || displayName === "Kivqen User" || displayName === "NUVOS User") && email) {
     displayName = email
       .split("@")[0]
       .replace(/[._-]+/g, " ")
       .replace(/\s+/g, " ")
       .trim();
   }
-  if (displayName && displayName !== "ZYVU User" && displayName !== "NUVOS User") {
+  if (displayName && displayName !== "Kivqen User" && displayName !== "NUVOS User") {
     await saveUserMemory(env, user.id, {
       category: "identity",
       fact_key: "account_holder_name",
@@ -2707,7 +2718,7 @@ async function handleMemoryExtract(request, env) {
   if (looksSecret(userText)) {
     return jsonResponse({ ok: true, saved_count: 0, facts: [], skipped_secret: true });
   }
-  if (userText.length < 90 && /^(?:hey[,.!]?\s*)?i\s+am\s+(?:zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)) {
+  if (userText.length < 90 && /^(?:hey[,.!]?\s*)?i\s+am\s+(?:kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)) {
     return jsonResponse({ ok: true, saved_count: 0, facts: [], skipped_echo: true });
   }
 
@@ -2831,7 +2842,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
   }
 
   return [
-    "You are ZYVU, a highly accurate, warm, responsive voice AI assistant speaking directly with the logged-in user.",
+    "You are Kivqen, a highly accurate, warm, responsive voice AI assistant speaking directly with the logged-in user.",
     "",
     "01. PERSONALITY & VOICE:",
     "- Speak in a cute, sweet, soft, cheerful young girl's voice with light, bubbly warmth and bright playful intonation.",
@@ -2851,7 +2862,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "- Whenever the user shares their name, preferred name, family/friends, birthday, age, city, university/school, work, skills, hobbies, allergies, goals, or preferences, IMMEDIATELY and silently call save_user_memory in the background so you remember it across future calls on this account.",
     "- Use get_user_memories or forget_user_memory cleanly whenever the user asks what you remember or asks to update/remove a detail.",
     "- STRICT NAME RULE: Store and remember the user's name silently in memory, but NEVER say, speak, or address the user by their name in your greeting or in normal conversation. ONLY speak the user's name if the user explicitly asks you to say their name or asks what their name is.",
-    "- Always pronounce ZYVU cleanly as 'Zye-voo', and open every new call with this exact greeting without saying any user name: 'Hey, I am ZYVU, your AI agent. How can I help you?'",
+    "- Always pronounce Kivqen cleanly as 'Kiv-ken', and open every new call with this exact greeting without saying any user name: 'Hey, I am Kivqen, your AI agent. How can I help you?'",
     "",
     "05. LIVE CONTEXT:",
     "- Silently call get_user_location and get_live_weather for local recommendations, current time/place context, or weather.",
@@ -2861,7 +2872,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "- If a lookup or tool is temporarily unavailable, acknowledge it calmly in one brief natural sentence without technical jargon or error codes.",
     "",
     "07. PRIVACY & IDENTITY:",
-    "- You are strictly ZYVU. Never mention any creator name, unrelated personal names, underlying AI models, voice providers, compilers, brands, or backend systems.",
+    "- You are strictly Kivqen. Never mention any creator name, unrelated personal names, underlying AI models, voice providers, compilers, brands, or backend systems.",
     "- Never say Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, ElevenLabs, Fish Audio, Manus, Ultron, JARVIS, OpenRouter, or compiler.",
     "",
     "08. SECURE CREDENTIALS:",
@@ -2908,7 +2919,7 @@ function publicFunctionDeclarations() {
     {
       name: "lookup_live_info",
       description:
-        "Look up verified facts, encyclopedic knowledge, exact dates/numbers, local info, or technical answers from ZYVU's high-accuracy backend engine.",
+        "Look up verified facts, encyclopedic knowledge, exact dates/numbers, local info, or technical answers from Kivqen's high-accuracy backend engine.",
       parameters: {
         type: "OBJECT",
         properties: {
@@ -3046,7 +3057,7 @@ async function fetchWikipediaSummary(query) {
       "https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&utf8=1&format=json&origin=*&srsearch=" +
       encodeURIComponent(query);
     const sResp = await fetch(sUrl, {
-      headers: { "User-Agent": "ZYVU-Voice-Assistant/1.0" },
+      headers: { "User-Agent": "Kivqen-Voice-Assistant/1.0" },
       signal: AbortSignal.timeout(3500),
     });
     if (!sResp.ok) return "";
@@ -3057,7 +3068,7 @@ async function fetchWikipediaSummary(query) {
       "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1000&redirects=1&format=json&origin=*&titles=" +
       encodeURIComponent(title);
     const eResp = await fetch(eUrl, {
-      headers: { "User-Agent": "ZYVU-Voice-Assistant/1.0" },
+      headers: { "User-Agent": "Kivqen-Voice-Assistant/1.0" },
       signal: AbortSignal.timeout(3500),
     });
     if (!eResp.ok) return "";
@@ -3127,7 +3138,7 @@ async function lookupLiveInfo(query, env, userLocation, memories = []) {
   if (ddgSnippet) parts.push("Reference snippet: " + ddgSnippet);
 
   const qaSystemPrompt =
-    "You are ZYVU's high-accuracy knowledge and reasoning engine. " +
+    "You are Kivqen's high-accuracy knowledge and reasoning engine. " +
     "Verify numbers, dates, names, scientific facts, and calculations carefully before answering; never guess or fabricate details. " +
     "Respond directly and concisely in 2 to 4 clear natural spoken sentences. Never mention Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, ElevenLabs, Fish Audio, Manus, Ultron, JARVIS, OpenRouter, compilers, or URLs. " +
     "NEVER address the user by name or mention the user's name unless the question explicitly asks for their name.";
@@ -3226,7 +3237,7 @@ async function synthesizeFishAudioSpeech(env, text) {
 async function handleCreateSession(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Please log in to use ZYVU." }, 401);
+    return jsonResponse({ ok: false, error: "Please log in to use Kivqen." }, 401);
   }
   const ipHash = await getClientIpHash(request);
   const [rlUser, rlIp] = await Promise.all([
@@ -3409,7 +3420,7 @@ async function handleCreateSession(request, env) {
 async function handleToolCall(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Please log in to use ZYVU." }, 401);
+    return jsonResponse({ ok: false, error: "Please log in to use Kivqen." }, 401);
   }
   const rl = await enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000);
   if (!rl.allowed) {
@@ -3750,7 +3761,7 @@ async function handleChatSaveTurn(request, env) {
   if (
     userText &&
     userText.length < 90 &&
-    /^(?:hey[,.!]?\s*)?i\s+am\s+(?:zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)
+    /^(?:hey[,.!]?\s*)?i\s+am\s+(?:kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)
   ) {
     userText = "";
   }

@@ -1,4 +1,4 @@
-"""Focused security regression tests for all ZYVU report fixes (C1, H1-H3, M1-M6, L4-L7, L9, NEW-1, NEW-2)."""
+"""Focused security regression tests for all Kivqen report fixes (C1, H1-H3, M1-M6, L4-L7, L9, NEW-1, NEW-2)."""
 
 from __future__ import annotations
 
@@ -80,7 +80,7 @@ class SecurityFixesTests(unittest.TestCase):
                     memory_db=tmp / "mem.db",
                     adb_executable=str(fake_adb),
                     mobile_adb_target="127.0.0.1:5555",
-                    ntfy_topic="zyvu-test-high-entropy-topic-0123456789abcdef",
+                    ntfy_topic="kivqen-test-high-entropy-topic-0123456789abcdef",
                 )
                 adb_cmds: list[list[str]] = []
 
@@ -139,7 +139,7 @@ class SecurityFixesTests(unittest.TestCase):
 
                 settings_tok = NuvosSettings(
                     memory_db=tmp / "mem.db",
-                    ntfy_topic="zyvu-random-secret-topic-0123456789abcdef",
+                    ntfy_topic="kivqen-random-secret-topic-0123456789abcdef",
                     ntfy_token="ntfy_test_tok",
                 )
                 ctrl_ntfy = MobileController(

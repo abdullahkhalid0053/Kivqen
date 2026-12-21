@@ -60,15 +60,15 @@ assert.equal(SESSION_COOKIE_MAX_AGE_SEC, 30 * 24 * 60 * 60, "SESSION_COOKIE_MAX_
 assert.ok(!src.includes("UPDATE sessions SET expires_at"), "Sliding session renewal must be removed");
 
 // L1: resolveReturnUrl honors ALLOWED_RETURN_PREFIXES
-assert.equal(resolveReturnUrl("https://zyvu.pages.dev/"), "https://zyvu.pages.dev/");
-assert.equal(resolveReturnUrl("https://zyvu.pages.dev/app"), "https://zyvu.pages.dev/app");
+assert.equal(resolveReturnUrl("https://kivqen.pages.dev/"), "https://kivqen.pages.dev/");
+assert.equal(resolveReturnUrl("https://kivqen.pages.dev/app"), "https://kivqen.pages.dev/app");
 assert.equal(
   resolveReturnUrl("https://abdullahkhalid0053.github.io/ZYVU/"),
   "https://abdullahkhalid0053.github.io/ZYVU/"
 );
-assert.equal(resolveReturnUrl("https://evil.example/steal"), "https://zyvu.pages.dev/");
-assert.equal(resolveReturnUrl("http://zyvu.pages.dev/"), "https://zyvu.pages.dev/");
-assert.equal(resolveReturnUrl("https://zyvu.pages.dev.evil.com/"), "https://zyvu.pages.dev/");
+assert.equal(resolveReturnUrl("https://evil.example/steal"), "https://kivqen.pages.dev/");
+assert.equal(resolveReturnUrl("http://zyvu.pages.dev/"), "https://kivqen.pages.dev/");
+assert.equal(resolveReturnUrl("https://kivqen.pages.dev.evil.com/"), "https://kivqen.pages.dev/");
 
 // L2: enforceRateLimit fails closed on auth/admin buckets when D1 throws
 const brokenEnv = {

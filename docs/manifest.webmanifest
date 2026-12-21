@@ -1,21 +1,21 @@
 {
-  "name": "ZYVU",
-  "short_name": "ZYVU",
+  "name": "Kivqen",
+  "short_name": "Kivqen",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Talk live with ZYVU.",
+  "description": "Kivqen — AI Voice Assistant, Translator & Study Tutor.",
   "icons": [
     {
-      "src": "./icon-192.png?v=5",
+      "src": "./icon-192.png?v=6",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png?v=5",
+      "src": "./icon-512.png?v=6",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

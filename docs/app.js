@@ -1,7 +1,7 @@
     if (window.top !== window.self) {
       try { window.top.location = window.self.location; } catch (_) { document.documentElement.textContent = ""; }
     }
-    const INITIAL_CFG = JSON.parse((document.getElementById("zyvu-config") && document.getElementById("zyvu-config").textContent) || "{}");
+    const INITIAL_CFG = JSON.parse((document.getElementById("kivqen-config") && document.getElementById("kivqen-config").textContent) || "{}");
     let selectedMode = INITIAL_CFG.mode || "owner_command";
 
     const _urlSecret = INITIAL_CFG.authRequired ? "" : (new URLSearchParams(location.search).get("secret") || "");
@@ -208,7 +208,7 @@
 
     function getPrefsStorageKey(userId) {
       const uid = String(userId || (currentUser && currentUser.id) || "").trim();
-      return uid ? "zyvu_prefs_" + uid : "";
+      return uid ? "kivqen_prefs_" + uid : "";
     }
 
     function saveScopedPreferences(userId) {
@@ -493,7 +493,7 @@
           txt.textContent = String(msg.content || "");
           const meta = document.createElement("div");
           meta.className = "chat-bubble-meta";
-          meta.textContent = (msg.role === "user" ? "You" : "ZYVU") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
+          meta.textContent = (msg.role === "user" ? "You" : "Kivqen") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
           b.appendChild(txt);
           b.appendChild(meta);
           chatBubblesHost.appendChild(b);
@@ -1963,7 +1963,7 @@
                 clientContent: {
                   turns: [{
                     role: "user",
-                    parts: [{ text: "A user just connected to ZYVU. Pronounce ZYVU as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am ZYVU, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }],
+                    parts: [{ text: "A user just connected to Kivqen. Pronounce Kivqen as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am Kivqen, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }],
                   }],
                   turnComplete: true,
                 },
@@ -2153,7 +2153,7 @@
         if (!endpoint) {
           const m = await micPromise;
           if (m && !m.__micErr) stopStreamTracks(m);
-          statusText.textContent = "ZYVU server is offline right now. Try again shortly.";
+          statusText.textContent = "Kivqen server is offline right now. Try again shortly.";
           startBtn.disabled = false;
           return;
         }
@@ -2345,7 +2345,7 @@
     const AUTH_REQUIRED = Boolean(INITIAL_CFG.authRequired);
     const TOKEN_STORAGE_KEY = "nuvos_auth_token";
     const USER_STORAGE_KEY = "nuvos_auth_user";
-    const CSRF_STORAGE_KEY = "zyvu_csrf_token";
+    const CSRF_STORAGE_KEY = "kivqen_csrf_token";
     const authShell = document.getElementById("authShell");
     const appShell = document.getElementById("appShell");
     const authChecking = document.getElementById("authChecking");

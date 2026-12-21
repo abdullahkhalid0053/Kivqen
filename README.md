@@ -1,6 +1,6 @@
-# ZYVU — Voice-Controlled Windows AI Agent
+# Kivqen — Voice-Controlled Windows AI Agent
 
-ZYVU (pronounced *"Zye-voo"*, formerly NUVOS) is a multilingual, voice-controlled Windows 11 desktop, WhatsApp, and phone AI agent powered by [CursorTouch/Windows-MCP](https://github.com/CursorTouch/Windows-MCP) (`21` OS automation tools + `56` custom tools = **`77` unified tools**), Gemini (`gemini-3.5-flash` + automatic multi-model & FreeLLMAPI fallback), local `FreeLLMAPI` (`http://localhost:3001/v1`), or local `Ollama` (`qwen2.5:7b`), [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) deep-research/agents/memory integration, local `faster-whisper` multilingual STT (`base`), natural neural `edge-tts` voices (`en-US-EmmaMultilingualNeural`, `ur-PK-UzmaNeural`, `hi-IN-SwaraNeural`, `ar-SA-ZariyahNeural`), and a modern dark glassmorphic PyQt6 Command Center UI.
+Kivqen (pronounced *"Zye-voo"*, formerly NUVOS) is a multilingual, voice-controlled Windows 11 desktop, WhatsApp, and phone AI agent powered by [CursorTouch/Windows-MCP](https://github.com/CursorTouch/Windows-MCP) (`21` OS automation tools + `56` custom tools = **`77` unified tools**), Gemini (`gemini-3.5-flash` + automatic multi-model & FreeLLMAPI fallback), local `FreeLLMAPI` (`http://localhost:3001/v1`), or local `Ollama` (`qwen2.5:7b`), [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) deep-research/agents/memory integration, local `faster-whisper` multilingual STT (`base`), natural neural `edge-tts` voices (`en-US-EmmaMultilingualNeural`, `ur-PK-UzmaNeural`, `hi-IN-SwaraNeural`, `ar-SA-ZariyahNeural`), and a modern dark glassmorphic PyQt6 Command Center UI.
 
 ## Key Highlights
 
@@ -105,7 +105,7 @@ nuvos/
 ### Security Configuration (Required Before LAN / Remote Access)
 
 - **`MOBILE_COMPANION_SECRET`:** Mandatory for any non-localhost, LAN, or remote tunnel access to `server/twilio_bridge.py`. Without it, owner trust is restricted strictly to direct loopback connections without proxy headers (`NUVOS_ALLOW_LAN_TRUST=false` by default).
-- **`NTFY_TOPIC` (+ optional `NTFY_TOKEN`):** Public `ntfy.sh` topics are readable and writable by anyone who guesses the name. Generate a high-entropy random topic (e.g., `zyvu-<32 random hex chars>`), and set `NTFY_TOKEN` when using an authenticated ntfy server or reserved topic.
+- **`NTFY_TOPIC` (+ optional `NTFY_TOKEN`):** Public `ntfy.sh` topics are readable and writable by anyone who guesses the name. Generate a high-entropy random topic (e.g., `kivqen-<32 random hex chars>`), and set `NTFY_TOKEN` when using an authenticated ntfy server or reserved topic.
 - **`TWILIO_PUBLIC_URL` & `TWILIO_AUTH_TOKEN`:** Always set both in Twilio mode so webhook signatures are enforced and TwiML `<Stream>` URLs never fall back to the request `Host` header.
 
 ## Running & Controls
