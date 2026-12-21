@@ -43,7 +43,7 @@
       sunset: "#fff7ed",
       mint: "#f0fdf4",
       gold: "#0b0a09",
-      lavender: "#f5f3ff",
+      wine: "#120509",
     };
     const THEME_ORB_PALETTES = {
       light: {
@@ -109,18 +109,19 @@
         light1: 0xeab308, light2: 0xf59e0b,
         waveFrom: "#eab308", waveTo: "#f59e0b",
       },
-      lavender: {
-        idleCore: 0x8b5cf6, liveCore: 0x7c3aed,
-        idleInner: 0xa78bfa, liveInner: 0xc4b5fd,
-        ring1: 0x7c3aed, ring2: 0xa78bfa,
-        light1: 0x8b5cf6, light2: 0xa78bfa,
-        waveFrom: "#8b5cf6", waveTo: "#a78bfa",
+      wine: {
+        idleCore: 0xe11d48, liveCore: 0xf43f5e,
+        idleInner: 0x9f1239, liveInner: 0xfb7185,
+        ring1: 0xe11d48, ring2: 0xfda4af,
+        light1: 0xbe123c, light2: 0xfb7185,
+        waveFrom: "#be123c", waveTo: "#fb7185",
       },
     };
     let activeTheme = "light";
     let knownMemoryCount = 0;
 
     function applyDesignTheme(themeName, persist = true) {
+      if (themeName === "lavender") themeName = "wine";
       const chosen = THEME_ORB_PALETTES[themeName] ? themeName : "light";
       activeTheme = chosen;
       document.body.dataset.theme = chosen;
@@ -3861,45 +3862,46 @@
               drawSparkle(x, y, 5.5 + s.r * 2.8, "#facc15", tw * 0.60, t * 0.2);
             }
           });
-        } else if (theme === "lavender") {
-          // Billowing soft violet mist clouds
+        } else if (theme === "wine") {
+          // Rich wine-red velvet glow clouds
           const clouds = [
-            [w * 0.14, h * 0.20, 180, "rgba(167,139,250,0.20)"],
-            [w * 0.86, h * 0.24, 175, "rgba(196,181,253,0.22)"],
-            [w * 0.18, h * 0.82, 200, "rgba(139,92,246,0.16)"],
-            [w * 0.84, h * 0.78, 195, "rgba(167,139,250,0.18)"],
+            [w * 0.14, h * 0.20, 210, "rgba(159,18,57,0.22)"],
+            [w * 0.86, h * 0.26, 200, "rgba(190,18,60,0.18)"],
+            [w * 0.20, h * 0.82, 220, "rgba(136,19,55,0.20)"],
+            [w * 0.82, h * 0.78, 215, "rgba(225,29,72,0.16)"],
           ];
           clouds.forEach(([cx, cy, cr, col], idx) => {
-            const ox = cx + Math.sin(t * 0.32 + idx) * 16;
+            const ox = cx + Math.sin(t * 0.34 + idx) * 16;
             const g = ctx.createRadialGradient(ox, cy, 8, ox, cy, cr);
             g.addColorStop(0, col);
-            g.addColorStop(1, "rgba(167,139,250,0)");
+            g.addColorStop(1, "rgba(136,19,55,0)");
             ctx.fillStyle = g;
             ctx.globalAlpha = 1;
             ctx.beginPath();
             ctx.arc(ox, cy, cr, 0, Math.PI * 2);
             ctx.fill();
           });
-          drawCornerArcs("#8b5cf6", 0.13, [95, 160]);
-          drawWaveBand(h * 0.89, 12, 0.005, 0.65, "#ddd6fe", 0.30);
-          // Dreamy floating crescent moons & lilac stars
-          items.slice(0, 8).forEach((it, idx) => {
-            const x = edgeX(it.x, true) + Math.sin(t * 0.4 + it.phase) * 14;
-            const y = it.y * h + Math.cos(t * 0.35 + it.phase) * 14;
-            if (idx % 2 === 0) {
-              drawMoon(x, y, 8 + it.size * 0.55, "#8b5cf6", 0.24, Math.sin(t * 0.3 + it.phase) * 0.25);
-            } else {
-              ctx.strokeStyle = "#7c3aed";
-              ctx.globalAlpha = 0.20;
-              ctx.lineWidth = 1.3;
-              ctx.beginPath();
-              ctx.arc(x, y, it.size * 1.4, 0, Math.PI * 2);
-              ctx.stroke();
-            }
+          // Concentric ruby corner filigree arcs
+          drawCornerArcs("#e11d48", 0.16, [85, 145, 210]);
+          // Silky merlot bottom wave bands
+          drawWaveBand(h * 0.84, 15, 0.0046, 0.72, "#881337", 0.30);
+          drawWaveBand(h * 0.90, 12, 0.0064, -0.60, "#9f1239", 0.26);
+          drawWaveBand(h * 0.95, 9, 0.0080, 0.82, "#be123c", 0.20);
+          // Gently tumbling dark-crimson & ruby rose petals
+          const winePetals = ["#be123c", "#e11d48", "#fb7185"];
+          items.slice(0, 26).forEach((it) => {
+            it.y = (it.y + it.speed * 1.05) % 1.08;
+            it.x = (it.x + it.drift + Math.sin(t * 0.85 + it.phase) * 0.00032 + 1) % 1;
+            it.rot += it.rotSpd;
+            const x = it.x * w;
+            const y = (it.y - 0.04) * h;
+            drawPetal(x, y, it.size * 1.15, it.rot, winePetals[it.kind], 0.34);
           });
-          stars.slice(0, 26).forEach((s) => {
-            const tw = 0.20 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.0 + s.phase), 2);
-            drawSparkle(edgeX(s.x, true), s.y * h, 4.2 + s.r * 3.0, "#7c3aed", tw * 0.46, t * 0.18 + s.phase);
+          // Twinkling champagne-rose 4-point sparkles
+          stars.slice(0, 28).forEach((s, idx) => {
+            const tw = 0.20 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9 + s.phase), 2);
+            const spCol = idx % 3 === 0 ? "#fde68a" : "#fda4af";
+            drawSparkle(edgeX(s.x, true), s.y * h, 4.6 + s.r * 3.1, spCol, tw * 0.58, t * 0.22 + s.phase);
           });
         }
         ctx.globalAlpha = 1;

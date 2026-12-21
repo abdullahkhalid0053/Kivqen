@@ -371,36 +371,36 @@ def render_mobile_call_html(
       --input-bg: rgba(26, 22, 16, 0.94);
       --card-shadow: 0 18px 46px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(234, 179, 8, 0.20);
     }}
-    body[data-theme="lavender"] {{
-      --bg: #f5f3ff;
-      --bg-glow: radial-gradient(circle at 18% 12%, rgba(139, 92, 246, 0.18), transparent 48%),
-                 radial-gradient(circle at 82% 24%, rgba(167, 139, 250, 0.20), transparent 48%),
-                 radial-gradient(circle at 50% 88%, rgba(196, 181, 253, 0.22), transparent 52%);
-      --surface: rgba(255, 255, 255, 0.82);
-      --card: rgba(255, 255, 255, 0.92);
-      --pill-bg: rgba(237, 233, 254, 0.90);
-      --pill-text: #5b21b6;
-      --border: rgba(139, 92, 246, 0.24);
-      --border-strong: rgba(124, 58, 237, 0.42);
-      --accent: #7c3aed;
-      --accent-hover: #6d28d9;
-      --accent-text: #ffffff;
-      --accent-shadow: 0 10px 26px rgba(124, 58, 237, 0.24);
-      --brand-blue: #7c3aed;
-      --brand-cyan: #a78bfa;
-      --cyan: #a78bfa;
-      --indigo: #8b5cf6;
-      --green: #059669;
-      --amber: #d97706;
-      --red: #dc2626;
-      --text: #3b0764;
-      --muted: #6f5a96;
-      --orb-glow: radial-gradient(circle, rgba(139, 92, 246, 0.20), rgba(167, 139, 250, 0.10) 56%, transparent 74%);
-      --hud-ring-color: rgba(124, 58, 237, 0.34);
-      --wave-bg: rgba(245, 243, 255, 0.88);
-      --wave-border: rgba(139, 92, 246, 0.26);
-      --input-bg: rgba(255, 255, 255, 0.96);
-      --card-shadow: 0 14px 38px rgba(124, 58, 237, 0.10), 0 1px 3px rgba(124, 58, 237, 0.06);
+    body[data-theme="wine"] {{
+      --bg: #120509;
+      --bg-glow: radial-gradient(circle at 20% 14%, rgba(190, 18, 60, 0.28), transparent 48%),
+                 radial-gradient(circle at 82% 24%, rgba(159, 18, 57, 0.22), transparent 48%),
+                 radial-gradient(circle at 50% 88%, rgba(225, 29, 72, 0.18), transparent 52%);
+      --surface: rgba(32, 10, 17, 0.84);
+      --card: rgba(28, 9, 15, 0.90);
+      --pill-bg: rgba(46, 14, 24, 0.88);
+      --pill-text: #fecdd3;
+      --border: rgba(225, 29, 72, 0.30);
+      --border-strong: rgba(244, 63, 94, 0.48);
+      --accent: #be123c;
+      --accent-hover: #9f1239;
+      --accent-text: #fff1f2;
+      --accent-shadow: 0 10px 28px rgba(190, 18, 60, 0.36);
+      --brand-blue: #e11d48;
+      --brand-cyan: #fb7185;
+      --cyan: #fb7185;
+      --indigo: #f43f5e;
+      --green: #34d399;
+      --amber: #f59e0b;
+      --red: #fb7185;
+      --text: #fff1f2;
+      --muted: #d6a4b0;
+      --orb-glow: radial-gradient(circle, rgba(225, 29, 72, 0.26), rgba(190, 18, 60, 0.12) 56%, transparent 74%);
+      --hud-ring-color: rgba(251, 113, 133, 0.46);
+      --wave-bg: rgba(30, 10, 16, 0.82);
+      --wave-border: rgba(225, 29, 72, 0.32);
+      --input-bg: rgba(34, 11, 18, 0.94);
+      --card-shadow: 0 18px 46px rgba(10, 2, 5, 0.78), 0 0 0 1px rgba(225, 29, 72, 0.22);
     }}
     * {{ box-sizing: border-box; -webkit-tap-highlight-color: transparent; }}
     body {{
@@ -1779,12 +1779,12 @@ def render_mobile_call_html(
               </span>
               <span class="design-opt-sub">Luxury dark gold</span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="lavender">
+            <button class="design-option" type="button" data-theme-choice="wine">
               <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#ede9fe,#8b5cf6);"></span>
-                <span class="design-opt-name">Soft Lavender</span>
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#4c0519,#be123c);"></span>
+                <span class="design-opt-name">Wine Red</span>
               </span>
-              <span class="design-opt-sub">Dreamy lilac</span>
+              <span class="design-opt-sub">Velvet burgundy</span>
             </button>
           </div>
         </div>
@@ -1918,7 +1918,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       sunset: "#fff7ed",
       mint: "#f0fdf4",
       gold: "#0b0a09",
-      lavender: "#f5f3ff",
+      wine: "#120509",
     };
     const THEME_ORB_PALETTES = {
       light: {
@@ -1984,18 +1984,19 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         light1: 0xeab308, light2: 0xf59e0b,
         waveFrom: "#eab308", waveTo: "#f59e0b",
       },
-      lavender: {
-        idleCore: 0x8b5cf6, liveCore: 0x7c3aed,
-        idleInner: 0xa78bfa, liveInner: 0xc4b5fd,
-        ring1: 0x7c3aed, ring2: 0xa78bfa,
-        light1: 0x8b5cf6, light2: 0xa78bfa,
-        waveFrom: "#8b5cf6", waveTo: "#a78bfa",
+      wine: {
+        idleCore: 0xe11d48, liveCore: 0xf43f5e,
+        idleInner: 0x9f1239, liveInner: 0xfb7185,
+        ring1: 0xe11d48, ring2: 0xfda4af,
+        light1: 0xbe123c, light2: 0xfb7185,
+        waveFrom: "#be123c", waveTo: "#fb7185",
       },
     };
     let activeTheme = "light";
     let knownMemoryCount = 0;
 
     function applyDesignTheme(themeName, persist = true) {
+      if (themeName === "lavender") themeName = "wine";
       const chosen = THEME_ORB_PALETTES[themeName] ? themeName : "light";
       activeTheme = chosen;
       document.body.dataset.theme = chosen;
@@ -5736,45 +5737,46 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
               drawSparkle(x, y, 5.5 + s.r * 2.8, "#facc15", tw * 0.60, t * 0.2);
             }
           });
-        } else if (theme === "lavender") {
-          // Billowing soft violet mist clouds
+        } else if (theme === "wine") {
+          // Rich wine-red velvet glow clouds
           const clouds = [
-            [w * 0.14, h * 0.20, 180, "rgba(167,139,250,0.20)"],
-            [w * 0.86, h * 0.24, 175, "rgba(196,181,253,0.22)"],
-            [w * 0.18, h * 0.82, 200, "rgba(139,92,246,0.16)"],
-            [w * 0.84, h * 0.78, 195, "rgba(167,139,250,0.18)"],
+            [w * 0.14, h * 0.20, 210, "rgba(159,18,57,0.22)"],
+            [w * 0.86, h * 0.26, 200, "rgba(190,18,60,0.18)"],
+            [w * 0.20, h * 0.82, 220, "rgba(136,19,55,0.20)"],
+            [w * 0.82, h * 0.78, 215, "rgba(225,29,72,0.16)"],
           ];
           clouds.forEach(([cx, cy, cr, col], idx) => {
-            const ox = cx + Math.sin(t * 0.32 + idx) * 16;
+            const ox = cx + Math.sin(t * 0.34 + idx) * 16;
             const g = ctx.createRadialGradient(ox, cy, 8, ox, cy, cr);
             g.addColorStop(0, col);
-            g.addColorStop(1, "rgba(167,139,250,0)");
+            g.addColorStop(1, "rgba(136,19,55,0)");
             ctx.fillStyle = g;
             ctx.globalAlpha = 1;
             ctx.beginPath();
             ctx.arc(ox, cy, cr, 0, Math.PI * 2);
             ctx.fill();
           });
-          drawCornerArcs("#8b5cf6", 0.13, [95, 160]);
-          drawWaveBand(h * 0.89, 12, 0.005, 0.65, "#ddd6fe", 0.30);
-          // Dreamy floating crescent moons & lilac stars
-          items.slice(0, 8).forEach((it, idx) => {
-            const x = edgeX(it.x, true) + Math.sin(t * 0.4 + it.phase) * 14;
-            const y = it.y * h + Math.cos(t * 0.35 + it.phase) * 14;
-            if (idx % 2 === 0) {
-              drawMoon(x, y, 8 + it.size * 0.55, "#8b5cf6", 0.24, Math.sin(t * 0.3 + it.phase) * 0.25);
-            } else {
-              ctx.strokeStyle = "#7c3aed";
-              ctx.globalAlpha = 0.20;
-              ctx.lineWidth = 1.3;
-              ctx.beginPath();
-              ctx.arc(x, y, it.size * 1.4, 0, Math.PI * 2);
-              ctx.stroke();
-            }
+          // Concentric ruby corner filigree arcs
+          drawCornerArcs("#e11d48", 0.16, [85, 145, 210]);
+          // Silky merlot bottom wave bands
+          drawWaveBand(h * 0.84, 15, 0.0046, 0.72, "#881337", 0.30);
+          drawWaveBand(h * 0.90, 12, 0.0064, -0.60, "#9f1239", 0.26);
+          drawWaveBand(h * 0.95, 9, 0.0080, 0.82, "#be123c", 0.20);
+          // Gently tumbling dark-crimson & ruby rose petals
+          const winePetals = ["#be123c", "#e11d48", "#fb7185"];
+          items.slice(0, 26).forEach((it) => {
+            it.y = (it.y + it.speed * 1.05) % 1.08;
+            it.x = (it.x + it.drift + Math.sin(t * 0.85 + it.phase) * 0.00032 + 1) % 1;
+            it.rot += it.rotSpd;
+            const x = it.x * w;
+            const y = (it.y - 0.04) * h;
+            drawPetal(x, y, it.size * 1.15, it.rot, winePetals[it.kind], 0.34);
           });
-          stars.slice(0, 26).forEach((s) => {
-            const tw = 0.20 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.0 + s.phase), 2);
-            drawSparkle(edgeX(s.x, true), s.y * h, 4.2 + s.r * 3.0, "#7c3aed", tw * 0.46, t * 0.18 + s.phase);
+          // Twinkling champagne-rose 4-point sparkles
+          stars.slice(0, 28).forEach((s, idx) => {
+            const tw = 0.20 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9 + s.phase), 2);
+            const spCol = idx % 3 === 0 ? "#fde68a" : "#fda4af";
+            drawSparkle(edgeX(s.x, true), s.y * h, 4.6 + s.r * 3.1, spCol, tw * 0.58, t * 0.22 + s.phase);
           });
         }
         ctx.globalAlpha = 1;
