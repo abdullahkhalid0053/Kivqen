@@ -2852,7 +2852,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "",
     "02. FAST-NUCES ACCURACY & GROUNDING:",
     "- Whenever a student asks about FAST-NUCES campus info (CFD first, or Islamabad/Lahore/Karachi/Peshawar/Multan), hostels, transport, programs, societies, attendance/GPA/probation rules, FLEX portal, admissions/NU Test, or FAST course/past-paper preparation, silently call lookup_fast_nuces_guide first and answer strictly from the verified facts returned.",
-    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13 & 16, Fall 2026 Functions & File Handling Assignment (10 problems), Fall 2025 Assignments (Pseudocode/Flowcharts, Decisions/Switch, Arrays/Sorting/Strings AS02, File Handling/2D/Strings, Home Task 2), semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, Strings/<ctype.h> notes, and MT1003 Calculus Assignment #02 (Q1–Q16) inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
+    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13 & 16, Fall 2026 Functions & File Handling Assignment (10 problems), Fall 2025 Assignments (Pseudocode/Flowcharts, Decisions/Switch, Arrays/Sorting/Strings AS02, File Handling/2D/Strings, Home Task 2), semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, Strings/<ctype.h> notes, 40+20 C++ Dry Runs (with verified key corrections), Fall 2026 80-problem PF Problem Bank (Sections A–D), classic FAST CS101/PF past papers (Spring 2018, Fall 2020, Fall 2021), MT1003 Calculus Assignment #02 (Q1–Q16), and Functional English (SS1012) Sessional-II exam inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
     "- For general factual, historical, scientific, current, or technical questions outside the FAST guide, silently call lookup_live_info first.",
     "- Never invent or guess fake PDF download URLs, fake faculty/teacher names, fake current fee amounts, fake merit cutoffs, or fake exam dates. If an exact live cutoff, timetable, or raw PDF link isn't verified, say so clearly in one brief sentence and point the student to cfd.nu.edu.pk, admissions.nu.edu.pk, flex.nu.edu.pk, or their official course folder / verified FAST student drive.",
     "",
@@ -2929,7 +2929,7 @@ function publicFunctionDeclarations() {
           topic: {
             type: "STRING",
             description:
-              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, pf_final_2025, circuit_cascade, quiz_game_project, pf_labs, game_of_life_quiz, pf_strings, pf_func_file_asgn, pf_assignments, mt1003_calculus_a2, or overview.",
+              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, pf_final_2025, circuit_cascade, quiz_game_project, pf_labs, game_of_life_quiz, pf_strings, pf_func_file_asgn, pf_assignments, pf_dry_runs, pf_problem_bank, pf_classic_past_papers, mt1003_calculus_a2, ss1012_sessional_2, or overview.",
           },
           campus: {
             type: "STRING",
@@ -2939,7 +2939,7 @@ function publicFunctionDeclarations() {
           course: {
             type: "STRING",
             description:
-              "Optional course code or name for past-paper and exam prep guidance (e.g., PF, OOP, DSA, DLD, COAL, OS, DB, Algo, CN, SE, AI, Calculus, Discrete Structures, Linear Algebra, Probability, Theory of Automata, Compiler Construction).",
+              "Optional course code or name for past-paper and exam prep guidance (e.g., PF, OOP, DSA, DLD, COAL, OS, DB, Algo, CN, SE, AI, Calculus, Discrete Structures, Linear Algebra, Probability, Theory of Automata, Compiler Construction, Functional English (SS1012)).",
           },
         },
       },
@@ -3331,6 +3331,10 @@ const FAST_NUCES_KB = {
         name: "Compiler Construction",
         topics: ["Compiler phases & lexical analysis (regex -> NFA -> DFA)", "CFG factoring & left-recursion elimination", "FIRST & FOLLOW sets", "LL(1) parsing tables & predictive parsers", "Bottom-up LR(0)/SLR/CLR/LALR parsing", "Syntax-directed translation & three-address intermediate code", "Code optimization basics"],
       },
+      "functional english": {
+        name: "Functional English (SS1012)",
+        topics: ["Expository essay introductions (anecdote/quote/question hooks, lead-in, 3-point thesis, transitional hook)", "Topic narrowing & brainstorming (listing, clustering, freewriting)", "Active vs selective/partial listening & communication barriers", "Grammar, tenses, subject-verb agreement & sentence error correction", "Reading comprehension, skimming/scanning & precis writing"],
+      },
     },
   },
   cfd_pf_archive: {
@@ -3450,6 +3454,33 @@ const FAST_NUCES_KB = {
       ],
       ctype_functions: "Header <ctype.h>/<cctype>: isdigit, isalpha, isalnum, isxdigit, islower, isupper, tolower, toupper, isspace (space, \\n, \\t, \\r, \\f, \\v), iscntrl, ispunct, isprint (includes space), isgraph (excludes space).",
     },
+    dry_runs_40_and_20: {
+      title: "C++ Dry Runs & Execution Traces — 40 Core Problems + 20 Functions Problems (with Verified Key Corrections)",
+      core_40_sections: [
+        "Sec 1 (#1–8) Loops & Nested Loops: multi-counter loops, continue/break traps, post/pre increment, alternating sign sums.",
+        "Sec 2 (#9–17) 1D & 2D Arrays: neighbor updates, in-place mutation, diagonal/transpose traces, boundary indexing.",
+        "Sec 3 (#18–25) Strings & Char Manipulation: ASCII shifts, vowel/consonant filters, in-place swaps, null-terminator stops.",
+        "Sec 4 (#26–33) Functions, Pass-by-Ref, Arrays & Recursion: ref aliasing, static counters, array pass-by-pointer behavior, recursive unwind.",
+        "Sec 5 (#34–40) File Handling (ifstream/ofstream/fstream): EOF loop traps, seekg/clear(), append mode, word vs getline parsing.",
+      ],
+      core_40_key_corrections: "CRITICAL — Printed 'Exact Output' boxes in the 40-problem PDF contain typos where the inline trace itself corrects them. Always give these verified C++ outputs and warn the student about the sheet typo: #1=38 (box says 42), #2=18 (not 14), #4=1:11 (not 1:10), #5=15 (not 20), #6=5 (not 3), #7=0 (not -2), #8=11 -3 (not 9 -3), #10=-5 -1 (not 5 3), #13=-1 (not -2), #14=5 6 8 (not 4 6 8), #18=AHGYJ (not AHGXH), #20=RI (not IRG), #24=odacituen (not odaciteun), #30=17 (not 14).",
+      functions_20_summary: "20 tough function dry-runs covering reference aliasing, static locals, return-by-reference chaining, default args, overloading, array folding, 2D column parity, string ref vs value, recursion, static in recursion, post-increment args, global shadowing, digit folding, prefix update, string char-filter, and two-branch recursion.",
+      functions_20_key_corrections: "Printed box typos corrected by trace: Prob 18 = 2 6 (box says 5 7; acc=1+1+0+0=2, data[4]=6); Prob 20 = 7 (box says 6; compute(4,3)=compute(2,2)+3=(compute(1,0)+2)+3=2+2+3=7). Also warn on Prob 16 (bump(x,3)+bump(x,4)): C++ leaves + operand evaluation order unspecified (L->R gives 9 14, R->L gives 9 15).",
+    },
+    problem_bank_fall_2026: {
+      title: "Programming Fundamentals Problem Bank (Fall 2026 — 80 Comprehensive C++ Problems across Sections A–D)",
+      section_a_loops_conditionals: "20 no-array problems: Q1 Admit-Card Audit, Q2 ICU Telemetry Fever Streaks, Q3 Transit Smart-Card Wallet, Q4 Pharma Barcode Armstrong+Checksum, Q5 Bank Structuring Fraud Auditor, Q6 Gymnastics Trimmed Mean, Q7 POS Checkout Engine, Q8 Triple-Verified Prime Palindromes, Q9 Drone Power-Series Ascent, Q10 Stadium CAD Blueprint (2N+1)x(2N+1), Q11 Biometric HHMM Payroll, Q12 Deep-Space Happy-Number Telemetry, Q13 Dam Hysteresis Reservoir Sim, Q14 Dual-Pool Scholarship Allocator, Q15 Single-Track Rail Headway Dispatch, Q16 Number-Theory Diagnostic Console (Factorization/Goldbach/Aliquot), Q17 Mars Rover Multi-Sol Battery/Hibernation, Q18 3-Lane Toll Plaza Surge Sim, Q19 Prime Gaps + Harshad-Prime-Root + ASCII Histogram, Q20 ER Multi-Level Triage & Aging Sim.",
+      section_b_2d_arrays: "20 2D-array problems: Q1 Borderline Grace Marks Matrix, Q2 Hospital Bed Fever Outbreak Grid, Q3 Grid Peak/Off-Peak Surge Delta, Q4 Multi-Story Parking Boundary/Convoy, Q5 Symmetry & Strict Diagonal Dominance Audit, Q6 Theater Sweet-Spot Seat Booking, Q7 Supply-Chain Transpose & Manual Row Sort, Q8 Round-Robin Sports League Matrix, Q9 Bill-of-Materials Matrix Multiply Costing, Q10 Satellite Image Sharpening & Edge Mask, Q11 Chessboard Queen/Rook Ray-Casting, Q12 Climate City Temp Mode & Whole-Row Sort, Q13 Aviation Saddle Points & In-Place CW Perimeter Rotation, Q14 Server Hall Hottest/Coolest KxK Submatrix, Q15 2x2 Hill Cipher Mod 26 + Inverse Key, Q16 Warehouse Inward CW Spiral Quota + Anti-Diagonal Median, Q17 Double-Buffered Forest-Fire Moisture CA, Q18 Drone Clear Corridors/L-Turn Paths/Greedy 2x2 Pads, Q19 9x9 Sudoku Full Row/Col/Box Conflict Auditor, Q20 Radar Pipeline (In-Place 90 deg CW Rotation + 3x3 Clamped Gaussian Kernel + Persymmetry/Centrosymmetry).",
+      section_c_functions: "20 function problems (pass-by-value, pass-by-ref, const arrays): Q1 Currency Desk Preview vs Execute, Q2 Vitals C->F/K Triage, Q3 Atomic Bank Transfer, Q4 E-Commerce Available/Allocated/Backorder Fulfillment, Q5 4-Function Payroll & Progressive Tax, Q6 Weighted GPA Transcript & Standing, Q7 Basketball Live Scoreboard & Fouls, Q8 Loan Payoff Sim (Value) vs Real Payment (Ref), Q9 Avionics TMR 3-Sensor Median Voter, Q10 DSP Outlier Filter/Stats/Reverse (const arrays), Q11 Airline Dynamic Fare & Seat Upgrade, Q12 Multi-Leg Flight Time Normalization (normalizeTime), Q13 Robo-Advisor 50/50 Portfolio Rebalancer, Q14 Modular NxN Matrix Extrema/Scale/In-Place Transpose, Q15 Commercial Loan Underwriter, Q16 Loyalty Ledger Preview vs Commit, Q17 Horner + Newton-Raphson Polynomial Root Finder, Q18 Blood Bank Compatibility Dispatcher (O-/O+/A+/B+), Q19 6-Function Enterprise Parallel-Array Payroll Sort, Q20 Deep-Sea Submersible Safety Validator & Life Support.",
+      section_d_file_handling: "20 file-handling problems: Q1 scores.txt->passed/failed, Q2 meters.txt->bills/meter_errors.log, Q3 ward_log.txt read+ios::app, Q4 attendance.txt->warnings/commendations, Q5 transactions.txt->statement.txt, Q6 catalog.txt (clear()+seekg(0))->overdue_notices.txt, Q7 inventory.txt atomic temp-file update->low_stock.txt, Q8 orders.txt->vip_customers.txt, Q9 students.txt+marks.txt reconciler->final_results/orphan_records, Q10 icu_grid.txt truncated-file guard+icu_audit.log, Q11 payroll.txt fstream BATCH_SEALED idempotency guard->payslips.txt, Q12 init_balances+account_stream->eod_balances/compliance_flags, Q13 books+borrow_ops->receipts/rejected_ops, Q14 grid_telemetry.txt gap interpolation->repaired_grid.txt, Q15 warehouse+incoming_orders->shipped/backorders/revenue_summary, Q16 courses+requests->enrolled_roster/waitlist/rejected_reg, Q17 O(1)-memory streaming two-pointer merge master_old+daily_deltas->master_new/merge_exceptions.log, Q18 variable-length PATIENT block parser lab_reports.txt->critical_patients.txt, Q19 flight_state+checkin_queue->boarding_passes/standby_vouchers, Q20 3-input/4-output Exam Capstone (policies+roster+enrollments->dean_list/probation_list/audit_errors/exam_history).",
+    },
+    classic_pf_past_papers_pack: {
+      title: "FAST-NUCES Classic CS101 / PF Past Papers Pack (Spring 2018, Fall 2020, Fall 2021 — Lahore Archive)",
+      spring_2018_mid1: "CS101 Sessional-1 Spring 2018 (25 marks, 1 hr): Q1 3 traces (for-loop i-2*n, short-circuit --x>y || x/--z+4<=8 && z<++y-x, smiley loop with i++ inside if and literal 'endl \\n' trap); Q2 fix logical/syntax infinite-loop bug in do-while; Q3 count integers strictly between n and m (n<m) dividing n+m (e.g. 8,12->1 for 10|20; 4,28->2 for 8,16|32).",
+      spring_2018_mid2: "CS101 Sessional-2 Spring 2018 (25 marks, 1 hr): Q1 In-place Remove_Junk(char Str[]) keeping only A-Z, a-z, space, and '.' with NO second array (prototypes + Input + compare + Remove_Junk); Q2 trace mystery1..mystery4 right-rotation helper chain with &index.",
+      spring_2018_final: "CS101 Final Spring 2018 (80 marks, 3 hr): Q1 trace doSomework/doSomeMoreWork hourglass '@' pattern with &n/&m; Q2 ScrambleWord sorting letters of a target word inside a sentence (e.g. Computer->Cemoprtu); Q3 8x8 RoboCleaner 4-eye dirty-cell scanner (front/back/left/right); Q4 Armstrong checker + in-place removal/shifting from 1D array; Q5 2D matrix file read/write functions.",
+      additional_archive_items: "Pack also covers PF Midterm-I Fall 2020, Fall 2021 Course+Lab Final papers, Assignments 1–3, and Practice Problem Sets #3 and #5–#11.",
+    },
   },
   cfd_calculus_archive: {
     mt1003_assignment_2: {
@@ -3484,6 +3515,14 @@ const FAST_NUCES_KB = {
       ],
     },
   },
+  fast_humanities_archive: {
+    ss1012_sessional_2_fall_2024: {
+      title: "Functional English (SS1012) Sessional-II Exam (FAST-NUCES Lahore Campus, Fall 2024, 1 hr, 25 Marks)",
+      q1_expository_intro: "(10 marks, CLO 4) Write ONLY the introductory paragraph (80–90 words) of an Expository essay on 'Role of Skills in Career Development' using an Anecdote hook. Must include: Reader's Hook (Anecdote), Lead-in, Three-point thesis statement, and Transitional Hook.",
+      q2_narrowing_and_listing: "(8 marks, CLO 3) (a) Narrow the broad topic 'Marketing' in 3 progressive steps (Broad Topic -> Step 1 -> Step 2 -> Step 3 Narrowed Topic); (b) Generate 10 supporting points using the listing brainstorming technique on the narrowed topic.",
+      q3_active_listening_case: "(7 marks, CLO 5) Customer service intern case study (intern interrupts a frustrated caller with 'Have you tried restarting the phone?' after caller already said they restarted): (a) Identify level of listening demonstrated & justify (2 marks — selective/partial listening), (b) Two consequences of interrupting a customer (2 marks — escalates frustration, loses trust & misses key details), (c) Three strategies to make frustrated customers feel heard and understood (3 marks — listen uninterrupted, paraphrase/reflect what they already tried, validate feelings empathetically before offering next steps).",
+    },
+  },
 };
 
 function matchFastCourseKey(rawCourse) {
@@ -3506,6 +3545,7 @@ function matchFastCourseKey(rawCourse) {
   if (s.includes("prob") || s.includes("stat") || s === "pns") return "probability";
   if (s.includes("automata") || s === "toa") return "theory of automata";
   if (s.includes("compiler") || s === "cc") return "compiler construction";
+  if (s === "fe" || s.includes("functional english") || s.includes("ss1012") || s.includes("ss-1012") || s === "english") return "functional english";
   return "";
 }
 
@@ -3602,6 +3642,62 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
     return { ok: true, topic: "pf_strings", data: archive.pf_strings_lecture };
   }
 
+  if (
+    t === "pf_dry_runs" ||
+    t.includes("dry_run") ||
+    t.includes("dry run") ||
+    t.includes("40 tough") ||
+    t.includes("execution trace") ||
+    t.includes("bump(") ||
+    t.includes("compute(4")
+  ) {
+    return { ok: true, topic: "pf_dry_runs", data: archive.dry_runs_40_and_20 };
+  }
+
+  if (
+    t === "pf_problem_bank" ||
+    t.includes("problem_bank") ||
+    t.includes("problem bank") ||
+    t.includes("80 problem") ||
+    t.includes("hill cipher") ||
+    t.includes("sudoku") ||
+    t.includes("newton-raphson") ||
+    t.includes("admit-card") ||
+    t.includes("blood bank") ||
+    t.includes("submersible") ||
+    t.includes("two-pointer merge")
+  ) {
+    return { ok: true, topic: "pf_problem_bank", data: archive.problem_bank_fall_2026 };
+  }
+
+  if (
+    t === "pf_classic_past_papers" ||
+    t.includes("classic_pf") ||
+    t.includes("spring 2018") ||
+    t.includes("cs101") ||
+    t.includes("robocleaner") ||
+    t.includes("remove_junk") ||
+    t.includes("scrambleword") ||
+    t.includes("fall 2020") ||
+    t.includes("fall 2021")
+  ) {
+    return { ok: true, topic: "pf_classic_past_papers", data: archive.classic_pf_past_papers_pack };
+  }
+
+  if (
+    t === "ss1012_sessional_2" ||
+    t.includes("ss1012") ||
+    t.includes("functional english") ||
+    t.includes("anecdote") ||
+    t.includes("role of skills") ||
+    t.includes("narrowing") ||
+    t.includes("listing technique") ||
+    t.includes("active listening") ||
+    t.includes("customer service intern")
+  ) {
+    return { ok: true, topic: "ss1012_sessional_2", data: FAST_NUCES_KB.fast_humanities_archive.ss1012_sessional_2_fall_2024 };
+  }
+
   if (courseKey && FAST_NUCES_KB.past_papers_and_courses.courses[courseKey]) {
     const res = {
       ok: true,
@@ -3622,10 +3718,17 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
         pf_assignments: archive.fall_2025_assignments.title,
         game_of_life_quiz: archive.game_of_life_quiz.title,
         pf_strings: archive.pf_strings_lecture.title,
+        pf_dry_runs: archive.dry_runs_40_and_20.title,
+        pf_problem_bank: archive.problem_bank_fall_2026.title,
+        pf_classic_past_papers: archive.classic_pf_past_papers_pack.title,
       };
     } else if (courseKey === "calculus") {
       res.available_cfd_materials = {
         mt1003_calculus_a2: FAST_NUCES_KB.cfd_calculus_archive.mt1003_assignment_2.title,
+      };
+    } else if (courseKey === "functional english") {
+      res.available_fast_materials = {
+        ss1012_sessional_2: FAST_NUCES_KB.fast_humanities_archive.ss1012_sessional_2_fall_2024.title,
       };
     }
     return res;
