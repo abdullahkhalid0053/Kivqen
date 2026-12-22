@@ -194,7 +194,7 @@ pyqt6==6.12.1
     # via nuvos
 pyqt6-qt6==6.12.1
     # via pyqt6
-pyqt6-sip==13.13.1
+pyqt6-sip==13.13.2
     # via pyqt6
 python-dotenv==1.2.4
     # via nuvos
