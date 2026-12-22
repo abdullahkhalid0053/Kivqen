@@ -208,7 +208,7 @@ pywin32==312 ; sys_platform == 'win32'
     #   pypiwin32
     #   screen-brightness-control
     #   wmi
-pyyaml==6.0.4
+pyyaml==6.0.5
     # via
     #   ctranslate2
     #   huggingface-hub
