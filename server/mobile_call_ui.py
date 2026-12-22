@@ -1197,17 +1197,37 @@ def render_mobile_call_html(
       position: fixed;
       inset: 0;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
+      padding-top: clamp(82px, 11.5vh, 128px);
+      gap: 0.04em;
       font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
       font-weight: 700;
-      font-size: clamp(7rem, 26vw, 22rem);
-      letter-spacing: -0.045em;
-      line-height: 0.85;
-      color: rgba(255, 255, 255, 0.22);
+      font-size: clamp(3.2rem, 10.5vw, 8.6rem);
+      letter-spacing: -0.025em;
+      line-height: 0.95;
+      white-space: nowrap;
+      color: rgba(255, 255, 255, 0.42);
       pointer-events: none;
       user-select: none;
       z-index: 0;
+    }}
+    .auth-type-caret {{
+      display: inline-block;
+      width: 0.075em;
+      height: 0.8em;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.62);
+      animation: olirmCaretBlink 0.9s steps(1, end) infinite;
+      flex-shrink: 0;
+    }}
+    .auth-type-caret.is-typing {{
+      animation: none;
+      opacity: 1;
+    }}
+    @keyframes olirmCaretBlink {{
+      0%, 49% {{ opacity: 1; }}
+      50%, 100% {{ opacity: 0; }}
     }}
     .auth-topbar {{
       position: relative;
@@ -1293,7 +1313,7 @@ def render_mobile_call_html(
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 12px 0 8px;
+      padding: clamp(84px, 12vh, 116px) 0 10px;
     }}
     .auth-mascot-wrap {{
       position: relative;
@@ -1620,7 +1640,7 @@ def render_mobile_call_html(
 <body data-theme="light">
   <canvas id="themeAmbientCanvas" aria-hidden="true"></canvas>
   <div class="auth-shell hidden" id="authShell">
-    <div class="auth-backdrop-word" aria-hidden="true">Olirm</div>
+    <div class="auth-backdrop-word" aria-hidden="true"><span id="authTypeText"></span><span class="auth-type-caret" id="authTypeCaret"></span></div>
     <header class="auth-topbar">
       <div class="auth-left-nav">
         <a href="./" class="brand-link">
@@ -6006,4 +6026,51 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
-    }"""
+    }
+
+    // Keyboard typewriter + backspace erase loop for login backdrop watermark
+    (function () {
+      const textEl = document.getElementById("authTypeText");
+      const caretEl = document.getElementById("authTypeCaret");
+      const shellEl = document.getElementById("authShell");
+      if (!textEl || !shellEl) return;
+
+      const words = ["Coder", "Researcher", "Support", "Designer", "Translator", "Analyst", "Olirm"];
+      let wordIdx = 0;
+      let charIdx = 0;
+      let isDeleting = false;
+
+      function tick() {
+        if (shellEl.classList.contains("hidden")) {
+          setTimeout(tick, 400);
+          return;
+        }
+        const word = words[wordIdx];
+        if (!isDeleting) {
+          charIdx++;
+          textEl.textContent = word.slice(0, charIdx);
+          if (caretEl) caretEl.classList.add("is-typing");
+          if (charIdx >= word.length) {
+            if (caretEl) caretEl.classList.remove("is-typing");
+            isDeleting = true;
+            setTimeout(tick, 1450);
+          } else {
+            setTimeout(tick, 95 + Math.floor(Math.random() * 45));
+          }
+        } else {
+          charIdx--;
+          textEl.textContent = word.slice(0, Math.max(0, charIdx));
+          if (caretEl) caretEl.classList.add("is-typing");
+          if (charIdx <= 0) {
+            if (caretEl) caretEl.classList.remove("is-typing");
+            isDeleting = false;
+            wordIdx = (wordIdx + 1) % words.length;
+            setTimeout(tick, 320);
+          } else {
+            setTimeout(tick, 58 + Math.floor(Math.random() * 24));
+          }
+        }
+      }
+
+      tick();
+    })();"""
