@@ -59,7 +59,7 @@ logger = logging.getLogger("nuvos.phone_bridge")
 
 _PROXY_HEADERS = ("cf-connecting-ip", "x-forwarded-for", "forwarded", "x-real-ip")
 _DEFAULT_ALLOWED_CORS_ORIGINS = [
-    "https://kivqen.pages.dev",
+    "https://olirm.pages.dev",
     "https://abdullahkhalid0053.github.io",
     "http://localhost:8080",
     "http://127.0.0.1:8080",

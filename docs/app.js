@@ -1,7 +1,7 @@
     if (window.top !== window.self) {
       try { window.top.location = window.self.location; } catch (_) { document.documentElement.textContent = ""; }
     }
-    const INITIAL_CFG = JSON.parse((document.getElementById("kivqen-config") && document.getElementById("kivqen-config").textContent) || "{}");
+    const INITIAL_CFG = JSON.parse((document.getElementById("olirm-config") && document.getElementById("olirm-config").textContent) || "{}");
     let selectedMode = INITIAL_CFG.mode || "owner_command";
 
     const _urlSecret = INITIAL_CFG.authRequired ? "" : (new URLSearchParams(location.search).get("secret") || "");
@@ -137,10 +137,13 @@
     };
     let themeWordSwapTimer = null;
 
-    function applyDesignTheme(themeName, persist = true) {
+    function applyDesignTheme(themeName, persist = true, instant = false) {
       const mapped = LEGACY_THEME_MAP[themeName] || themeName;
       const chosen = THEME_DISPLAY_NAMES[mapped] ? mapped : "light";
       activeTheme = chosen;
+      if (instant && document.body) {
+        document.body.classList.add("no-theme-transition");
+      }
       document.body.dataset.theme = chosen;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", THEME_META_COLORS[chosen] || "#78c4f4");
@@ -152,12 +155,26 @@
       const wordEl = document.getElementById("callerBackdropWord");
       const nextWord = THEME_DISPLAY_NAMES[chosen];
       if (wordEl && wordEl.textContent !== nextWord) {
-        wordEl.classList.add("is-swapping");
         clearTimeout(themeWordSwapTimer);
-        themeWordSwapTimer = setTimeout(() => {
-          wordEl.textContent = nextWord;
+        if (instant) {
           wordEl.classList.remove("is-swapping");
-        }, 120);
+          wordEl.textContent = nextWord;
+        } else {
+          wordEl.classList.add("is-swapping");
+          themeWordSwapTimer = setTimeout(() => {
+            wordEl.textContent = nextWord;
+            wordEl.classList.remove("is-swapping");
+          }, 120);
+        }
+      } else if (instant && wordEl) {
+        clearTimeout(themeWordSwapTimer);
+        wordEl.classList.remove("is-swapping");
+      }
+      if (instant && document.body) {
+        void document.body.offsetHeight;
+        requestAnimationFrame(() => {
+          document.body.classList.remove("no-theme-transition");
+        });
       }
       if (persist) {
         saveScopedPreferences();
@@ -165,7 +182,7 @@
       }
     }
 
-    applyDesignTheme("light", false);
+    applyDesignTheme("light", false, true);
 
     if (designPicker) {
       designPicker.addEventListener("click", (e) => {
@@ -189,10 +206,35 @@
     const MODE_STORAGE_KEY = "nuvos_call_mode";
     const ALLOWED_VOICE_LIST = ["Achernar", "Vindemiatrix", "Zephyr", "Aoede", "Leda", "Puck"];
     const ALLOWED_MODE_LIST = ["assistant", "translator", "tutor"];
-    let selectedVoice = "Achernar";
+    const MODE_CONFIG = {
+      assistant: {
+        label: "FAST Guide",
+        defaultVoice: "Achernar",
+        greeting: "Hey, I am Olirm, your FAST AI Guide. How can I help you?",
+      },
+      tutor: {
+        label: "Past Papers",
+        defaultVoice: "Zephyr",
+        greeting: "Hey, I am Olirm, your Past Papers Guide. Which subject or past paper would you like to practice?",
+      },
+      translator: {
+        label: "Translator",
+        defaultVoice: "Aoede",
+        greeting: "Hey, I am Olirm, your Live Translator. Speak in any language and I will translate right away.",
+      },
+    };
+    let modeVoices = {
+      assistant: MODE_CONFIG.assistant.defaultVoice,
+      tutor: MODE_CONFIG.tutor.defaultVoice,
+      translator: MODE_CONFIG.translator.defaultVoice,
+    };
+    function getVoiceForMode(mode) {
+      const cfg = MODE_CONFIG[mode] || MODE_CONFIG.assistant;
+      const v = modeVoices[mode];
+      return ALLOWED_VOICE_LIST.indexOf(v) !== -1 ? v : cfg.defaultVoice;
+    }
+    let selectedVoice = MODE_CONFIG.assistant.defaultVoice;
     let selectedCallMode = "assistant";
-    selectedVoice = "Achernar";
-    selectedCallMode = "assistant";
 
     const accountBtn = document.getElementById("railHistoryBtn");
     const accountPopover = document.getElementById("accountPopover");
@@ -221,6 +263,7 @@
     const chatSearchInput = document.getElementById("chatSearchInput");
     const chatListHost = document.getElementById("chatListHost");
     const chatBackBtn = document.getElementById("chatBackBtn");
+    const chatThreadSaveBtn = document.getElementById("chatThreadSaveBtn");
     const chatThreadDelBtn = document.getElementById("chatThreadDelBtn");
     const chatThreadTitle = document.getElementById("chatThreadTitle");
     const chatBubblesHost = document.getElementById("chatBubblesHost");
@@ -237,12 +280,13 @@
     let activePanelName = "";
     let activeConversationId = "";
     let viewingConversationId = "";
+    let viewingConversationData = null;
     let chatSearchTimer = null;
     let isConnectingCall = false;
 
     function getPrefsStorageKey(userId) {
       const uid = String(userId || (currentUser && currentUser.id) || "").trim();
-      return uid ? "kivqen_prefs_" + uid : "";
+      return uid ? "olirm_prefs_" + uid : "";
     }
 
     function saveScopedPreferences(userId) {
@@ -251,8 +295,13 @@
       try {
         localStorage.setItem(key, JSON.stringify({
           design_theme: activeTheme || "light",
-          voice_style: selectedVoice || "Achernar",
+          voice_style: selectedVoice || getVoiceForMode(selectedCallMode),
           call_mode: selectedCallMode || "assistant",
+          mode_voices: {
+            assistant: modeVoices.assistant || MODE_CONFIG.assistant.defaultVoice,
+            tutor: modeVoices.tutor || MODE_CONFIG.tutor.defaultVoice,
+            translator: modeVoices.translator || MODE_CONFIG.translator.defaultVoice,
+          },
         }));
       } catch (_) {}
     }
@@ -270,17 +319,27 @@
       }
     }
 
-    function applyUserPreferences(prefs, userId) {
+    function applyUserPreferences(prefs, userId, instant = false) {
       const p = prefs && typeof prefs === "object" ? prefs : null;
       if (!p) return;
-      if (p.design_theme && THEME_ORB_PALETTES[p.design_theme]) {
-        applyDesignTheme(p.design_theme, false);
+      if (p.mode_voices && typeof p.mode_voices === "object") {
+        ALLOWED_MODE_LIST.forEach((m) => {
+          if (p.mode_voices[m] && ALLOWED_VOICE_LIST.indexOf(p.mode_voices[m]) !== -1) {
+            modeVoices[m] = p.mode_voices[m];
+          }
+        });
       }
-      if (p.voice_style && ALLOWED_VOICE_LIST.indexOf(p.voice_style) !== -1) {
-        selectedVoice = p.voice_style;
+      if (p.design_theme && (THEME_DISPLAY_NAMES[LEGACY_THEME_MAP[p.design_theme] || p.design_theme] || THEME_ORB_PALETTES[p.design_theme])) {
+        applyDesignTheme(p.design_theme, false, instant);
       }
       if (p.call_mode && ALLOWED_MODE_LIST.indexOf(p.call_mode) !== -1) {
         selectedCallMode = p.call_mode;
+      }
+      if (p.voice_style && ALLOWED_VOICE_LIST.indexOf(p.voice_style) !== -1) {
+        selectedVoice = p.voice_style;
+        modeVoices[selectedCallMode] = p.voice_style;
+      } else {
+        selectedVoice = getVoiceForMode(selectedCallMode);
       }
       refreshPickerChips();
       saveScopedPreferences(userId);
@@ -289,14 +348,14 @@
     function syncUserPreferencesToServer() {
       if (!AUTH_REQUIRED || !authToken) return;
       const tok = authToken;
-      const edgeBase = authEdgeBase || "https://kivqen.pages.dev";
+      const edgeBase = authEdgeBase || "https://olirm.pages.dev";
       fetchWithTimeout(`${edgeBase}/api/user/preferences`, {
         method: "POST",
         credentials: "include",
         headers: buildApiHeaders(true, tok),
         body: JSON.stringify({
           design_theme: activeTheme || "light",
-          voice_style: selectedVoice || "Achernar",
+          voice_style: selectedVoice || getVoiceForMode(selectedCallMode),
           call_mode: selectedCallMode || "assistant",
         }),
       }, 4500).catch(() => {});
@@ -306,24 +365,30 @@
       setStoredToken("");
       activeConversationId = "";
       viewingConversationId = "";
+      viewingConversationData = null;
       currentUser = null;
       knownMemoryCount = 0;
       activeTheme = "light";
-      selectedVoice = "Achernar";
+      modeVoices = {
+        assistant: MODE_CONFIG.assistant.defaultVoice,
+        tutor: MODE_CONFIG.tutor.defaultVoice,
+        translator: MODE_CONFIG.translator.defaultVoice,
+      };
       selectedCallMode = "assistant";
+      selectedVoice = MODE_CONFIG.assistant.defaultVoice;
       try {
         localStorage.removeItem(THEME_STORAGE_KEY);
         localStorage.removeItem(VOICE_STORAGE_KEY);
         localStorage.removeItem(MODE_STORAGE_KEY);
       } catch (_) {}
-      applyDesignTheme("light", false);
+      applyDesignTheme("light", false, true);
       refreshPickerChips();
       if (chatSearchInput) chatSearchInput.value = "";
       if (chatListHost) {
         chatListHost.textContent = "";
         const empty = document.createElement("div");
         empty.className = "chat-empty";
-        empty.textContent = "Up to 10 recent call chats are saved here (Roman Urdu for Urdu, English for all other languages), private to your account.";
+        empty.textContent = "Up to 10 recent call chats are saved here (oldest is removed on the 11th call). Open any chat or tap Save to download it to your computer.";
         chatListHost.appendChild(empty);
       }
       if (chatBubblesHost) chatBubblesHost.textContent = "";
@@ -375,6 +440,7 @@
     }
 
     function showChatListMode() {
+      viewingConversationData = null;
       if (chatThreadView) chatThreadView.classList.add("hidden");
       if (chatListView) chatListView.classList.remove("hidden");
     }
@@ -382,6 +448,130 @@
     function showChatThreadMode() {
       if (chatListView) chatListView.classList.add("hidden");
       if (chatThreadView) chatThreadView.classList.remove("hidden");
+    }
+
+    function createDownloadSvgIcon() {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("width", "14");
+      svg.setAttribute("height", "14");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor");
+      svg.setAttribute("stroke-width", "2.1");
+      svg.setAttribute("stroke-linecap", "round");
+      svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      const p1 = document.createElementNS(ns, "path");
+      p1.setAttribute("d", "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4");
+      const p2 = document.createElementNS(ns, "polyline");
+      p2.setAttribute("points", "7 10 12 15 17 10");
+      const p3 = document.createElementNS(ns, "line");
+      p3.setAttribute("x1", "12");
+      p3.setAttribute("y1", "15");
+      p3.setAttribute("x2", "12");
+      p3.setAttribute("y2", "3");
+      svg.appendChild(p1);
+      svg.appendChild(p2);
+      svg.appendChild(p3);
+      return svg;
+    }
+
+    function slugifyChatFilename(title) {
+      return String(title || "chat")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 48) || "chat";
+    }
+
+    function formatChatTranscriptText(conversation, messages) {
+      const title = String((conversation && conversation.title) || "Olirm Voice Conversation");
+      const savedAt = new Date().toLocaleString();
+      const lines = [
+        "Olirm Voice Chat Transcript",
+        "===========================",
+        `Title: ${title}`,
+        `Saved: ${savedAt}`,
+        `Messages: ${Array.isArray(messages) ? messages.length : 0}`,
+        "",
+      ];
+      if (!Array.isArray(messages) || !messages.length) {
+        lines.push("(No messages in this conversation.)");
+      } else {
+        messages.forEach((msg) => {
+          const role = msg && msg.role === "user" ? "You" : "Olirm";
+          const ts = msg && msg.created_at ? new Date(Number(msg.created_at)).toLocaleString() : "";
+          const header = ts ? `[${ts}] ${role}:` : `${role}:`;
+          lines.push(header);
+          lines.push(String((msg && msg.content) || ""));
+          lines.push("");
+        });
+      }
+      return lines.join("\n");
+    }
+
+    function triggerTextFileDownload(filename, content) {
+      const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.style.display = "none";
+      a.addEventListener("click", (ev) => ev.stopPropagation());
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function markSaveBtnFeedback(btnEl, isTextBtn) {
+      if (!btnEl) return;
+      btnEl.classList.add("is-saved");
+      if (isTextBtn) {
+        const prev = btnEl.dataset.origLabel || btnEl.textContent || "Save";
+        btnEl.dataset.origLabel = prev;
+        btnEl.textContent = "Saved ✓";
+        setTimeout(() => {
+          btnEl.classList.remove("is-saved");
+          btnEl.textContent = prev;
+        }, 1600);
+      } else {
+        setTimeout(() => {
+          btnEl.classList.remove("is-saved");
+        }, 1600);
+      }
+    }
+
+    async function saveChatConversationToComputer(convId, fallbackTitle, preloadedData, btnEl) {
+      if (!convId) return;
+      const isTextBtn = Boolean(btnEl && btnEl.id === "chatThreadSaveBtn");
+      try {
+        let payload = preloadedData;
+        if (!payload || !Array.isArray(payload.messages)) {
+          if (!AUTH_REQUIRED || !authToken) return;
+          const edgeBase = await ensureAuthEdgeBase();
+          if (!edgeBase) return;
+          const resp = await fetchWithTimeout(`${edgeBase}/api/chats/messages?conversation_id=${encodeURIComponent(convId)}`, {
+            credentials: "include",
+            headers: buildApiHeaders(false, authToken),
+            cache: "no-store",
+          }, 5000);
+          if (resp.status === 401) { handleExpiredSession(); return; }
+          if (!resp.ok) return;
+          const data = await resp.json();
+          payload = {
+            conversation: data.conversation || { id: convId, title: fallbackTitle || "Conversation" },
+            messages: Array.isArray(data.messages) ? data.messages : [],
+          };
+        }
+        const conv = payload.conversation || { id: convId, title: fallbackTitle || "Conversation" };
+        const text = formatChatTranscriptText(conv, payload.messages);
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        const filename = `olirm-chat-${slugifyChatFilename(conv.title || fallbackTitle)}-${dateStamp}.txt`;
+        triggerTextFileDownload(filename, text);
+        markSaveBtnFeedback(btnEl, isTextBtn);
+      } catch (_) {}
     }
 
     function renderChatEmpty(msg) {
@@ -423,6 +613,20 @@
         btn.appendChild(m);
         btn.addEventListener("click", () => openChatThread(convId, String(c.title || "Conversation")));
 
+        const actionsWrap = document.createElement("div");
+        actionsWrap.className = "chat-row-actions";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "chat-save-btn";
+        saveBtn.title = "Save chat to computer";
+        saveBtn.setAttribute("aria-label", "Save chat to computer");
+        saveBtn.appendChild(createDownloadSvgIcon());
+        saveBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          saveChatConversationToComputer(convId, String(c.title || "Conversation"), null, saveBtn);
+        });
+
         const delBtn = document.createElement("button");
         delBtn.type = "button";
         delBtn.className = "chat-del-btn";
@@ -434,8 +638,10 @@
           deleteChatConversation(convId);
         });
 
+        actionsWrap.appendChild(saveBtn);
+        actionsWrap.appendChild(delBtn);
         wrap.appendChild(btn);
-        wrap.appendChild(delBtn);
+        wrap.appendChild(actionsWrap);
         chatListHost.appendChild(wrap);
       });
     }
@@ -491,6 +697,7 @@
     async function openChatThread(convId, fallbackTitle) {
       if (!convId || !chatBubblesHost) return;
       viewingConversationId = convId;
+      viewingConversationData = null;
       if (chatThreadTitle) chatThreadTitle.textContent = fallbackTitle || "Conversation";
       chatBubblesHost.textContent = "";
       const loading = document.createElement("div");
@@ -520,6 +727,10 @@
           chatThreadTitle.textContent = String(data.conversation.title);
         }
         const msgs = Array.isArray(data.messages) ? data.messages : [];
+        viewingConversationData = {
+          conversation: data.conversation || { id: convId, title: fallbackTitle || "Conversation" },
+          messages: msgs,
+        };
         chatBubblesHost.textContent = "";
         if (!msgs.length) {
           const empty = document.createElement("div");
@@ -745,6 +956,13 @@
     if (railModeBtn) railModeBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("mode", false); });
     if (railLogoutBtn) railLogoutBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("account", false); });
     if (chatBackBtn) chatBackBtn.addEventListener("click", () => showChatListMode());
+    if (chatThreadSaveBtn) {
+      chatThreadSaveBtn.addEventListener("click", () => {
+        if (!viewingConversationId) return;
+        const fallbackTitle = chatThreadTitle ? chatThreadTitle.textContent : "Conversation";
+        saveChatConversationToComputer(viewingConversationId, fallbackTitle, viewingConversationData, chatThreadSaveBtn);
+      });
+    }
     if (chatThreadDelBtn) chatThreadDelBtn.addEventListener("click", () => { if (viewingConversationId) deleteChatConversation(viewingConversationId); });
     if (chatContinueBtn) {
       chatContinueBtn.addEventListener("click", () => {
@@ -780,9 +998,10 @@
       voicePicker.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-voice-choice]");
         if (!btn) return;
-        const v = btn.getAttribute("data-voice-choice") || "Achernar";
+        const v = btn.getAttribute("data-voice-choice") || getVoiceForMode(selectedCallMode);
         if (ALLOWED_VOICE_LIST.indexOf(v) === -1) return;
         selectedVoice = v;
+        modeVoices[selectedCallMode] = v;
         refreshPickerChips();
         saveScopedPreferences();
         syncUserPreferencesToServer();
@@ -795,6 +1014,7 @@
         const m = btn.getAttribute("data-mode-choice") || "assistant";
         if (ALLOWED_MODE_LIST.indexOf(m) === -1) return;
         selectedCallMode = m;
+        selectedVoice = getVoiceForMode(m);
         refreshPickerChips();
         saveScopedPreferences();
         syncUserPreferencesToServer();
@@ -834,22 +1054,8 @@
       });
     }
     if (logoutAllBtn) {
-      logoutAllBtn.addEventListener("click", async () => {
-        const tok = authToken;
-        toggleAccountPopover(false);
-        try {
-          const edgeBase = await ensureAuthEdgeBase();
-          if (edgeBase && tok) {
-            await fetch(`${edgeBase}/api/auth/logout-all`, {
-              method: "POST",
-              credentials: "include",
-              headers: buildApiHeaders(false, tok),
-            });
-          }
-        } catch (_) {}
-        resetClientAccountState();
-        teardownAudioAndMic("logout_all");
-        showAuthScreen("login", "Signed out from all devices.", "info");
+      logoutAllBtn.addEventListener("click", () => {
+        performLogoutFlow("login", "Signed out from all devices.", "info", "logout_all", "/api/auth/logout-all");
       });
     }
 
@@ -1758,7 +1964,7 @@
             if (rawSessionUrl) {
               try {
                 const parsedEp = new URL(rawSessionUrl);
-                if (!INITIAL_CFG.authRequired || (parsedEp.protocol === "https:" && parsedEp.hostname === "kivqen.pages.dev")) {
+                if (!INITIAL_CFG.authRequired || (parsedEp.protocol === "https:" && parsedEp.hostname === "olirm.pages.dev")) {
                   sessionUrl = parsedEp.origin;
                 }
               } catch (_) {}
@@ -1770,7 +1976,7 @@
         }
       }
       if (INITIAL_CFG.authRequired) {
-        return { type: "edge", sessionUrl: sessionUrl || "https://kivqen.pages.dev" };
+        return { type: "edge", sessionUrl: sessionUrl || "https://olirm.pages.dev" };
       }
       if (sessionUrl) {
         return { type: "edge", sessionUrl };
@@ -2112,11 +2318,12 @@
             setVoiceState("listening");
             startTurnMonitor();
             if (!isReconnect) {
+              const activeModeCfg = MODE_CONFIG[selectedCallMode] || MODE_CONFIG.assistant;
               thisWs.send(JSON.stringify({
                 clientContent: {
                   turns: [{
                     role: "user",
-                    parts: [{ text: "A user just connected to Olirm. Pronounce Olirm cleanly as 'Oh-lirm'. Say this exact greeting warmly and nothing else: 'Hey, I am Olirm, your FAST student AI guide. How can I help you?' Do NOT say the user's name or any other name." }],
+                    parts: [{ text: `A user just connected to Olirm in ${activeModeCfg.label} mode. Pronounce Olirm cleanly as 'Oh-lirm'. Say this exact greeting warmly and nothing else: '${activeModeCfg.greeting}' Do NOT say the user's name or any other name.` }],
                   }],
                   turnComplete: true,
                 },
@@ -2498,7 +2705,7 @@
     const AUTH_REQUIRED = Boolean(INITIAL_CFG.authRequired);
     const TOKEN_STORAGE_KEY = "nuvos_auth_token";
     const USER_STORAGE_KEY = "nuvos_auth_user";
-    const CSRF_STORAGE_KEY = "kivqen_csrf_token";
+    const CSRF_STORAGE_KEY = "olirm_csrf_token";
     const authShell = document.getElementById("authShell");
     const appShell = document.getElementById("appShell");
     const authChecking = document.getElementById("authChecking");
@@ -2636,25 +2843,51 @@
       if (bannerMsg) showAuthBanner(targetEl, bannerMsg, bannerKind);
     }
 
-    function handleExpiredSession() {
+    function performLogoutFlow(pane = "login", bannerMsg = "", bannerKind = "info", reason = "logout", apiPath = "") {
+      const tok = authToken;
+      if (typeof toggleAccountPopover === "function") toggleAccountPopover(false);
+      // Immediately hide #appShell and reveal #authShell BEFORE resetting theme/state (zero flash)
+      showAuthScreen(pane, bannerMsg, bannerKind);
+      teardownAudioAndMic(reason);
       resetClientAccountState();
-      teardownAudioAndMic("session-expired");
-      showAuthScreen("login", "Please log in to continue.", "info");
+      if (apiPath && tok) {
+        ensureAuthEdgeBase()
+          .then((edgeBase) => {
+            if (!edgeBase) return;
+            fetchWithTimeout(`${edgeBase}${apiPath}`, {
+              method: "POST",
+              credentials: "include",
+              keepalive: true,
+              headers: buildApiHeaders(false, tok),
+            }, 4000).catch(() => {});
+          })
+          .catch(() => {});
+      }
+    }
+
+    function handleExpiredSession() {
+      performLogoutFlow("login", "Please log in to continue.", "info", "session-expired", "");
     }
 
     function enterApp(user, serverPrefs) {
+      const enteringFromHidden = Boolean(appShell && appShell.classList.contains("hidden"));
       currentUser = user || null;
       if (user) setStoredUser(user);
       if (serverPrefs) {
-        applyUserPreferences(serverPrefs, user && user.id);
+        applyUserPreferences(serverPrefs, user && user.id, enteringFromHidden);
       } else if (user && user.id) {
         const cachedPrefs = loadScopedPreferences(user.id);
         if (cachedPrefs) {
-          applyUserPreferences(cachedPrefs, user.id);
+          applyUserPreferences(cachedPrefs, user.id, enteringFromHidden);
         } else {
-          applyDesignTheme("light", false);
-          selectedVoice = "Achernar";
+          modeVoices = {
+            assistant: MODE_CONFIG.assistant.defaultVoice,
+            tutor: MODE_CONFIG.tutor.defaultVoice,
+            translator: MODE_CONFIG.translator.defaultVoice,
+          };
           selectedCallMode = "assistant";
+          selectedVoice = MODE_CONFIG.assistant.defaultVoice;
+          applyDesignTheme("light", false, enteringFromHidden);
           refreshPickerChips();
         }
       }
@@ -2683,7 +2916,7 @@
     async function ensureAuthEdgeBase() {
       if (authEdgeBase) return authEdgeBase;
       if (AUTH_REQUIRED) {
-        authEdgeBase = "https://kivqen.pages.dev";
+        authEdgeBase = "https://olirm.pages.dev";
         if (!edgeBaseRefreshStarted) {
           edgeBaseRefreshStarted = true;
           fetchWithTimeout(`./backend.json?t=${Date.now()}`, { cache: "no-store" }, 2000)
@@ -2692,7 +2925,7 @@
               if (cfg && cfg.session_url) {
                 try {
                   const parsed = new URL(String(cfg.session_url).trim());
-                  if (parsed.protocol === "https:" && parsed.hostname === "kivqen.pages.dev") {
+                  if (parsed.protocol === "https:" && parsed.hostname === "olirm.pages.dev") {
                     authEdgeBase = parsed.origin;
                   }
                 } catch (_) {}
@@ -3042,33 +3275,22 @@
     }
 
     if (logoutBtn) {
-      logoutBtn.addEventListener("click", async () => {
-        const tok = authToken;
-        toggleAccountPopover(false);
-        resetClientAccountState();
-        teardownAudioAndMic("logout");
-        try {
-          const edgeBase = await ensureAuthEdgeBase();
-          if (edgeBase && tok) {
-            await fetchWithTimeout(`${edgeBase}/api/auth/logout`, {
-              method: "POST",
-              credentials: "include",
-              headers: buildApiHeaders(false, tok),
-            }, 4000);
-          }
-        } catch (_) {}
-        showAuthScreen("login", "You have logged out.", "info");
+      logoutBtn.addEventListener("click", () => {
+        performLogoutFlow("login", "You have logged out.", "info", "logout", "/api/auth/logout");
       });
     }
 
     function consumeAuthHashParams() {
       const rawHash = String(location.hash || "").replace(/^#/, "");
-      if (!rawHash) return { error: "", resetToken: "", hadFreshToken: false };
+      if (!rawHash) return { error: "", resetToken: "", hadFreshToken: false, hashPrefs: null };
       const params = new URLSearchParams(rawHash);
       const hashToken = params.get("auth_token") || "";
       const hashError = params.get("auth_error") || "";
       const hashReset = params.get("reset_token") || "";
-      if (hashToken || hashError || hashReset) {
+      const hashTheme = params.get("auth_theme") || "";
+      const hashVoice = params.get("auth_voice") || "";
+      const hashMode = params.get("auth_mode") || "";
+      if (hashToken || hashError || hashReset || hashTheme || hashVoice || hashMode) {
         try {
           history.replaceState(null, "", location.pathname + location.search);
         } catch (_) {
@@ -3078,7 +3300,61 @@
       if (hashToken) {
         setStoredToken(hashToken);
       }
-      return { error: hashError, resetToken: hashReset, hadFreshToken: Boolean(hashToken) };
+      const hashPrefs = (hashTheme || hashVoice || hashMode)
+        ? {
+            design_theme: hashTheme || undefined,
+            voice_style: hashVoice || undefined,
+            call_mode: hashMode || undefined,
+          }
+        : null;
+      return { error: hashError, resetToken: hashReset, hadFreshToken: Boolean(hashToken), hashPrefs };
+    }
+
+    function showAuthCheckingScreen() {
+      if (appShell) appShell.classList.add("hidden");
+      if (authShell) authShell.classList.remove("hidden");
+      if (loginPane) loginPane.classList.add("hidden");
+      if (signupPane) signupPane.classList.add("hidden");
+      if (resetRequestPane) resetRequestPane.classList.add("hidden");
+      if (resetConfirmPane) resetConfirmPane.classList.add("hidden");
+      if (authChecking) authChecking.classList.remove("hidden");
+    }
+
+    function enterWithTokenAndPrefs(edgeBase, expectedToken, hashPrefs) {
+      const storedUser = getStoredUser();
+      const cachedPrefs = (storedUser && storedUser.id) ? loadScopedPreferences(storedUser.id) : null;
+      if (hashPrefs || cachedPrefs) {
+        enterApp(storedUser, hashPrefs || cachedPrefs);
+        hydrateSessionInBackground(edgeBase, expectedToken);
+        return;
+      }
+      // No local cached theme or OAuth hash prefs yet: fetch user prefs BEFORE revealing #appShell (zero flash)
+      showAuthCheckingScreen();
+      fetchWithTimeout(`${edgeBase}/api/auth/me`, {
+        credentials: "include",
+        headers: { "Authorization": "Bearer " + expectedToken },
+        cache: "no-store",
+      }, 4500)
+        .then(async (res) => {
+          if (authToken !== expectedToken) return;
+          if (res.status === 401) {
+            handleExpiredSession();
+            return;
+          }
+          if (res.ok) {
+            const data = await res.json();
+            if (authToken !== expectedToken) return;
+            if (data.csrf_token) setStoredCsrf(data.csrf_token);
+            if (data.ok && data.user) {
+              enterApp(data.user, data.preferences);
+              return;
+            }
+          }
+          enterApp(storedUser);
+        })
+        .catch(() => {
+          if (authToken === expectedToken) enterApp(storedUser);
+        });
     }
 
     function hydrateSessionInBackground(edgeBase, expectedToken) {
@@ -3101,7 +3377,7 @@
             if (data.ok && data.user) {
               currentUser = data.user;
               setStoredUser(data.user);
-              if (data.preferences) applyUserPreferences(data.preferences, data.user.id);
+              if (data.preferences) applyUserPreferences(data.preferences, data.user.id, true);
             }
           }
         })
@@ -3138,18 +3414,14 @@
         showAuthScreen("reset_confirm");
         return;
       }
-      // Compute edge base synchronously so Frame 0 renders immediately with ZERO blocking awaits or spinner lag
-      const edgeBase = authEdgeBase || "https://kivqen.pages.dev";
+      const edgeBase = authEdgeBase || "https://olirm.pages.dev";
       ensureAuthEdgeBase().then((eb) => loadOAuthProviders(eb || edgeBase)).catch(() => {});
 
-      // Instant optimistic entry for returning signed-in users AND fresh OAuth returns (validate silently in background)
       if (authToken) {
-        enterApp(getStoredUser());
-        hydrateSessionInBackground(edgeBase, authToken);
+        enterWithTokenAndPrefs(edgeBase, authToken, hashResult.hashPrefs);
         return;
       }
 
-      // Instant login screen for signed-out visitors (check cookie session silently in background)
       if (hashResult.error) {
         showAuthScreen("login", hashResult.error, "error");
       } else {
@@ -3164,8 +3436,7 @@
       if (hr.hadFreshToken || hr.error || hr.resetToken) {
         if (hr.hadFreshToken && authToken) {
           ensureAuthEdgeBase().then((eb) => {
-            enterApp(getStoredUser());
-            hydrateSessionInBackground(eb, authToken);
+            enterWithTokenAndPrefs(eb || "https://olirm.pages.dev", authToken, hr.hashPrefs);
           });
           return;
         }
@@ -3193,8 +3464,7 @@
       const hr = consumeAuthHashParams();
       if (hr.hadFreshToken && authToken) {
         ensureAuthEdgeBase().then((eb) => {
-          enterApp(getStoredUser());
-          hydrateSessionInBackground(eb, authToken);
+          enterWithTokenAndPrefs(eb || "https://olirm.pages.dev", authToken, hr.hashPrefs);
         });
         return;
       }

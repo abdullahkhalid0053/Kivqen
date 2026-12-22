@@ -1425,5 +1425,4 @@
     ROLES,
     init: createEngine
   };
-  window.KivqenJellyEngine = window.OlirmJellyEngine;
 })();
