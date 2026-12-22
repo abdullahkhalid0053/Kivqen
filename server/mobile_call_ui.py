@@ -89,12 +89,12 @@ def render_mobile_call_html(
   <link rel="canonical" href="https://kivqen.pages.dev/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kivqen" />
-  <meta property="og:title" content="Kivqen — FAST-NUCES CFD Voice Guide &amp; Past Papers AI Tutor" />
+  <meta property="og:title" content="Kivqen" />
   <meta property="og:description" content="Voice AI guide for FAST-NUCES students (Chiniot-Faisalabad CFD &amp; all campuses): campus info, FLEX/GPA/attendance rules, and past-papers exam prep in Roman Urdu and English." />
   <meta property="og:url" content="https://kivqen.pages.dev/" />
   <meta property="og:image" content="https://kivqen.pages.dev/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Kivqen — FAST-NUCES CFD Voice Guide &amp; Past Papers AI Tutor" />
+  <meta name="twitter:title" content="Kivqen" />
   <meta name="twitter:description" content="Voice AI guide for FAST-NUCES students (Chiniot-Faisalabad CFD &amp; all campuses): campus info, FLEX/GPA/attendance rules, and past-papers exam prep in Roman Urdu and English." />
   <meta name="twitter:image" content="https://kivqen.pages.dev/og-image.png" />
   <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=6" />
@@ -105,7 +105,7 @@ def render_mobile_call_html(
   <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=6" />
   <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=6" />
   <link rel="manifest" href="{safe_manifest}" />
-  <title>Kivqen — FAST-NUCES CFD Voice Guide &amp; Past Papers AI Tutor</title>
+  <title>Kivqen</title>
   <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebApplication","name":"Kivqen","alternateName":"Kivqen Voice AI","url":"https://kivqen.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","inLanguage":["en","ur"],"description":"Kivqen is an AI voice guide and past-papers exam tutor for FAST-NUCES students, prioritizing Chiniot-Faisalabad (CFD) campus while supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English.","offers":{{"@type":"Offer","price":"0","priceCurrency":"USD"}}}}</script>
   <style>
     :root,
