@@ -1689,7 +1689,7 @@
       overflow-x: hidden;
     }
     #themeAmbientCanvas {
-      opacity: 0.18;
+      opacity: 0.64;
       pointer-events: none;
     }
     .phone-shell {
@@ -2021,7 +2021,184 @@
       box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.4), inset 0 -2px 5px rgba(0, 0, 0, 0.25);
     }
 
+    /* Reusable Hold-to-Confirm Pill + Bottom-Left Circular Logout Control */
+    .hold-pill-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .hold-btn {
+      position: relative;
+      overflow: hidden;
+      border: none;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .hold-fill {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.58) 84%, rgba(255,255,255,0.88) 100%);
+      box-shadow: inset -4px 0 12px rgba(255,255,255,0.65);
+      pointer-events: none;
+      will-change: transform;
+    }
+    .hold-label {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+    .hold-btn.is-holding { transform: scale(0.955); }
+    .hold-btn.is-confirmed { transform: scale(1.06); }
+    .hold-toast {
+      position: absolute;
+      top: calc(100% + 9px);
+      right: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #18161b;
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(10, 12, 18, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px) scale(0.94);
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 80;
+    }
+    .hold-toast.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .hold-toast.toast-above {
+      top: auto;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%) translateY(4px) scale(0.94);
+    }
+    .hold-toast.toast-above.is-visible {
+      transform: translateX(-50%) translateY(0) scale(1);
+    }
+    .corner-logout-wrap {
+      position: fixed;
+      left: 16px;
+      bottom: 18px;
+      z-index: 68;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .corner-logout-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      background: rgba(253, 251, 247, 0.96);
+      color: #dc2626;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 14px 32px rgba(14, 34, 72, 0.18), 0 3px 8px rgba(14, 34, 72, 0.08);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, color 0.18s ease;
+    }
+    .corner-logout-circle:hover {
+      transform: scale(1.08);
+      background: #fff5f5;
+    }
+    .corner-logout-circle.is-active {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #ffffff;
+    }
+    .corner-logout-pop {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-10px) scale(0.92);
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .corner-logout-pop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }
+    .corner-logout-confirm {
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      min-width: 148px;
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.48),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.28),
+        0 10px 24px rgba(185, 28, 28, 0.36);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .corner-logout-confirm::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 10%;
+      right: 10%;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    #railLogoutBtn { display: none !important; }
+    .res-folder-card, .res-file-card {
+      background: #ffffff;
+      border: 1.5px solid rgba(22, 20, 18, 0.09);
+      border-radius: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }
+    .res-folder-name, .res-file-title, .res-btn {
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+    }
+    .res-btn { border-radius: 999px; padding: 6px 12px; }
+    .top-home-pill {
+      min-width: 98px;
+      border: none;
+    }
+    .top-home-pill::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 12%;
+      right: 12%;
+      height: 38%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .caller-backdrop-word.is-swapping {
+      transform: translate(-50%, -50%) scale(0.88);
+      opacity: 0.14;
+    }
+
     @media (max-width: 680px) {
+      .corner-logout-wrap {
+        left: 12px;
+        bottom: 74px;
+      }
       .icon-rail {
         left: 50%;
         top: auto;
@@ -2351,7 +2528,13 @@
       <div class="top-pills">
         <span class="top-mode-chip" id="topModeChip">FAST Guide</span>
         <span class="timer-pill hidden" id="timerPill">00:00</span>
-        <a href="./" class="top-home-pill">&larr; Home</a>
+        <div class="hold-pill-wrap">
+          <button type="button" class="top-home-pill hold-btn" id="topHomeHoldBtn" data-hold-href="./" aria-label="Hold to return to Olirm website">
+            <span class="hold-fill" id="topHomeHoldFill" aria-hidden="true"></span>
+            <span class="hold-label" id="topHomeHoldLabel">&larr; Home</span>
+          </button>
+          <span class="hold-toast" id="topHomeHoldToast" role="status" aria-live="polite">Hold to go home</span>
+        </div>
       </div>
     </div>
 
@@ -2405,72 +2588,44 @@
             <button class="design-option active" type="button" data-theme-choice="light">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#78c4f4,#1a4ed8);"></span>
-                <span class="design-opt-name">Olirm Sky</span>
+                <span class="design-opt-name">Azure</span>
               </span>
-              <span class="design-opt-sub">Studio blue</span>
+              <span class="design-opt-sub">Headphones &middot; Bubbles</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="sunset">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#eba834,#a83b14);"></span>
-                <span class="design-opt-name">Researcher</span>
+                <span class="design-opt-name">Solara</span>
               </span>
-              <span class="design-opt-sub">Warm honey amber</span>
+              <span class="design-opt-sub">Lens &middot; Golden embers</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="mint">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#88e224,#15803d);"></span>
-                <span class="design-opt-name">Coder Lime</span>
+                <span class="design-opt-name">Matrix</span>
               </span>
-              <span class="design-opt-sub">Fresh lime green</span>
+              <span class="design-opt-sub">Brackets &middot; Code glyphs</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="aurora">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#a37cf2,#4c1d95);"></span>
-                <span class="design-opt-name">Designer</span>
+                <span class="design-opt-name">Prism</span>
               </span>
-              <span class="design-opt-sub">Playful violet</span>
+              <span class="design-opt-sub">Stylus &middot; Sparkles</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="pink">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#f48a9b,#be123c);"></span>
-                <span class="design-opt-name">Translator</span>
+                <span class="design-opt-name">Pulse</span>
               </span>
-              <span class="design-opt-sub">Coral rose</span>
+              <span class="design-opt-sub">Megaphone &middot; Ripples</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="ocean">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#5dd6b8,#0f766e);"></span>
-                <span class="design-opt-name">Analyst</span>
+                <span class="design-opt-name">Tide</span>
               </span>
-              <span class="design-opt-sub">Mint teal</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="wine">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#f08098,#be123c);"></span>
-                <span class="design-opt-name">Ruby Rose</span>
-              </span>
-              <span class="design-opt-sub">Bright coral red</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="gold">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#f2be42,#9a3412);"></span>
-                <span class="design-opt-name">Honey Gold</span>
-              </span>
-              <span class="design-opt-sub">Sunny amber gold</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="cosmic">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#9f7aea,#5b21b6);"></span>
-                <span class="design-opt-name">Electric Lilac</span>
-              </span>
-              <span class="design-opt-sub">Vibrant lavender</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="midnight">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#4fd1a5,#047857);"></span>
-                <span class="design-opt-name">Emerald Mint</span>
-              </span>
-              <span class="design-opt-sub">Seafoam green</span>
+              <span class="design-opt-sub">Charts &middot; Wave ribbons</span>
             </button>
           </div>
         </div>
@@ -2516,7 +2671,7 @@
     </aside>
 
     <section class="caller-stage">
-      <div class="caller-backdrop-word" id="callerBackdropWord" aria-hidden="true">Guide</div>
+      <div class="caller-backdrop-word" id="callerBackdropWord" aria-hidden="true">Azure</div>
       <div class="orb-3d-wrap" id="orbWrap">
         <svg class="orb-hud-ring" id="orbHudRing" viewBox="0 0 240 240" aria-hidden="true">
           <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 7" stroke-opacity="0.55" />
@@ -2547,9 +2702,27 @@
       </div>
     </section>
     <audio id="nuvosPlaybackAudio" autoplay playsinline class="hidden"></audio>
+
+    <!-- Bottom-left circular Logout trigger expanding Hold-to-Confirm Logout pill -->
+    <div class="corner-logout-wrap" id="cornerLogoutWrap">
+      <button type="button" class="corner-logout-circle" id="cornerLogoutBtn" title="Log Out" aria-label="Log Out" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+      <div class="corner-logout-pop" id="cornerLogoutPop">
+        <button type="button" class="corner-logout-confirm hold-btn" id="cornerLogoutConfirmBtn" aria-label="Hold to confirm logout">
+          <span class="hold-fill" id="cornerLogoutFill" aria-hidden="true"></span>
+          <span class="hold-label" id="cornerLogoutLabel">Hold to logout</span>
+        </button>
+        <span class="hold-toast toast-above" id="cornerLogoutToast" role="status" aria-live="polite">Hold to confirm</span>
+      </div>
+    </div>
   </main>
 
   <script type="application/json" id="kivqen-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=25" defer></script>
+  <script src="./app.js?v=26" defer></script>
 </body>
 </html>
