@@ -1,11 +1,11 @@
-const CACHE_NAME = "kivqen-shell-v23";
+const CACHE_NAME = "kivqen-shell-v24";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=7",
   "./icon-512.png?v=7",
   "./favicon.png?v=7",
   "./audio-worklet.js?v=6",
-  "./app.js?v=22",
+  "./app.js?v=23",
 ];
 
 self.addEventListener("install", (event) => {
@@ -40,6 +40,7 @@ self.addEventListener("fetch", (event) => {
   }
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("/backend.json") || url.pathname === "/backend.json") return;
+  if (url.pathname.startsWith("/api/")) return;
 
   const isNavOrCode =
     req.mode === "navigate" ||

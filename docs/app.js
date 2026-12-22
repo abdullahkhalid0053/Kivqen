@@ -255,7 +255,7 @@
     function syncUserPreferencesToServer() {
       if (!AUTH_REQUIRED || !authToken) return;
       const tok = authToken;
-      const edgeBase = authEdgeBase || "https://nuvos-voice-api.nuvos-ai.workers.dev";
+      const edgeBase = authEdgeBase || "https://kivqen.pages.dev";
       fetchWithTimeout(`${edgeBase}/api/user/preferences`, {
         method: "POST",
         credentials: "include",
@@ -1607,7 +1607,7 @@
             if (rawSessionUrl) {
               try {
                 const parsedEp = new URL(rawSessionUrl);
-                if (!INITIAL_CFG.authRequired || (parsedEp.protocol === "https:" && parsedEp.hostname === "nuvos-voice-api.nuvos-ai.workers.dev")) {
+                if (!INITIAL_CFG.authRequired || (parsedEp.protocol === "https:" && parsedEp.hostname === "kivqen.pages.dev")) {
                   sessionUrl = parsedEp.origin;
                 }
               } catch (_) {}
@@ -1619,7 +1619,7 @@
         }
       }
       if (INITIAL_CFG.authRequired) {
-        return { type: "edge", sessionUrl: sessionUrl || "https://nuvos-voice-api.nuvos-ai.workers.dev" };
+        return { type: "edge", sessionUrl: sessionUrl || "https://kivqen.pages.dev" };
       }
       if (sessionUrl) {
         return { type: "edge", sessionUrl };
@@ -2532,7 +2532,7 @@
     async function ensureAuthEdgeBase() {
       if (authEdgeBase) return authEdgeBase;
       if (AUTH_REQUIRED) {
-        authEdgeBase = "https://nuvos-voice-api.nuvos-ai.workers.dev";
+        authEdgeBase = "https://kivqen.pages.dev";
         if (!edgeBaseRefreshStarted) {
           edgeBaseRefreshStarted = true;
           fetchWithTimeout(`./backend.json?t=${Date.now()}`, { cache: "no-store" }, 2000)
@@ -2541,7 +2541,7 @@
               if (cfg && cfg.session_url) {
                 try {
                   const parsed = new URL(String(cfg.session_url).trim());
-                  if (parsed.protocol === "https:" && parsed.hostname === "nuvos-voice-api.nuvos-ai.workers.dev") {
+                  if (parsed.protocol === "https:" && parsed.hostname === "kivqen.pages.dev") {
                     authEdgeBase = parsed.origin;
                   }
                 } catch (_) {}
@@ -2988,7 +2988,7 @@
         return;
       }
       // Compute edge base synchronously so Frame 0 renders immediately with ZERO blocking awaits or spinner lag
-      const edgeBase = authEdgeBase || "https://nuvos-voice-api.nuvos-ai.workers.dev";
+      const edgeBase = authEdgeBase || "https://kivqen.pages.dev";
       ensureAuthEdgeBase().then((eb) => loadOAuthProviders(eb || edgeBase)).catch(() => {});
 
       // Instant optimistic entry for returning signed-in users AND fresh OAuth returns (validate silently in background)

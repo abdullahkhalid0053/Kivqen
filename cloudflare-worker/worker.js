@@ -1014,6 +1014,12 @@ async function consumeOAuthState(env, state, expectedProvider) {
   return row;
 }
 
+function resolvePublicOAuthOrigin(request, url) {
+  const hdr = String((request && request.headers && request.headers.get("X-Kivqen-Public-Origin")) || "").trim();
+  if (hdr === "https://kivqen.pages.dev") return hdr;
+  return url.origin;
+}
+
 async function handleGoogleStart(request, env, url) {
   const ipHash = await getClientIpHash(request);
   const rl = await enforceRateLimit(env, "rl:oauth:" + ipHash, 30, 10 * 60 * 1000);
@@ -1043,7 +1049,7 @@ async function handleGoogleStart(request, env, url) {
     withPkce: true,
   });
   const codeChallenge = await sha256Base64Url(codeVerifier);
-  const redirectUri = url.origin + "/api/auth/google/callback";
+  const redirectUri = resolvePublicOAuthOrigin(request, url) + "/api/auth/google/callback";
 
   const authParams = new URLSearchParams({
     client_id: clientId,
@@ -1093,7 +1099,7 @@ async function handleGoogleCallback(request, env, url, ctx = null) {
   }
 
   try {
-    const redirectUri = url.origin + "/api/auth/google/callback";
+    const redirectUri = resolvePublicOAuthOrigin(request, url) + "/api/auth/google/callback";
     const tokenForm = new URLSearchParams({
       code: codeParam,
       client_id: clientId,
@@ -1181,7 +1187,7 @@ async function handleAppleStart(request, env, url) {
     returnTo,
     withPkce: false,
   });
-  const redirectUri = url.origin + "/api/auth/apple/callback";
+  const redirectUri = resolvePublicOAuthOrigin(request, url) + "/api/auth/apple/callback";
 
   const authParams = new URLSearchParams({
     client_id: clientId,
@@ -4744,7 +4750,7 @@ export default {
     try {
       let resp = null;
       if (request.method === "GET" && (url.pathname === "/health" || url.pathname === "/")) {
-        resp = jsonResponse({ status: "ok", service: "nuvos-voice-api", auth: true });
+        resp = jsonResponse({ status: "ok", service: "kivqen-voice-api", auth: true });
       } else if (request.method === "GET" && url.pathname === "/api/auth/providers") {
         resp = handleAuthProviders(env);
       } else if (request.method === "GET" && url.pathname === "/api/auth/google/start") {
