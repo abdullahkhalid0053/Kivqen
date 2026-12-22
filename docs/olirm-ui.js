@@ -414,6 +414,129 @@
       }
     });
 
+    // Hold-to-Confirm "Get Olirm" -> navigates directly to login page
+    (function setupHoldToConfirm() {
+      const btn = document.getElementById("getOlirmBtn");
+      const fill = document.getElementById("getOlirmFill");
+      const label = document.getElementById("getOlirmLabel");
+      const toast = document.getElementById("getOlirmToast");
+      if (!btn || !fill || !label) return;
+
+      const HOLD_MS = 900;
+      const targetHref = btn.dataset.holdHref || "./voice-app.html";
+      const idleLabel = label.textContent || "Get Olirm";
+      let rafId = null;
+      let startTime = 0;
+      let holding = false;
+      let confirmed = false;
+      let toastTimer = null;
+
+      function playConfirmChime() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.07, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } catch (_) {}
+      }
+
+      function showToast(msg) {
+        if (!toast) return;
+        toast.textContent = msg;
+        toast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.remove("is-visible");
+        }, 1300);
+      }
+
+      function resetHold(showHint) {
+        if (confirmed) return;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (holding) {
+          holding = false;
+          btn.classList.remove("is-holding");
+          fill.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+          fill.style.transform = "scaleX(0)";
+          label.textContent = idleLabel;
+          if (showHint) showToast("Hold to confirm");
+        }
+      }
+
+      function step(now) {
+        if (!holding || confirmed) return;
+        const p = Math.min(1, (now - startTime) / HOLD_MS);
+        fill.style.transform = "scaleX(" + p.toFixed(4) + ")";
+        if (p >= 1) {
+          confirmed = true;
+          holding = false;
+          rafId = null;
+          btn.classList.remove("is-holding");
+          btn.classList.add("is-confirmed");
+          fill.style.transform = "scaleX(1)";
+          label.textContent = "✓ Opening";
+          if (toast) toast.classList.remove("is-visible");
+          playConfirmChime();
+          setTimeout(() => {
+            window.location.href = targetHref;
+          }, 180);
+          return;
+        }
+        rafId = requestAnimationFrame(step);
+      }
+
+      function beginHold() {
+        if (confirmed || holding) return;
+        holding = true;
+        startTime = performance.now();
+        fill.style.transition = "none";
+        fill.style.transform = "scaleX(0)";
+        btn.classList.add("is-holding");
+        label.textContent = "Hold…";
+        if (toast) toast.classList.remove("is-visible");
+        rafId = requestAnimationFrame(step);
+      }
+
+      btn.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== undefined && ev.button !== 0) return;
+        try { btn.setPointerCapture(ev.pointerId); } catch (_) {}
+        beginHold();
+      });
+      btn.addEventListener("pointerup", () => resetHold(true));
+      btn.addEventListener("pointercancel", () => resetHold(false));
+      btn.addEventListener("pointerleave", () => resetHold(false));
+      btn.addEventListener("contextmenu", (ev) => ev.preventDefault());
+
+      btn.addEventListener("keydown", (ev) => {
+        if (ev.repeat) return;
+        if (ev.key === " " || ev.key === "Enter") {
+          ev.preventDefault();
+          beginHold();
+        }
+      });
+      btn.addEventListener("keyup", (ev) => {
+        if (ev.key === " " || ev.key === "Enter") {
+          resetHold(true);
+        }
+      });
+      btn.addEventListener("blur", () => resetHold(false));
+    })();
+
     // Keyboard shortcuts
     document.addEventListener("keydown", (ev) => {
       if (ev.target && /input|textarea|select/i.test(ev.target.tagName)) return;
