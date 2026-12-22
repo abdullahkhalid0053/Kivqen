@@ -51,7 +51,7 @@ cryptography==51.0.0
     # via
     #   google-auth
     #   pyjwt
-ctranslate2==4.9.1
+ctranslate2==4.9.4
     # via faster-whisper
 distro==1.9.0
     # via google-genai
