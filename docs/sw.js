@@ -1,4 +1,4 @@
-const CACHE_NAME = "olirm-shell-v31";
+const CACHE_NAME = "olirm-shell-v32";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=8",
