@@ -1,12 +1,12 @@
 {
-  "name": "Kivqen",
-  "short_name": "Kivqen",
+  "name": "Olirm",
+  "short_name": "Olirm",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
   "theme_color": "#ffffff",
-  "description": "Kivqen — FAST-NUCES AI Voice Guide & Past Papers Tutor.",
+  "description": "Olirm — FAST-NUCES AI Voice Guide & Past Papers Tutor.",
   "icons": [
     {
       "src": "./icon-192.png?v=7",

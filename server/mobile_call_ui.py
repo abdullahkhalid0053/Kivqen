@@ -44,7 +44,7 @@ def render_mobile_call_html(
             "authRequired": auth_required,
         }
     )
-    safe_title = html.escape(contact_name) if contact_name else "Kivqen"
+    safe_title = html.escape(contact_name) if contact_name else "Olirm"
     safe_status = html.escape(purpose) if purpose else "Tap Start Call to talk"
     safe_manifest = html.escape(manifest_href or "/manifest.webmanifest")
     if external_script_src:
@@ -83,18 +83,18 @@ def render_mobile_call_html(
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Kivqen" />
-  <meta name="description" content="Kivqen is an AI voice guide and past-papers exam tutor built for FAST-NUCES students — starting with Chiniot-Faisalabad (CFD) campus and supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English." />
+  <meta name="apple-mobile-web-app-title" content="Olirm" />
+  <meta name="description" content="Olirm is an AI voice guide and past-papers exam tutor built for FAST-NUCES students — starting with Chiniot-Faisalabad (CFD) campus and supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English." />
   <meta name="google-site-verification" content="onrucWvuQEFOSKnWH4yiVoxwi9dhSm4-U3YOl2JhsNA" />
   <link rel="canonical" href="https://kivqen.pages.dev/" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Kivqen" />
-  <meta property="og:title" content="Kivqen" />
+  <meta property="og:site_name" content="Olirm" />
+  <meta property="og:title" content="Olirm" />
   <meta property="og:description" content="Voice AI guide for FAST-NUCES students (Chiniot-Faisalabad CFD &amp; all campuses): campus info, FLEX/GPA/attendance rules, and past-papers exam prep in Roman Urdu and English." />
   <meta property="og:url" content="https://kivqen.pages.dev/" />
   <meta property="og:image" content="https://kivqen.pages.dev/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Kivqen" />
+  <meta name="twitter:title" content="Olirm" />
   <meta name="twitter:description" content="Voice AI guide for FAST-NUCES students (Chiniot-Faisalabad CFD &amp; all campuses): campus info, FLEX/GPA/attendance rules, and past-papers exam prep in Roman Urdu and English." />
   <meta name="twitter:image" content="https://kivqen.pages.dev/og-image.png" />
   <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=6" />
@@ -105,8 +105,8 @@ def render_mobile_call_html(
   <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=6" />
   <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=6" />
   <link rel="manifest" href="{safe_manifest}" />
-  <title>Kivqen</title>
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebApplication","name":"Kivqen","alternateName":"Kivqen Voice AI","url":"https://kivqen.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","inLanguage":["en","ur"],"description":"Kivqen is an AI voice guide and past-papers exam tutor for FAST-NUCES students, prioritizing Chiniot-Faisalabad (CFD) campus while supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English.","offers":{{"@type":"Offer","price":"0","priceCurrency":"USD"}}}}</script>
+  <title>Olirm</title>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebApplication","name":"Olirm","alternateName":"Olirm Voice AI","url":"https://kivqen.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","inLanguage":["en","ur"],"description":"Olirm is an AI voice guide and past-papers exam tutor for FAST-NUCES students, prioritizing Chiniot-Faisalabad (CFD) campus while supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English.","offers":{{"@type":"Offer","price":"0","priceCurrency":"USD"}}}}</script>
   <style>
     :root,
     body[data-theme="light"] {{
@@ -1466,7 +1466,7 @@ def render_mobile_call_html(
       <div class="auth-left-nav">
         <span class="brand-link">
           <img src="{icon_base}/icon-192.png?v=6" alt="" width="24" height="24" style="display:block;object-fit:contain;background:transparent;" />
-          Kivqen
+          Olirm
         </span>
       </div>
     </header>
@@ -1479,7 +1479,7 @@ def render_mobile_call_html(
         </div>
 
         <div id="loginPane">
-          <h1 class="auth-title">Sign in to Kivqen</h1>
+          <h1 class="auth-title">Sign in to Olirm</h1>
           <p class="auth-subtitle">Enter your credentials to access your voice assistant.</p>
 
           <div class="social-stack">
@@ -1578,8 +1578,8 @@ def render_mobile_call_html(
         </div>
 
         <div class="hidden" id="signupPane">
-          <h1 class="auth-title">Create your Kivqen account</h1>
-          <p class="auth-subtitle">Sign up once to access Kivqen anywhere.</p>
+          <h1 class="auth-title">Create your Olirm account</h1>
+          <p class="auth-subtitle">Sign up once to access Olirm anywhere.</p>
 
           <div class="social-stack">
             <button class="social-btn google" id="googleSignupBtn" type="button">
@@ -1642,15 +1642,15 @@ def render_mobile_call_html(
       </div>
     </section>
 
-    <p class="auth-seo-intro">Kivqen is a real-time AI voice guide and past-papers tutor for FAST-NUCES students, starting with Chiniot-Faisalabad (CFD) campus and covering Islamabad, Lahore, Karachi, Peshawar, and Multan. Ask aloud in Roman Urdu or English for campus guidance, FLEX, GPA and attendance rules, and exam prep.</p>
-    <footer class="auth-footnote">Kivqen Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
+    <p class="auth-seo-intro">Olirm is a real-time AI voice guide and past-papers tutor for FAST-NUCES students, starting with Chiniot-Faisalabad (CFD) campus and covering Islamabad, Lahore, Karachi, Peshawar, and Multan. Ask aloud in Roman Urdu or English for campus guidance, FLEX, GPA and attendance rules, and exam prep.</p>
+    <footer class="auth-footnote">Olirm Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
   </div>
 
   <main class="phone-shell hidden" id="appShell">
     <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
       <div class="rail-top-group">
-        <button class="rail-brand-btn" id="railHomeBtn" type="button" title="Kivqen Home" aria-label="Kivqen Home">
-          <img class="rail-brand-img" src="{icon_base}/icon-192.png?v=6" alt="Kivqen" />
+        <button class="rail-brand-btn" id="railHomeBtn" type="button" title="Olirm Home" aria-label="Olirm Home">
+          <img class="rail-brand-img" src="{icon_base}/icon-192.png?v=6" alt="Olirm" />
         </button>
       </div>
 
@@ -1702,7 +1702,7 @@ def render_mobile_call_html(
     </nav>
 
     <div class="top-bar">
-      <span class="brand">Kivqen</span>
+      <span class="brand">Olirm</span>
       <div class="top-pills">
         <span class="timer-pill hidden" id="timerPill">00:00</span>
       </div>
@@ -1892,7 +1892,7 @@ def render_mobile_call_html(
 """
 
 def render_mobile_call_js() -> str:
-    """Return the standalone JavaScript bundle for Kivqen (used inline locally or as docs/app.js)."""
+    """Return the standalone JavaScript bundle for Olirm (used inline locally or as docs/app.js)."""
     return _MOBILE_CALL_JS
 
 
@@ -2391,7 +2391,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           txt.textContent = String(msg.content || "");
           const meta = document.createElement("div");
           meta.className = "chat-bubble-meta";
-          meta.textContent = (msg.role === "user" ? "You" : "Kivqen") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
+          meta.textContent = (msg.role === "user" ? "You" : "Olirm") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
           b.appendChild(txt);
           b.appendChild(meta);
           chatBubblesHost.appendChild(b);
@@ -3863,7 +3863,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
                 clientContent: {
                   turns: [{
                     role: "user",
-                    parts: [{ text: "A user just connected to Kivqen. Pronounce Kivqen cleanly as 'Kiv-ken'. Say this exact greeting warmly and nothing else: 'Hey, I am Kivqen, your FAST student AI guide. How can I help you?' Do NOT say the user's name or any other name." }],
+                    parts: [{ text: "A user just connected to Olirm. Pronounce Olirm cleanly as 'Oh-lirm'. Say this exact greeting warmly and nothing else: 'Hey, I am Olirm, your FAST student AI guide. How can I help you?' Do NOT say the user's name or any other name." }],
                   }],
                   turnComplete: true,
                 },
@@ -4053,7 +4053,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         if (!endpoint) {
           const m = await micPromise;
           if (m && !m.__micErr) stopStreamTracks(m);
-          statusText.textContent = "Kivqen server is offline right now. Try again shortly.";
+          statusText.textContent = "Olirm server is offline right now. Try again shortly.";
           startBtn.disabled = false;
           return;
         }

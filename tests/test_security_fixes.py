@@ -1,4 +1,4 @@
-"""Focused security regression tests for all Kivqen report fixes (C1, H1-H3, M1-M6, L4-L7, L9, NEW-1, NEW-2)."""
+"""Focused security regression tests for all Olirm report fixes (C1, H1-H3, M1-M6, L4-L7, L9, NEW-1, NEW-2)."""
 
 from __future__ import annotations
 

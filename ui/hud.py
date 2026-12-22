@@ -90,7 +90,7 @@ class WaveformWidget(QWidget):
 
 def _create_tray_icon() -> QIcon:
     root_dir = Path(__file__).resolve().parent.parent
-    for candidate in (root_dir / "assets" / "kivqen.ico", root_dir / "assets" / "icon-192.png"):
+    for candidate in (root_dir / "assets" / "olirm.ico", root_dir / "assets" / "icon-192.png"):
         if candidate.exists():
             icon = QIcon(str(candidate))
             if not icon.isNull():
@@ -148,7 +148,7 @@ class NuvosHUD(QWidget):
         self._auto_hide_timer.setSingleShot(True)
         self._auto_hide_timer.timeout.connect(self._auto_hide_pill)
 
-        self.setWindowTitle("Kivqen HUD")
+        self.setWindowTitle("Olirm HUD")
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
@@ -173,7 +173,7 @@ class NuvosHUD(QWidget):
         layout.setContentsMargins(12, 6, 10, 6)
         layout.setSpacing(10)
 
-        self.brand_badge = QLabel("Kivqen")
+        self.brand_badge = QLabel("Olirm")
         self.brand_badge.setStyleSheet(
             """
             QLabel {
@@ -192,7 +192,7 @@ class NuvosHUD(QWidget):
 
         self.waveform = WaveformWidget(self)
 
-        self.status_label = QLabel("Kivqen • Idle")
+        self.status_label = QLabel("Olirm • Idle")
         self.status_label.setStyleSheet(
             """
             QLabel {
@@ -255,7 +255,7 @@ class NuvosHUD(QWidget):
         if self._on_open_center is not None:
             self.open_btn = QPushButton("Open")
             self.open_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-            self.open_btn.setToolTip("Open Kivqen Command Center")
+            self.open_btn.setToolTip("Open Olirm Command Center")
             self.open_btn.clicked.connect(self._on_open_center)
             self.open_btn.setStyleSheet(
                 """
@@ -278,7 +278,7 @@ class NuvosHUD(QWidget):
 
     def _build_tray(self, initial_provider: str, wake_enabled: bool) -> None:
         self.tray = QSystemTrayIcon(_create_tray_icon(), self)
-        self.tray.setToolTip("Kivqen Voice Desktop Agent")
+        self.tray.setToolTip("Olirm Voice Desktop Agent")
 
         menu = QMenu()
         if self._on_open_center is not None:
@@ -296,7 +296,7 @@ class NuvosHUD(QWidget):
         menu.addAction(act_type)
 
         self.act_wake = QAction(
-            f"Wake Word ('Kivqen'): {'ON' if wake_enabled else 'OFF'}", self
+            f"Wake Word ('Olirm'): {'ON' if wake_enabled else 'OFF'}", self
         )
         self.act_wake.triggered.connect(self._handle_toggle_wake)
         menu.addAction(self.act_wake)
@@ -325,7 +325,7 @@ class NuvosHUD(QWidget):
         act_toggle_hud.triggered.connect(self._toggle_visibility)
         menu.addAction(act_toggle_hud)
 
-        act_quit = QAction("Quit Kivqen", self)
+        act_quit = QAction("Quit Olirm", self)
         act_quit.triggered.connect(self._on_quit)
         menu.addAction(act_quit)
 
@@ -335,7 +335,7 @@ class NuvosHUD(QWidget):
 
     def _handle_toggle_wake(self) -> None:
         enabled = self._on_toggle_wake()
-        self.act_wake.setText(f"Wake Word ('Kivqen'): {'ON' if enabled else 'OFF'}")
+        self.act_wake.setText(f"Wake Word ('Olirm'): {'ON' if enabled else 'OFF'}")
 
     def _select_llm(self, provider: str) -> None:
         self._on_switch_llm(provider)
@@ -345,7 +345,7 @@ class NuvosHUD(QWidget):
         self.act_ollama.setChecked(provider == "ollama")
 
     def _open_text_prompt(self) -> None:
-        text, ok = QInputDialog.getText(self, "Kivqen Command", "Enter command:")
+        text, ok = QInputDialog.getText(self, "Olirm Command", "Enter command:")
         if ok and text.strip():
             self._on_submit_text(text.strip())
 
@@ -370,8 +370,8 @@ class NuvosHUD(QWidget):
         self._notified_tray_bg = True
         if QSystemTrayIcon.isSystemTrayAvailable() and self.tray.isVisible():
             self.tray.showMessage(
-                "Kivqen is listening in background",
-                "Say 'Kivqen' anytime (even with the window closed) or press Ctrl+Space.",
+                "Olirm is listening in background",
+                "Say 'Olirm' anytime (even with the window closed) or press Ctrl+Space.",
                 QSystemTrayIcon.MessageIcon.Information,
                 3500,
             )

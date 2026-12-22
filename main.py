@@ -27,7 +27,7 @@ from ui.hud import NuvosHUD
 
 def run_text_cli(orchestrator: NuvosOrchestrator) -> int:
     """Interactive text CLI mode for testing without voice or GUI."""
-    print("Kivqen Text CLI ready. Type a command (or 'exit' to quit).")
+    print("Olirm Text CLI ready. Type a command (or 'exit' to quit).")
     while True:
         try:
             line = input("\nYou > ").strip()
@@ -38,7 +38,7 @@ def run_text_cli(orchestrator: NuvosOrchestrator) -> int:
         if line.lower() in {"exit", "quit", "q"}:
             break
         reply = orchestrator.process_text_sync(line, speak_reply=False)
-        print(f"Kivqen > {reply}")
+        print(f"Olirm > {reply}")
     return 0
 
 
@@ -188,7 +188,7 @@ def run_gui(
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
 
-    ico_path = settings.root_dir / "assets" / "kivqen.ico"
+    ico_path = settings.root_dir / "assets" / "olirm.ico"
     if not ico_path.exists():
         ico_path = settings.root_dir / "assets" / "nuvos.ico"
     if ico_path.exists():
@@ -331,7 +331,7 @@ def run_gui(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Kivqen Voice-Controlled Windows Agent")
+    parser = argparse.ArgumentParser(description="Olirm Voice-Controlled Windows Agent")
     parser.add_argument(
         "--text-cli",
         action="store_true",
@@ -345,12 +345,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--background",
         action="store_true",
-        help="Start silently in the Windows system tray with 'Kivqen' wake listening active.",
+        help="Start silently in the Windows system tray with 'Olirm' wake listening active.",
     )
     parser.add_argument(
         "--restart",
         action="store_true",
-        help="Gracefully close any running Kivqen instance and launch a fresh one.",
+        help="Gracefully close any running Olirm instance and launch a fresh one.",
     )
     parser.add_argument(
         "--no-mcp",

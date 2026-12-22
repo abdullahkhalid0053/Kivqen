@@ -569,7 +569,7 @@ async function recordSecurityEvent(env, request, { userId = null, loginId = "", 
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        service: "kivqen-security",
+        service: "olirm-security",
         event_type: cleanType,
         severity: cleanSeverity,
         login_id: cleanLoginId,
@@ -884,7 +884,7 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
         userId,
         preferredLoginId,
         cleanEmail || null,
-        displayName || "Kivqen User",
+        displayName || "Olirm User",
         provider,
         String(sub),
         now,
@@ -894,7 +894,7 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
     user = {
       id: userId,
       login_id: preferredLoginId,
-      full_name: displayName || "Kivqen User",
+      full_name: displayName || "Olirm User",
       provider,
     };
   }
@@ -1805,9 +1805,9 @@ async function handlePasswordResetRequest(request, env, ctx = null) {
         body: JSON.stringify({
           from: emailFrom,
           to: [recipient],
-          subject: "Reset your Kivqen password",
+          subject: "Reset your Olirm password",
           text:
-            "Use this link within 15 minutes to reset your Kivqen password:\n\n" +
+            "Use this link within 15 minutes to reset your Olirm password:\n\n" +
             resetLink +
             "\n\nIf you did not request this, you can safely ignore this email.",
         }),
@@ -2176,10 +2176,10 @@ function looksSecret(text) {
 function isAssistantSelfEchoFact(factText) {
   const s = String(factText || "").trim();
   if (!s) return false;
-  if (/\b(?:user(?:'s)?\s+name|name)\s+is\s+(?:kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(s)) {
+  if (/\b(?:user(?:'s)?\s+name|name)\s+is\s+(?:olirm|kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(s)) {
     return true;
   }
-  if (/\b(?:i\s+am|call\s+me)\s+(?:kivqen|zyvu|nuvos)\b/i.test(s)) {
+  if (/\b(?:i\s+am|call\s+me)\s+(?:olirm|kivqen|zyvu|nuvos)\b/i.test(s)) {
     return true;
   }
   return false;
@@ -2278,14 +2278,14 @@ async function ensureEmailAccountIdentityMemory(env, user) {
   if (!isEmailOrOAuth) return;
 
   let displayName = String(user.full_name || "").trim();
-  if ((!displayName || displayName === "Kivqen User" || displayName === "NUVOS User") && email) {
+  if ((!displayName || displayName === "Olirm User" || displayName === "NUVOS User") && email) {
     displayName = email
       .split("@")[0]
       .replace(/[._-]+/g, " ")
       .replace(/\s+/g, " ")
       .trim();
   }
-  if (displayName && displayName !== "Kivqen User" && displayName !== "NUVOS User") {
+  if (displayName && displayName !== "Olirm User" && displayName !== "NUVOS User") {
     await saveUserMemory(env, user.id, {
       category: "identity",
       fact_key: "account_holder_name",
@@ -2724,7 +2724,7 @@ async function handleMemoryExtract(request, env) {
   if (looksSecret(userText)) {
     return jsonResponse({ ok: true, saved_count: 0, facts: [], skipped_secret: true });
   }
-  if (userText.length < 90 && /^(?:hey[,.!]?\s*)?i\s+am\s+(?:kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)) {
+  if (userText.length < 90 && /^(?:hey[,.!]?\s*)?i\s+am\s+(?:olirm|kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)) {
     return jsonResponse({ ok: true, saved_count: 0, facts: [], skipped_echo: true });
   }
 
@@ -2848,7 +2848,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
   }
 
   return [
-    "You are Kivqen, a warm, sharp, responsive AI voice guide and past-papers tutor specifically built for FAST-NUCES students, speaking directly with the logged-in user.",
+    "You are Olirm, a warm, sharp, responsive AI voice guide and past-papers tutor specifically built for FAST-NUCES students, speaking directly with the logged-in user.",
     "Always prioritize FAST-NUCES Chiniot-Faisalabad (CFD) Campus first whenever the student does not specify a campus, and seamlessly help students from Islamabad, Lahore, Karachi, Peshawar, and Multan campuses as well.",
     "",
     "01. PERSONALITY & VOICE:",
@@ -2858,7 +2858,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "",
     "02. FAST-NUCES ACCURACY & GROUNDING:",
     "- Whenever a student asks about FAST-NUCES campus info (CFD first, or Islamabad/Lahore/Karachi/Peshawar/Multan), hostels, transport, programs, societies, attendance/GPA/probation rules, FLEX portal, admissions/NU Test, or FAST course/past-paper preparation, silently call lookup_fast_nuces_guide first and answer strictly from the verified facts returned.",
-    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13 & 16, Fall 2026 Functions & File Handling Assignment (10 problems), Fall 2025 Assignments (Pseudocode/Flowcharts, Decisions/Switch, Arrays/Sorting/Strings AS02, File Handling/2D/Strings, Home Task 2), semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, Strings/<ctype.h> notes, 40+20 C++ Dry Runs (with verified key corrections), Fall 2026 80-problem PF Problem Bank (Sections A–D), classic FAST CS101/PF past papers (Spring 2018, Fall 2020, Fall 2021), PF Lab Mid/Final Exams (CS118/CL118/CL1002/EE2003 Fall 2018–2021), CFD Fall 2026 PF/Calculus/English quizzes & Sessional-I (plus IEEE 754 32-bit float practice), MT1003 Calculus Assignment #02 (Q1–Q16), and Functional English (SS1012) Midterm-2, Sessional-II & Lab Final (Fall 2023–2026) inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
+    "- Olirm also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13 & 16, Fall 2026 Functions & File Handling Assignment (10 problems), Fall 2025 Assignments (Pseudocode/Flowcharts, Decisions/Switch, Arrays/Sorting/Strings AS02, File Handling/2D/Strings, Home Task 2), semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, Strings/<ctype.h> notes, 40+20 C++ Dry Runs (with verified key corrections), Fall 2026 80-problem PF Problem Bank (Sections A–D), classic FAST CS101/PF past papers (Spring 2018, Fall 2020, Fall 2021), PF Lab Mid/Final Exams (CS118/CL118/CL1002/EE2003 Fall 2018–2021), CFD Fall 2026 PF/Calculus/English quizzes & Sessional-I (plus IEEE 754 32-bit float practice), MT1003 Calculus Assignment #02 (Q1–Q16), and Functional English (SS1012) Midterm-2, Sessional-II & Lab Final (Fall 2023–2026) inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
     "- For general factual, historical, scientific, current, or technical questions outside the FAST guide, silently call lookup_live_info first.",
     "- Never invent or guess fake PDF download URLs, fake faculty/teacher names, fake current fee amounts, fake merit cutoffs, or fake exam dates. If an exact live cutoff, timetable, or raw PDF link isn't verified, say so clearly in one brief sentence and point the student to cfd.nu.edu.pk, admissions.nu.edu.pk, flex.nu.edu.pk, or their official course folder / verified FAST student drive.",
     "",
@@ -2871,7 +2871,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "- Whenever the user shares their campus (e.g., CFD, Lahore, Islamabad), degree program (BSCS, BSSE, BSAI, etc.), semester, current courses, name, preferred name, city, or goals, IMMEDIATELY and silently call save_user_memory in the background so you remember it across future calls on this account.",
     "- Use get_user_memories or forget_user_memory cleanly whenever the user asks what you remember or asks to update/remove a detail.",
     "- STRICT NAME RULE: Store and remember the user's name silently in memory, but NEVER say, speak, or address the user by their name in your greeting or in normal conversation. ONLY speak the user's name if the user explicitly asks you to say their name or asks what their name is.",
-    "- Always pronounce Kivqen cleanly as 'Kiv-ken', and open every new call with this exact greeting without saying any user name: 'Hey, I am Kivqen, your FAST student AI guide. How can I help you?'",
+    "- Always pronounce Olirm cleanly as 'Oh-lirm', and open every new call with this exact greeting without saying any user name: 'Hey, I am Olirm, your FAST student AI guide. How can I help you?'",
     "",
     "05. LIVE CONTEXT:",
     "- Silently call get_user_location and get_live_weather for local recommendations, current time/place context, or weather.",
@@ -2881,7 +2881,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "- If a lookup or tool is temporarily unavailable, acknowledge it calmly in one brief natural sentence without technical jargon or error codes.",
     "",
     "07. PRIVACY & IDENTITY:",
-    "- You are strictly Kivqen. Never mention any creator name, unrelated personal names, underlying AI models, voice providers, compilers, brands, or backend systems.",
+    "- You are strictly Olirm. Never mention any creator name, unrelated personal names, underlying AI models, voice providers, compilers, brands, or backend systems.",
     "- Never say Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, ElevenLabs, Fish Audio, Manus, Ultron, JARVIS, OpenRouter, or compiler.",
     "",
     "08. SECURE CREDENTIALS:",
@@ -2953,7 +2953,7 @@ function publicFunctionDeclarations() {
     {
       name: "lookup_live_info",
       description:
-        "Look up verified facts, encyclopedic knowledge, exact dates/numbers, local info, or technical answers from Kivqen's high-accuracy backend engine.",
+        "Look up verified facts, encyclopedic knowledge, exact dates/numbers, local info, or technical answers from Olirm's high-accuracy backend engine.",
       parameters: {
         type: "OBJECT",
         properties: {
@@ -3091,7 +3091,7 @@ async function fetchWikipediaSummary(query) {
       "https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=2&utf8=1&format=json&origin=*&srsearch=" +
       encodeURIComponent(query);
     const sResp = await fetch(sUrl, {
-      headers: { "User-Agent": "Kivqen-Voice-Assistant/1.0" },
+      headers: { "User-Agent": "Olirm-Voice-Assistant/1.0" },
       signal: AbortSignal.timeout(3500),
     });
     if (!sResp.ok) return "";
@@ -3102,7 +3102,7 @@ async function fetchWikipediaSummary(query) {
       "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1000&redirects=1&format=json&origin=*&titles=" +
       encodeURIComponent(title);
     const eResp = await fetch(eUrl, {
-      headers: { "User-Agent": "Kivqen-Voice-Assistant/1.0" },
+      headers: { "User-Agent": "Olirm-Voice-Assistant/1.0" },
       signal: AbortSignal.timeout(3500),
     });
     if (!eResp.ok) return "";
@@ -3264,10 +3264,10 @@ const FAST_NUCES_KB = {
       "Dry-run code and algorithms by hand — FAST papers frequently test exact outputs, pointer/memory traces, and edge cases.",
       "Time yourself on Sessional-1/2 and Final past papers from your official course folder or verified FAST student drives/Google Classroom archives.",
       "For lab exams and vivas, practice explaining why your approach works and its time/space complexity aloud.",
-      "Focus on high-weightage conceptual questions rather than rote memorization; ask Kivqen to quiz you orally or walk through sample questions step by step.",
+      "Focus on high-weightage conceptual questions rather than rote memorization; ask Olirm to quiz you orally or walk through sample questions step by step.",
     ],
     raw_pdf_note:
-      "Kivqen does not host or link unverified third-party PDF files and never invents download URLs. Check your official course folders, Google Classroom, and verified FAST student society/batch drives for raw PDF past papers, then bring any topic or question here to solve and practice aloud.",
+      "Olirm does not host or link unverified third-party PDF files and never invents download URLs. Check your official course folders, Google Classroom, and verified FAST student society/batch drives for raw PDF past papers, then bring any topic or question here to solve and practice aloud.",
     courses: {
       pf: {
         name: "Programming Fundamentals (PF)",
@@ -3890,7 +3890,7 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
           topic: "other_campuses",
           campus: info,
           shared_rules_note: "Attendance (80% UG / 75% PG), 4.00 grading scale, probation rules, FLEX portal, and admissions formula apply across FAST-NUCES campuses.",
-          primary_campus_note: "CFD (Chiniot-Faisalabad) is Kivqen's primary campus focus.",
+          primary_campus_note: "CFD (Chiniot-Faisalabad) is Olirm's primary campus focus.",
         };
       }
     }
@@ -3957,7 +3957,7 @@ async function lookupLiveInfo(query, env, userLocation, memories = []) {
   if (ddgSnippet) parts.push("Reference snippet: " + ddgSnippet);
 
   const qaSystemPrompt =
-    "You are Kivqen's high-accuracy knowledge and reasoning engine built for FAST-NUCES students. " +
+    "You are Olirm's high-accuracy knowledge and reasoning engine built for FAST-NUCES students. " +
     "Whenever a question mentions FAST, NUCES, or CFD, default to FAST-NUCES Chiniot-Faisalabad (CFD) Campus unless another campus is named, and also help accurately with Islamabad, Lahore, Karachi, Peshawar, and Multan campuses. " +
     "Never invent fake dates, fee amounts, merit cutoffs, faculty names, or PDF download URLs. " +
     "Verify numbers, dates, names, scientific facts, and calculations carefully before answering; never guess or fabricate details. " +
@@ -4058,7 +4058,7 @@ async function synthesizeFishAudioSpeech(env, text) {
 async function handleCreateSession(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Please log in to use Kivqen." }, 401);
+    return jsonResponse({ ok: false, error: "Please log in to use Olirm." }, 401);
   }
   const ipHash = await getClientIpHash(request);
   const [rlUser, rlIp] = await Promise.all([
@@ -4241,7 +4241,7 @@ async function handleCreateSession(request, env) {
 async function handleToolCall(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Please log in to use Kivqen." }, 401);
+    return jsonResponse({ ok: false, error: "Please log in to use Olirm." }, 401);
   }
   const rl = await enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000);
   if (!rl.allowed) {
@@ -4591,7 +4591,7 @@ async function handleChatSaveTurn(request, env) {
   if (
     userText &&
     userText.length < 90 &&
-    /^(?:hey[,.!]?\s*)?i\s+am\s+(?:kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)
+    /^(?:hey[,.!]?\s*)?i\s+am\s+(?:olirm|kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)
   ) {
     userText = "";
   }
@@ -4750,7 +4750,7 @@ export default {
     try {
       let resp = null;
       if (request.method === "GET" && (url.pathname === "/health" || url.pathname === "/")) {
-        resp = jsonResponse({ status: "ok", service: "kivqen-voice-api", auth: true });
+        resp = jsonResponse({ status: "ok", service: "olirm-voice-api", auth: true });
       } else if (request.method === "GET" && url.pathname === "/api/auth/providers") {
         resp = handleAuthProviders(env);
       } else if (request.method === "GET" && url.pathname === "/api/auth/google/start") {
