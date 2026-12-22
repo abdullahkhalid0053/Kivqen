@@ -1,11 +1,11 @@
-const CACHE_NAME = "olirm-shell-v25";
+const CACHE_NAME = "olirm-shell-v26";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=7",
   "./icon-512.png?v=7",
   "./favicon.png?v=7",
   "./audio-worklet.js?v=6",
-  "./app.js?v=23",
+  "./app.js?v=24",
 ];
 
 self.addEventListener("install", (event) => {
@@ -41,6 +41,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
   if (url.pathname.endsWith("/backend.json") || url.pathname === "/backend.json") return;
   if (url.pathname.startsWith("/api/")) return;
+  if (url.pathname.startsWith("/resources/")) return;
 
   const isNavOrCode =
     req.mode === "navigate" ||

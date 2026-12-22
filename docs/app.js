@@ -171,12 +171,19 @@
     const accountPopover = document.getElementById("accountPopover");
     const drawerPanelTitle = document.getElementById("drawerPanelTitle");
     const panelChats = document.getElementById("panelChats");
+    const panelResources = document.getElementById("panelResources");
     const panelDesign = document.getElementById("panelDesign");
     const panelVoice = document.getElementById("panelVoice");
     const panelMode = document.getElementById("panelMode");
     const panelAccount = document.getElementById("panelAccount");
     const railHomeBtn = document.getElementById("railHomeBtn");
-    const railSearchBtn = document.getElementById("railSearchBtn");
+    const railResourcesBtn = document.getElementById("railResourcesBtn");
+    const resSearchInput = document.getElementById("resSearchInput");
+    const resFolderView = document.getElementById("resFolderView");
+    const resFilesView = document.getElementById("resFilesView");
+    const resBackBtn = document.getElementById("resBackBtn");
+    const resFolderTitle = document.getElementById("resFolderTitle");
+    const resFilesHost = document.getElementById("resFilesHost");
     const railDesignBtn = document.getElementById("railDesignBtn");
     const railVoiceBtn = document.getElementById("railVoiceBtn");
     const railHistoryBtn = document.getElementById("railHistoryBtn");
@@ -508,16 +515,120 @@
       }
     }
 
+    let resourcesManifest = null;
+    let resourcesLoading = false;
+    let activeResourceFolder = null;
+
+    function formatPdfSize(kb) {
+      const n = Number(kb) || 0;
+      if (n >= 1024) return (n / 1024).toFixed(1) + " MB";
+      return n + " KB";
+    }
+
+    function createFolderSvgIcon() {
+      const ns = "http://www.w3.org/2000/svg";
+      const svg = document.createElementNS(ns, "svg");
+      svg.setAttribute("width", "17"); svg.setAttribute("height", "17");
+      svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("fill", "none");
+      svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "1.9");
+      svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z");
+      svg.appendChild(path);
+      return svg;
+    }
+
+    function buildPdfCard(fileItem, folderLabel) {
+      const card = document.createElement("div"); card.className = "res-file-card";
+      const title = document.createElement("div"); title.className = "res-file-title";
+      title.textContent = String(fileItem.title || fileItem.file || "PDF"); card.appendChild(title);
+      const meta = document.createElement("div"); meta.className = "res-file-meta";
+      const info = document.createElement("span"); info.className = "res-file-info";
+      info.textContent = (folderLabel ? folderLabel + " · " : "") + formatPdfSize(fileItem.size_kb); meta.appendChild(info);
+      const actions = document.createElement("div"); actions.className = "res-actions";
+      const href = String(fileItem.path || "");
+      const openLink = document.createElement("a"); openLink.className = "res-btn res-btn-primary";
+      openLink.href = href; openLink.target = "_blank"; openLink.rel = "noopener"; openLink.textContent = "Open";
+      const dlLink = document.createElement("a"); dlLink.className = "res-btn";
+      dlLink.href = href; dlLink.setAttribute("download", String(fileItem.file || "document.pdf")); dlLink.textContent = "Save";
+      actions.appendChild(openLink); actions.appendChild(dlLink); meta.appendChild(actions); card.appendChild(meta);
+      return card;
+    }
+
+    function showResourceFolders() { activeResourceFolder = null; renderResources(); }
+    function openResourceFolder(folder) {
+      activeResourceFolder = folder;
+      if (resFolderTitle) resFolderTitle.textContent = String(folder.name || "Folder");
+      renderResources();
+    }
+
+    function renderResources() {
+      if (!resFolderView || !resFilesHost) return;
+      if (!resourcesManifest || !Array.isArray(resourcesManifest.folders)) {
+        resFolderView.textContent = "";
+        const empty = document.createElement("div"); empty.className = "chat-empty";
+        empty.textContent = resourcesLoading ? "Loading PDF folders..." : "No PDF library available yet.";
+        resFolderView.appendChild(empty); return;
+      }
+      const q = (resSearchInput && resSearchInput.value || "").trim().toLowerCase();
+      if (q) {
+        resFolderView.classList.remove("hidden"); resFilesView.classList.add("hidden"); resFolderView.textContent = "";
+        let matches = 0;
+        for (const folder of resourcesManifest.folders) {
+          const fname = String(folder.name || "");
+          for (const f of (folder.files || [])) {
+            const hay = (fname + " " + String(f.title || "") + " " + String(f.file || "")).toLowerCase();
+            if (hay.includes(q)) { resFolderView.appendChild(buildPdfCard(f, fname)); matches += 1; }
+          }
+        }
+        if (!matches) {
+          const empty = document.createElement("div"); empty.className = "chat-empty";
+          empty.textContent = "No PDFs match that filter."; resFolderView.appendChild(empty);
+        }
+        return;
+      }
+      if (activeResourceFolder) {
+        resFolderView.classList.add("hidden"); resFilesView.classList.remove("hidden"); resFilesHost.textContent = "";
+        for (const f of (activeResourceFolder.files || [])) resFilesHost.appendChild(buildPdfCard(f, ""));
+        return;
+      }
+      resFilesView.classList.add("hidden"); resFolderView.classList.remove("hidden"); resFolderView.textContent = "";
+      for (const folder of resourcesManifest.folders) {
+        const card = document.createElement("button"); card.type = "button"; card.className = "res-folder-card";
+        const iconWrap = document.createElement("span"); iconWrap.className = "res-folder-icon"; iconWrap.appendChild(createFolderSvgIcon()); card.appendChild(iconWrap);
+        const meta = document.createElement("span"); meta.className = "res-folder-meta";
+        const nm = document.createElement("span"); nm.className = "res-folder-name"; nm.textContent = String(folder.name || "Folder");
+        const sub = document.createElement("span"); sub.className = "res-folder-sub"; sub.textContent = String(folder.subtitle || "");
+        meta.appendChild(nm); meta.appendChild(sub); card.appendChild(meta);
+        const pill = document.createElement("span"); pill.className = "res-count-pill"; pill.textContent = String((folder.files || []).length); card.appendChild(pill);
+        const chev = document.createElement("span"); chev.className = "res-chev"; chev.setAttribute("aria-hidden", "true"); chev.textContent = "\u203A"; card.appendChild(chev);
+        card.addEventListener("click", () => openResourceFolder(folder));
+        resFolderView.appendChild(card);
+      }
+    }
+
+    async function loadResourcesManifest() {
+      if (resourcesManifest || resourcesLoading) { renderResources(); return; }
+      resourcesLoading = true; renderResources();
+      try {
+        const resp = await fetch("./resources/manifest.json", { cache: "no-store" });
+        if (!resp.ok) throw new Error("manifest " + resp.status);
+        resourcesManifest = await resp.json();
+      } catch (_) { resourcesManifest = null; }
+      finally { resourcesLoading = false; renderResources(); }
+    }
+
     function setRailActive(panelName) {
       const map = {
         chats: railHistoryBtn,
-        search: railSearchBtn,
+        resources: railResourcesBtn,
         design: railDesignBtn,
         voice: railVoiceBtn,
         mode: railModeBtn,
         account: railLogoutBtn,
       };
-      [railSearchBtn, railDesignBtn, railVoiceBtn, railHistoryBtn, railModeBtn, railLogoutBtn].forEach((b) => {
+      [railResourcesBtn, railDesignBtn, railVoiceBtn, railHistoryBtn, railModeBtn, railLogoutBtn].forEach((b) => {
         if (b) b.classList.remove("active");
       });
       const activeBtn = map[panelName];
@@ -533,15 +644,16 @@
       activePanelName = panelName;
       const titles = {
         chats: "CHAT HISTORY",
-        search: "SEARCH CHATS",
+        resources: "PAST PAPERS & PDFS",
         design: "DESIGN",
         voice: "VOICE & SETTINGS",
         mode: "CALL MODE",
         account: "ACCOUNT",
       };
       if (drawerPanelTitle) drawerPanelTitle.textContent = titles[panelName] || "MENU";
-      const isChat = panelName === "chats" || panelName === "search";
+      const isChat = panelName === "chats";
       if (panelChats) panelChats.classList.toggle("hidden", !isChat);
+      if (panelResources) panelResources.classList.toggle("hidden", panelName !== "resources");
       if (panelDesign) panelDesign.classList.toggle("hidden", panelName !== "design");
       if (panelVoice) panelVoice.classList.toggle("hidden", panelName !== "voice");
       if (panelMode) panelMode.classList.toggle("hidden", panelName !== "mode");
@@ -561,6 +673,8 @@
         refreshPickerChips();
       } else if (panelName === "account") {
         if (drawerAuthActions) drawerAuthActions.classList.toggle("hidden", !AUTH_REQUIRED);
+      } else if (panelName === "resources") {
+        loadResourcesManifest();
       } else if (isChat) {
         showChatListMode();
         const q = (chatSearchInput && chatSearchInput.value || "").trim();
@@ -587,7 +701,9 @@
     }
 
     if (railHomeBtn) railHomeBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleAccountPopover(false); });
-    if (railSearchBtn) railSearchBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("search", true); });
+    if (railResourcesBtn) railResourcesBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("resources", false); });
+    if (resBackBtn) resBackBtn.addEventListener("click", () => showResourceFolders());
+    if (resSearchInput) resSearchInput.addEventListener("input", () => renderResources());
     if (railDesignBtn) railDesignBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("design", false); });
     if (railVoiceBtn) railVoiceBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("voice", false); });
     if (railHistoryBtn) railHistoryBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("chats", false); });

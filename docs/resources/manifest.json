@@ -1,0 +1,267 @@
+{
+  "folders": [
+    {
+      "id": "pf-exams",
+      "name": "PF Past Papers & Lab Exams",
+      "subtitle": "CS1002 / CS118 / CL118 / CL1002 / CS101",
+      "files": [
+        {
+          "title": "PF Final Exam \u2014 Objective Solution (Fall 2025)",
+          "file": "PF_Final_Exam_Objective_Solution_Fall_2025.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Objective_Solution_Fall_2025.pdf",
+          "size_kb": 159
+        },
+        {
+          "title": "PF Final Exam \u2014 Subjective Solution (Fall 2025)",
+          "file": "PF_Final_Exam_Subjective_Solution_Fall_2025.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Subjective_Solution_Fall_2025.pdf",
+          "size_kb": 450
+        },
+        {
+          "title": "Conway's Game of Life \u2014 2D Arrays Quiz",
+          "file": "Conways_Game_of_Life_2D_Arrays_Quiz.pdf",
+          "path": "./resources/pf-exams/Conways_Game_of_Life_2D_Arrays_Quiz.pdf",
+          "size_kb": 31
+        },
+        {
+          "title": "CS118 PF Lab Mid (Fall 2018)",
+          "file": "CS118_PF_Lab_Mid_Fall_2018.pdf",
+          "path": "./resources/pf-exams/CS118_PF_Lab_Mid_Fall_2018.pdf",
+          "size_kb": 576
+        },
+        {
+          "title": "CL118 PF Lab Final (Fall 2018)",
+          "file": "CL118_PF_Lab_Final_Fall_2018.pdf",
+          "path": "./resources/pf-exams/CL118_PF_Lab_Final_Fall_2018.pdf",
+          "size_kb": 157
+        },
+        {
+          "title": "CL118 PF Lab Final (Fall 2019)",
+          "file": "CL118_PF_Lab_Final_Fall_2019.pdf",
+          "path": "./resources/pf-exams/CL118_PF_Lab_Final_Fall_2019.pdf",
+          "size_kb": 243
+        },
+        {
+          "title": "CS118 PF Lab Final (Fall 2020)",
+          "file": "CS118_PF_Lab_Final_Fall_2020.pdf",
+          "path": "./resources/pf-exams/CS118_PF_Lab_Final_Fall_2020.pdf",
+          "size_kb": 1139
+        },
+        {
+          "title": "EE2003 PF Lab Midterm (Fall 2021)",
+          "file": "EE2003_PF_Lab_Midterm_Fall_2021.pdf",
+          "path": "./resources/pf-exams/EE2003_PF_Lab_Midterm_Fall_2021.pdf",
+          "size_kb": 496
+        },
+        {
+          "title": "CL1002 PF Lab Final \u2014 CS (Fall 2021)",
+          "file": "CL1002_PF_Lab_Final_Fall_2021_CS.pdf",
+          "path": "./resources/pf-exams/CL1002_PF_Lab_Final_Fall_2021_CS.pdf",
+          "size_kb": 945
+        },
+        {
+          "title": "CL1002 PF Lab Final \u2014 DS/SE (Fall 2021)",
+          "file": "CL1002_PF_Lab_Final_Fall_2021_DS_SE.pdf",
+          "path": "./resources/pf-exams/CL1002_PF_Lab_Final_Fall_2021_DS_SE.pdf",
+          "size_kb": 997
+        },
+        {
+          "title": "CS101 Sessional-1 (Spring 2018)",
+          "file": "CS101_Mid1_Spring_2018.pdf",
+          "path": "./resources/pf-exams/CS101_Mid1_Spring_2018.pdf",
+          "size_kb": 443
+        },
+        {
+          "title": "CS101 Sessional-2 (Spring 2018)",
+          "file": "CS101_Mid2_Spring_2018.pdf",
+          "path": "./resources/pf-exams/CS101_Mid2_Spring_2018.pdf",
+          "size_kb": 538
+        },
+        {
+          "title": "CS101 Sessional-2 Solution (Spring 2018)",
+          "file": "CS101_Mid2_Spring_2018_Solution.pdf",
+          "path": "./resources/pf-exams/CS101_Mid2_Spring_2018_Solution.pdf",
+          "size_kb": 116
+        },
+        {
+          "title": "CS101 Final Exam (Spring 2018)",
+          "file": "CS101_Final_Spring_2018.pdf",
+          "path": "./resources/pf-exams/CS101_Final_Spring_2018.pdf",
+          "size_kb": 624
+        },
+        {
+          "title": "CS101 Final Exam Solution (Spring 2018)",
+          "file": "CS101_Final_Spring_2018_Solution.pdf",
+          "path": "./resources/pf-exams/CS101_Final_Spring_2018_Solution.pdf",
+          "size_kb": 144
+        },
+        {
+          "title": "PF Midterm-I (Fall 2020)",
+          "file": "PF_Midterm_I_Fall_2020.pdf",
+          "path": "./resources/pf-exams/PF_Midterm_I_Fall_2020.pdf",
+          "size_kb": 2028
+        }
+      ]
+    },
+    {
+      "id": "pf-labs-assignments",
+      "name": "PF Labs, Assignments & Projects",
+      "subtitle": "Labs 10\u201313 & 16, Assignments, Circuit Cascade & Quiz Game",
+      "files": [
+        {
+          "title": "Lab 10 \u2014 Nested Loops & 1D Arrays",
+          "file": "Lab_10_Nested_Loops_1D_Arrays.pdf",
+          "path": "./resources/pf-labs-assignments/Lab_10_Nested_Loops_1D_Arrays.pdf",
+          "size_kb": 148
+        },
+        {
+          "title": "Lab 11 \u2014 1D Arrays In-Place",
+          "file": "Lab_11_1D_Arrays_In_Place.pdf",
+          "path": "./resources/pf-labs-assignments/Lab_11_1D_Arrays_In_Place.pdf",
+          "size_kb": 130
+        },
+        {
+          "title": "Lab 12 \u2014 Arrays, Random & Search",
+          "file": "Lab_12_Arrays_Random_Search.pdf",
+          "path": "./resources/pf-labs-assignments/Lab_12_Arrays_Random_Search.pdf",
+          "size_kb": 227
+        },
+        {
+          "title": "Lab 13A \u2014 Sorting & 2D Arrays",
+          "file": "Lab_13A_Sorting_2D_Arrays.pdf",
+          "path": "./resources/pf-labs-assignments/Lab_13A_Sorting_2D_Arrays.pdf",
+          "size_kb": 207
+        },
+        {
+          "title": "Lab 13B \u2014 2D Arrays & C-Strings",
+          "file": "Lab_13B_2D_Arrays_Strings.pdf",
+          "path": "./resources/pf-labs-assignments/Lab_13B_2D_Arrays_Strings.pdf",
+          "size_kb": 722
+        },
+        {
+          "title": "Lab 16 \u2014 Functions & Pass-by-Ref",
+          "file": "Lab_16_Functions_Pass_by_Ref.pdf",
+          "path": "./resources/pf-labs-assignments/Lab_16_Functions_Pass_by_Ref.pdf",
+          "size_kb": 321
+        },
+        {
+          "title": "Home Task 2 \u2014 Loop Pseudocode",
+          "file": "PF_Home_Task_2_Loops.pdf",
+          "path": "./resources/pf-labs-assignments/PF_Home_Task_2_Loops.pdf",
+          "size_kb": 58
+        },
+        {
+          "title": "Assignment 01 \u2014 Pseudocode & Flowcharts",
+          "file": "PF_Assignment_01_Pseudocode_Flowcharts.pdf",
+          "path": "./resources/pf-labs-assignments/PF_Assignment_01_Pseudocode_Flowcharts.pdf",
+          "size_kb": 954
+        },
+        {
+          "title": "Assignment 02 \u2014 Decisions & Switch",
+          "file": "PF_Assignment_02_Decisions_Switch.pdf",
+          "path": "./resources/pf-labs-assignments/PF_Assignment_02_Decisions_Switch.pdf",
+          "size_kb": 455
+        },
+        {
+          "title": "Assignment 04 \u2014 Arrays, Sorting & Strings",
+          "file": "PF_Assignment_04_Arrays_Sorting_Strings.pdf",
+          "path": "./resources/pf-labs-assignments/PF_Assignment_04_Arrays_Sorting_Strings.pdf",
+          "size_kb": 1558
+        },
+        {
+          "title": "Assignment 05 \u2014 File Handling, 2D & Strings",
+          "file": "PF_Assignment_05_File_Handling_2D_Strings.pdf",
+          "path": "./resources/pf-labs-assignments/PF_Assignment_05_File_Handling_2D_Strings.pdf",
+          "size_kb": 2489
+        },
+        {
+          "title": "CS1002 Assignment 5 \u2014 Functions & Files (Fall 2026)",
+          "file": "CS1002_Assignment_5_Functions_and_File_Handling_Fall_2026.pdf",
+          "path": "./resources/pf-labs-assignments/CS1002_Assignment_5_Functions_and_File_Handling_Fall_2026.pdf",
+          "size_kb": 302
+        },
+        {
+          "title": "Circuit Cascade \u2014 Project Manual",
+          "file": "Circuit_Cascade_Project_Manual.pdf",
+          "path": "./resources/pf-labs-assignments/Circuit_Cascade_Project_Manual.pdf",
+          "size_kb": 1250
+        },
+        {
+          "title": "Quiz Game \u2014 Final Lab Project (PF25)",
+          "file": "Quiz_Game_Final_Project_PF25.pdf",
+          "path": "./resources/pf-labs-assignments/Quiz_Game_Final_Project_PF25.pdf",
+          "size_kb": 395
+        }
+      ]
+    },
+    {
+      "id": "pf-practice-notes",
+      "name": "PF Dry Runs, Problem Bank & Notes",
+      "subtitle": "40+20 Dry Runs, 80-Problem Bank & Strings Lecture",
+      "files": [
+        {
+          "title": "40 Tough C++ Dry Runs & Traces",
+          "file": "40_Tough_Cpp_Dry_Runs.pdf",
+          "path": "./resources/pf-practice-notes/40_Tough_Cpp_Dry_Runs.pdf",
+          "size_kb": 245
+        },
+        {
+          "title": "20 Tough C++ Functions Dry Runs",
+          "file": "20_Tough_Cpp_Functions_Dry_Runs.pdf",
+          "path": "./resources/pf-practice-notes/20_Tough_Cpp_Functions_Dry_Runs.pdf",
+          "size_kb": 193
+        },
+        {
+          "title": "PF Problem Bank \u2014 80 Problems (Fall 2026)",
+          "file": "PF_Problem_Bank_Fall_2026_80_Problems.pdf",
+          "path": "./resources/pf-practice-notes/PF_Problem_Bank_Fall_2026_80_Problems.pdf",
+          "size_kb": 2029
+        },
+        {
+          "title": "Strings & <ctype.h> Lecture Notes",
+          "file": "PF_Strings_and_Ctype_Lecture.pdf",
+          "path": "./resources/pf-practice-notes/PF_Strings_and_Ctype_Lecture.pdf",
+          "size_kb": 839
+        }
+      ]
+    },
+    {
+      "id": "calculus",
+      "name": "Calculus (MT1003)",
+      "subtitle": "Assignments & Exam Practice",
+      "files": [
+        {
+          "title": "MT1003 Calculus Assignment #02",
+          "file": "MT1003_Calculus_Assignment_02.pdf",
+          "path": "./resources/calculus/MT1003_Calculus_Assignment_02.pdf",
+          "size_kb": 334
+        }
+      ]
+    },
+    {
+      "id": "functional-english",
+      "name": "Functional English (SS1012)",
+      "subtitle": "Midterm, Sessional-II & Lab Final",
+      "files": [
+        {
+          "title": "SS1012 Midterm-2 (Fall 2023)",
+          "file": "SS1012_Midterm_2_Fall_2023.pdf",
+          "path": "./resources/functional-english/SS1012_Midterm_2_Fall_2023.pdf",
+          "size_kb": 1217
+        },
+        {
+          "title": "SS1012 Lab Final (Fall 2023)",
+          "file": "SS1012_Lab_Final_Fall_2023.pdf",
+          "path": "./resources/functional-english/SS1012_Lab_Final_Fall_2023.pdf",
+          "size_kb": 1647
+        },
+        {
+          "title": "SS1012 Sessional-II (Fall 2024)",
+          "file": "SS1012_Sessional_II_Fall_2024.pdf",
+          "path": "./resources/functional-english/SS1012_Sessional_II_Fall_2024.pdf",
+          "size_kb": 1697
+        }
+      ]
+    }
+  ]
+}
