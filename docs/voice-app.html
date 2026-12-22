@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="referrer" content="no-referrer" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; connect-src 'self' wss://generativelanguage.googleapis.com; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; connect-src 'self' https://olirm.pages.dev wss://generativelanguage.googleapis.com; font-src 'self' https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
   <meta name="theme-color" content="#78c4f4" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
@@ -15,17 +15,17 @@
   <meta name="apple-mobile-web-app-title" content="Olirm" />
   <meta name="description" content="Olirm is an AI voice guide and past-papers exam tutor built for FAST-NUCES students — starting with Chiniot-Faisalabad (CFD) campus and supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English." />
   <meta name="google-site-verification" content="onrucWvuQEFOSKnWH4yiVoxwi9dhSm4-U3YOl2JhsNA" />
-  <link rel="canonical" href="https://kivqen.pages.dev/" />
+  <link rel="canonical" href="https://olirm.pages.dev/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Olirm" />
   <meta property="og:title" content="Olirm" />
   <meta property="og:description" content="Voice AI guide for FAST-NUCES students (Chiniot-Faisalabad CFD &amp; all campuses): campus info, FLEX/GPA/attendance rules, and past-papers exam prep in Roman Urdu and English." />
-  <meta property="og:url" content="https://kivqen.pages.dev/" />
-  <meta property="og:image" content="https://kivqen.pages.dev/og-image.png" />
+  <meta property="og:url" content="https://olirm.pages.dev/" />
+  <meta property="og:image" content="https://olirm.pages.dev/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Olirm" />
   <meta name="twitter:description" content="Voice AI guide for FAST-NUCES students (Chiniot-Faisalabad CFD &amp; all campuses): campus info, FLEX/GPA/attendance rules, and past-papers exam prep in Roman Urdu and English." />
-  <meta name="twitter:image" content="https://kivqen.pages.dev/og-image.png" />
+  <meta name="twitter:image" content="https://olirm.pages.dev/og-image.png" />
   <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=8" />
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon-180x180.png?v=8" />
   <link rel="apple-touch-icon" sizes="167x167" href="./apple-touch-icon.png?v=8" />
@@ -36,7 +36,7 @@
   <link rel="icon" type="image/png" sizes="64x64" href="./favicon.png?v=8" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <title>Olirm</title>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Olirm","alternateName":"Olirm Voice AI","url":"https://kivqen.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","inLanguage":["en","ur"],"description":"Olirm is an AI voice guide and past-papers exam tutor for FAST-NUCES students, prioritizing Chiniot-Faisalabad (CFD) campus while supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Olirm","alternateName":"Olirm Voice AI","url":"https://olirm.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","inLanguage":["en","ur"],"description":"Olirm is an AI voice guide and past-papers exam tutor for FAST-NUCES students, prioritizing Chiniot-Faisalabad (CFD) campus while supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
   <style>
     :root,
     body[data-theme="light"] {
@@ -346,6 +346,10 @@
       --card-shadow: 0 18px 46px rgba(10, 2, 5, 0.78), 0 0 0 1px rgba(225, 29, 72, 0.22);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body.no-theme-transition,
+    body.no-theme-transition * {
+      transition: none !important;
+    }
     body {
       margin: 0;
       min-height: 100dvh;
@@ -536,22 +540,74 @@
       flex: 1;
       min-width: 0;
     }
-    .chat-del-btn {
+    .chat-row-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
       flex: 0 0 36px;
+    }
+    .chat-save-btn,
+    .chat-del-btn {
+      flex: 1 1 0;
+      min-height: 28px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      border-radius: 12px;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--pill-bg);
-      color: var(--red);
       cursor: pointer;
-      font-size: 14px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      font-size: 13px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .chat-save-btn {
+      color: var(--brand-blue);
+    }
+    .chat-save-btn:hover {
+      border-color: var(--brand-blue);
+      background: rgba(26, 78, 216, 0.08);
+    }
+    .chat-save-btn.is-saved {
+      border-color: #059669;
+      background: rgba(5, 150, 105, 0.12);
+      color: #059669;
+    }
+    .chat-del-btn {
+      color: var(--red);
     }
     .chat-del-btn:hover {
       border-color: var(--red);
       background: rgba(220, 38, 38, 0.08);
+    }
+    .chat-thread-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .chat-thread-save-btn {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 9px;
+      background: var(--pill-bg);
+      color: var(--brand-blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .chat-thread-save-btn:hover {
+      border-color: var(--brand-blue);
+      background: rgba(26, 78, 216, 0.08);
+    }
+    .chat-thread-save-btn.is-saved {
+      border-color: #059669;
+      background: rgba(5, 150, 105, 0.12);
+      color: #059669;
     }
     .chat-thread-del-btn {
       border: 1px solid var(--border);
@@ -613,6 +669,8 @@
       flex-shrink: 0;
     }
     .chat-thread-title {
+      flex: 1;
+      min-width: 0;
       font-size: 12.5px;
       font-weight: 700;
       color: var(--text);
@@ -1680,6 +1738,10 @@
       --card-shadow: 0 22px 54px rgba(6, 62, 48, 0.15), 0 4px 12px rgba(6, 62, 48, 0.08);
     }
 
+    body.no-theme-transition,
+    body.no-theme-transition * {
+      transition: none !important;
+    }
     body {
       font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg-glow), var(--bg);
@@ -2551,14 +2613,17 @@
             <input class="chat-search-input" id="chatSearchInput" type="search" placeholder="Search your chats..." aria-label="Search your chats" />
           </div>
           <div class="chat-list" id="chatListHost">
-            <div class="chat-empty">Up to 10 recent call chats are saved here (Roman Urdu for Urdu, English for all other languages), private to your account.</div>
+            <div class="chat-empty">Up to 10 recent call chats are saved here (oldest is removed on the 11th call). Open any chat or tap Save to download it to your computer.</div>
           </div>
         </div>
         <div class="hidden" id="chatThreadView" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">
           <div class="chat-thread-head">
             <button class="chat-back-btn" id="chatBackBtn" type="button">&larr; Back</button>
             <span class="chat-thread-title" id="chatThreadTitle">Conversation</span>
-            <button class="chat-thread-del-btn" id="chatThreadDelBtn" type="button" aria-label="Delete this chat">Delete</button>
+            <div class="chat-thread-actions">
+              <button class="chat-thread-save-btn" id="chatThreadSaveBtn" type="button" title="Save chat to computer" aria-label="Save this chat to computer">Save</button>
+              <button class="chat-thread-del-btn" id="chatThreadDelBtn" type="button" aria-label="Delete this chat">Delete</button>
+            </div>
           </div>
           <div class="chat-bubbles" id="chatBubblesHost"></div>
           <button class="acc-action-btn" id="chatContinueBtn" type="button">Continue Voice Call</button>
@@ -2658,6 +2723,7 @@
             <button class="acc-chip" type="button" data-mode-choice="tutor">Past Papers</button>
             <button class="acc-chip" type="button" data-mode-choice="translator">Translator</button>
           </div>
+          <div class="acc-note" style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.45;">Each mode uses its own dedicated voice and mode-specific introduction.</div>
         </div>
       </div>
 
@@ -2722,7 +2788,7 @@
     </div>
   </main>
 
-  <script type="application/json" id="kivqen-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=26" defer></script>
+  <script type="application/json" id="olirm-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
+  <script src="./app.js?v=27" defer></script>
 </body>
 </html>

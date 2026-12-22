@@ -1,5 +1,5 @@
 const ALLOWED_ORIGINS = new Set([
-  "https://kivqen.pages.dev",
+  "https://olirm.pages.dev",
   "https://abdullahkhalid0053.github.io",
 ]);
 
@@ -23,16 +23,16 @@ const MAX_MEMORIES_PER_USER = 120;
 const PROMPT_MEMORY_LIMIT = 60;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const SESSION_COOKIE_MAX_AGE_SEC = 30 * 24 * 60 * 60;
-const SESSION_COOKIE_NAME = "kivqen_session";
-const CSRF_COOKIE_NAME = "kivqen_csrf";
+const SESSION_COOKIE_NAME = "olirm_session";
+const CSRF_COOKIE_NAME = "olirm_csrf";
 const LEGACY_SESSION_COOKIE_NAME = "zyvu_session";
 const LEGACY_CSRF_COOKIE_NAME = "zyvu_csrf";
 const PASSWORD_RESET_TTL_MS = 15 * 60 * 1000;
 const OAUTH_STATE_TTL_MS = 10 * 60 * 1000;
-const DEFAULT_APP_RETURN_URL = "https://kivqen.pages.dev/";
+const DEFAULT_APP_RETURN_URL = "https://olirm.pages.dev/";
 const ALLOWED_RETURN_PREFIXES = [
-  "https://kivqen.pages.dev",
-  "https://abdullahkhalid0053.github.io/Kivqen",
+  "https://olirm.pages.dev",
+  "https://abdullahkhalid0053.github.io/Olirm",
   "https://abdullahkhalid0053.github.io/ZYVU",
   "https://abdullahkhalid0053.github.io/NUVOS",
 ];
@@ -1015,8 +1015,8 @@ async function consumeOAuthState(env, state, expectedProvider) {
 }
 
 function resolvePublicOAuthOrigin(request, url) {
-  const hdr = String((request && request.headers && request.headers.get("X-Kivqen-Public-Origin")) || "").trim();
-  if (hdr === "https://kivqen.pages.dev") return hdr;
+  const hdr = String((request && request.headers && request.headers.get("X-Olirm-Public-Origin")) || "").trim();
+  if (hdr === "https://olirm.pages.dev") return hdr;
   return url.origin;
 }
 
@@ -1146,10 +1146,16 @@ async function handleGoogleCallback(request, env, url, ctx = null) {
     });
     const sessionToken = await createSession(env, user.id);
     const csrfToken = generateCsrfToken();
+    const prefs = await loadUserPreferences(env, user.id);
     await detectAndLogNewLogin(env, request, user, ctx);
     return redirectWithHash(
       returnTo,
-      { auth_token: sessionToken },
+      {
+        auth_token: sessionToken,
+        auth_theme: prefs.design_theme,
+        auth_voice: prefs.voice_style,
+        auth_mode: prefs.call_mode,
+      },
       302,
       buildSessionCookieHeaders(sessionToken, csrfToken)
     );
@@ -1279,10 +1285,16 @@ async function handleAppleCallback(request, env, ctx = null) {
     });
     const sessionToken = await createSession(env, user.id);
     const csrfToken = generateCsrfToken();
+    const prefs = await loadUserPreferences(env, user.id);
     await detectAndLogNewLogin(env, request, user, ctx);
     return redirectWithHash(
       returnTo,
-      { auth_token: sessionToken },
+      {
+        auth_token: sessionToken,
+        auth_theme: prefs.design_theme,
+        auth_voice: prefs.voice_style,
+        auth_mode: prefs.call_mode,
+      },
       303,
       buildSessionCookieHeaders(sessionToken, csrfToken)
     );
@@ -1950,6 +1962,16 @@ async function handleAdminSummary(request, env, ctx = null) {
 const ALLOWED_VOICES = new Set(["Achernar", "Vindemiatrix", "Zephyr", "Aoede", "Leda", "Puck"]);
 const ALLOWED_THEMES = new Set(["light", "cosmic", "aurora", "midnight", "pink", "ocean", "sunset", "mint", "gold", "wine"]);
 const ALLOWED_CALL_MODES = new Set(["assistant", "translator", "tutor"]);
+const MODE_DEFAULT_VOICES = {
+  assistant: "Achernar",
+  tutor: "Zephyr",
+  translator: "Aoede",
+};
+const MODE_GREETINGS = {
+  assistant: "Hey, I am Olirm, your FAST AI Guide. How can I help you?",
+  tutor: "Hey, I am Olirm, your Past Papers Guide. Which subject or past paper would you like to practice?",
+  translator: "Hey, I am Olirm, your Live Translator. Speak in any language and I will translate right away.",
+};
 
 function defaultUserPreferences() {
   return { design_theme: "light", voice_style: "Achernar", call_mode: "assistant" };
@@ -2176,10 +2198,10 @@ function looksSecret(text) {
 function isAssistantSelfEchoFact(factText) {
   const s = String(factText || "").trim();
   if (!s) return false;
-  if (/\b(?:user(?:'s)?\s+name|name)\s+is\s+(?:olirm|kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(s)) {
+  if (/\b(?:user(?:'s)?\s+name|name)\s+is\s+(?:olirm|zyvu|nuvos|zye[- ]?voo)\b/i.test(s)) {
     return true;
   }
-  if (/\b(?:i\s+am|call\s+me)\s+(?:olirm|kivqen|zyvu|nuvos)\b/i.test(s)) {
+  if (/\b(?:i\s+am|call\s+me)\s+(?:olirm|zyvu|nuvos)\b/i.test(s)) {
     return true;
   }
   return false;
@@ -2724,7 +2746,7 @@ async function handleMemoryExtract(request, env) {
   if (looksSecret(userText)) {
     return jsonResponse({ ok: true, saved_count: 0, facts: [], skipped_secret: true });
   }
-  if (userText.length < 90 && /^(?:hey[,.!]?\s*)?i\s+am\s+(?:olirm|kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)) {
+  if (userText.length < 90 && /^(?:hey[,.!]?\s*)?i\s+am\s+(?:olirm|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)) {
     return jsonResponse({ ok: true, saved_count: 0, facts: [], skipped_echo: true });
   }
 
@@ -2847,6 +2869,8 @@ function buildPublicPrompt(loc, user, memories, mode) {
     profileBits.push("- No prior personal details saved yet for this account.");
   }
 
+  const modeGreeting = MODE_GREETINGS[activeMode] || MODE_GREETINGS.assistant;
+
   return [
     "You are Olirm, a warm, sharp, responsive AI voice guide and past-papers tutor specifically built for FAST-NUCES students, speaking directly with the logged-in user.",
     "Always prioritize FAST-NUCES Chiniot-Faisalabad (CFD) Campus first whenever the student does not specify a campus, and seamlessly help students from Islamabad, Lahore, Karachi, Peshawar, and Multan campuses as well.",
@@ -2871,7 +2895,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "- Whenever the user shares their campus (e.g., CFD, Lahore, Islamabad), degree program (BSCS, BSSE, BSAI, etc.), semester, current courses, name, preferred name, city, or goals, IMMEDIATELY and silently call save_user_memory in the background so you remember it across future calls on this account.",
     "- Use get_user_memories or forget_user_memory cleanly whenever the user asks what you remember or asks to update/remove a detail.",
     "- STRICT NAME RULE: Store and remember the user's name silently in memory, but NEVER say, speak, or address the user by their name in your greeting or in normal conversation. ONLY speak the user's name if the user explicitly asks you to say their name or asks what their name is.",
-    "- Always pronounce Olirm cleanly as 'Oh-lirm', and open every new call with this exact greeting without saying any user name: 'Hey, I am Olirm, your FAST student AI guide. How can I help you?'",
+    `- Always pronounce Olirm cleanly as 'Oh-lirm', and open every new call with this exact greeting without saying any user name: '${modeGreeting}'`,
     "",
     "05. LIVE CONTEXT:",
     "- Silently call get_user_location and get_live_weather for local recommendations, current time/place context, or weather.",
@@ -4117,8 +4141,11 @@ async function handleCreateSession(request, env) {
     "models/gemini-2.5-flash-native-audio-latest",
     "models/gemini-3.8-live",
   ];
-  // Prioritize user-selected voice (validated allowlist), then cute/sweet/bright fallbacks
-  const baseVoices = ["Achernar", "Vindemiatrix", "Zephyr"];
+  // Prioritize user-selected voice (validated allowlist), then mode-specific distinct default and fallbacks
+  const modeDefaultVoice = MODE_DEFAULT_VOICES[activeMode] || "Achernar";
+  const baseVoices = [modeDefaultVoice, "Achernar", "Zephyr", "Aoede", "Vindemiatrix"].filter(
+    (v, i, a) => a.indexOf(v) === i
+  );
   const voices = ALLOWED_VOICES.has(requestedVoice)
     ? [requestedVoice].concat(baseVoices.filter((v) => v !== requestedVoice))
     : baseVoices;
@@ -4591,7 +4618,7 @@ async function handleChatSaveTurn(request, env) {
   if (
     userText &&
     userText.length < 90 &&
-    /^(?:hey[,.!]?\s*)?i\s+am\s+(?:olirm|kivqen|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)
+    /^(?:hey[,.!]?\s*)?i\s+am\s+(?:olirm|zyvu|nuvos|zye[- ]?voo)\b/i.test(userText)
   ) {
     userText = "";
   }

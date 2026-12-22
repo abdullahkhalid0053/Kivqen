@@ -403,7 +403,7 @@
     });
 
     modalCopyBtn.addEventListener("click", async () => {
-      const cmd = "git clone https://github.com/abdullahkhalid0053/Kivqen.git && cd Kivqen && uv sync --python 3.12";
+      const cmd = "git clone https://github.com/abdullahkhalid0053/Olirm.git && cd Olirm && uv sync --python 3.12";
       try {
         await navigator.clipboard.writeText(cmd);
         const old = modalCopyBtn.textContent;
