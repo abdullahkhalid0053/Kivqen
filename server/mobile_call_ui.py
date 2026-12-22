@@ -1979,6 +1979,9 @@ def render_mobile_call_html(
       padding: 20px 18px;
       color: #161412;
       z-index: 70;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }}
     .drawer-title {{
       font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
@@ -2014,6 +2017,228 @@ def render_mobile_call_html(
       background: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
+    }}
+    /* Full-Height Scrollable Agent Showcase Cards (Theme / Voice / Call Mode) */
+    .drawer-full-panel {{
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 10px;
+      overflow: hidden;
+    }}
+    .drawer-full-panel .acc-sec {{
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }}
+    .drawer-card-scroll {{
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 2px 6px 14px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(22, 20, 18, 0.22) transparent;
+    }}
+    .drawer-card-scroll::-webkit-scrollbar {{
+      width: 6px;
+    }}
+    .drawer-card-scroll::-webkit-scrollbar-thumb {{
+      background: rgba(22, 20, 18, 0.2);
+      border-radius: 999px;
+    }}
+    .drawer-card-scroll::-webkit-scrollbar-track {{
+      background: transparent;
+    }}
+    .drawer-card-scroll > .acc-sec {{
+      flex: 0 0 auto;
+    }}
+    .drawer-design-grid.drawer-card-scroll,
+    .acc-chips.drawer-card-scroll,
+    .acc-chips.three.drawer-card-scroll {{
+      display: flex;
+      flex-direction: column;
+      grid-template-columns: none;
+      gap: 14px;
+    }}
+    .design-option.showcase-card,
+    .acc-chip.showcase-card {{
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      padding: 0;
+      gap: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 2px solid rgba(22, 20, 18, 0.10);
+      background: #ffffff;
+      color: #161412;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+    }}
+    .design-option.showcase-card:hover,
+    .acc-chip.showcase-card:hover {{
+      transform: translateY(-2px);
+      border-color: rgba(22, 20, 18, 0.28);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+    }}
+    .design-option.showcase-card.active,
+    .acc-chip.showcase-card.active {{
+      border-color: #161412;
+      background: #ffffff;
+      color: #161412;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18), 0 0 0 2px rgba(22, 20, 18, 0.10);
+    }}
+    .showcase-stage {{
+      position: relative;
+      width: 100%;
+      height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }}
+    .showcase-stage[data-stage="light"],
+    .showcase-stage[data-stage="cute"],
+    .showcase-stage[data-stage="assistant"] {{
+      background: radial-gradient(circle at 50% 42%, #b5e3ff 0%, #60b8f5 62%, #3a9ce8 100%);
+    }}
+    .showcase-stage[data-stage="sunset"] {{
+      background: radial-gradient(circle at 50% 42%, #ffe08a 0%, #f5a623 62%, #d97706 100%);
+    }}
+    .showcase-stage[data-stage="mint"] {{
+      background: radial-gradient(circle at 50% 42%, #c9f87c 0%, #6ad427 62%, #29a32c 100%);
+    }}
+    .showcase-stage[data-stage="aurora"],
+    .showcase-stage[data-stage="tutor"] {{
+      background: radial-gradient(circle at 50% 42%, #d8c2ff 0%, #9b70f5 62%, #6e3be0 100%);
+    }}
+    .showcase-stage[data-stage="pink"],
+    .showcase-stage[data-stage="translator"] {{
+      background: radial-gradient(circle at 50% 42%, #ffc4ce 0%, #f47c92 62%, #de4160 100%);
+    }}
+    .showcase-stage[data-stage="ocean"],
+    .showcase-stage[data-stage="breezy"] {{
+      background: radial-gradient(circle at 50% 42%, #aaf5e2 0%, #44ccb0 62%, #119986 100%);
+    }}
+    .showcase-stage[data-stage="sweet"] {{
+      background: radial-gradient(circle at 50% 42%, #ffd4e5 0%, #f68fb2 62%, #dc4d7d 100%);
+    }}
+    .showcase-stage[data-stage="bright"] {{
+      background: radial-gradient(circle at 50% 42%, #ffeca8 0%, #f7bc38 62%, #dd8209 100%);
+    }}
+    .showcase-watermark {{
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 3.1rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: rgba(255, 255, 255, 0.44);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 1;
+    }}
+    .showcase-art-canvas {{
+      position: relative;
+      z-index: 2;
+      width: 152px;
+      height: 118px;
+      display: block;
+      pointer-events: none;
+    }}
+    .showcase-active-pill {{
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(22, 20, 18, 0.86);
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }}
+    .showcase-card.active .showcase-active-pill {{
+      opacity: 1;
+      transform: scale(1);
+    }}
+    .showcase-body {{
+      padding: 13px 15px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #ffffff;
+      width: 100%;
+    }}
+    .showcase-title-row {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }}
+    .showcase-title {{
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #161412;
+      line-height: 1.15;
+    }}
+    .showcase-tag {{
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(22, 20, 18, 0.06);
+      color: rgba(22, 20, 18, 0.74);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }}
+    .showcase-sub {{
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(22, 20, 18, 0.64);
+      line-height: 1.4;
+      white-space: normal;
+    }}
+    .voice-scroll-hint {{
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(22, 20, 18, 0.56);
+      line-height: 1.35;
+    }}
+    #panelVoice #changePwSection {{
+      flex-shrink: 0;
+      margin-top: 4px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1.5px solid rgba(22, 20, 18, 0.09);
+      gap: 8px;
     }}
     .acc-action-btn, .acc-logout-btn, .acc-danger-btn {{
       border-radius: 999px;
@@ -3124,84 +3349,221 @@ def render_mobile_call_html(
         </div>
       </div>
 
-      <div class="hidden" id="panelDesign">
+      <div class="hidden drawer-full-panel" id="panelDesign">
         <div class="acc-sec">
           <div class="acc-label">Choose Theme</div>
-          <div class="drawer-design-grid" id="designPicker">
-            <button class="design-option active" type="button" data-theme-choice="light">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#78c4f4,#1a4ed8);"></span>
-                <span class="design-opt-name">Azure</span>
+          <div class="voice-scroll-hint">Scroll to explore all 6 Olirm worlds &amp; mascots.</div>
+          <div class="drawer-design-grid drawer-card-scroll" id="designPicker">
+            <button class="design-option showcase-card active" type="button" data-theme-choice="light">
+              <span class="showcase-stage" data-stage="light">
+                <span class="showcase-watermark" aria-hidden="true">Azure</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-light" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Headphones &middot; Bubbles</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Azure</span>
+                  <span class="showcase-tag">Headphones</span>
+                </span>
+                <span class="showcase-sub">Sky blue studio &middot; Floating bubbles</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="sunset">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#eba834,#a83b14);"></span>
-                <span class="design-opt-name">Solara</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="sunset">
+              <span class="showcase-stage" data-stage="sunset">
+                <span class="showcase-watermark" aria-hidden="true">Solara</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-sunset" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Lens &middot; Golden embers</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Solara</span>
+                  <span class="showcase-tag">Lens</span>
+                </span>
+                <span class="showcase-sub">Warm amber studio &middot; Golden embers</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="mint">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#88e224,#15803d);"></span>
-                <span class="design-opt-name">Matrix</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="mint">
+              <span class="showcase-stage" data-stage="mint">
+                <span class="showcase-watermark" aria-hidden="true">Matrix</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-mint" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Brackets &middot; Code glyphs</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Matrix</span>
+                  <span class="showcase-tag">Brackets</span>
+                </span>
+                <span class="showcase-sub">Neon green studio &middot; Code glyphs</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="aurora">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#a37cf2,#4c1d95);"></span>
-                <span class="design-opt-name">Prism</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="aurora">
+              <span class="showcase-stage" data-stage="aurora">
+                <span class="showcase-watermark" aria-hidden="true">Prism</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-aurora" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Stylus &middot; Sparkles</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Prism</span>
+                  <span class="showcase-tag">Stylus</span>
+                </span>
+                <span class="showcase-sub">Royal violet studio &middot; Sparkles</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="pink">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#f48a9b,#be123c);"></span>
-                <span class="design-opt-name">Pulse</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="pink">
+              <span class="showcase-stage" data-stage="pink">
+                <span class="showcase-watermark" aria-hidden="true">Pulse</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-pink" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Megaphone &middot; Ripples</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Pulse</span>
+                  <span class="showcase-tag">Megaphone</span>
+                </span>
+                <span class="showcase-sub">Coral rose studio &middot; Sound ripples</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="ocean">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#5dd6b8,#0f766e);"></span>
-                <span class="design-opt-name">Tide</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="ocean">
+              <span class="showcase-stage" data-stage="ocean">
+                <span class="showcase-watermark" aria-hidden="true">Tide</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-ocean" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Charts &middot; Wave ribbons</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Tide</span>
+                  <span class="showcase-tag">Charts</span>
+                </span>
+                <span class="showcase-sub">Teal ocean studio &middot; Wave ribbons</span>
+              </span>
             </button>
           </div>
         </div>
       </div>
 
-      <div class="hidden" id="panelVoice">
+      <div class="hidden drawer-full-panel" id="panelVoice">
         <div class="acc-sec">
           <div class="acc-label">Voice Style</div>
-          <div class="acc-chips" id="voicePicker">
-            <button class="acc-chip" type="button" data-voice-choice="Achernar">Cute</button>
-            <button class="acc-chip" type="button" data-voice-choice="Vindemiatrix">Sweet</button>
-            <button class="acc-chip" type="button" data-voice-choice="Zephyr">Bright</button>
-            <button class="acc-chip" type="button" data-voice-choice="Aoede">Breezy</button>
+          <div class="voice-scroll-hint">Scroll to preview &amp; pick your favorite voice.</div>
+          <div class="drawer-card-scroll">
+            <div class="acc-chips drawer-card-scroll" id="voicePicker" style="flex:0 0 auto;overflow:visible;padding:0;">
+              <button class="acc-chip showcase-card" type="button" data-voice-choice="Achernar">
+                <span class="showcase-stage" data-stage="cute">
+                  <span class="showcase-watermark" aria-hidden="true">Cute</span>
+                  <canvas class="showcase-art-canvas" data-mascot="voice-cute" width="152" height="118" aria-hidden="true"></canvas>
+                  <span class="showcase-active-pill">Selected</span>
+                </span>
+                <span class="showcase-body">
+                  <span class="showcase-title-row">
+                    <span class="showcase-title">Cute</span>
+                    <span class="showcase-tag">FAST Guide</span>
+                  </span>
+                  <span class="showcase-sub">Soft, playful &amp; friendly voice &mdash; default for FAST Guide</span>
+                </span>
+              </button>
+              <button class="acc-chip showcase-card" type="button" data-voice-choice="Vindemiatrix">
+                <span class="showcase-stage" data-stage="sweet">
+                  <span class="showcase-watermark" aria-hidden="true">Sweet</span>
+                  <canvas class="showcase-art-canvas" data-mascot="voice-sweet" width="152" height="118" aria-hidden="true"></canvas>
+                  <span class="showcase-active-pill">Selected</span>
+                </span>
+                <span class="showcase-body">
+                  <span class="showcase-title-row">
+                    <span class="showcase-title">Sweet</span>
+                    <span class="showcase-tag">Warm</span>
+                  </span>
+                  <span class="showcase-sub">Gentle, calm &amp; comforting tone for relaxed study chats</span>
+                </span>
+              </button>
+              <button class="acc-chip showcase-card" type="button" data-voice-choice="Zephyr">
+                <span class="showcase-stage" data-stage="bright">
+                  <span class="showcase-watermark" aria-hidden="true">Bright</span>
+                  <canvas class="showcase-art-canvas" data-mascot="voice-bright" width="152" height="118" aria-hidden="true"></canvas>
+                  <span class="showcase-active-pill">Selected</span>
+                </span>
+                <span class="showcase-body">
+                  <span class="showcase-title-row">
+                    <span class="showcase-title">Bright</span>
+                    <span class="showcase-tag">Past Papers</span>
+                  </span>
+                  <span class="showcase-sub">Crisp, energetic &amp; clear &mdash; default for Past Papers</span>
+                </span>
+              </button>
+              <button class="acc-chip showcase-card" type="button" data-voice-choice="Aoede">
+                <span class="showcase-stage" data-stage="breezy">
+                  <span class="showcase-watermark" aria-hidden="true">Breezy</span>
+                  <canvas class="showcase-art-canvas" data-mascot="voice-breezy" width="152" height="118" aria-hidden="true"></canvas>
+                  <span class="showcase-active-pill">Selected</span>
+                </span>
+                <span class="showcase-body">
+                  <span class="showcase-title-row">
+                    <span class="showcase-title">Breezy</span>
+                    <span class="showcase-tag">Translator</span>
+                  </span>
+                  <span class="showcase-sub">Smooth, effortless &amp; natural &mdash; default for Translator</span>
+                </span>
+              </button>
+            </div>
+            <div class="acc-sec hidden" id="changePwSection">
+              <div class="acc-label">Change Password</div>
+              <input class="acc-input" id="curPwInput" type="password" autocomplete="current-password" placeholder="Current password" />
+              <input class="acc-input" id="newPwInput" type="password" autocomplete="new-password" placeholder="New password (8+, Aa, symbol)" />
+              <button class="acc-action-btn" id="changePwSubmitBtn" type="button">Update Password</button>
+              <div class="acc-msg hidden" id="changePwMsg"></div>
+            </div>
           </div>
-        </div>
-        <div class="acc-sec hidden" id="changePwSection">
-          <div class="acc-label">Change Password</div>
-          <input class="acc-input" id="curPwInput" type="password" autocomplete="current-password" placeholder="Current password" />
-          <input class="acc-input" id="newPwInput" type="password" autocomplete="new-password" placeholder="New password (8+, Aa, symbol)" />
-          <button class="acc-action-btn" id="changePwSubmitBtn" type="button">Update Password</button>
-          <div class="acc-msg hidden" id="changePwMsg"></div>
         </div>
       </div>
 
-      <div class="hidden" id="panelMode">
+      <div class="hidden drawer-full-panel" id="panelMode">
         <div class="acc-sec">
           <div class="acc-label">Call Mode</div>
-          <div class="acc-chips three" id="modePicker">
-            <button class="acc-chip" type="button" data-mode-choice="assistant">FAST Guide</button>
-            <button class="acc-chip" type="button" data-mode-choice="tutor">Past Papers</button>
-            <button class="acc-chip" type="button" data-mode-choice="translator">Translator</button>
+          <div class="voice-scroll-hint">Each mode switches to its own dedicated voice &amp; greeting.</div>
+          <div class="acc-chips three drawer-card-scroll" id="modePicker">
+            <button class="acc-chip showcase-card" type="button" data-mode-choice="assistant">
+              <span class="showcase-stage" data-stage="assistant">
+                <span class="showcase-watermark" aria-hidden="true">Guide</span>
+                <canvas class="showcase-art-canvas" data-mascot="mode-assistant" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active Mode</span>
+              </span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">FAST Guide</span>
+                  <span class="showcase-tag">Voice: Cute</span>
+                </span>
+                <span class="showcase-sub">FAST-NUCES campuses, FLEX, GPA rules, admissions &amp; everyday help</span>
+              </span>
+            </button>
+            <button class="acc-chip showcase-card" type="button" data-mode-choice="tutor">
+              <span class="showcase-stage" data-stage="tutor">
+                <span class="showcase-watermark" aria-hidden="true">Papers</span>
+                <canvas class="showcase-art-canvas" data-mascot="mode-tutor" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active Mode</span>
+              </span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Past Papers</span>
+                  <span class="showcase-tag">Voice: Bright</span>
+                </span>
+                <span class="showcase-sub">Exam tutor for PF, Calculus, English dry runs, labs &amp; viva practice</span>
+              </span>
+            </button>
+            <button class="acc-chip showcase-card" type="button" data-mode-choice="translator">
+              <span class="showcase-stage" data-stage="translator">
+                <span class="showcase-watermark" aria-hidden="true">Live</span>
+                <canvas class="showcase-art-canvas" data-mascot="mode-translator" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active Mode</span>
+              </span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Translator</span>
+                  <span class="showcase-tag">Voice: Breezy</span>
+                </span>
+                <span class="showcase-sub">Instant spoken Urdu / Roman Urdu &harr; English live translation</span>
+              </span>
+            </button>
           </div>
-          <div class="acc-note" style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.45;">Each mode uses its own dedicated voice and mode-specific introduction.</div>
         </div>
       </div>
 
@@ -7748,6 +8110,333 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         ctx2d.restore();
       }
       renderFrame();
+    })();
+
+    // HiDPI static 3D glossy agent previews for Theme, Voice Style & Call Mode showcase cards
+    (function initDrawerAgentArt() {
+      const canvases = document.querySelectorAll("canvas.showcase-art-canvas[data-mascot]");
+      if (!canvases.length) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const CARD_PALS = {
+        blue:   { hi: "#bce8ff", mid: "#1b76ff", deep: "#0b3ab8", rim: "#7dd3fc", pHi: "#76b9ff", pMid: "#1256e8", pDark: "#08298c" },
+        amber:  { hi: "#fff4b0", mid: "#f7a40a", deep: "#b84404", rim: "#fde047", pHi: "#ffd66b", pMid: "#dc6e04", pDark: "#8c3303" },
+        green:  { hi: "#e8ff9c", mid: "#28d422", deep: "#0d741c", rim: "#bef264", pHi: "#9ef86a", pMid: "#19a628", pDark: "#0a5719" },
+        violet: { hi: "#efe0ff", mid: "#8245f8", deep: "#4214a4", rim: "#d8b4fe", pHi: "#c39bff", pMid: "#6529dc", pDark: "#311075" },
+        rose:   { hi: "#ffd6dd", mid: "#f3274d", deep: "#9c092d", rim: "#fda4af", pHi: "#ff889d", pMid: "#d9163c", pDark: "#7b0722" },
+        teal:   { hi: "#cbfff2", mid: "#0bb5a0", deep: "#06625c", rim: "#99f6e4", pHi: "#72f0dc", pMid: "#088f82", pDark: "#044a46" },
+        peach:  { hi: "#ffe3ec", mid: "#f05487", deep: "#9b1749", rim: "#fbcfe8", pHi: "#ffb0ca", pMid: "#d6336c", pDark: "#781038" },
+      };
+
+      function sphere(ctx, x, y, r, pal, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha === undefined ? 0.96 : alpha;
+        const g = ctx.createRadialGradient(x - r * 0.28, y - r * 0.30, r * 0.08, x + r * 0.08, y + r * 0.12, r * 1.06);
+        g.addColorStop(0, pal.hi);
+        g.addColorStop(0.32, pal.mid);
+        g.addColorStop(0.82, pal.deep);
+        g.addColorStop(1, pal.rim);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.62)";
+        ctx.lineWidth = Math.max(1.4, r * 0.036);
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.985, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(x - r * 0.36, y - r * 0.40);
+        ctx.rotate(-0.6);
+        ctx.fillStyle = "rgba(255,255,255,0.72)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.32, r * 0.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function eyes(ctx, r) {
+        [-1, 1].forEach((side) => {
+          const ex = side * r * 0.30;
+          const ey = -r * 0.05;
+          ctx.save();
+          ctx.fillStyle = "#0b0d14";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, r * 0.12, r * 0.20, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.beginPath();
+          ctx.arc(ex - r * 0.035, ey - r * 0.07, r * 0.05, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function headphones(ctx, r, pal) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.24;
+        ctx.beginPath(); ctx.arc(0, -r * 0.10, r * 1.07, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+        ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.17;
+        ctx.beginPath(); ctx.arc(0, -r * 0.10, r * 1.07, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.68)"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, -r * 0.10, r * 1.11, Math.PI * 1.2, Math.PI * 1.6); ctx.stroke();
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.translate(side * r * 1.02, r * 0.04);
+          ctx.fillStyle = pal.pDark;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.20, r * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+          const cg = ctx.createRadialGradient(-r * 0.05, -r * 0.12, 2, 0, 0, r * 0.42);
+          cg.addColorStop(0, pal.hi); cg.addColorStop(0.55, pal.pMid); cg.addColorStop(1, pal.pDark);
+          ctx.fillStyle = cg;
+          ctx.beginPath(); ctx.ellipse(side * r * 0.02, 0, r * 0.16, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        ctx.strokeStyle = pal.pDark; ctx.lineWidth = 4.6;
+        ctx.beginPath(); ctx.moveTo(r * 0.96, r * 0.26); ctx.quadraticCurveTo(r * 0.65, r * 0.72, r * 0.18, r * 0.54); ctx.stroke();
+        ctx.strokeStyle = pal.pMid; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(r * 0.96, r * 0.26); ctx.quadraticCurveTo(r * 0.65, r * 0.72, r * 0.18, r * 0.54); ctx.stroke();
+        sphere(ctx, r * 0.18, r * 0.54, r * 0.12, pal, 1);
+        ctx.restore();
+      }
+
+      function drawMascot(ctx, kind, W, H) {
+        ctx.clearRect(0, 0, W, H);
+        const cx = W / 2;
+        const cy = H / 2 + 2;
+        const r = 34;
+
+        // Ground shadow
+        ctx.save();
+        ctx.translate(cx, cy + 42);
+        ctx.scale(1, 0.26);
+        const sg = ctx.createRadialGradient(0, 0, 4, 0, 0, 38);
+        sg.addColorStop(0, "rgba(10, 22, 42, 0.26)");
+        sg.addColorStop(1, "rgba(10, 22, 42, 0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        if (kind === "theme-light" || kind === "voice-cute" || kind === "mode-assistant") {
+          const pal = CARD_PALS.blue;
+          sphere(ctx, 0, 0, r * 0.95, pal, 0.96);
+          eyes(ctx, r * 0.95);
+          headphones(ctx, r * 0.95, pal);
+          if (kind === "voice-cute") {
+            ctx.fillStyle = "rgba(255,255,255,0.9)";
+            ctx.font = "700 16px Fredoka, sans-serif";
+            ctx.fillText("♪", -r * 1.48, -r * 0.58);
+            ctx.fillText("✦", r * 1.24, -r * 0.72);
+          } else if (kind === "mode-assistant") {
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            const sx = r * 1.25, sy = -r * 0.78, sr = 8.5;
+            for (let i = 0; i < 4; i++) {
+              const a = (i * Math.PI) / 2;
+              ctx.lineTo(sx + Math.cos(a) * sr, sy + Math.sin(a) * sr);
+              const a2 = a + Math.PI / 4;
+              ctx.lineTo(sx + Math.cos(a2) * sr * 0.32, sy + Math.sin(a2) * sr * 0.32);
+            }
+            ctx.closePath(); ctx.fill();
+          }
+        } else if (kind === "theme-sunset") {
+          const pal = CARD_PALS.amber;
+          ctx.save();
+          ctx.rotate(-0.56);
+          ctx.lineCap = "round";
+          ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.32;
+          ctx.beginPath(); ctx.moveTo(0, r * 0.92); ctx.lineTo(0, r * 1.56); ctx.stroke();
+          ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.24;
+          ctx.beginPath(); ctx.moveTo(0, r * 0.92); ctx.lineTo(0, r * 1.56); ctx.stroke();
+          ctx.restore();
+          sphere(ctx, 0, 0, r * 0.90, pal, 0.92);
+          eyes(ctx, r * 0.90);
+          ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.22;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.03, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.15;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.03, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.05, Math.PI * 1.1, Math.PI * 1.5); ctx.stroke();
+          sphere(ctx, r * 1.32, -r * 0.78, r * 0.13, pal, 0.95);
+        } else if (kind === "theme-mint") {
+          const pal = CARD_PALS.green;
+          const cap = (x1, y1, x2, y2, w) => {
+            ctx.save(); ctx.lineCap = "round";
+            ctx.strokeStyle = pal.pDark; ctx.lineWidth = w;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.strokeStyle = pal.pMid; ctx.lineWidth = w * 0.78;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.restore();
+          };
+          cap(-r * 0.92, -r * 0.54, -r * 1.44, 0, r * 0.25);
+          cap(-r * 1.44, 0, -r * 0.92, r * 0.54, r * 0.25);
+          cap(r * 0.92, -r * 0.54, r * 1.44, 0, r * 0.25);
+          cap(r * 1.44, 0, r * 0.92, r * 0.54, r * 0.25);
+          cap(r * 0.16, -r * 1.24, -r * 0.10, -r * 0.92, r * 0.14);
+          sphere(ctx, 0, 0, r * 0.94, pal, 0.96);
+          eyes(ctx, r * 0.94);
+        } else if (kind === "theme-aurora" || kind === "mode-tutor") {
+          const pal = CARD_PALS.violet;
+          ctx.save();
+          ctx.translate(r * 1.18, -r * 0.04);
+          ctx.rotate(0.55);
+          ctx.lineCap = "round";
+          ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.24;
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.lineTo(0, r * 0.45); ctx.stroke();
+          ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.17;
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.lineTo(0, r * 0.45); ctx.stroke();
+          ctx.fillStyle = pal.hi;
+          ctx.beginPath(); ctx.moveTo(-r * 0.11, r * 0.46); ctx.lineTo(r * 0.11, r * 0.46); ctx.lineTo(0, r * 0.72); ctx.closePath(); ctx.fill();
+          ctx.restore();
+          sphere(ctx, 0, 0, r * 0.94, pal, 0.96);
+          ctx.save();
+          ctx.translate(-r * 0.10, -r * 0.80);
+          ctx.rotate(-0.18);
+          ctx.fillStyle = pal.pDark;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.66, r * 0.23, 0, 0, Math.PI * 2); ctx.fill();
+          const cg = ctx.createRadialGradient(-r * 0.16, -r * 0.06, 2, 0, 0, r * 0.64);
+          cg.addColorStop(0, pal.hi); cg.addColorStop(0.55, pal.pMid); cg.addColorStop(1, pal.pDark);
+          ctx.fillStyle = cg;
+          ctx.beginPath(); ctx.ellipse(0, -r * 0.04, r * 0.64, r * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+          sphere(ctx, 0, -r * 0.22, r * 0.10, pal, 1);
+          ctx.restore();
+          eyes(ctx, r * 0.94);
+          ctx.strokeStyle = "rgba(255,255,255,0.72)"; ctx.lineWidth = 2.2;
+          [-1, 1].forEach((side) => {
+            const gx = side * r * 0.29 - r * 0.22;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(gx, -r * 0.28, r * 0.44, r * 0.40, 6);
+            else ctx.rect(gx, -r * 0.28, r * 0.44, r * 0.40);
+            ctx.stroke();
+          });
+          if (kind === "mode-tutor") {
+            // Tiny exam paper sheet icon on bottom left
+            ctx.save();
+            ctx.translate(-r * 1.24, r * 0.26);
+            ctx.rotate(-0.14);
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = pal.pDark;
+            ctx.lineWidth = 1.6;
+            if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(-10, -13, 20, 26, 4); ctx.fill(); ctx.stroke(); }
+            else { ctx.fillRect(-10, -13, 20, 26); ctx.strokeRect(-10, -13, 20, 26); }
+            ctx.fillStyle = pal.mid;
+            ctx.fillRect(-6, -7, 12, 2.5);
+            ctx.fillRect(-6, -1, 10, 2.5);
+            ctx.fillRect(-6, 5, 11, 2.5);
+            ctx.restore();
+          }
+        } else if (kind === "theme-pink" || kind === "mode-translator") {
+          const pal = CARD_PALS.rose;
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.24;
+          ctx.beginPath(); ctx.moveTo(r * 0.28, r * 0.34); ctx.lineTo(r * 0.12, r * 1.05); ctx.stroke();
+          ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.17;
+          ctx.beginPath(); ctx.moveTo(r * 0.28, r * 0.34); ctx.lineTo(r * 0.12, r * 1.05); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(r * 1.22, -r * 0.20, r * 0.38, -0.78, 0.58); ctx.stroke();
+          ctx.beginPath(); ctx.arc(r * 1.22, -r * 0.20, r * 0.62, -0.72, 0.52); ctx.stroke();
+          ctx.restore();
+          ctx.save();
+          ctx.rotate(-0.22);
+          ctx.beginPath();
+          ctx.moveTo(r * 0.08, -r * 0.32);
+          ctx.lineTo(r * 1.12, -r * 0.68);
+          ctx.quadraticCurveTo(r * 1.32, 0, r * 1.12, r * 0.64);
+          ctx.lineTo(r * 0.08, r * 0.30);
+          ctx.closePath();
+          const mg = ctx.createLinearGradient(0, -r * 0.6, r * 0.4, r * 0.6);
+          mg.addColorStop(0, pal.hi); mg.addColorStop(0.4, pal.mid); mg.addColorStop(1, pal.deep);
+          ctx.fillStyle = mg; ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.68)"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = pal.pDark;
+          ctx.beginPath(); ctx.ellipse(r * 1.12, -r * 0.02, r * 0.20, r * 0.64, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          sphere(ctx, -r * 0.10, r * 0.04, r * 0.90, pal, 0.96);
+          ctx.save(); ctx.translate(-r * 0.10, r * 0.04); eyes(ctx, r * 0.88); ctx.restore();
+        } else if (kind === "theme-ocean") {
+          const pal = CARD_PALS.teal;
+          [-1, 0, 1].forEach((idx, i) => {
+            const h = r * [0.85, 1.38, 1.08][i];
+            const bx = r * 0.92 + idx * r * 0.26;
+            const by = r * 0.85 - h;
+            ctx.fillStyle = pal.pDark;
+            if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx - 5, by, 10, h, 5); ctx.fill(); }
+            else ctx.fillRect(bx - 5, by, 10, h);
+            ctx.fillStyle = pal.pMid;
+            if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx - 4, by + 1, 8, h - 2, 4); ctx.fill(); }
+            else ctx.fillRect(bx - 4, by + 1, 8, h - 2);
+          });
+          sphere(ctx, -r * 0.16, 0, r * 0.94, pal, 0.96);
+          ctx.save(); ctx.translate(-r * 0.16, 0); eyes(ctx, r * 0.92); ctx.restore();
+        } else if (kind === "voice-sweet") {
+          const pal = CARD_PALS.peach;
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.68)";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.24, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          sphere(ctx, 0, 0, r * 0.95, pal, 0.96);
+          eyes(ctx, r * 0.95);
+          // Cute glowing heart charm
+          ctx.save();
+          ctx.translate(r * 1.05, -r * 0.78);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(0, 6);
+          ctx.bezierCurveTo(-11, -3, -9, -13, 0, -6);
+          ctx.bezierCurveTo(9, -13, 11, -3, 0, 6);
+          ctx.fill();
+          ctx.restore();
+        } else if (kind === "voice-bright") {
+          const pal = CARD_PALS.amber;
+          ctx.save();
+          [1.22, 1.48].forEach((m, i) => {
+            ctx.strokeStyle = "rgba(255,255,255," + (i ? "0.42" : "0.72") + ")";
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(0, 0, r * m, -0.9, 0.9); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, r * m, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+          });
+          ctx.restore();
+          sphere(ctx, 0, 0, r * 0.95, pal, 0.96);
+          eyes(ctx, r * 0.95);
+        } else if (kind === "voice-breezy") {
+          const pal = CARD_PALS.teal;
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.78)";
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = "round";
+          [-18, 0, 18].forEach((dy, i) => {
+            const x0 = r * 0.85;
+            ctx.beginPath();
+            ctx.moveTo(x0, dy);
+            ctx.bezierCurveTo(x0 + 16, dy - 10, x0 + 28, dy + 10, x0 + 40 - i * 4, dy);
+            ctx.stroke();
+          });
+          ctx.restore();
+          sphere(ctx, -r * 0.14, 0, r * 0.95, pal, 0.96);
+          ctx.save(); ctx.translate(-r * 0.14, 0); eyes(ctx, r * 0.94); ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      canvases.forEach((canvas) => {
+        const W = Number(canvas.getAttribute("width")) || 152;
+        const H = Number(canvas.getAttribute("height")) || 118;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawMascot(ctx, canvas.getAttribute("data-mascot") || "theme-light", W, H);
+      });
     })();
 
     (function initThemeAmbientArt() {
