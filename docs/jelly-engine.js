@@ -1378,11 +1378,45 @@
       }
 
       syncBadges();
-      requestAnimationFrame(render);
+      if (heroVisible && !document.hidden) {
+        rafId = requestAnimationFrame(render);
+      } else {
+        rafId = null;
+      }
     }
 
+    let heroVisible = true;
+    let rafId = null;
+    function startLoopIfNeeded() {
+      if (rafId !== null || !heroVisible || document.hidden) return;
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(render);
+    }
+    if ("IntersectionObserver" in window) {
+      const heroIO = new IntersectionObserver((entries) => {
+        heroVisible = entries.some((entry) => entry.isIntersecting);
+        if (heroVisible) {
+          startLoopIfNeeded();
+        } else if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }, { threshold: 0.01 });
+      heroIO.observe(canvas);
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      } else {
+        startLoopIfNeeded();
+      }
+    });
+
     emitState();
-    requestAnimationFrame(render);
+    startLoopIfNeeded();
 
     return {
       roles: ROLES,

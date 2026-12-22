@@ -468,8 +468,7 @@
     .drawer-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.34);
-      backdrop-filter: blur(3px);
+      background: rgba(15, 23, 42, 0.22);
       z-index: 55;
     }
     .side-drawer {
@@ -514,6 +513,9 @@
       gap: 7px;
       flex: 1;
       overflow-y: auto;
+      contain: layout style paint;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
     .chat-row {
       width: 100%;
@@ -716,13 +718,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: -16px;
-      background: var(--card);
+      padding: 2px 2px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      position: static;
+      top: auto;
+      background: transparent;
+      flex-shrink: 0;
       z-index: 2;
-      padding-top: 2px;
     }
     .drawer-title {
       font-size: 13px;
@@ -1305,6 +1307,18 @@
       margin-bottom: -24px;
       filter: drop-shadow(0 12px 18px rgba(10, 32, 86, 0.22));
       animation: olirmFloat 3.4s ease-in-out infinite;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+      will-change: transform;
+    }
+    .auth-mascot-wrap.is-swapping {
+      opacity: 0.72;
+      scale: 0.84 1.12;
+      translate: 0 -6px;
+    }
+    #authMascotCanvas {
+      width: 112px;
+      height: 96px;
+      display: block;
     }
     @keyframes olirmFloat {
       0%, 100% { transform: translateY(0); }
@@ -1825,7 +1839,7 @@
     /* Floating Cream Pill Top Bar */
     .top-bar {
       width: 100%;
-      max-width: 680px;
+      max-width: min(640px, calc(100vw - 160px));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1972,6 +1986,9 @@
       padding: 2px 6px 14px 2px;
       scrollbar-width: thin;
       scrollbar-color: rgba(22, 20, 18, 0.22) transparent;
+      contain: layout style paint;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
     .drawer-card-scroll::-webkit-scrollbar {
       width: 6px;
@@ -2012,7 +2029,7 @@
       text-align: left;
       cursor: pointer;
       box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease;
     }
     .design-option.showcase-card:hover,
     .acc-chip.showcase-card:hover {
@@ -2713,6 +2730,9 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      contain: layout style paint;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }
     .paper-msg {
       max-width: 92%;
@@ -2913,7 +2933,7 @@
       .caller-backdrop-word { font-size: clamp(3.6rem, 20vw, 6.4rem); }
       .top-mode-chip { display: none; }
     }
-    .res-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; }
+    .res-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; contain: layout style paint; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
     .res-folder-card { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-align: left; cursor: pointer; transition: border-color 0.16s ease, transform 0.14s ease, background 0.16s ease; }
     .res-folder-card:hover { border-color: var(--border-strong); background: var(--surface); transform: translateY(-1px); }
     .res-folder-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--brand-blue); }
@@ -2974,8 +2994,8 @@
     .icon-rail,
     .wave-wrap {
       background: var(--jelly-glass);
-      backdrop-filter: blur(22px) saturate(1.48);
-      -webkit-backdrop-filter: blur(22px) saturate(1.48);
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
       border: var(--jelly-rim);
       box-shadow: var(--jelly-shadow);
     }
@@ -3005,8 +3025,6 @@
     .top-mode-chip,
     .timer-pill {
       background: var(--jelly-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: var(--jelly-rim);
       box-shadow: var(--jelly-shadow-sm);
       color: #161412;
@@ -3018,8 +3036,8 @@
     .paper-ai-box,
     .paper-quick-ask {
       background: var(--jelly-glass-panel);
-      backdrop-filter: blur(26px) saturate(1.5);
-      -webkit-backdrop-filter: blur(26px) saturate(1.5);
+      backdrop-filter: blur(18px) saturate(1.42);
+      -webkit-backdrop-filter: blur(18px) saturate(1.42);
       border: 2px solid rgba(255, 255, 255, 0.90);
       box-shadow:
         inset 0 3px 5px rgba(255, 255, 255, 0.96),
@@ -3036,7 +3054,7 @@
       overflow: visible;
     }
 
-    /* --- Cards, Showcase Footers, Chat Bubbles & Inputs --- */
+    /* --- Cards, Showcase Footers, Chat Bubbles & Inputs (No nested backdrop-filter for 60fps scroll) --- */
     .res-folder-card,
     .res-file-card,
     .chat-row,
@@ -3046,8 +3064,6 @@
     .acc-chip.showcase-card,
     #panelVoice #changePwSection {
       background: var(--jelly-glass);
-      backdrop-filter: blur(18px) saturate(1.42);
-      -webkit-backdrop-filter: blur(18px) saturate(1.42);
       border: var(--jelly-rim);
       box-shadow: var(--jelly-shadow-sm);
     }
@@ -3149,13 +3165,21 @@
         0 9px 22px rgba(220, 38, 38, 0.36);
     }
 
-    /* --- Light Translucent Jelly Buttons --- */
+    /* --- Light Translucent Jelly Buttons (no nested backdrop-filter inside drawers) --- */
+    .corner-brand-btn,
+    .corner-logout-circle {
+      background: var(--jelly-glass);
+      backdrop-filter: blur(16px) saturate(1.42);
+      -webkit-backdrop-filter: blur(16px) saturate(1.42);
+      border: var(--jelly-rim);
+      box-shadow: var(--jelly-shadow-sm);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.18s ease;
+    }
     .social-btn,
     .pw-toggle,
     .rail-brand-btn,
     .rail-btn:not(.active),
     .drawer-close-btn,
-    .corner-logout-circle,
     .res-btn:not(.res-btn-primary),
     .chat-back-btn,
     .chat-save-btn,
@@ -3167,11 +3191,48 @@
     .acc-danger-btn,
     .ctrl:not(.hangup) {
       background: var(--jelly-glass);
-      backdrop-filter: blur(18px) saturate(1.45);
-      -webkit-backdrop-filter: blur(18px) saturate(1.45);
       border: var(--jelly-rim);
       box-shadow: var(--jelly-shadow-sm);
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.18s ease;
+    }
+    /* --- Top-Right Corner Brand Button (moved from left rail) --- */
+    .corner-brand-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 65;
+    }
+    .corner-brand-btn:hover {
+      transform: translateY(-1.5px) scale(1.06);
+    }
+    .corner-brand-btn:active {
+      transform: translateY(1px) scale(0.95, 0.92);
+    }
+    .corner-brand-btn img {
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+    @media (max-width: 760px) {
+      .corner-brand-btn {
+        top: 12px;
+        right: 12px;
+        width: 42px;
+        height: 42px;
+      }
+      .corner-brand-btn img {
+        width: 24px;
+        height: 24px;
+      }
     }
     .paper-ai-icon-btn.is-active {
       border: 1px solid rgba(255, 255, 255, 0.36);
@@ -3232,39 +3293,8 @@
     </header>
 
     <section class="auth-stage">
-      <div class="auth-mascot-wrap" aria-hidden="true">
-        <svg width="96" height="86" viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="olBody" cx="38%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#bce8ff" />
-              <stop offset="32%" stop-color="#1b76ff" />
-              <stop offset="82%" stop-color="#0b3ab8" />
-              <stop offset="100%" stop-color="#7dd3fc" />
-            </radialGradient>
-            <linearGradient id="olBand" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#76b9ff" />
-              <stop offset="50%" stop-color="#1256e8" />
-              <stop offset="100%" stop-color="#08298c" />
-            </linearGradient>
-          </defs>
-          <path d="M 22 58 A 38 38 0 0 1 98 58" stroke="#08298c" stroke-width="11" stroke-linecap="round" />
-          <path d="M 22 58 A 38 38 0 0 1 98 58" stroke="url(#olBand)" stroke-width="8" stroke-linecap="round" />
-          <path d="M 38 26 A 38 38 0 0 1 78 24" stroke="rgba(255,255,255,0.75)" stroke-width="2.6" stroke-linecap="round" />
-          <circle cx="60" cy="58" r="34" fill="url(#olBody)" stroke="rgba(255,255,255,0.6)" stroke-width="2" />
-          <ellipse cx="43" cy="40" rx="10" ry="4.5" transform="rotate(-34 43 40)" fill="rgba(255,255,255,0.78)" />
-          <circle cx="35" cy="51" r="2.2" fill="rgba(255,255,255,0.86)" />
-          <ellipse cx="49" cy="56" rx="4.4" ry="6.2" fill="#07090e" />
-          <ellipse cx="71" cy="56" rx="4.4" ry="6.2" fill="#07090e" />
-          <circle cx="47.4" cy="53.6" r="1.6" fill="#ffffff" />
-          <circle cx="69.4" cy="53.6" r="1.6" fill="#ffffff" />
-          <circle cx="50.2" cy="58.4" r="0.8" fill="rgba(255,255,255,0.75)" />
-          <circle cx="72.2" cy="58.4" r="0.8" fill="rgba(255,255,255,0.75)" />
-          <rect x="16" y="45" width="14" height="25" rx="7" fill="url(#olBand)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" />
-          <rect x="90" y="45" width="14" height="25" rx="7" fill="url(#olBand)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" />
-          <path d="M 96 66 Q 92 84 68 80" stroke="#08298c" stroke-width="5" stroke-linecap="round" fill="none" />
-          <path d="M 96 65 Q 92 82 68 79" stroke="#76b9ff" stroke-width="2.6" stroke-linecap="round" fill="none" />
-          <circle cx="65" cy="79" r="5" fill="url(#olBody)" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" />
-        </svg>
+      <div class="auth-mascot-wrap" id="authMascotWrap" aria-hidden="true">
+        <canvas id="authMascotCanvas" width="124" height="106"></canvas>
       </div>
       <div class="auth-card">
         <div class="auth-checking hidden" id="authChecking">
@@ -3440,13 +3470,11 @@
   </div>
 
   <main class="phone-shell hidden" id="appShell">
-    <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
-      <div class="rail-top-group">
-        <button class="rail-brand-btn" id="railHomeBtn" type="button" title="Olirm Home" aria-label="Olirm Home">
-          <img class="rail-brand-img" src="./favicon.svg?v=8" alt="Olirm" />
-        </button>
-      </div>
+    <button class="corner-brand-btn" id="railHomeBtn" type="button" title="Olirm Home" aria-label="Olirm Home">
+      <img class="rail-brand-img" src="./favicon.svg?v=8" alt="Olirm" />
+    </button>
 
+    <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
       <div class="rail-mid-group">
         <button class="rail-btn" id="railResourcesBtn" type="button" title="Past Papers &amp; PDFs" aria-label="Past Papers and PDFs">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3891,6 +3919,6 @@
   </main>
 
   <script type="application/json" id="olirm-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=31" defer></script>
+  <script src="./app.js?v=32" defer></script>
 </body>
 </html>
