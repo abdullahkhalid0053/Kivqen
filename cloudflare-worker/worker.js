@@ -1017,6 +1017,9 @@ async function consumeOAuthState(env, state, expectedProvider) {
 function resolvePublicOAuthOrigin(request, url) {
   const hdr = String((request && request.headers && request.headers.get("X-Olirm-Public-Origin")) || "").trim();
   if (hdr === "https://olirm.pages.dev") return hdr;
+  if (url && url.hostname && url.hostname.endsWith(".pages.dev")) {
+    return "https://olirm.pages.dev";
+  }
   return url.origin;
 }
 
@@ -1063,10 +1066,14 @@ async function handleGoogleStart(request, env, url) {
     prompt: "select_account",
   });
 
-  return Response.redirect(
-    "https://accounts.google.com/o/oauth2/v2/auth?" + authParams.toString(),
-    302
-  );
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: "https://accounts.google.com/o/oauth2/v2/auth?" + authParams.toString(),
+      "Cache-Control": "no-store",
+      Pragma: "no-cache",
+    },
+  });
 }
 
 async function handleGoogleCallback(request, env, url, ctx = null) {
