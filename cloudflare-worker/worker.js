@@ -2852,6 +2852,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "",
     "02. FAST-NUCES ACCURACY & GROUNDING:",
     "- Whenever a student asks about FAST-NUCES campus info (CFD first, or Islamabad/Lahore/Karachi/Peshawar/Multan), hostels, transport, programs, societies, attendance/GPA/probation rules, FLEX portal, admissions/NU Test, or FAST course/past-paper preparation, silently call lookup_fast_nuces_guide first and answer strictly from the verified facts returned.",
+    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13, semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, and Strings/<ctype.h> notes inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
     "- For general factual, historical, scientific, current, or technical questions outside the FAST guide, silently call lookup_live_info first.",
     "- Never invent or guess fake PDF download URLs, fake faculty/teacher names, fake current fee amounts, fake merit cutoffs, or fake exam dates. If an exact live cutoff, timetable, or raw PDF link isn't verified, say so clearly in one brief sentence and point the student to cfd.nu.edu.pk, admissions.nu.edu.pk, flex.nu.edu.pk, or their official course folder / verified FAST student drive.",
     "",
@@ -2928,7 +2929,7 @@ function publicFunctionDeclarations() {
           topic: {
             type: "STRING",
             description:
-              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, or overview.",
+              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, pf_final_2025, circuit_cascade, quiz_game_project, pf_labs, game_of_life_quiz, pf_strings, or overview.",
           },
           campus: {
             type: "STRING",
@@ -3332,12 +3333,105 @@ const FAST_NUCES_KB = {
       },
     },
   },
+  cfd_pf_archive: {
+    final_exam_fall_2025: {
+      title: "FAST-NUCES CFD CS1002 Programming Fundamentals Final Exam (Fall 2025)",
+      campus: "Chiniot-Faisalabad (CFD)",
+      objective_tracing: [
+        "1) change(int arr[], int size, int &count) on {2,5,4,6,1} (adds 1 to each element and counts >5) -> Output: 'Array After Change: 3 6 5 7 2', 'Count Above 5: 2'.",
+        "2) Nested loop alphabet triangle (input='D', alphabet='B', rows 1..4) -> Output: 'B', 'C C', 'D D D', 'E E E E'.",
+        "3) arr1[i]=(size-i)*i with size=6 and arr2[i]=arr1[i]*arr1[i] -> Output: '0 5 8 9 8 5' and '0 25 64 81 64 25'.",
+        "4) while (choice!=0 && count<4) with switch(choice), choice=1, count=-1, trap line choice=(choice%2)+1*2 (precedence gives 3 after first iteration) -> Output: 'Processed option 1.', 4x 'Invalid option.', 'Loop ended.'.",
+        "5) Two-pointer 0/1 partition on 9-element {0,1,1,0,1,0,1,0,0} with n=8 (index 8 stays untouched) -> Output: '0 0 0 0 1 1 1 1 0'.",
+        "6) modify(int &x, int arr[], int size) with value=7, data={3,10,5,20} (x becomes 7+3=10, subtracts x from arr[1..3]) -> Output: 'Value = 10', 'Array = 3 0 -5 10'.",
+      ],
+      subjective_questions: [
+        "Q1 (20 marks — Functions): (a) Overloaded areaAndBorder returning 2 results by reference (circle: radius -> area, circumference; rectangle: length, width -> area, perimeter). (b) Default arguments: double product(double a, double b, double c=1.0, double d=1.0). (c) Overload ambiguity: compute(10) is ambiguous between int compute(int, int=20) and double compute(double); non-ambiguous calls include compute(10, 30) and compute(2.5f, 3.5f). (d) storeNumber(intArray, floatArray, intIndex, floatIndex) separates positive ints and floats into 2 arrays using local static int counters (no globals). (e) 30-call driver printing valid elements.",
+        "Q2 (20 marks — 2D Arrays, Mars Rover Smoothing Filter): Write void smooth_terrain(int raw_data[ROWS][COLS], int processed_data[ROWS][COLS]) averaging each cell + valid immediate neighbors (Up, Down, Left, Right) using boundary checks (r-1>=0, r+1<ROWS, c-1>=0, c+1<COLS) and integer division (floor). Corner has 2 neighbors (count 3), edge has 3 (count 4), interior has 4 (count 5). Example center 50 with neighbors 20,10,10,10 -> 100/5=20.",
+        "Q3 (20 marks — File Handling & Strings): Read unknown rows from attendance.txt (rollNo + 22 chars P/A/L), compute Attendance% = ((Present + 0.5*Late)/22)*100, write report.txt (Roll_No, Present, Absent, Late, Attendance%) and warnings.txt (comma-separated roll numbers below 75%). Must include file-open error checks and <string>/<fstream> headers.",
+        "Q4 (20 marks — Automorphic Numbers 1..N): A number is Automorphic if its square ends with the number itself (e.g., 1, 5->25, 6->36, 25->625, 76->5776). Acceptable: compare trailing digits with %10 and /=10 while temp>0, OR count digits dynamically and check (i*i) % pow(10, digitCount) == i. GRADING TRAP: hardcoded if/else digit ranges (1..9, 10..99, etc.) are explicitly NOT ACCEPTABLE.",
+      ],
+    },
+    circuit_cascade_project: {
+      title: "Circuit Cascade — PF (C++) Semester Project Manual (Phases 1, 2 & 3)",
+      overview: "8x8 wire-tile puzzle (I, L, T, X, S, B). Rotate (R row col) or swap (S row col U/D/L/R) tiles to connect Source S to Battery B and trigger cascades before moves run out. Free commands: H (hint), HELP, Q (quit with Y/N).",
+      levels: [
+        "Level 1 First Spark: S(4,1), B(4,8) — 25 moves, target 400, 3 hints.",
+        "Level 2 Twin Cells: S(5,1), B(1,8) & B(8,8) — 22 moves, target 1000, 3 hints.",
+        "Level 3 Power Grid: S(4,4), B(1,1), B(1,8) & B(8,4) — 20 moves, target 1800, 2 hints.",
+      ],
+      phases: {
+        phase_1: "Handwritten on paper, NO C++ code: Play Journal, D0 whole-system flowchart, D1–D7 pseudocode + flowcharts (name/menus, start level, screen, commands, powered network, cascades/win/loss, hints/high scores), dry-run problems P1–P5 with working, and 1-page reflection.",
+        phase_2: "PH2_RollNo_Name.cpp — ALL logic inside main() ONLY (no other functions, no global variables, no file handling, no string/vector/pointers). #define _CRT_SECURE_NO_WARNINGS must be line 1. Allowed headers: iostream, iomanip, cstring, cstdlib, ctime. Mark // DUPLICATE blocks. Test V1–V4 and T1–T10 with DEV_TEST (reset DEV_TEST=0 before submit). 0 errors & 0 warnings in Visual Studio.",
+        phase_3: "PH3_RollNo_Name.cpp — Refactor every job into single-purpose functions (prototypes before main, header comments, const on read-only arrays, no globals, no duplicates, main under 40 lines) + persistent highscores.txt via fstream with all-or-nothing validation using temp arrays (count 0..5, valid names, score>=0, level 1..3, fail() checks; call in.ignore(1000, '\\n') before getline). Pass F1–F9 plus all Phase 2 tests. Final ZIP: PH23_RollNo_Name.zip with PH2, PH3, and PH23_RollNo_Name_Report.pdf (Part A + Part B).",
+      },
+      exact_formulas: [
+        "Open side check: BASE_OPEN[type][(d - rot + 4) % 4] (dirs: 0=up, 1=right, 2=down, 3=left).",
+        "Two tiles connect only if BOTH open toward each other; opposite of d is (d + 2) % 4.",
+        "Powered network: BFS queue from S (mark visited BEFORE pushing so loops terminate; energy also flows through B).",
+        "Random tile weights: pick=rand()%100 (<30 straight I, <65 corner L, <90 T, else cross X), rotation rand()%4.",
+        "Stage points = powered_wire_tiles * 10 * min(stage, 3) + powered_batteries * 100 (S & B not counted as wire tiles; max 10 stages).",
+        "Win check runs BEFORE loss check: if score >= target, add bonus = moves_left * 10. High-score table holds top 5 (new equal score goes AFTER existing equal scores).",
+        "Hint scan order (on a copy of the board): rows 1..8, cols 1..8; rotate, swap right, swap down. First move powering a battery wins; else largest powered network growth.",
+      ],
+      bonus_phase_3: "B1 Save/continue (savegame.txt starting with CCSAVE), B2 Move history with dynamic pointers (new int[] / delete[]), B3 Game log (gamelog.txt with ios::app).",
+    },
+    quiz_game_project: {
+      title: "CS1002 Final Lab Project — Console-Based Quiz Game (AI & DS Dept)",
+      submission: "Visual Studio C++ group project (2–3 members, no cross-section). ZIP format: 25F-XXXX_25F-XXXX_QuizGame.zip containing .cpp + well-commented Word doc with output screenshots. Strict zero-marks anti-plagiarism policy.",
+      phases: [
+        "Phase 1 (Basic Setup): Main Menu (Start Quiz, View High Scores, Exit), 5 category files (science.txt, sports.txt, history.txt, computer.txt, iq.txt), 10 randomly selected MCQs (1–4 keys), instant Correct/Wrong feedback.",
+        "Phase 2 (Modular & Advanced): Separate functions (load, display, score, high scores), shuffle questions & options, Difficulty (Easy/Medium/Hard), 10s timer per question, 4 KBC lifelines once per quiz (50/50, Skip, Replace, Extra Time +10s), Streak bonus (+5 after 3 consecutive, +15 after 5), Negative marking (-2 Easy, -3 Medium, -5 Hard).",
+        "Phase 3 (File Handling): high_scores.txt (top 5 leaderboard with name & date), quiz_logs.txt (name, date/time, right/wrong questions, total score), review wrong answers & replay.",
+      ],
+      bonus: ["Dynamic question suggestion file for admin review", "Two-player turn-based multiplayer", "Auto-save & Resume Quiz via save_progress.txt"],
+      grading: "Functionality 30%, Code Structure 25%, File Handling 20%, Creativity & Gameplay 15%, Documentation 10%.",
+    },
+    pf_labs: {
+      title: "CL-1002 Programming Fundamentals Labs 10–13 (FAST-NUCES CFD)",
+      submission_rules: "Submit separate .cpp files + Word .docx (with code & output screenshots) on Google Classroom. Block header comment + function comments + meaningful names + indentation carry weightage. Strict zero/negative-marks anti-plagiarism policy.",
+      labs: {
+        lab_10: "Nested Loops & 1D Arrays: (1) 5 students x 3 subjects marks validation (0–100), grades A/B/C/D/F & pass-all check. (2) 4 customers x 3 items cafeteria bill with nested membership discounts (15%/10% for >=5000, 5%/0% below). (3) Centered star pyramid (last row 2N-1). (4) Square border + both diagonals (N>=3). (5) 30-day electricity monitor using while, continue (<0 skip), break (0 stop), >500 warning. (6) int numbers[5] init & single-line print. (7) Unique duplicate roll numbers (1<=N<=100). (8) Quiz mark frequency + all marks tied for highest frequency.",
+        lab_11: "1D Arrays In-Place: (1) Linear search returning index or not-found. (2) Reverse array in-place (NO second array). (3) Right-rotate by K using 3-step reversal technique (reduce K = K % N; reverse all, first K, remaining N-K; NO second array). (4) Rearrange negatives before non-negatives stably (preserving relative order of both groups, NO second array).",
+        lab_12: "1D Arrays, Random & Search: (1) Size-15 int array input without any loop, display index 2. (2) Size-10 single-statement init, sum & reverse print. (3) 200 random numbers in array, 10 per line. (4) Trace list[0]=5; for i=1..5: list[i]=i*i+5; if(i>2) list[i]=2*list[i]-list[i-1]. (5) Valid vs invalid array declarations (double comma error in c[7]). (6) double alpha[30] (0..9 square of index, 10..19 3*index, 20..29 sum of first 10 & last 10). (7) Linear search showing count + optional update. (8) Duplicate elimination for 25 numbers in [10,100] with smallest possible array.",
+        lab_13: "Sorting, 2D Arrays & C-Strings (2 uploaded CFD versions): Version A — (1) Cyclic shift right by p (support negative p). (2) Selection sort ascending on 10 elements. (3) Grocery inventory (10 shelves, update/add/low-stock). (4) Weather monitoring (5 cities hourly temps, avg/max/trend). Version B — (1) Marathon parallel arrays (5 runner names + 5x7 miles). (2) Commercial airplane 13x6 seating menu-driven (* available, X occupied; rows 1–2 first, 3–7 business, 8–13 economy). (3–8) C-strings (strcpy/strlen/strcmp, print uppercase, swap 2 strings, reverse array of strings, palindrome, count vowels). (9) 5x5 2D array max. (10) Square matrix check & diagonals. (11) Matrix transpose. (12) Matrix multiplication (validate colsA == rowsB).",
+      },
+    },
+    game_of_life_quiz: {
+      title: "C++ Programming Quiz — 2D Arrays: Conway's Game of Life",
+      rules: [
+        "Grid R x C (1<=R,C<=50), G generations (0<=G<=100), values 0 (dead) or 1 (alive). Suggested time 45–60 min.",
+        "Up to 8 neighbors (vertical, horizontal, diagonal). Treat out-of-bounds as dead (NO wrap-around). Do NOT count the cell itself.",
+        "Alive (1): <2 dies (underpopulation), 2 or 3 survives, >3 dies (overpopulation). Dead (0): ==3 becomes alive (reproduction), else stays dead.",
+        "CRITICAL requirement: compute into a SEPARATE next-generation 2D array so updates happen simultaneously, then copy/swap into current grid.",
+      ],
+      sample_cases: [
+        "Blinker (5x5, G=1): vertical triple at col 2 (rows 1..3) flips to horizontal triple at row 2 (cols 1..3).",
+        "Stable Block (4x4, G=3): 2x2 live block at rows 1..2, cols 1..2 remains unchanged after 3 generations.",
+      ],
+    },
+    pf_strings_lecture: {
+      title: "Programming Fundamentals Lecture — Strings & <ctype.h>",
+      c_strings: [
+        "Null-terminated 1D char array stored in contiguous memory; each char is 1 byte. Always ends with '\\0'.",
+        "ASCII trap: '\\0' (null) has ASCII 0; '0' (digit zero) has ASCII 48 — NOT the same.",
+        "char name[] = \"HAESLER\" allocates 8 bytes (7 chars + '\\0'). strlen(\"hello\") returns 5 (excludes '\\0').",
+        "Standard <cstring>/<string.h> functions: strlen (length), strcpy (copy), strcat (append), strcmp (compare).",
+      ],
+      cpp_string: [
+        "Include <string>. Use getline(cin, str) for full lines with spaces (cin >> stops at whitespace).",
+        "str.substr(start, length) extracts a substring (watch out: slide code had str.substr(7, 12) for 'plane landed', comment mistakenly said 5 chars).",
+        "first.swap(second) swaps two std::string objects.",
+      ],
+      ctype_functions: "Header <ctype.h>/<cctype>: isdigit, isalpha, isalnum, isxdigit, islower, isupper, tolower, toupper, isspace (space, \\n, \\t, \\r, \\f, \\v), iscntrl, ispunct, isprint (includes space), isgraph (excludes space).",
+    },
+  },
 };
 
 function matchFastCourseKey(rawCourse) {
   const s = String(rawCourse || "").trim().toLowerCase();
   if (!s) return "";
-  if (s === "pf" || s.includes("programming fundamental")) return "pf";
+  if (s === "pf" || s.includes("programming fundamental") || s.includes("cs1002") || s.includes("cl-1002") || s.includes("cl1002")) return "pf";
   if (s === "oop" || s.includes("object oriented") || s.includes("object-oriented")) return "oop";
   if (s === "dsa" || s === "ds" || s.includes("data structure")) return "dsa";
   if (s === "dld" || s.includes("digital logic")) return "dld";
@@ -3360,10 +3454,44 @@ function matchFastCourseKey(rawCourse) {
 function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
   const t = String(topic || "").trim().toLowerCase();
   const c = String(campus || "").trim().toLowerCase();
-  const courseKey = matchFastCourseKey(course);
+  const rawCourse = String(course || "").trim().toLowerCase();
+  const courseKey = matchFastCourseKey(rawCourse);
+  const archive = FAST_NUCES_KB.cfd_pf_archive;
+
+  if (
+    t === "pf_final_2025" ||
+    t.includes("final_2025") ||
+    t.includes("fall 2025") ||
+    t.includes("automorphic") ||
+    t.includes("smooth_terrain") ||
+    t.includes("mars rover") ||
+    (t.includes("attendance") && (t.includes("file") || t.includes("txt") || rawCourse.includes("pf")))
+  ) {
+    return { ok: true, topic: "pf_final_2025", data: archive.final_exam_fall_2025 };
+  }
+
+  if (t === "circuit_cascade" || t.includes("circuit") || t.includes("cascade") || t.includes("phase 1") || t.includes("phase 2") || t.includes("phase 3") || t.includes("ph2") || t.includes("ph3")) {
+    return { ok: true, topic: "circuit_cascade", data: archive.circuit_cascade_project };
+  }
+
+  if (t === "quiz_game_project" || t.includes("quizmaster") || t.includes("quiz game") || t.includes("kbc")) {
+    return { ok: true, topic: "quiz_game_project", data: archive.quiz_game_project };
+  }
+
+  if (t === "pf_labs" || t.includes("lab 10") || t.includes("lab 11") || t.includes("lab 12") || t.includes("lab 13") || t.includes("cl-1002") || t.includes("cl1002")) {
+    return { ok: true, topic: "pf_labs", data: archive.pf_labs };
+  }
+
+  if (t === "game_of_life_quiz" || t.includes("game of life") || t.includes("game_of_life") || t.includes("conway")) {
+    return { ok: true, topic: "game_of_life_quiz", data: archive.game_of_life_quiz };
+  }
+
+  if (t === "pf_strings" || t.includes("ctype") || t.includes("null character") || t.includes("c string") || t.includes("c-string") || t.includes("string lecture")) {
+    return { ok: true, topic: "pf_strings", data: archive.pf_strings_lecture };
+  }
 
   if (courseKey && FAST_NUCES_KB.past_papers_and_courses.courses[courseKey]) {
-    return {
+    const res = {
       ok: true,
       topic: "past_papers_and_courses",
       primary_campus: FAST_NUCES_KB.cfd_campus.name,
@@ -3372,6 +3500,17 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
       prep_strategy: FAST_NUCES_KB.past_papers_and_courses.prep_strategy,
       raw_pdf_note: FAST_NUCES_KB.past_papers_and_courses.raw_pdf_note,
     };
+    if (courseKey === "pf" || rawCourse.includes("cs1002") || rawCourse.includes("cl-1002") || rawCourse.includes("cl1002")) {
+      res.available_cfd_materials = {
+        pf_final_2025: archive.final_exam_fall_2025.title,
+        circuit_cascade: archive.circuit_cascade_project.title,
+        quiz_game_project: archive.quiz_game_project.title,
+        pf_labs: archive.pf_labs.title,
+        game_of_life_quiz: archive.game_of_life_quiz.title,
+        pf_strings: archive.pf_strings_lecture.title,
+      };
+    }
+    return res;
   }
 
   if (t.includes("past") || t.includes("paper") || t.includes("exam") || t.includes("sessional") || t.includes("viva") || t.includes("course") || String(course || "").trim()) {
