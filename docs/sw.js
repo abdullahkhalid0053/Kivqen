@@ -1,11 +1,11 @@
-const CACHE_NAME = "olirm-shell-v32";
+const CACHE_NAME = "olirm-shell-v33";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=8",
   "./icon-512.png?v=8",
   "./favicon.png?v=8",
   "./audio-worklet.js?v=6",
-  "./app.js?v=30",
+  "./app.js?v=31",
 ];
 
 self.addEventListener("install", (event) => {

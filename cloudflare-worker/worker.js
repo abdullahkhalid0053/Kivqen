@@ -15,6 +15,10 @@ const SECURITY_HEADERS = {
 
 const MAX_JSON_BODY_BYTES = 16384;
 const MAX_SESSIONS_PER_USER = 10;
+const DAILY_QUOTA_WINDOW_MS = 24 * 60 * 60 * 1000;
+const DAILY_SESSION_QUOTA_PER_USER = 60;
+const DAILY_PAPER_AI_QUOTA_PER_USER = 80;
+const DAILY_TOOL_QUOTA_PER_USER = 200;
 const LOCKOUT_THRESHOLD = 4;
 const LOCKOUT_DURATION_MS = 2 * 60 * 60 * 1000;
 const LOCKOUT_MESSAGE =
@@ -113,6 +117,50 @@ function generateCsrfToken() {
   return bytesToBase64Url(crypto.getRandomValues(new Uint8Array(24)));
 }
 
+async function deriveSessionCsrfToken(sessionToken, env) {
+  const tok = String(sessionToken || "").trim();
+  if (!tok) return generateCsrfToken();
+  const secret =
+    "olirm-csrf-v1:" +
+    String((env && (env.CSRF_SECRET || env.PASSWORD_PEPPER)) || "olirm-session-binding");
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(tok));
+  return bytesToBase64Url(new Uint8Array(sig));
+}
+
+async function verifyTurnstileToken(request, env, token) {
+  const secret = String((env && env.TURNSTILE_SECRET_KEY) || "").trim();
+  if (!secret) return { ok: true };
+  const response = String(token || "").trim();
+  if (!response) return { ok: false, error: "Please complete the human verification check." };
+  try {
+    const form = new URLSearchParams({ secret, response });
+    const remoteIp = String(request && request.headers && request.headers.get("CF-Connecting-IP") || "").trim();
+    if (remoteIp) form.set("remoteip", remoteIp);
+    const resp = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form.toString(),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!resp.ok) return { ok: false, error: "Verification check unavailable. Please try again." };
+    const data = await resp.json().catch(() => null);
+    if (!data || data.success !== true) {
+      return { ok: false, error: "Human verification failed. Please try again." };
+    }
+    return { ok: true };
+  } catch {
+    return { ok: false, error: "Verification check timed out. Please try again." };
+  }
+}
+
 function buildSessionCookieHeaders(token, csrfToken, { clear = false } = {}) {
   if (clear) {
     return [
@@ -157,7 +205,7 @@ function jsonResponseWithCookies(payload, status = 200, cookieList = [], extraHe
   return resp;
 }
 
-function verifyCsrfAndOrigin(request, url) {
+async function verifyCsrfAndOrigin(request, url, env) {
   if (!request || request.method !== "POST") return { ok: true };
   if (url && url.pathname === "/api/auth/apple/callback") return { ok: true };
 
@@ -168,9 +216,10 @@ function verifyCsrfAndOrigin(request, url) {
 
   const bearer = extractBearerToken(request);
   const cookies = parseCookies(request);
-  const hasSessionCookie = Boolean(
-    cookies[SESSION_COOKIE_NAME] || cookies[LEGACY_SESSION_COOKIE_NAME]
-  );
+  const sessionCookie = String(
+    cookies[SESSION_COOKIE_NAME] || cookies[LEGACY_SESSION_COOKIE_NAME] || ""
+  ).trim();
+  const hasSessionCookie = Boolean(sessionCookie);
   if (hasSessionCookie && !bearer) {
     const secFetchSite = String(request.headers.get("Sec-Fetch-Site") || "").trim().toLowerCase();
     if (!origin && secFetchSite !== "same-origin") {
@@ -183,9 +232,14 @@ function verifyCsrfAndOrigin(request, url) {
     if (!csrfCookie || !csrfHeader) {
       return { ok: false, reason: "Missing CSRF token" };
     }
+    const expectedCsrf = await deriveSessionCsrfToken(sessionCookie, env);
     const enc = new TextEncoder();
-    if (!timingSafeEqual(enc.encode(csrfCookie), enc.encode(csrfHeader))) {
-      return { ok: false, reason: "Invalid CSRF token" };
+    const expectedBytes = enc.encode(expectedCsrf);
+    if (
+      !timingSafeEqual(enc.encode(csrfCookie), expectedBytes) ||
+      !timingSafeEqual(enc.encode(csrfHeader), expectedBytes)
+    ) {
+      return { ok: false, reason: "Invalid or unbound CSRF token" };
     }
   }
   return { ok: true };
@@ -861,10 +915,20 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
       .first();
     if (user) {
       const nextName = user.full_name || displayName;
+      // Prevent OAuth pre-hijacking: strip any prior password credentials & revoke all old sessions/reset tokens
       await env.DB.prepare(
-        "UPDATE users SET provider = ?, provider_sub = ?, email = COALESCE(email, ?), full_name = ?, updated_at = ? WHERE id = ?"
+        "UPDATE users SET provider = ?, provider_sub = ?, email = COALESCE(email, ?), full_name = ?, password_hash = NULL, password_salt = NULL, updated_at = ? WHERE id = ?"
       )
         .bind(provider, String(sub), cleanEmail, nextName, now, user.id)
+        .run();
+      await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?")
+        .bind(user.id)
+        .run();
+      await env.DB.prepare("DELETE FROM password_reset_tokens WHERE user_id = ?")
+        .bind(user.id)
+        .run();
+      await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ?")
+        .bind(cleanEmail)
         .run();
       user = await env.DB.prepare(
         "SELECT id, login_id, full_name, provider FROM users WHERE id = ?"
@@ -1152,7 +1216,7 @@ async function handleGoogleCallback(request, env, url, ctx = null) {
       emailVerified: payload.email_verified === true,
     });
     const sessionToken = await createSession(env, user.id);
-    const csrfToken = generateCsrfToken();
+    const csrfToken = await deriveSessionCsrfToken(sessionToken, env);
     const prefs = await loadUserPreferences(env, user.id);
     await detectAndLogNewLogin(env, request, user, ctx);
     return redirectWithHash(
@@ -1291,7 +1355,7 @@ async function handleAppleCallback(request, env, ctx = null) {
       emailVerified: appleEmailVerified,
     });
     const sessionToken = await createSession(env, user.id);
-    const csrfToken = generateCsrfToken();
+    const csrfToken = await deriveSessionCsrfToken(sessionToken, env);
     const prefs = await loadUserPreferences(env, user.id);
     await detectAndLogNewLogin(env, request, user, ctx);
     return redirectWithHash(
@@ -1357,6 +1421,14 @@ async function handleSignup(request, env) {
       400
     );
   }
+  const rlAcct = await enforceRateLimit(env, "rl:signup:id:" + loginId, 5, 15 * 60 * 1000);
+  if (!rlAcct.allowed) {
+    return rateLimitResponse(rlAcct.retryAfterSec);
+  }
+  const tsCheck = await verifyTurnstileToken(request, env, body.turnstile_token);
+  if (!tsCheck.ok) {
+    return jsonResponse({ ok: false, error: tsCheck.error }, 403);
+  }
   const pwErr = validateStrongPassword(password);
   if (pwErr) {
     return jsonResponse({ ok: false, error: pwErr }, 400);
@@ -1403,7 +1475,7 @@ async function handleSignup(request, env) {
   await ensureEmailAccountIdentityMemory(env, createdUser);
 
   const token = await createSession(env, userId);
-  const csrfToken = generateCsrfToken();
+  const csrfToken = await deriveSessionCsrfToken(token, env);
   await recordSecurityEvent(env, request, {
     userId,
     loginId,
@@ -1444,6 +1516,14 @@ async function handleLogin(request, env, ctx = null) {
       { ok: false, locked: false, error: "Please enter your login ID and password." },
       400
     );
+  }
+  const rlLoginAcct = await enforceRateLimit(env, "rl:login:id:" + loginId, 12, 15 * 60 * 1000);
+  if (!rlLoginAcct.allowed) {
+    return rateLimitResponse(rlLoginAcct.retryAfterSec);
+  }
+  const tsCheck = await verifyTurnstileToken(request, env, body.turnstile_token);
+  if (!tsCheck.ok) {
+    return jsonResponse({ ok: false, locked: false, error: tsCheck.error }, 403);
   }
 
   await ensureSecuritySchema(env);
@@ -1486,7 +1566,7 @@ async function handleLogin(request, env, ctx = null) {
 
   const pepper = String((env && env.PASSWORD_PEPPER) || "");
   let passwordValid = false;
-  if (user && user.password_hash && user.password_salt) {
+  if (user && user.provider === "password" && user.password_hash && user.password_salt) {
     const derived = await hashPassword(password, user.password_salt, pepper);
     passwordValid = timingSafeEqual(
       hexToBytes(derived.hashHex),
@@ -1519,7 +1599,7 @@ async function handleLogin(request, env, ctx = null) {
     const shaped = publicUserShape(user);
     await ensureEmailAccountIdentityMemory(env, shaped);
     const token = await createSession(env, user.id);
-    const csrfToken = generateCsrfToken();
+    const csrfToken = await deriveSessionCsrfToken(token, env);
     await detectAndLogNewLogin(env, request, shaped, ctx);
     const preferences = await loadUserPreferences(env, user.id);
     return jsonResponseWithCookies(
@@ -1623,7 +1703,7 @@ async function handleGoogleAuth(request, env, ctx = null) {
       emailVerified: payload.email_verified === true,
     });
     const token = await createSession(env, user.id);
-    const csrfToken = generateCsrfToken();
+    const csrfToken = await deriveSessionCsrfToken(token, env);
     await detectAndLogNewLogin(env, request, user, ctx);
     const preferences = await loadUserPreferences(env, user.id);
     return jsonResponseWithCookies(
@@ -1680,7 +1760,7 @@ async function handleAppleAuth(request, env, ctx = null) {
       emailVerified: appleEmailVerified,
     });
     const token = await createSession(env, user.id);
-    const csrfToken = generateCsrfToken();
+    const csrfToken = await deriveSessionCsrfToken(token, env);
     await detectAndLogNewLogin(env, request, user, ctx);
     const preferences = await loadUserPreferences(env, user.id);
     return jsonResponseWithCookies(
@@ -1706,8 +1786,9 @@ async function handleAuthMe(request, env) {
   }
   await ensureEmailAccountIdentityMemory(env, auth.user);
   const cookies = parseCookies(request);
-  const csrfToken = String(cookies[CSRF_COOKIE_NAME] || "").trim() || generateCsrfToken();
-  const extraCookies = cookies[CSRF_COOKIE_NAME]
+  const rawTok = extractAuthToken(request);
+  const csrfToken = await deriveSessionCsrfToken(rawTok, env);
+  const extraCookies = cookies[CSRF_COOKIE_NAME] === csrfToken
     ? []
     : buildSessionCookieHeaders("", csrfToken);
   const preferences = await loadUserPreferences(env, auth.user.id);
@@ -1774,6 +1855,10 @@ async function handlePasswordResetRequest(request, env, ctx = null) {
   const rlAcct = await enforceRateLimit(env, "rl:pwreset_req:id:" + loginId, 3, 15 * 60 * 1000);
   if (!rlAcct.allowed) {
     return jsonResponse({ ok: true, message: genericMsg });
+  }
+  const tsCheck = await verifyTurnstileToken(request, env, body.turnstile_token);
+  if (!tsCheck.ok) {
+    return jsonResponse({ ok: false, error: tsCheck.error }, 403);
   }
 
   await ensureSecuritySchema(env);
@@ -2124,17 +2209,21 @@ async function handleChangePassword(request, env) {
     .bind(next.hashHex, next.saltHex, now, auth.user.id)
     .run();
 
-  const currentToken = extractAuthToken(request);
-  if (currentToken) {
-    const currentHash = await sha256Hex(currentToken);
-    await env.DB.prepare("DELETE FROM sessions WHERE user_id = ? AND token_hash != ?")
-      .bind(auth.user.id, currentHash)
-      .run();
-  }
-  return jsonResponse({
-    ok: true,
-    message: "Password updated. Other devices have been signed out.",
-  });
+  await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?")
+    .bind(auth.user.id)
+    .run();
+  const newToken = await createSession(env, auth.user.id);
+  const newCsrf = await deriveSessionCsrfToken(newToken, env);
+  return jsonResponseWithCookies(
+    {
+      ok: true,
+      token: newToken,
+      csrf_token: newCsrf,
+      message: "Password updated. Other devices have been signed out.",
+    },
+    200,
+    buildSessionCookieHeaders(newToken, newCsrf)
+  );
 }
 
 function cleanLocation(raw) {
@@ -2740,9 +2829,26 @@ async function handleMemoryExtract(request, env) {
   if (!auth) {
     return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
   }
-  const rl = await enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000);
+  const [rl, rlDailyTool] = await Promise.all([
+    enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000),
+    enforceRateLimit(env, "rl:quota:tool:d:" + auth.user.id, DAILY_TOOL_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
+  ]);
   if (!rl.allowed) {
     return rateLimitResponse(rl.retryAfterSec);
+  }
+  if (!rlDailyTool.allowed) {
+    await recordSecurityEvent(env, request, {
+      userId: auth.user.id,
+      loginId: auth.user.login_id,
+      eventType: "quota_exceeded",
+      severity: "warning",
+      details: "Daily tool quota exceeded",
+    });
+    return jsonResponse(
+      { ok: false, error: "Daily assistant tool quota reached. Please try again tomorrow." },
+      429,
+      { "Retry-After": String(rlDailyTool.retryAfterSec) }
+    );
   }
   const { data: body, errorResponse } = await parseJsonOrError(request);
   if (errorResponse) return errorResponse;
@@ -4093,15 +4199,30 @@ async function handleCreateSession(request, env) {
     return jsonResponse({ ok: false, error: "Please log in to use Olirm." }, 401);
   }
   const ipHash = await getClientIpHash(request);
-  const [rlUser, rlIp] = await Promise.all([
+  const [rlUser, rlIp, rlDaily] = await Promise.all([
     enforceRateLimit(env, "rl:session:u:" + auth.user.id, 25, 10 * 60 * 1000),
     enforceRateLimit(env, "rl:session:ip:" + ipHash, 40, 10 * 60 * 1000),
+    enforceRateLimit(env, "rl:quota:session:d:" + auth.user.id, DAILY_SESSION_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
   ]);
   if (!rlUser.allowed) {
     return rateLimitResponse(rlUser.retryAfterSec);
   }
   if (!rlIp.allowed) {
     return rateLimitResponse(rlIp.retryAfterSec);
+  }
+  if (!rlDaily.allowed) {
+    await recordSecurityEvent(env, request, {
+      userId: auth.user.id,
+      loginId: auth.user.login_id,
+      eventType: "quota_exceeded",
+      severity: "warning",
+      details: "Daily voice session quota exceeded",
+    });
+    return jsonResponse(
+      { ok: false, error: "Daily voice session quota reached. Please try again tomorrow." },
+      429,
+      { "Retry-After": String(rlDaily.retryAfterSec) }
+    );
   }
 
   const apiKey = String(env.GEMINI_API_KEY || "").trim();
@@ -4278,9 +4399,26 @@ async function handleToolCall(request, env) {
   if (!auth) {
     return jsonResponse({ ok: false, error: "Please log in to use Olirm." }, 401);
   }
-  const rl = await enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000);
+  const [rl, rlDailyTool] = await Promise.all([
+    enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000),
+    enforceRateLimit(env, "rl:quota:tool:d:" + auth.user.id, DAILY_TOOL_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
+  ]);
   if (!rl.allowed) {
     return rateLimitResponse(rl.retryAfterSec);
+  }
+  if (!rlDailyTool.allowed) {
+    await recordSecurityEvent(env, request, {
+      userId: auth.user.id,
+      loginId: auth.user.login_id,
+      eventType: "quota_exceeded",
+      severity: "warning",
+      details: "Daily tool quota exceeded",
+    });
+    return jsonResponse(
+      { ok: false, error: "Daily assistant tool quota reached. Please try again tomorrow." },
+      429,
+      { "Retry-After": String(rlDailyTool.retryAfterSec) }
+    );
   }
 
   const { data: body, errorResponse } = await parseJsonOrError(request);
@@ -4755,8 +4893,25 @@ async function handlePaperAiAsk(request, env) {
   if (!auth) {
     return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
   }
-  const rl = await enforceRateLimit(env, "rl:paperask:u:" + auth.user.id, 40, 10 * 60 * 1000);
+  const [rl, rlDailyPaper] = await Promise.all([
+    enforceRateLimit(env, "rl:paperask:u:" + auth.user.id, 40, 10 * 60 * 1000),
+    enforceRateLimit(env, "rl:quota:paper:d:" + auth.user.id, DAILY_PAPER_AI_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
+  ]);
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
+  if (!rlDailyPaper.allowed) {
+    await recordSecurityEvent(env, request, {
+      userId: auth.user.id,
+      loginId: auth.user.login_id,
+      eventType: "quota_exceeded",
+      severity: "warning",
+      details: "Daily Paper AI quota exceeded",
+    });
+    return jsonResponse(
+      { ok: false, error: "Daily Paper AI quota reached. Please try again tomorrow." },
+      429,
+      { "Retry-After": String(rlDailyPaper.retryAfterSec) }
+    );
+  }
   await ensureSecuritySchema(env);
 
   const { data: body, errorResponse } = await parseJsonOrError(request);
@@ -4928,7 +5083,7 @@ export default {
       );
     }
 
-    const csrfCheck = verifyCsrfAndOrigin(request, url);
+    const csrfCheck = await verifyCsrfAndOrigin(request, url, env);
     if (!csrfCheck.ok) {
       await recordSecurityEvent(
         env,

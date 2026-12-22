@@ -1577,6 +1577,8 @@
           if (!resp.ok || !data.ok) {
             showAccountMsg(changePwMsg, data.error || "Unable to update password.", "err");
           } else {
+            if (data.token) setStoredToken(data.token);
+            if (data.csrf_token) setStoredCsrf(data.csrf_token);
             if (curPwInput) curPwInput.value = "";
             if (newPwInput) newPwInput.value = "";
             showAccountMsg(changePwMsg, data.message || "Password updated.", "ok");
