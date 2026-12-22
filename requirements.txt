@@ -250,7 +250,7 @@ tabulate==0.10.0
     # via edge-tts
 tenacity==9.1.4
     # via google-genai
-tokenizers==0.23.3
+tokenizers==1.0.0
     # via faster-whisper
 tqdm==4.70.1
     # via
