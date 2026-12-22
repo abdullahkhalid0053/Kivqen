@@ -2581,6 +2581,15 @@ def render_mobile_call_html(
     }}
     .paper-ai-open-btn:hover {{ transform: translateY(-1px) scale(1.015); }}
     .paper-ai-open-btn:active {{ transform: scale(0.97); }}
+    .auth-back-pill {{
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: linear-gradient(180deg, #3b82f6 0%, #1a4ed8 54%, #103299 100%);
+      color: #ffffff;
+      box-shadow:
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.56),
+        inset 0 -3.5px 6px rgba(0, 0, 0, 0.28),
+        0 8px 20px rgba(26, 78, 216, 0.34);
+    }}
     .paper-ai-mic-trigger {{
       flex: 0 0 42px;
       width: 42px;
@@ -2997,6 +3006,289 @@ def render_mobile_call_html(
     .res-btn-primary {{ background: var(--accent); border-color: var(--accent); color: var(--accent-text); }}
     .res-btn-primary:hover {{ background: var(--accent-hover); border-color: var(--accent-hover); }}
     .hidden {{ display: none !important; }}
+
+    /* ======================================================================
+       Universal Translucent Glossy Jelly UI (Bars, Drawers, Boxes & Buttons)
+       Calibrated to the Jellico Frosted-Jelly Glass Aesthetic
+       ====================================================================== */
+    :root {{
+      --jelly-glass: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(255, 255, 255, 0.44) 48%,
+        rgba(255, 255, 255, 0.60) 100%
+      );
+      --jelly-glass-panel: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.80) 0%,
+        rgba(255, 255, 255, 0.58) 52%,
+        rgba(255, 255, 255, 0.70) 100%
+      );
+      --jelly-rim: 1.5px solid rgba(255, 255, 255, 0.88);
+      --jelly-shadow:
+        inset 0 3px 4px rgba(255, 255, 255, 0.96),
+        inset 0 12px 22px rgba(255, 255, 255, 0.34),
+        inset 0 -4px 10px rgba(15, 23, 42, 0.08),
+        0 14px 32px rgba(14, 34, 72, 0.16),
+        0 2px 6px rgba(14, 34, 72, 0.07);
+      --jelly-shadow-sm:
+        inset 0 2px 3px rgba(255, 255, 255, 0.94),
+        inset 0 -3px 6px rgba(15, 23, 42, 0.08),
+        0 7px 18px rgba(14, 34, 72, 0.11);
+      --jelly-accent-shadow:
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.56),
+        inset 0 -3.5px 6px rgba(0, 0, 0, 0.28),
+        0 9px 22px var(--accent-glow),
+        0 1px 0 rgba(255, 255, 255, 0.42);
+    }}
+
+    /* --- Bars (Login Top Bar, App Top Bar, Side Rail, Audio Wave Pill) --- */
+    .auth-topbar,
+    .top-bar,
+    .icon-rail,
+    .wave-wrap {{
+      background: var(--jelly-glass);
+      backdrop-filter: blur(22px) saturate(1.48);
+      -webkit-backdrop-filter: blur(22px) saturate(1.48);
+      border: var(--jelly-rim);
+      box-shadow: var(--jelly-shadow);
+    }}
+    .auth-topbar,
+    .top-bar {{
+      overflow: visible;
+    }}
+    .top-bar::after,
+    .auth-topbar::after {{
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 20px;
+      right: 20px;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }}
+    .top-bar > *,
+    .auth-topbar > * {{
+      position: relative;
+      z-index: 1;
+    }}
+
+    .top-mode-chip,
+    .timer-pill {{
+      background: var(--jelly-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: var(--jelly-rim);
+      box-shadow: var(--jelly-shadow-sm);
+      color: #161412;
+    }}
+
+    /* --- Dialogue Boxes, Drawers, Popovers & Paper AI Windows --- */
+    .auth-card,
+    .side-drawer,
+    .paper-ai-box,
+    .paper-quick-ask {{
+      background: var(--jelly-glass-panel);
+      backdrop-filter: blur(26px) saturate(1.5);
+      -webkit-backdrop-filter: blur(26px) saturate(1.5);
+      border: 2px solid rgba(255, 255, 255, 0.90);
+      box-shadow:
+        inset 0 3px 5px rgba(255, 255, 255, 0.96),
+        inset 0 14px 26px rgba(255, 255, 255, 0.34),
+        inset 0 -5px 12px rgba(15, 23, 42, 0.08),
+        0 26px 62px rgba(14, 34, 72, 0.22);
+    }}
+    .paper-ai-head,
+    .paper-ai-composer {{
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.34) 100%);
+      border-color: rgba(255, 255, 255, 0.68);
+    }}
+    .corner-logout-pop {{
+      overflow: visible;
+    }}
+
+    /* --- Cards, Showcase Footers, Chat Bubbles & Inputs --- */
+    .res-folder-card,
+    .res-file-card,
+    .chat-row,
+    .chat-bubble.assistant,
+    .paper-msg.assistant,
+    .design-option.showcase-card,
+    .acc-chip.showcase-card,
+    #panelVoice #changePwSection {{
+      background: var(--jelly-glass);
+      backdrop-filter: blur(18px) saturate(1.42);
+      -webkit-backdrop-filter: blur(18px) saturate(1.42);
+      border: var(--jelly-rim);
+      box-shadow: var(--jelly-shadow-sm);
+    }}
+    .showcase-body {{
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.56) 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.92);
+    }}
+    .design-option.showcase-card.active,
+    .acc-chip.showcase-card.active {{
+      border-color: #161412;
+      background: var(--jelly-glass-panel);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.96),
+        0 14px 30px rgba(15, 23, 42, 0.20),
+        0 0 0 2px rgba(22, 20, 18, 0.12);
+    }}
+    .res-folder-icon,
+    .res-count-pill,
+    .showcase-tag {{
+      background: var(--jelly-glass);
+      border: 1px solid rgba(255, 255, 255, 0.86);
+      box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.9);
+    }}
+    .field-input,
+    .acc-input,
+    .chat-search-input,
+    .paper-ai-input,
+    .paper-quick-input {{
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.66) 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.90);
+      box-shadow:
+        inset 0 2px 5px rgba(15, 23, 42, 0.08),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.85),
+        0 4px 12px rgba(14, 34, 72, 0.06);
+      color: #161412;
+    }}
+    .field-input:focus,
+    .acc-input:focus,
+    .chat-search-input:focus,
+    .paper-ai-input:focus,
+    .paper-quick-input:focus {{
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.94);
+    }}
+    .chat-bubble.user,
+    .paper-msg.user {{
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, #ffffff) 0%, var(--accent) 58%, var(--accent-dark) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: var(--jelly-accent-shadow);
+      color: #ffffff;
+    }}
+    .paper-code-block {{
+      border: 1.5px solid rgba(255, 255, 255, 0.20);
+      box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.14), 0 10px 24px rgba(15, 23, 42, 0.28);
+    }}
+
+    /* --- Saturated / Accent Glossy Jelly Buttons --- */
+    button.answer,
+    .top-home-pill,
+    .auth-back-pill,
+    .auth-submit,
+    .paper-ai-open-btn,
+    .paper-ai-send,
+    .paper-quick-send,
+    .res-btn-primary,
+    .acc-action-btn,
+    .rail-btn.active {{
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 78%, #ffffff) 0%, var(--accent) 54%, var(--accent-dark) 100%);
+      color: #ffffff;
+      box-shadow: var(--jelly-accent-shadow);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }}
+    .auth-back-pill {{
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      background: linear-gradient(180deg, #3b82f6 0%, #1a4ed8 54%, #103299 100%);
+      color: #ffffff;
+      box-shadow:
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.56),
+        inset 0 -3.5px 6px rgba(0, 0, 0, 0.28),
+        0 8px 20px rgba(26, 78, 216, 0.34);
+    }}
+    .paper-ai-mic-trigger {{
+      border: 1.5px solid rgba(255, 255, 255, 0.56);
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 52%, #5b21b6 100%);
+      box-shadow:
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.58),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.28),
+        0 8px 20px rgba(37, 99, 235, 0.38);
+    }}
+    .corner-logout-confirm,
+    button.hangup {{
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 54%, #991b1b 100%);
+      color: #ffffff;
+      box-shadow:
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.52),
+        inset 0 -3.5px 6px rgba(0, 0, 0, 0.28),
+        0 9px 22px rgba(220, 38, 38, 0.36);
+    }}
+
+    /* --- Light Translucent Jelly Buttons --- */
+    .social-btn,
+    .pw-toggle,
+    .rail-brand-btn,
+    .rail-btn:not(.active),
+    .drawer-close-btn,
+    .corner-logout-circle,
+    .res-btn:not(.res-btn-primary),
+    .chat-back-btn,
+    .chat-save-btn,
+    .chat-del-btn,
+    .chat-thread-save-btn,
+    .chat-thread-del-btn,
+    .paper-ai-icon-btn:not(.is-active):not(.is-saved),
+    .acc-logout-btn,
+    .acc-danger-btn,
+    .ctrl:not(.hangup) {{
+      background: var(--jelly-glass);
+      backdrop-filter: blur(18px) saturate(1.45);
+      -webkit-backdrop-filter: blur(18px) saturate(1.45);
+      border: var(--jelly-rim);
+      box-shadow: var(--jelly-shadow-sm);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.18s ease;
+    }}
+    .paper-ai-icon-btn.is-active {{
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, #ffffff) 0%, var(--accent) 56%, var(--accent-dark) 100%);
+      box-shadow: var(--jelly-accent-shadow);
+      color: #ffffff;
+    }}
+
+    /* --- Universal Squishy Jelly Press Bounce --- */
+    button:active,
+    .res-btn:active,
+    .auth-back-pill:active,
+    .rail-btn:active,
+    .corner-logout-circle:active {{
+      transform: translateY(1px) scale(0.955, 0.925);
+    }}
+    .auth-submit:hover,
+    .social-btn:hover,
+    .auth-back-pill:hover,
+    .res-btn:hover,
+    .chat-back-btn:hover,
+    .chat-save-btn:hover,
+    .chat-del-btn:hover,
+    .chat-thread-save-btn:hover,
+    .chat-thread-del-btn:hover,
+    .paper-ai-icon-btn:hover,
+    .paper-ai-send:hover,
+    .paper-quick-send:hover,
+    .drawer-close-btn:hover,
+    .acc-action-btn:hover {{
+      transform: translateY(-1.5px) scale(1.03);
+    }}
+    /* Keep bottom-left circular logout anchored cleanly */
+    .corner-logout-wrap {{
+      overflow: visible;
+    }}
+    .corner-logout-circle {{
+      color: #dc2626;
+    }}
+    .paper-ai-folder-bar {{
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.38) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.72);
+    }}
   </style>
 </head>
 <body data-theme="light">
