@@ -3916,3 +3916,50 @@
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
+    // Keyboard typewriter + backspace erase loop for login backdrop watermark
+    (function () {
+      const textEl = document.getElementById("authTypeText");
+      const caretEl = document.getElementById("authTypeCaret");
+      const shellEl = document.getElementById("authShell");
+      if (!textEl || !shellEl) return;
+
+      const words = ["Coder", "Researcher", "Support", "Designer", "Translator", "Analyst", "Olirm"];
+      let wordIdx = 0;
+      let charIdx = 0;
+      let isDeleting = false;
+
+      function tick() {
+        if (shellEl.classList.contains("hidden")) {
+          setTimeout(tick, 400);
+          return;
+        }
+        const word = words[wordIdx];
+        if (!isDeleting) {
+          charIdx++;
+          textEl.textContent = word.slice(0, charIdx);
+          if (caretEl) caretEl.classList.add("is-typing");
+          if (charIdx >= word.length) {
+            if (caretEl) caretEl.classList.remove("is-typing");
+            isDeleting = true;
+            setTimeout(tick, 1450);
+          } else {
+            setTimeout(tick, 95 + Math.floor(Math.random() * 45));
+          }
+        } else {
+          charIdx--;
+          textEl.textContent = word.slice(0, Math.max(0, charIdx));
+          if (caretEl) caretEl.classList.add("is-typing");
+          if (charIdx <= 0) {
+            if (caretEl) caretEl.classList.remove("is-typing");
+            isDeleting = false;
+            wordIdx = (wordIdx + 1) % words.length;
+            setTimeout(tick, 320);
+          } else {
+            setTimeout(tick, 58 + Math.floor(Math.random() * 24));
+          }
+        }
+      }
+
+      tick();
+    })();
