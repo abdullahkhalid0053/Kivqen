@@ -34,87 +34,87 @@
 
     const THEME_STORAGE_KEY = "nuvos_design_theme";
     const THEME_META_COLORS = {
-      light: "#ffffff",
-      cosmic: "#070815",
-      aurora: "#faf7ff",
-      midnight: "#060b14",
-      pink: "#fff5f8",
-      ocean: "#f0f9ff",
-      sunset: "#fff7ed",
-      mint: "#f0fdf4",
-      gold: "#0b0a09",
-      wine: "#120509",
+      light: "#78c4f4",
+      cosmic: "#9f7aea",
+      aurora: "#a37cf2",
+      midnight: "#4fd1a5",
+      pink: "#f48a9b",
+      ocean: "#5dd6b8",
+      sunset: "#eba834",
+      mint: "#88e224",
+      gold: "#f2be42",
+      wine: "#f48a9b",
     };
     const THEME_ORB_PALETTES = {
       light: {
-        idleCore: 0x2563eb, liveCore: 0x059669,
-        idleInner: 0x0284c7, liveInner: 0x10b981,
-        ring1: 0x0284c7, ring2: 0x6366f1,
-        light1: 0x2563eb, light2: 0x06b6d4,
-        waveFrom: "#2563eb", waveTo: "#06b6d4",
+        idleCore: 0x1a4ed8, liveCore: 0x059669,
+        idleInner: 0x78c4f4, liveInner: 0x34d399,
+        ring1: 0x1a4ed8, ring2: 0x7dd3fc,
+        light1: 0x1a4ed8, light2: 0x0284c7,
+        waveFrom: "#1a4ed8", waveTo: "#0284c7",
       },
       cosmic: {
-        idleCore: 0x8b5cf6, liveCore: 0xa855f7,
-        idleInner: 0x6366f1, liveInner: 0x22d3ee,
-        ring1: 0xa855f7, ring2: 0xf59e0b,
-        light1: 0x8b5cf6, light2: 0x22d3ee,
-        waveFrom: "#a855f7", waveTo: "#f59e0b",
+        idleCore: 0x5b21b6, liveCore: 0x7c3aed,
+        idleInner: 0x9f7aea, liveInner: 0xc4b5fd,
+        ring1: 0x5b21b6, ring2: 0xd8b4fe,
+        light1: 0x6d28d9, light2: 0x9f7aea,
+        waveFrom: "#5b21b6", waveTo: "#8b5cf6",
       },
       aurora: {
-        idleCore: 0xec4899, liveCore: 0xd946ef,
-        idleInner: 0x8b5cf6, liveInner: 0x14b8a6,
-        ring1: 0xec4899, ring2: 0x38bdf8,
-        light1: 0xec4899, light2: 0x8b5cf6,
-        waveFrom: "#ec4899", waveTo: "#8b5cf6",
+        idleCore: 0x4c1d95, liveCore: 0x7c3aed,
+        idleInner: 0xa37cf2, liveInner: 0xd8b4fe,
+        ring1: 0x4c1d95, ring2: 0xc4b5fd,
+        light1: 0x6d28d9, light2: 0xa37cf2,
+        waveFrom: "#4c1d95", waveTo: "#7c3aed",
       },
       midnight: {
-        idleCore: 0x10b981, liveCore: 0x34d399,
-        idleInner: 0x06b6d4, liveInner: 0x22d3ee,
-        ring1: 0x10b981, ring2: 0x38bdf8,
-        light1: 0x10b981, light2: 0x06b6d4,
-        waveFrom: "#10b981", waveTo: "#38bdf8",
+        idleCore: 0x047857, liveCore: 0x059669,
+        idleInner: 0x4fd1a5, liveInner: 0x6ee7b7,
+        ring1: 0x047857, ring2: 0x6ee7b7,
+        light1: 0x059669, light2: 0x4fd1a5,
+        waveFrom: "#047857", waveTo: "#10b981",
       },
       pink: {
-        idleCore: 0xf472b6, liveCore: 0xec4899,
-        idleInner: 0xfb7185, liveInner: 0xf9a8d4,
-        ring1: 0xec4899, ring2: 0xfda4af,
-        light1: 0xf472b6, light2: 0xfb7185,
-        waveFrom: "#f472b6", waveTo: "#fb7185",
+        idleCore: 0xbe123c, liveCore: 0xe11d48,
+        idleInner: 0xf48a9b, liveInner: 0xfda4af,
+        ring1: 0xbe123c, ring2: 0xfda4af,
+        light1: 0xe11d48, light2: 0xfb7185,
+        waveFrom: "#be123c", waveTo: "#f43f5e",
       },
       ocean: {
-        idleCore: 0x0284c7, liveCore: 0x0ea5e9,
-        idleInner: 0x06b6d4, liveInner: 0x38bdf8,
-        ring1: 0x0284c7, ring2: 0x06b6d4,
-        light1: 0x0284c7, light2: 0x06b6d4,
-        waveFrom: "#0284c7", waveTo: "#06b6d4",
+        idleCore: 0x0f766e, liveCore: 0x0d9488,
+        idleInner: 0x5dd6b8, liveInner: 0x99f6e4,
+        ring1: 0x0f766e, ring2: 0x5eead4,
+        light1: 0x0d9488, light2: 0x5dd6b8,
+        waveFrom: "#0f766e", waveTo: "#14b8a6",
       },
       sunset: {
-        idleCore: 0xf97316, liveCore: 0xea580c,
-        idleInner: 0xfb7185, liveInner: 0xfdba74,
-        ring1: 0xf97316, ring2: 0xfb7185,
-        light1: 0xf97316, light2: 0xfb7185,
-        waveFrom: "#f97316", waveTo: "#fb7185",
+        idleCore: 0xa83b14, liveCore: 0xd97706,
+        idleInner: 0xeba834, liveInner: 0xfde047,
+        ring1: 0xa83b14, ring2: 0xfcd34d,
+        light1: 0xd97706, light2: 0xf59e0b,
+        waveFrom: "#a83b14", waveTo: "#f59e0b",
       },
       mint: {
-        idleCore: 0x10b981, liveCore: 0x059669,
-        idleInner: 0x14b8a6, liveInner: 0x6ee7b7,
-        ring1: 0x10b981, ring2: 0x14b8a6,
-        light1: 0x10b981, light2: 0x14b8a6,
-        waveFrom: "#10b981", waveTo: "#14b8a6",
+        idleCore: 0x15803d, liveCore: 0x16a34a,
+        idleInner: 0x88e224, liveInner: 0xbef264,
+        ring1: 0x15803d, ring2: 0xbef264,
+        light1: 0x16a34a, light2: 0x84cc16,
+        waveFrom: "#15803d", waveTo: "#22c55e",
       },
       gold: {
-        idleCore: 0xeab308, liveCore: 0xfacc15,
-        idleInner: 0xf59e0b, liveInner: 0xfde68a,
-        ring1: 0xeab308, ring2: 0xf59e0b,
-        light1: 0xeab308, light2: 0xf59e0b,
-        waveFrom: "#eab308", waveTo: "#f59e0b",
+        idleCore: 0x9a3412, liveCore: 0xd97706,
+        idleInner: 0xf2be42, liveInner: 0xfef08a,
+        ring1: 0x9a3412, ring2: 0xfde047,
+        light1: 0xb45309, light2: 0xf59e0b,
+        waveFrom: "#9a3412", waveTo: "#d97706",
       },
       wine: {
-        idleCore: 0xe11d48, liveCore: 0xf43f5e,
-        idleInner: 0x9f1239, liveInner: 0xfb7185,
-        ring1: 0xe11d48, ring2: 0xfda4af,
-        light1: 0xbe123c, light2: 0xfb7185,
-        waveFrom: "#be123c", waveTo: "#fb7185",
+        idleCore: 0xbe123c, liveCore: 0xe11d48,
+        idleInner: 0xf48a9b, liveInner: 0xfda4af,
+        ring1: 0xbe123c, ring2: 0xfda4af,
+        light1: 0xe11d48, light2: 0xfb7185,
+        waveFrom: "#be123c", waveTo: "#e11d48",
       },
     };
     let activeTheme = "light";
@@ -314,6 +314,16 @@
           btn.classList.toggle("active", btn.getAttribute("data-mode-choice") === selectedCallMode);
         });
       }
+      const modeWordEl = document.getElementById("callerBackdropWord");
+      const modeChipEl = document.getElementById("topModeChip");
+      const modeLabels = {
+        assistant: { word: "Guide", chip: "FAST Guide" },
+        tutor: { word: "Tutor", chip: "Past Papers" },
+        translator: { word: "Translator", chip: "Translator" },
+      };
+      const meta = modeLabels[selectedCallMode] || modeLabels.assistant;
+      if (modeWordEl && modeWordEl.textContent !== meta.word) modeWordEl.textContent = meta.word;
+      if (modeChipEl && modeChipEl.textContent !== meta.chip) modeChipEl.textContent = meta.chip;
     }
     refreshPickerChips();
 
@@ -3235,193 +3245,273 @@
       drawWave();
     })();
 
-    // Zero-dependency 60fps Canvas 2D 3D-projected Neural Core (instant Frame 0 render, zero CDN lag)
+    // Studio-Shaded Audio-Reactive Glossy 3D Olirm Jelly Mascot (synced to Theme & Call Mode)
     (function initCall3DCore() {
       const canvas = document.getElementById("nuvosCall3dCanvas");
       if (!canvas) return;
       const ctx2d = canvas.getContext("2d");
       if (!ctx2d) return;
 
-      const size = 204;
+      const W = 268, H = 240;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(size * dpr);
-      canvas.height = Math.round(size * dpr);
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
       ctx2d.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const hexStr = (n) => "#" + (Number(n) & 0xffffff).toString(16).padStart(6, "0");
-
-      // Build unit icosahedron vertices & edges
-      const phi = (1 + Math.sqrt(5)) / 2;
-      const rawVerts = [
-        [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
-        [0, -1, phi], [0, 1, phi], [0, -1, -phi], [0, 1, -phi],
-        [phi, 0, -1], [phi, 0, 1], [-phi, 0, -1], [-phi, 0, 1],
-      ];
-      const normV = (v) => {
-        const l = Math.hypot(v[0], v[1], v[2]) || 1;
-        return [v[0] / l, v[1] / l, v[2] / l];
+      const JELLY_PALS = {
+        light:    { hi: "#bce8ff", mid: "#1b76ff", deep: "#0b3ab8", rim: "#7dd3fc", pHi: "#76b9ff", pMid: "#1256e8", pDark: "#08298c" },
+        sunset:   { hi: "#fff4b0", mid: "#f7a40a", deep: "#b84404", rim: "#fde047", pHi: "#ffd66b", pMid: "#dc6e04", pDark: "#8c3303" },
+        mint:     { hi: "#e8ff9c", mid: "#28d422", deep: "#0d741c", rim: "#bef264", pHi: "#9ef86a", pMid: "#19a628", pDark: "#0a5719" },
+        aurora:   { hi: "#efe0ff", mid: "#8245f8", deep: "#4214a4", rim: "#d8b4fe", pHi: "#c39bff", pMid: "#6529dc", pDark: "#311075" },
+        cosmic:   { hi: "#efe0ff", mid: "#7c3aed", deep: "#3b0764", rim: "#d8b4fe", pHi: "#c39bff", pMid: "#6d28d9", pDark: "#2e1065" },
+        pink:     { hi: "#ffd6dd", mid: "#f3274d", deep: "#9c092d", rim: "#fda4af", pHi: "#ff889d", pMid: "#d9163c", pDark: "#7b0722" },
+        wine:     { hi: "#ffd6dd", mid: "#e11d48", deep: "#881337", rim: "#fda4af", pHi: "#ff889d", pMid: "#be123c", pDark: "#6b0a26" },
+        ocean:    { hi: "#cbfff2", mid: "#0bb5a0", deep: "#06625c", rim: "#99f6e4", pHi: "#72f0dc", pMid: "#088f82", pDark: "#044a46" },
+        midnight: { hi: "#d1fae5", mid: "#10b981", deep: "#065f46", rim: "#6ee7b7", pHi: "#6ee7b7", pMid: "#059669", pDark: "#064e3b" },
+        gold:     { hi: "#fef9c3", mid: "#f59e0b", deep: "#9a3412", rim: "#fde047", pHi: "#fde68a", pMid: "#d97706", pDark: "#7c2d12" },
       };
-      const icoVerts = rawVerts.map((v) => normV(v));
-      const icoEdges = [];
-      for (let i = 0; i < icoVerts.length; i++) {
-        for (let j = i + 1; j < icoVerts.length; j++) {
-          const d = Math.hypot(
-            icoVerts[i][0] - icoVerts[j][0],
-            icoVerts[i][1] - icoVerts[j][1],
-            icoVerts[i][2] - icoVerts[j][2]
-          );
-          if (d < 1.15) icoEdges.push([i, j]);
-        }
-      }
 
-      // Inner octahedron crystal vertices & faces
-      const octVerts = [
-        [0, 1, 0], [1, 0, 0], [0, 0, 1],
-        [-1, 0, 0], [0, 0, -1], [0, -1, 0],
-      ];
-      const octFaces = [
-        [0, 1, 2], [0, 2, 3], [0, 3, 4], [0, 4, 1],
-        [5, 2, 1], [5, 3, 2], [5, 4, 3], [5, 1, 4],
-      ];
-
-      function rotPoint(v, rx, ry, rz) {
-        let x = v[0], y = v[1], z = v[2];
-        if (rz) {
-          const cz = Math.cos(rz), sz = Math.sin(rz);
-          const nx = x * cz - y * sz, ny = x * sz + y * cz;
-          x = nx; y = ny;
-        }
-        if (rx) {
-          const cx = Math.cos(rx), sx = Math.sin(rx);
-          const ny = y * cx - z * sx, nz = y * sx + z * cx;
-          y = ny; z = nz;
-        }
-        if (ry) {
-          const cy = Math.cos(ry), sy = Math.sin(ry);
-          const nx = x * cy + z * sy, nz = -x * sy + z * cy;
-          x = nx; z = nz;
-        }
-        return [x, y, z];
-      }
-
-      function proj(v, s) {
-        const fov = 3.9;
-        const zOff = fov / (fov - v[2]);
-        return [size / 2 + v[0] * s * zOff, size / 2 + v[1] * s * zOff, v[2]];
-      }
-
-      function drawRing(radius, tiltX, tiltY, spinZ, color, alpha, widthPx) {
-        const segs = 56;
+      function jellySphere(x, y, r, pal, alpha) {
+        ctx2d.save();
+        ctx2d.globalAlpha = alpha === undefined ? 0.94 : alpha;
+        const g = ctx2d.createRadialGradient(x - r * 0.28, y - r * 0.30, r * 0.08, x + r * 0.08, y + r * 0.12, r * 1.06);
+        g.addColorStop(0, pal.hi);
+        g.addColorStop(0.32, pal.mid);
+        g.addColorStop(0.82, pal.deep);
+        g.addColorStop(1, pal.rim);
+        ctx2d.fillStyle = g;
         ctx2d.beginPath();
-        for (let i = 0; i <= segs; i++) {
-          const a = (i / segs) * Math.PI * 2 + spinZ;
-          const p0 = [Math.cos(a) * radius, Math.sin(a) * radius, 0];
-          const p1 = rotPoint(p0, tiltX, tiltY, 0);
-          const sp = proj(p1, 56);
-          if (i === 0) ctx2d.moveTo(sp[0], sp[1]);
-          else ctx2d.lineTo(sp[0], sp[1]);
-        }
-        ctx2d.strokeStyle = color;
-        ctx2d.globalAlpha = alpha;
-        ctx2d.lineWidth = widthPx;
+        ctx2d.arc(x, y, r, 0, Math.PI * 2);
+        ctx2d.fill();
+
+        ctx2d.strokeStyle = "rgba(255,255,255,0.58)";
+        ctx2d.lineWidth = Math.max(1.8, r * 0.032);
+        ctx2d.beginPath();
+        ctx2d.arc(x, y, r * 0.985, 0, Math.PI * 2);
         ctx2d.stroke();
+
+        ctx2d.save();
+        ctx2d.translate(x - r * 0.40, y - r * 0.42);
+        ctx2d.rotate(-0.6);
+        ctx2d.fillStyle = "rgba(255,255,255,0.82)";
+        ctx2d.beginPath();
+        ctx2d.ellipse(0, 0, r * 0.24, r * 0.10, 0, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.restore();
+
+        ctx2d.fillStyle = "rgba(255,255,255,0.86)";
+        ctx2d.beginPath();
+        ctx2d.arc(x - r * 0.60, y - r * 0.14, r * 0.055, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.restore();
       }
 
-      let dragging = false, px = 0, py = 0, rotX = 0.22, rotY = 0, ringSpin1 = 0, ringSpin2 = 0, hudAngle = 0;
+      function glossRoundRect(x, y, w, h, rad, pal) {
+        ctx2d.save();
+        ctx2d.beginPath();
+        ctx2d.moveTo(x + rad, y);
+        ctx2d.arcTo(x + w, y, x + w, y + h, rad);
+        ctx2d.arcTo(x + w, y + h, x, y + h, rad);
+        ctx2d.arcTo(x, y + h, x, y, rad);
+        ctx2d.arcTo(x, y, x + w, y, rad);
+        ctx2d.closePath();
+        const g = ctx2d.createLinearGradient(x, y, x + w, y + h);
+        g.addColorStop(0, pal.pHi);
+        g.addColorStop(0.45, pal.pMid);
+        g.addColorStop(1, pal.pDark);
+        ctx2d.fillStyle = g;
+        ctx2d.fill();
+        ctx2d.strokeStyle = "rgba(255,255,255,0.58)";
+        ctx2d.lineWidth = 2;
+        ctx2d.stroke();
+        ctx2d.fillStyle = "rgba(255,255,255,0.68)";
+        ctx2d.beginPath();
+        ctx2d.ellipse(x + w * 0.36, y + h * 0.20, Math.max(2, w * 0.22), Math.max(1.5, h * 0.08), -0.15, 0, Math.PI * 2);
+        ctx2d.fill();
+        ctx2d.restore();
+      }
+
+      function drawEyes(r, lx, ly, blink) {
+        const sep = r * 0.30;
+        const ey = -r * 0.05 + ly * r * 0.12;
+        const ex = lx * r * 0.16;
+        const rx = r * 0.125;
+        const ry = Math.max(r * 0.025, r * 0.185 * (1 - blink * 0.92));
+        [-1, 1].forEach((side) => {
+          const cx = ex + side * sep;
+          ctx2d.save();
+          ctx2d.translate(cx, ey);
+          ctx2d.fillStyle = "rgba(0,0,0,0.14)";
+          ctx2d.beginPath();
+          ctx2d.ellipse(0, ry * 0.08, rx * 1.16, ry * 1.12, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.fillStyle = "#06080d";
+          ctx2d.beginPath();
+          ctx2d.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          if (blink < 0.72) {
+            ctx2d.fillStyle = "#ffffff";
+            ctx2d.beginPath();
+            ctx2d.ellipse(-rx * 0.28, -ry * 0.32, rx * 0.33, Math.max(1.2, ry * 0.25), -0.35, 0, Math.PI * 2);
+            ctx2d.fill();
+            ctx2d.fillStyle = "rgba(255,255,255,0.75)";
+            ctx2d.beginPath();
+            ctx2d.arc(rx * 0.28, ry * 0.32, Math.max(0.8, rx * 0.14), 0, Math.PI * 2);
+            ctx2d.fill();
+          }
+          ctx2d.restore();
+        });
+      }
+
+      let pointerX = W / 2, pointerY = H / 2, tilt = 0, squish = 0, phase = 0, elapsed = 0, blink = 0, nextBlink = 2.5;
       const wrap = document.getElementById("orbWrap");
       if (wrap) {
-        wrap.addEventListener("pointerdown", (e) => { dragging = true; px = e.clientX; py = e.clientY; });
+        wrap.addEventListener("pointerdown", () => { squish = 1.05; });
       }
-      window.addEventListener("pointerup", () => { dragging = false; });
       window.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        rotY += (e.clientX - px) * 0.012;
-        rotX += (e.clientY - py) * 0.01;
-        px = e.clientX; py = e.clientY;
+        if (!wrap) return;
+        const rect = wrap.getBoundingClientRect();
+        pointerX = e.clientX - rect.left;
+        pointerY = e.clientY - rect.top;
+        tilt = Math.max(-0.16, Math.min(0.16, ((e.clientX - (rect.left + rect.width / 2)) / 360) * 0.18));
       });
 
       function renderFrame() {
         requestAnimationFrame(renderFrame);
         if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
-        audioEnergy *= 0.9;
-        const speed = callLive ? (1.8 + audioEnergy * 2.2) : 1.0;
-        if (!dragging) rotY += 0.0085 * speed;
-        ringSpin1 += 0.016 * speed;
-        ringSpin2 -= 0.013 * speed;
-
-        hudAngle = (hudAngle + (callLive ? 0.45 + audioEnergy * 1.4 : 0.16)) % 360;
-        if (orbHudRing) {
-          orbHudRing.style.transform = `rotate(${hudAngle.toFixed(1)}deg) scale(${(1 + audioEnergy * 0.04).toFixed(3)})`;
+        elapsed += 0.016;
+        phase += 0.24;
+        squish *= 0.90;
+        audioEnergy *= 0.90;
+        if (elapsed > nextBlink) {
+          const bp = (elapsed - nextBlink) / 0.16;
+          if (bp < 1) blink = Math.sin(bp * Math.PI);
+          else { blink = 0; nextBlink = elapsed + 2.4 + Math.random() * 2.8; }
         }
 
-        const pal = THEME_ORB_PALETTES[activeTheme] || THEME_ORB_PALETTES.light;
-        const coreColor = hexStr(callLive ? pal.liveCore : pal.idleCore);
-        const innerColor = hexStr(callLive ? pal.liveInner : pal.idleInner);
-        const r1Color = hexStr(pal.ring1);
-        const r2Color = hexStr(pal.ring2);
+        const pal = JELLY_PALS[activeTheme] || JELLY_PALS.light;
+        const r = 68 * (1 + (callLive ? audioEnergy * 0.14 : 0));
+        const cx = W / 2;
+        const cy = H / 2 - 4 + Math.sin(elapsed * 2.2) * 5;
+        const lx = Math.max(-1, Math.min(1, (pointerX - cx) / 180));
+        const ly = Math.max(-1, Math.min(1, (pointerY - cy) / 180));
+        const wob = Math.sin(phase) * squish * 0.10 + (callLive ? Math.sin(elapsed * 10) * audioEnergy * 0.08 : 0);
 
-        ctx2d.clearRect(0, 0, size, size);
+        ctx2d.clearRect(0, 0, W, H);
 
-        // Soft glowing backdrop
-        const grad = ctx2d.createRadialGradient(size / 2, size / 2, 8, size / 2, size / 2, 84);
-        grad.addColorStop(0, innerColor + "40");
-        grad.addColorStop(0.55, coreColor + "18");
-        grad.addColorStop(1, "rgba(0,0,0,0)");
-        ctx2d.globalAlpha = 1;
-        ctx2d.fillStyle = grad;
+        // Soft grounded shadow ellipse
+        ctx2d.save();
+        ctx2d.translate(cx, H / 2 + 82);
+        ctx2d.scale(1, 0.24);
+        const sg = ctx2d.createRadialGradient(0, 0, 8, 0, 0, 74);
+        sg.addColorStop(0, "rgba(10, 22, 42, 0.22)");
+        sg.addColorStop(1, "rgba(10, 22, 42, 0)");
+        ctx2d.fillStyle = sg;
         ctx2d.beginPath();
-        ctx2d.arc(size / 2, size / 2, 84, 0, Math.PI * 2);
+        ctx2d.arc(0, 0, 74, 0, Math.PI * 2);
         ctx2d.fill();
+        ctx2d.restore();
 
-        const icoScale = 52 * (1 + audioEnergy * 0.22);
-        const octScale = 29 * (1 + audioEnergy * 0.18);
-
-        // Dual orbital rings
-        drawRing(1.34, 1.08, 0.28, ringSpin1, r1Color, 0.72, 2.2);
-        drawRing(1.50, -0.58, 0.92, ringSpin2, r2Color, 0.56, 1.8);
-
-        // Inner faceted octahedron crystal (painter's sorted)
-        const rotOct = octVerts.map((v) => rotPoint(v, rotX * 0.9, -rotY * 1.15, 0));
-        const facesSorted = octFaces.map((f) => {
-          const a = rotOct[f[0]], b = rotOct[f[1]], c = rotOct[f[2]];
-          const cz = (a[2] + b[2] + c[2]) / 3;
-          return { f, cz };
-        }).sort((m, n) => m.cz - n.cz);
-
-        facesSorted.forEach((item, idx) => {
-          const pa = proj(rotOct[item.f[0]], octScale);
-          const pb = proj(rotOct[item.f[1]], octScale);
-          const pc = proj(rotOct[item.f[2]], octScale);
+        // Voice-reactive expanding halo pulse when call is live
+        if (callLive || audioEnergy > 0.05) {
+          const pulse = (elapsed * 1.4) % 1;
+          ctx2d.save();
+          ctx2d.strokeStyle = "rgba(255,255,255," + ((1 - pulse) * (0.45 + audioEnergy * 0.45)).toFixed(2) + ")";
+          ctx2d.lineWidth = 4;
           ctx2d.beginPath();
-          ctx2d.moveTo(pa[0], pa[1]);
-          ctx2d.lineTo(pb[0], pb[1]);
-          ctx2d.lineTo(pc[0], pc[1]);
-          ctx2d.closePath();
-          ctx2d.globalAlpha = 0.22 + (idx / facesSorted.length) * 0.42;
-          ctx2d.fillStyle = innerColor;
-          ctx2d.fill();
-          ctx2d.globalAlpha = 0.55;
-          ctx2d.strokeStyle = coreColor;
-          ctx2d.lineWidth = 0.9;
+          ctx2d.arc(cx, cy, r * (1.05 + pulse * (0.55 + audioEnergy * 0.35)), 0, Math.PI * 2);
           ctx2d.stroke();
-        });
-
-        // Outer wireframe icosahedron
-        const rotIco = icoVerts.map((v) => rotPoint(v, rotX, rotY, 0));
-        const projIco = rotIco.map((v) => proj(v, icoScale));
-        ctx2d.strokeStyle = coreColor;
-        ctx2d.lineWidth = 1.25;
-        for (let i = 0; i < icoEdges.length; i++) {
-          const e = icoEdges[i];
-          const a = projIco[e[0]], b = projIco[e[1]];
-          const depth = (a[2] + b[2]) / 2;
-          ctx2d.globalAlpha = Math.max(0.20, Math.min(0.92, 0.52 + depth * 0.36));
-          ctx2d.beginPath();
-          ctx2d.moveTo(a[0], a[1]);
-          ctx2d.lineTo(b[0], b[1]);
-          ctx2d.stroke();
+          ctx2d.restore();
         }
-        ctx2d.globalAlpha = 1;
+
+        ctx2d.save();
+        ctx2d.translate(cx, cy);
+        ctx2d.rotate(tilt * 0.65);
+        ctx2d.scale(1 + wob, 1 - wob);
+
+        if (selectedCallMode === "tutor") {
+          // Magnifying glass handle behind ring
+          ctx2d.save();
+          ctx2d.rotate(-0.56);
+          ctx2d.lineCap = "round";
+          ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.34;
+          ctx2d.beginPath(); ctx2d.moveTo(0, r * 0.96); ctx2d.lineTo(0, r * 1.72); ctx2d.stroke();
+          ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.26;
+          ctx2d.beginPath(); ctx2d.moveTo(0, r * 0.96); ctx2d.lineTo(0, r * 1.72); ctx2d.stroke();
+          ctx2d.restore();
+          jellySphere(0, 0, r * 0.95, pal, 0.90);
+          drawEyes(r * 0.94, lx, ly, blink);
+          ctx2d.save();
+          ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.24;
+          ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.07, 0, Math.PI * 2); ctx2d.stroke();
+          ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.17;
+          ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.07, 0, Math.PI * 2); ctx2d.stroke();
+          ctx2d.strokeStyle = "rgba(255,255,255,0.8)"; ctx2d.lineWidth = 3.5; ctx2d.lineCap = "round";
+          ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.09, Math.PI * 1.1, Math.PI * 1.52); ctx2d.stroke();
+          ctx2d.restore();
+          jellySphere(Math.cos(elapsed * 1.4) * r * 1.32, -r * 0.80, r * 0.11, pal, 0.94);
+        } else if (selectedCallMode === "translator") {
+          // Handle + animated soundwave arcs + megaphone cone
+          ctx2d.save();
+          ctx2d.lineCap = "round";
+          ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.24;
+          ctx2d.beginPath(); ctx2d.moveTo(r * 0.30, r * 0.36); ctx2d.lineTo(r * 0.12, r * 1.14); ctx2d.stroke();
+          ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.18;
+          ctx2d.beginPath(); ctx2d.moveTo(r * 0.30, r * 0.36); ctx2d.lineTo(r * 0.12, r * 1.14); ctx2d.stroke();
+          const wp = (elapsed * (callLive ? 2.6 : 1.4)) % 1;
+          for (let i = 0; i < 2; i++) {
+            const p = (wp + i * 0.5) % 1;
+            ctx2d.strokeStyle = "rgba(255,255,255," + ((1 - p) * 0.78).toFixed(2) + ")";
+            ctx2d.lineWidth = 4;
+            ctx2d.beginPath();
+            ctx2d.arc(r * 1.24, -r * 0.24, r * (0.28 + p * 0.55), -0.78, 0.58);
+            ctx2d.stroke();
+          }
+          ctx2d.restore();
+          ctx2d.save();
+          ctx2d.rotate(-0.22);
+          ctx2d.beginPath();
+          ctx2d.moveTo(r * 0.08, -r * 0.34);
+          ctx2d.lineTo(r * 1.18, -r * 0.72);
+          ctx2d.quadraticCurveTo(r * 1.40, 0, r * 1.18, r * 0.68);
+          ctx2d.lineTo(r * 0.08, r * 0.32);
+          ctx2d.closePath();
+          const mg = ctx2d.createLinearGradient(0, -r * 0.6, r * 0.4, r * 0.6);
+          mg.addColorStop(0, pal.hi); mg.addColorStop(0.38, pal.mid); mg.addColorStop(1, pal.deep);
+          ctx2d.fillStyle = mg; ctx2d.fill();
+          ctx2d.strokeStyle = "rgba(255,255,255,0.6)"; ctx2d.lineWidth = 2.5; ctx2d.stroke();
+          ctx2d.fillStyle = pal.pDark;
+          ctx2d.beginPath(); ctx2d.ellipse(r * 1.18, -r * 0.02, r * 0.22, r * 0.69, 0, 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.strokeStyle = "rgba(255,255,255,0.75)"; ctx2d.lineWidth = 2.5; ctx2d.stroke();
+          ctx2d.restore();
+          jellySphere(-r * 0.10, r * 0.04, r * 0.92, pal, 0.95);
+          ctx2d.save(); ctx2d.translate(-r * 0.10, r * 0.04); drawEyes(r * 0.90, lx, ly, blink); ctx2d.restore();
+        } else {
+          // Support Headphones + Curved Boom Mic
+          ctx2d.save();
+          ctx2d.lineCap = "round";
+          ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.28;
+          ctx2d.beginPath(); ctx2d.arc(0, -r * 0.02, r * 1.18, Math.PI * 1.04, Math.PI * 1.96); ctx2d.stroke();
+          ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.21;
+          ctx2d.beginPath(); ctx2d.arc(0, -r * 0.02, r * 1.18, Math.PI * 1.05, Math.PI * 1.95); ctx2d.stroke();
+          ctx2d.strokeStyle = "rgba(255,255,255,0.78)"; ctx2d.lineWidth = 4;
+          ctx2d.beginPath(); ctx2d.arc(0, -r * 0.06, r * 1.21, Math.PI * 1.22, Math.PI * 1.72); ctx2d.stroke();
+          ctx2d.restore();
+          jellySphere(0, 0, r, pal, 0.94);
+          drawEyes(r, lx, ly, blink);
+          glossRoundRect(-r * 1.30, -r * 0.34, r * 0.42, r * 0.72, r * 0.20, pal);
+          glossRoundRect(r * 0.88, -r * 0.34, r * 0.42, r * 0.72, r * 0.20, pal);
+          ctx2d.save();
+          ctx2d.lineCap = "round";
+          ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.14;
+          ctx2d.beginPath(); ctx2d.moveTo(r * 1.04, r * 0.24); ctx2d.quadraticCurveTo(r * 0.94, r * 0.68, r * 0.30, r * 0.62); ctx2d.stroke();
+          ctx2d.strokeStyle = pal.pHi; ctx2d.lineWidth = r * 0.08;
+          ctx2d.beginPath(); ctx2d.moveTo(r * 1.04, r * 0.22); ctx2d.quadraticCurveTo(r * 0.94, r * 0.65, r * 0.30, r * 0.59); ctx2d.stroke();
+          ctx2d.restore();
+          jellySphere(r * 0.24, r * 0.60, r * 0.145, pal, 0.98);
+        }
+
+        ctx2d.restore();
       }
       renderFrame();
     })();

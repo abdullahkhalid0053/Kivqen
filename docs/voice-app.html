@@ -1560,6 +1560,492 @@
       .auth-back-pill { padding: 8px 14px; font-size: 0.82rem; }
       .auth-card { padding: 34px 20px 22px; border-radius: 26px; }
     }
+
+    /* ===== Olirm Playful 3D Studio Voice Caller Theme (All 10 Themes + #appShell) ===== */
+    :root,
+    body[data-theme="light"] {
+      --bg: #78c4f4;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 56%);
+      --surface: rgba(253, 251, 247, 0.90);
+      --card: rgba(253, 251, 247, 0.96);
+      --pill-bg: rgba(255, 255, 255, 0.92);
+      --pill-text: #161412;
+      --border: rgba(22, 20, 18, 0.10);
+      --border-strong: rgba(22, 20, 18, 0.18);
+      --accent: #1a4ed8;
+      --accent-dark: #103299;
+      --accent-hover: #1e40af;
+      --accent-text: #ffffff;
+      --accent-glow: rgba(26, 78, 216, 0.36);
+      --accent-shadow: 0 10px 26px rgba(26, 78, 216, 0.34);
+      --brand-blue: #1a4ed8;
+      --brand-cyan: #0284c7;
+      --text: #161412;
+      --muted: rgba(22, 20, 18, 0.68);
+      --orb-glow: radial-gradient(circle, rgba(255, 255, 255, 0.28), transparent 64%);
+      --hud-ring-color: rgba(255, 255, 255, 0.58);
+      --wave-bg: rgba(253, 251, 247, 0.92);
+      --wave-border: rgba(255, 255, 255, 0.96);
+      --input-bg: #ffffff;
+      --card-shadow: 0 22px 54px rgba(14, 34, 72, 0.16), 0 4px 12px rgba(14, 34, 72, 0.08);
+    }
+    body[data-theme="sunset"] {
+      --bg: #eba834; --accent: #a83b14; --accent-dark: #702409; --accent-hover: #9a3412;
+      --accent-glow: rgba(168, 59, 20, 0.36); --accent-shadow: 0 10px 26px rgba(168, 59, 20, 0.34);
+      --brand-blue: #d97706; --text: #161412; --muted: rgba(22, 20, 18, 0.68); --pill-text: #161412;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.20), transparent 56%);
+      --card: rgba(253, 251, 247, 0.96); --surface: rgba(253, 251, 247, 0.90); --pill-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(22, 20, 18, 0.10); --border-strong: rgba(22, 20, 18, 0.18); --input-bg: #ffffff;
+      --wave-bg: rgba(253, 251, 247, 0.92); --wave-border: rgba(255, 255, 255, 0.96);
+      --orb-glow: radial-gradient(circle, rgba(255, 255, 255, 0.26), transparent 64%);
+      --card-shadow: 0 22px 54px rgba(84, 38, 6, 0.16), 0 4px 12px rgba(84, 38, 6, 0.08);
+    }
+    body[data-theme="mint"] {
+      --bg: #88e224; --accent: #15803d; --accent-dark: #0c4f24; --accent-hover: #166534;
+      --accent-glow: rgba(21, 128, 61, 0.34); --accent-shadow: 0 10px 26px rgba(21, 128, 61, 0.32);
+      --brand-blue: #16a34a; --text: #161412; --muted: rgba(22, 20, 18, 0.68); --pill-text: #161412;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 56%);
+      --card: rgba(253, 251, 247, 0.96); --surface: rgba(253, 251, 247, 0.90); --pill-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(22, 20, 18, 0.10); --border-strong: rgba(22, 20, 18, 0.18); --input-bg: #ffffff;
+      --wave-bg: rgba(253, 251, 247, 0.92); --wave-border: rgba(255, 255, 255, 0.96);
+      --orb-glow: radial-gradient(circle, rgba(255, 255, 255, 0.26), transparent 64%);
+      --card-shadow: 0 22px 54px rgba(18, 62, 12, 0.14), 0 4px 12px rgba(18, 62, 12, 0.08);
+    }
+    body[data-theme="aurora"] {
+      --bg: #a37cf2; --accent: #4c1d95; --accent-dark: #2d0f5e; --accent-hover: #5b21b6;
+      --accent-glow: rgba(76, 29, 149, 0.36); --accent-shadow: 0 10px 26px rgba(76, 29, 149, 0.34);
+      --brand-blue: #6d28d9; --text: #161412; --muted: rgba(22, 20, 18, 0.68); --pill-text: #161412;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 56%);
+      --card: rgba(253, 251, 247, 0.96); --surface: rgba(253, 251, 247, 0.90); --pill-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(22, 20, 18, 0.10); --border-strong: rgba(22, 20, 18, 0.18); --input-bg: #ffffff;
+      --wave-bg: rgba(253, 251, 247, 0.92); --wave-border: rgba(255, 255, 255, 0.96);
+      --orb-glow: radial-gradient(circle, rgba(255, 255, 255, 0.26), transparent 64%);
+      --card-shadow: 0 22px 54px rgba(42, 14, 92, 0.16), 0 4px 12px rgba(42, 14, 92, 0.08);
+    }
+    body[data-theme="pink"],
+    body[data-theme="wine"] {
+      --bg: #f48a9b; --accent: #be123c; --accent-dark: #7f0b27; --accent-hover: #9f1239;
+      --accent-glow: rgba(190, 18, 60, 0.36); --accent-shadow: 0 10px 26px rgba(190, 18, 60, 0.34);
+      --brand-blue: #e11d48; --text: #161412; --muted: rgba(22, 20, 18, 0.68); --pill-text: #161412;
+      --accent-text: #ffffff;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 56%);
+      --card: rgba(253, 251, 247, 0.96); --surface: rgba(253, 251, 247, 0.90); --pill-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(22, 20, 18, 0.10); --border-strong: rgba(22, 20, 18, 0.18); --input-bg: #ffffff;
+      --wave-bg: rgba(253, 251, 247, 0.92); --wave-border: rgba(255, 255, 255, 0.96);
+      --orb-glow: radial-gradient(circle, rgba(255, 255, 255, 0.26), transparent 64%);
+      --card-shadow: 0 22px 54px rgba(112, 16, 42, 0.16), 0 4px 12px rgba(112, 16, 42, 0.08);
+    }
+    body[data-theme="ocean"] {
+      --bg: #5dd6b8; --accent: #0f766e; --accent-dark: #084c47; --accent-hover: #115e59;
+      --accent-glow: rgba(15, 118, 110, 0.34); --accent-shadow: 0 10px 26px rgba(15, 118, 110, 0.32);
+      --brand-blue: #0d9488; --text: #161412; --muted: rgba(22, 20, 18, 0.68); --pill-text: #161412;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 56%);
+      --card: rgba(253, 251, 247, 0.96); --surface: rgba(253, 251, 247, 0.90); --pill-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(22, 20, 18, 0.10); --border-strong: rgba(22, 20, 18, 0.18); --input-bg: #ffffff;
+      --wave-bg: rgba(253, 251, 247, 0.92); --wave-border: rgba(255, 255, 255, 0.96);
+      --orb-glow: radial-gradient(circle, rgba(255, 255, 255, 0.26), transparent 64%);
+      --card-shadow: 0 22px 54px rgba(8, 66, 60, 0.15), 0 4px 12px rgba(8, 66, 60, 0.08);
+    }
+    body[data-theme="gold"] {
+      --bg: #f2be42; --accent: #9a3412; --accent-dark: #6b2108; --accent-hover: #7c2d12;
+      --accent-glow: rgba(154, 52, 18, 0.34); --accent-shadow: 0 10px 26px rgba(154, 52, 18, 0.32);
+      --accent-text: #ffffff; --brand-blue: #b45309; --text: #161412; --muted: rgba(22, 20, 18, 0.68); --pill-text: #161412;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 56%);
+      --card: rgba(253, 251, 247, 0.96); --surface: rgba(253, 251, 247, 0.90); --pill-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(22, 20, 18, 0.10); --border-strong: rgba(22, 20, 18, 0.18); --input-bg: #ffffff;
+      --wave-bg: rgba(253, 251, 247, 0.92); --wave-border: rgba(255, 255, 255, 0.96);
+      --orb-glow: radial-gradient(circle, rgba(255, 255, 255, 0.26), transparent 64%);
+      --card-shadow: 0 22px 54px rgba(86, 46, 6, 0.15), 0 4px 12px rgba(86, 46, 6, 0.08);
+    }
+    body[data-theme="cosmic"] {
+      --bg: #9f7aea; --accent: #5b21b6; --accent-dark: #3b0764; --accent-hover: #4c1d95;
+      --accent-glow: rgba(91, 33, 182, 0.36); --accent-shadow: 0 10px 26px rgba(91, 33, 182, 0.34);
+      --brand-blue: #6d28d9; --text: #161412; --muted: rgba(22, 20, 18, 0.68); --pill-text: #161412;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 56%);
+      --card: rgba(253, 251, 247, 0.96); --surface: rgba(253, 251, 247, 0.90); --pill-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(22, 20, 18, 0.10); --border-strong: rgba(22, 20, 18, 0.18); --input-bg: #ffffff;
+      --wave-bg: rgba(253, 251, 247, 0.92); --wave-border: rgba(255, 255, 255, 0.96);
+      --orb-glow: radial-gradient(circle, rgba(255, 255, 255, 0.26), transparent 64%);
+      --card-shadow: 0 22px 54px rgba(48, 16, 98, 0.16), 0 4px 12px rgba(48, 16, 98, 0.08);
+    }
+    body[data-theme="midnight"] {
+      --bg: #4fd1a5; --accent: #047857; --accent-dark: #064e3b; --accent-hover: #065f46;
+      --accent-glow: rgba(4, 120, 87, 0.34); --accent-shadow: 0 10px 26px rgba(4, 120, 87, 0.32);
+      --brand-blue: #059669; --text: #161412; --muted: rgba(22, 20, 18, 0.68); --pill-text: #161412;
+      --bg-glow: radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.22), transparent 56%);
+      --card: rgba(253, 251, 247, 0.96); --surface: rgba(253, 251, 247, 0.90); --pill-bg: rgba(255, 255, 255, 0.92);
+      --border: rgba(22, 20, 18, 0.10); --border-strong: rgba(22, 20, 18, 0.18); --input-bg: #ffffff;
+      --wave-bg: rgba(253, 251, 247, 0.92); --wave-border: rgba(255, 255, 255, 0.96);
+      --orb-glow: radial-gradient(circle, rgba(255, 255, 255, 0.26), transparent 64%);
+      --card-shadow: 0 22px 54px rgba(6, 62, 48, 0.15), 0 4px 12px rgba(6, 62, 48, 0.08);
+    }
+
+    body {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-glow), var(--bg);
+      color: var(--text);
+      padding: 18px 20px 28px;
+      transition: background-color 0.5s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+      overflow-x: hidden;
+    }
+    #themeAmbientCanvas {
+      opacity: 0.18;
+      pointer-events: none;
+    }
+    .phone-shell {
+      max-width: 1120px;
+      min-height: calc(100dvh - 46px);
+      padding-left: 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    /* Floating Cream Vertical Pill Rail */
+    .icon-rail {
+      position: fixed;
+      top: 50%;
+      left: 16px;
+      transform: translateY(-50%);
+      width: auto;
+      height: auto;
+      border-radius: 999px;
+      padding: 10px 8px;
+      background: rgba(253, 251, 247, 0.95);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 18px 42px rgba(14, 34, 72, 0.16), 0 3px 8px rgba(14, 34, 72, 0.08);
+      gap: 6px;
+      z-index: 65;
+    }
+    .rail-mid-group {
+      padding-top: 4px;
+      padding-bottom: 4px;
+      gap: 6px;
+    }
+    .rail-brand-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(22, 20, 18, 0.05);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .rail-brand-btn:hover { transform: scale(1.08); }
+    .rail-brand-img { width: 24px; height: 24px; object-fit: contain; display: block; }
+    .rail-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      color: #161412;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.18s ease, color 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .rail-btn:hover {
+      background: rgba(22, 20, 18, 0.08);
+      transform: scale(1.08);
+    }
+    .rail-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 6px 14px var(--accent-glow);
+    }
+    .rail-btn.rail-logout { color: #dc2626; }
+    .rail-btn.rail-logout:hover { background: rgba(220, 38, 38, 0.1); }
+
+    /* Floating Cream Pill Top Bar */
+    .top-bar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 9px 8px 22px;
+      border-radius: 999px;
+      background: rgba(253, 251, 247, 0.95);
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 12px 32px rgba(18, 22, 32, 0.12), 0 2px 6px rgba(18, 22, 32, 0.06);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      position: relative;
+      z-index: 20;
+    }
+    .brand {
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-weight: 700;
+      font-size: 1.32rem;
+      letter-spacing: -0.02em;
+      color: #161412;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-mode-chip {
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(22, 20, 18, 0.07);
+      color: #161412;
+    }
+    .timer-pill {
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #18161b;
+      color: #ffffff;
+    }
+    .top-home-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-weight: 600;
+      font-size: 0.86rem;
+      color: #ffffff;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #ffffff) 0%, var(--accent) 55%, var(--accent-dark) 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.45), inset 0 -2px 4px rgba(0, 0, 0, 0.24), 0 4px 12px var(--accent-glow);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      white-space: nowrap;
+    }
+    .top-home-pill:hover { transform: scale(1.04); }
+
+    /* Floating Cream Rounded Side Drawer */
+    .side-drawer {
+      top: 16px;
+      bottom: 16px;
+      left: 84px;
+      height: auto;
+      width: min(336px, calc(100vw - 102px));
+      border-radius: 28px;
+      background: #fdfbf7;
+      border: 2px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 28px 66px rgba(14, 34, 72, 0.22);
+      padding: 20px 18px;
+      color: #161412;
+      z-index: 70;
+    }
+    .drawer-title {
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #161412;
+    }
+    .drawer-close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(22, 20, 18, 0.07);
+      border: none;
+      color: #161412;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+    .acc-chip, .design-option {
+      border-radius: 16px;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+    }
+    .design-option {
+      background: #ffffff;
+      border: 1.5px solid rgba(22, 20, 18, 0.1);
+      padding: 10px 12px;
+    }
+    .design-option.active {
+      border-color: #161412;
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.12);
+    }
+    .acc-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    .acc-action-btn, .acc-logout-btn, .acc-danger-btn {
+      border-radius: 999px;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+    }
+
+    /* Main Caller Stage with Giant Backdrop Word + Glossy 3D Jelly Mascot */
+    .caller-stage {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      gap: 12px;
+      padding: 6px 0;
+    }
+    .caller-backdrop-word {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-weight: 700;
+      font-size: clamp(4.8rem, 17vw, 13.8rem);
+      letter-spacing: -0.04em;
+      line-height: 0.9;
+      color: rgba(255, 255, 255, 0.88);
+      text-shadow: 0 18px 46px rgba(0, 0, 0, 0.045);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 0;
+      transition: opacity 0.28s ease, transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .orb-3d-wrap {
+      position: relative;
+      z-index: 2;
+      width: 268px;
+      height: 240px;
+      border-radius: 36px;
+      background: transparent;
+      cursor: grab;
+    }
+    .orb-3d-wrap:active { cursor: grabbing; }
+    .orb-hud-ring { opacity: 0; pointer-events: none; }
+    #nuvosCall3dCanvas {
+      width: 268px;
+      height: 240px;
+    }
+    .caller-title {
+      position: relative;
+      z-index: 2;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 2.15rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #161412;
+      margin-top: -6px;
+    }
+    .status-sub {
+      position: relative;
+      z-index: 2;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: rgba(22, 20, 18, 0.72);
+    }
+    .status-sub[data-state="listening"] { color: #065f46; }
+    .status-sub[data-state="thinking"] { color: #78350f; }
+    .status-sub[data-state="speaking"] { color: #161412; }
+    .status-sub[data-state="muted"] { color: #9a3412; }
+    .wave-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 340px;
+      height: 50px;
+      padding: 6px 16px;
+      background: rgba(253, 251, 247, 0.92);
+      border: 2px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 12px 28px rgba(14, 34, 72, 0.12);
+    }
+
+    /* Glossy 3D Start Call Button & Dark Pill In-Call Dock */
+    .controls {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 440px;
+      align-items: center;
+      padding-bottom: 6px;
+    }
+    button.answer {
+      position: relative;
+      max-width: 340px;
+      padding: 16px 28px;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 1.12rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      color: #ffffff;
+      border-radius: 999px;
+      overflow: hidden;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #ffffff) 0%, var(--accent) 55%, var(--accent-dark) 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.48),
+        inset 0 -3px 6px rgba(0, 0, 0, 0.28),
+        0 10px 26px var(--accent-glow);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    button.answer::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 8%;
+      right: 8%;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+    button.answer:hover { transform: translateY(-2px) scale(1.03); }
+    button.answer:active { transform: translateY(1px) scale(0.97); }
+    .btn-row {
+      width: 100%;
+      background: #18161b;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 999px;
+      padding: 7px;
+      box-shadow: 0 20px 44px rgba(10, 12, 18, 0.28);
+      gap: 7px;
+    }
+    button.ctrl {
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-weight: 600;
+      padding: 12px 10px;
+    }
+    button.mute, button.interrupt, button.cam-btn {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+    button.hangup {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.4), inset 0 -2px 5px rgba(0, 0, 0, 0.25);
+    }
+
+    @media (max-width: 680px) {
+      .icon-rail {
+        left: 50%;
+        top: auto;
+        bottom: 12px;
+        transform: translateX(-50%);
+        flex-direction: row;
+        padding: 6px 10px;
+      }
+      .rail-top-group, .rail-mid-group, .rail-bottom-group {
+        flex-direction: row;
+        padding: 0;
+        width: auto;
+        gap: 4px;
+      }
+      .phone-shell { padding-bottom: 72px; }
+      .side-drawer {
+        left: 12px;
+        right: 12px;
+        width: auto;
+        bottom: 76px;
+      }
+      .caller-backdrop-word { font-size: clamp(3.6rem, 20vw, 6.4rem); }
+      .top-mode-chip { display: none; }
+    }
     .res-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; }
     .res-folder-card { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-align: left; cursor: pointer; transition: border-color 0.16s ease, transform 0.14s ease, background 0.16s ease; }
     .res-folder-card:hover { border-color: var(--border-strong); background: var(--surface); transform: translateY(-1px); }
@@ -1807,7 +2293,7 @@
     <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
       <div class="rail-top-group">
         <button class="rail-brand-btn" id="railHomeBtn" type="button" title="Olirm Home" aria-label="Olirm Home">
-          <img class="rail-brand-img" src="./icon-192.png?v=8" alt="Olirm" />
+          <img class="rail-brand-img" src="./favicon.svg?v=8" alt="Olirm" />
         </button>
       </div>
 
@@ -1858,9 +2344,14 @@
     </nav>
 
     <div class="top-bar">
-      <span class="brand">Olirm</span>
+      <span class="brand">
+        <img src="./favicon.svg?v=8" alt="" width="22" height="22" style="display:block;object-fit:contain;" />
+        Olirm
+      </span>
       <div class="top-pills">
+        <span class="top-mode-chip" id="topModeChip">FAST Guide</span>
         <span class="timer-pill hidden" id="timerPill">00:00</span>
+        <a href="./" class="top-home-pill">&larr; Home</a>
       </div>
     </div>
 
@@ -1913,73 +2404,73 @@
           <div class="drawer-design-grid" id="designPicker">
             <button class="design-option active" type="button" data-theme-choice="light">
               <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#ffffff,#2563eb);"></span>
-                <span class="design-opt-name">Pure White</span>
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#78c4f4,#1a4ed8);"></span>
+                <span class="design-opt-name">Olirm Sky</span>
               </span>
-              <span class="design-opt-sub">Clean minimal</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="cosmic">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#070815,#8b5cf6);"></span>
-                <span class="design-opt-name">Cosmic HUD</span>
-              </span>
-              <span class="design-opt-sub">Violet starfield</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="aurora">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);"></span>
-                <span class="design-opt-name">Aurora Glass</span>
-              </span>
-              <span class="design-opt-sub">Soft pastel</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="midnight">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#060b14,#10b981);"></span>
-                <span class="design-opt-name">Midnight</span>
-              </span>
-              <span class="design-opt-sub">Emerald dark</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="pink">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#fff0f6,#f472b6);"></span>
-                <span class="design-opt-name">Light Pink</span>
-              </span>
-              <span class="design-opt-sub">Soft rose blush</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="ocean">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#e0f2fe,#0284c7);"></span>
-                <span class="design-opt-name">Ocean Breeze</span>
-              </span>
-              <span class="design-opt-sub">Sky &amp; teal</span>
+              <span class="design-opt-sub">Studio blue</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="sunset">
               <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#ffedd5,#f97316);"></span>
-                <span class="design-opt-name">Sunset Peach</span>
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#eba834,#a83b14);"></span>
+                <span class="design-opt-name">Researcher</span>
               </span>
-              <span class="design-opt-sub">Warm coral glow</span>
+              <span class="design-opt-sub">Warm honey amber</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="mint">
               <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#dcfce7,#10b981);"></span>
-                <span class="design-opt-name">Mint Matcha</span>
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#88e224,#15803d);"></span>
+                <span class="design-opt-name">Coder Lime</span>
               </span>
-              <span class="design-opt-sub">Fresh pastel green</span>
+              <span class="design-opt-sub">Fresh lime green</span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="gold">
+            <button class="design-option" type="button" data-theme-choice="aurora">
               <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#1c1917,#eab308);"></span>
-                <span class="design-opt-name">Obsidian Gold</span>
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#a37cf2,#4c1d95);"></span>
+                <span class="design-opt-name">Designer</span>
               </span>
-              <span class="design-opt-sub">Luxury dark gold</span>
+              <span class="design-opt-sub">Playful violet</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="pink">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#f48a9b,#be123c);"></span>
+                <span class="design-opt-name">Translator</span>
+              </span>
+              <span class="design-opt-sub">Coral rose</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="ocean">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#5dd6b8,#0f766e);"></span>
+                <span class="design-opt-name">Analyst</span>
+              </span>
+              <span class="design-opt-sub">Mint teal</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="wine">
               <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#4c0519,#be123c);"></span>
-                <span class="design-opt-name">Wine Red</span>
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#f08098,#be123c);"></span>
+                <span class="design-opt-name">Ruby Rose</span>
               </span>
-              <span class="design-opt-sub">Velvet burgundy</span>
+              <span class="design-opt-sub">Bright coral red</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="gold">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#f2be42,#9a3412);"></span>
+                <span class="design-opt-name">Honey Gold</span>
+              </span>
+              <span class="design-opt-sub">Sunny amber gold</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="cosmic">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#9f7aea,#5b21b6);"></span>
+                <span class="design-opt-name">Electric Lilac</span>
+              </span>
+              <span class="design-opt-sub">Vibrant lavender</span>
+            </button>
+            <button class="design-option" type="button" data-theme-choice="midnight">
+              <span class="design-opt-head">
+                <span class="design-opt-orb" style="background:linear-gradient(135deg,#4fd1a5,#047857);"></span>
+                <span class="design-opt-name">Emerald Mint</span>
+              </span>
+              <span class="design-opt-sub">Seafoam green</span>
             </button>
           </div>
         </div>
@@ -2025,6 +2516,7 @@
     </aside>
 
     <section class="caller-stage">
+      <div class="caller-backdrop-word" id="callerBackdropWord" aria-hidden="true">Guide</div>
       <div class="orb-3d-wrap" id="orbWrap">
         <svg class="orb-hud-ring" id="orbHudRing" viewBox="0 0 240 240" aria-hidden="true">
           <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 7" stroke-opacity="0.55" />
@@ -2058,6 +2550,6 @@
   </main>
 
   <script type="application/json" id="kivqen-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=24" defer></script>
+  <script src="./app.js?v=25" defer></script>
 </body>
 </html>
