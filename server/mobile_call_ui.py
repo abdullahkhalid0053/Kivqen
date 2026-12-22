@@ -1447,15 +1447,6 @@ def render_mobile_call_html(
       text-decoration: underline;
       text-underline-offset: 2px;
     }}
-    .auth-seo-intro {{
-      max-width: 420px;
-      margin: 14px auto 0;
-      text-align: center;
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--muted);
-      padding: 0 8px;
-    }}
     .hidden {{ display: none !important; }}
   </style>
 </head>
@@ -1642,7 +1633,6 @@ def render_mobile_call_html(
       </div>
     </section>
 
-    <p class="auth-seo-intro">Kivqen is a real-time AI voice guide and past-papers tutor for FAST-NUCES students, starting with Chiniot-Faisalabad (CFD) campus and covering Islamabad, Lahore, Karachi, Peshawar, and Multan. Ask aloud in Roman Urdu or English for campus guidance, FLEX, GPA and attendance rules, and exam prep.</p>
     <footer class="auth-footnote">Kivqen Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
   </div>
 
