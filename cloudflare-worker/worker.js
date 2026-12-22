@@ -2852,7 +2852,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "",
     "02. FAST-NUCES ACCURACY & GROUNDING:",
     "- Whenever a student asks about FAST-NUCES campus info (CFD first, or Islamabad/Lahore/Karachi/Peshawar/Multan), hostels, transport, programs, societies, attendance/GPA/probation rules, FLEX portal, admissions/NU Test, or FAST course/past-paper preparation, silently call lookup_fast_nuces_guide first and answer strictly from the verified facts returned.",
-    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13 & 16, Fall 2026 Functions & File Handling Assignment (10 problems), Fall 2025 Assignments (Pseudocode/Flowcharts, Decisions/Switch, Arrays/Sorting/Strings AS02, File Handling/2D/Strings, Home Task 2), semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, Strings/<ctype.h> notes, 40+20 C++ Dry Runs (with verified key corrections), Fall 2026 80-problem PF Problem Bank (Sections A–D), classic FAST CS101/PF past papers (Spring 2018, Fall 2020, Fall 2021), MT1003 Calculus Assignment #02 (Q1–Q16), and Functional English (SS1012) Sessional-II exam inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
+    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13 & 16, Fall 2026 Functions & File Handling Assignment (10 problems), Fall 2025 Assignments (Pseudocode/Flowcharts, Decisions/Switch, Arrays/Sorting/Strings AS02, File Handling/2D/Strings, Home Task 2), semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, Strings/<ctype.h> notes, 40+20 C++ Dry Runs (with verified key corrections), Fall 2026 80-problem PF Problem Bank (Sections A–D), classic FAST CS101/PF past papers (Spring 2018, Fall 2020, Fall 2021), PF Lab Mid/Final Exams (CS118/CL1002 Fall 2018, Fall 2020, Fall 2021), MT1003 Calculus Assignment #02 (Q1–Q16), and Functional English (SS1012) Sessional-II exam inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
     "- For general factual, historical, scientific, current, or technical questions outside the FAST guide, silently call lookup_live_info first.",
     "- Never invent or guess fake PDF download URLs, fake faculty/teacher names, fake current fee amounts, fake merit cutoffs, or fake exam dates. If an exact live cutoff, timetable, or raw PDF link isn't verified, say so clearly in one brief sentence and point the student to cfd.nu.edu.pk, admissions.nu.edu.pk, flex.nu.edu.pk, or their official course folder / verified FAST student drive.",
     "",
@@ -2929,7 +2929,7 @@ function publicFunctionDeclarations() {
           topic: {
             type: "STRING",
             description:
-              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, pf_final_2025, circuit_cascade, quiz_game_project, pf_labs, game_of_life_quiz, pf_strings, pf_func_file_asgn, pf_assignments, pf_dry_runs, pf_problem_bank, pf_classic_past_papers, mt1003_calculus_a2, ss1012_sessional_2, or overview.",
+              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, pf_final_2025, circuit_cascade, quiz_game_project, pf_labs, game_of_life_quiz, pf_strings, pf_func_file_asgn, pf_assignments, pf_dry_runs, pf_problem_bank, pf_classic_past_papers, pf_lab_exams, mt1003_calculus_a2, ss1012_sessional_2, or overview.",
           },
           campus: {
             type: "STRING",
@@ -3481,6 +3481,12 @@ const FAST_NUCES_KB = {
       spring_2018_final: "CS101 Final Spring 2018 (80 marks, 3 hr): Q1 trace doSomework/doSomeMoreWork hourglass '@' pattern with &n/&m; Q2 ScrambleWord sorting letters of a target word inside a sentence (e.g. Computer->Cemoprtu); Q3 8x8 RoboCleaner 4-eye dirty-cell scanner (front/back/left/right); Q4 Armstrong checker + in-place removal/shifting from 1D array; Q5 2D matrix file read/write functions.",
       additional_archive_items: "Pack also covers PF Midterm-I Fall 2020, Fall 2021 Course+Lab Final papers, Assignments 1–3, and Practice Problem Sets #3 and #5–#11.",
     },
+    pf_lab_exams_archive: {
+      title: "FAST-NUCES Programming Fundamentals Lab Exams Archive (CS118 / CL1002 — Fall 2018 Mid, Fall 2020 Final, Fall 2021 Final)",
+      fall_2018_lab_mid: "CS118 Lab Mid Fall 2018 (Lahore, Sec C/D, 2 hr, 50 marks): Q1 Left-rotate int myArray[15] (values <10) by user-entered rotation size (e.g. 12345 left by 1->23451, by 2->34512). Q2 (15 marks) Single-loop intersection of two presorted size-10 arrays A1 & A2 into A3 (two-pointer scan; print 'intersection is null' if none). Q3 (10 marks) 6-digit integer palindrome bool function called 4x in main, appending '<num> is palindrome' or '<num> is not palindrome' to output.txt via ios::app.",
+      fall_2020_lab_final: "CS118 Lab Final Fall 2020 (Lahore, 150 min, 100 marks): P1 (20 marks) void LongestCommonPrefix(char arr[][cols], int rows) via character-by-character matching across 2D char array (e.g. CharacterLess/Character/CharArray/CharteredAccountant -> 'Char'; apple/ape/april -> 'ap'; watch out for sample main declaring rows=5 with 4 strings so guard empty rows). P2 (30 marks) Kth Smallest on size-10 array initialized to -1 (sentinel -1 input, sort valid entries, read k < count; exam note: for sorted 3,4,4,6,10,15,20 and k=3, output 6 matches both 0-based index arr[3] and 3rd distinct value — clarify convention with examiner). P3 (50 marks) Lexicographically minimum string rotation (BCABDADAB->ABBCABDAD, GEEKSQUIZ->EEKSQUIZG, GFG->FGG) using void rotateleft(char str[]) and void sort2DAlphabetically(char arr[][50], int rows) with ONLY strcpy allowed.",
+      fall_2021_lab_final: "CL1002 Lab Final Fall 2021 (Lahore, 2 hr, 50 marks, NO built-in <cstring> functions like strlen): P1 (30 marks) On char sentence[101]: (1) Trim(sentence) removes leading/trailing spaces in-place, (2) RemoveExtraSpace(sentence) collapses internal multi-spaces to one space, (3) DisplayCountofAlphabets(sentence) prints case-insensitive alphabet frequencies A–Z sorted alphabetically. P2 (20 marks) bool PatternMatch(data, pattern) searches for a small x small square matrix inside a big x big square matrix allowing horizontal and vertical wrap-around via modulo indexing ((r+dr)%big, (c+dc)%big), generalized for any square sizes.",
+    },
   },
   cfd_calculus_archive: {
     mt1003_assignment_2: {
@@ -3528,7 +3534,7 @@ const FAST_NUCES_KB = {
 function matchFastCourseKey(rawCourse) {
   const s = String(rawCourse || "").trim().toLowerCase();
   if (!s) return "";
-  if (s === "pf" || s.includes("programming fundamental") || s.includes("cs1002") || s.includes("cl-1002") || s.includes("cl1002")) return "pf";
+  if (s === "pf" || s.includes("programming fundamental") || s.includes("cs1002") || s.includes("cl-1002") || s.includes("cl1002") || s.includes("cs118") || s.includes("cs 118")) return "pf";
   if (s === "oop" || s.includes("object oriented") || s.includes("object-oriented")) return "oop";
   if (s === "dsa" || s === "ds" || s.includes("data structure")) return "dsa";
   if (s === "dld" || s.includes("digital logic")) return "dld";
@@ -3671,6 +3677,24 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
   }
 
   if (
+    t === "pf_lab_exams" ||
+    t.includes("lab_exam") ||
+    t.includes("lab exam") ||
+    t.includes("lab mid") ||
+    t.includes("lab final") ||
+    t.includes("patternmatch") ||
+    t.includes("longestcommonprefix") ||
+    t.includes("removeextraspace") ||
+    t.includes("lexicograph") ||
+    t.includes("kth smallest") ||
+    t.includes("intersection is null") ||
+    t.includes("cs118") ||
+    t.includes("cs 118")
+  ) {
+    return { ok: true, topic: "pf_lab_exams", data: archive.pf_lab_exams_archive };
+  }
+
+  if (
     t === "pf_classic_past_papers" ||
     t.includes("classic_pf") ||
     t.includes("spring 2018") ||
@@ -3721,6 +3745,7 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
         pf_dry_runs: archive.dry_runs_40_and_20.title,
         pf_problem_bank: archive.problem_bank_fall_2026.title,
         pf_classic_past_papers: archive.classic_pf_past_papers_pack.title,
+        pf_lab_exams: archive.pf_lab_exams_archive.title,
       };
     } else if (courseKey === "calculus") {
       res.available_cfd_materials = {
