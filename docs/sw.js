@@ -1,9 +1,9 @@
-const CACHE_NAME = "kivqen-shell-v22";
+const CACHE_NAME = "kivqen-shell-v23";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
-  "./icon-192.png?v=6",
-  "./icon-512.png?v=6",
-  "./favicon.png?v=6",
+  "./icon-192.png?v=7",
+  "./icon-512.png?v=7",
+  "./favicon.png?v=7",
   "./audio-worklet.js?v=6",
   "./app.js?v=22",
 ];

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Callable
 
 from PyQt6.QtCore import QPoint, QRectF, Qt, QTimer, pyqtSignal
@@ -88,6 +89,12 @@ class WaveformWidget(QWidget):
 
 
 def _create_tray_icon() -> QIcon:
+    root_dir = Path(__file__).resolve().parent.parent
+    for candidate in (root_dir / "assets" / "kivqen.ico", root_dir / "assets" / "icon-192.png"):
+        if candidate.exists():
+            icon = QIcon(str(candidate))
+            if not icon.isNull():
+                return icon
     pixmap = QPixmap(64, 64)
     pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
@@ -97,7 +104,7 @@ def _create_tray_icon() -> QIcon:
     painter.drawEllipse(4, 4, 56, 56)
     painter.setPen(QColor("#F8FAFC"))
     painter.setFont(QFont("Segoe UI", 26, QFont.Weight.Bold))
-    painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, "N")
+    painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, "K")
     painter.end()
     return QIcon(pixmap)
 
@@ -141,7 +148,7 @@ class NuvosHUD(QWidget):
         self._auto_hide_timer.setSingleShot(True)
         self._auto_hide_timer.timeout.connect(self._auto_hide_pill)
 
-        self.setWindowTitle("NUVOS HUD")
+        self.setWindowTitle("Kivqen HUD")
         self.setWindowFlags(
             Qt.WindowType.FramelessWindowHint
             | Qt.WindowType.WindowStaysOnTopHint
@@ -166,7 +173,7 @@ class NuvosHUD(QWidget):
         layout.setContentsMargins(12, 6, 10, 6)
         layout.setSpacing(10)
 
-        self.brand_badge = QLabel("NUVOS")
+        self.brand_badge = QLabel("Kivqen")
         self.brand_badge.setStyleSheet(
             """
             QLabel {
@@ -185,7 +192,7 @@ class NuvosHUD(QWidget):
 
         self.waveform = WaveformWidget(self)
 
-        self.status_label = QLabel("NUVOS • Idle")
+        self.status_label = QLabel("Kivqen • Idle")
         self.status_label.setStyleSheet(
             """
             QLabel {
@@ -248,7 +255,7 @@ class NuvosHUD(QWidget):
         if self._on_open_center is not None:
             self.open_btn = QPushButton("Open")
             self.open_btn.setCursor(Qt.CursorShape.PointingHandCursor)
-            self.open_btn.setToolTip("Open NUVOS Command Center")
+            self.open_btn.setToolTip("Open Kivqen Command Center")
             self.open_btn.clicked.connect(self._on_open_center)
             self.open_btn.setStyleSheet(
                 """

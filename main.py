@@ -188,7 +188,9 @@ def run_gui(
     app = QApplication(sys.argv)
     app.setQuitOnLastWindowClosed(False)
 
-    ico_path = settings.root_dir / "assets" / "nuvos.ico"
+    ico_path = settings.root_dir / "assets" / "kivqen.ico"
+    if not ico_path.exists():
+        ico_path = settings.root_dir / "assets" / "nuvos.ico"
     if ico_path.exists():
         app.setWindowIcon(QIcon(str(ico_path)))
 
