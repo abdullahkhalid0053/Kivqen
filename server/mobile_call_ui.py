@@ -2309,6 +2309,400 @@ def render_mobile_call_html(
       font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
     }}
     .res-btn {{ border-radius: 999px; padding: 6px 12px; }}
+    .res-folder-hint {{
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 2px 4px;
+      line-height: 1.4;
+    }}
+    .res-file-card {{
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }}
+    .res-file-card:hover {{
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }}
+    .paper-ai-folder-bar {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }}
+    .paper-ai-open-btn {{
+      flex: 1;
+      height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #ffffff) 0%, var(--accent) 55%, var(--accent-dark) 100%);
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.42),
+        0 8px 20px var(--accent-glow);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .paper-ai-open-btn:hover {{ transform: translateY(-1px) scale(1.015); }}
+    .paper-ai-open-btn:active {{ transform: scale(0.97); }}
+    .paper-ai-mic-trigger {{
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.34);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+    }}
+    .paper-ai-mic-trigger:hover {{ transform: scale(1.08); }}
+    .paper-ai-mic-trigger.is-listening {{
+      background: linear-gradient(135deg, #dc2626 0%, #f43f5e 100%);
+      box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.22), 0 8px 18px rgba(220, 38, 38, 0.38);
+      animation: olirmMicPulse 1.1s ease-in-out infinite;
+    }}
+    @keyframes olirmMicPulse {{
+      0%, 100% {{ transform: scale(1); }}
+      50% {{ transform: scale(1.08); }}
+    }}
+
+    /* Separate Double-Click Quick-Ask Prompt */
+    .paper-quick-ask {{
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(410px, calc(100vw - 28px));
+      background: rgba(253, 251, 247, 0.98);
+      border: 2px solid rgba(255, 255, 255, 0.98);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 26px 64px rgba(14, 34, 72, 0.26), 0 4px 14px rgba(14, 34, 72, 0.10);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }}
+    .paper-quick-head {{
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }}
+    .paper-quick-badge {{
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }}
+    .paper-quick-title {{
+      font-size: 13px;
+      font-weight: 700;
+      color: #161412;
+      line-height: 1.35;
+    }}
+    .paper-quick-form {{
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }}
+    .paper-quick-input {{
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid rgba(22, 20, 18, 0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #ffffff;
+      color: #161412;
+      outline: none;
+    }}
+    .paper-quick-input:focus {{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }}
+    .paper-quick-send {{
+      height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }}
+    .paper-quick-send:hover {{ background: var(--accent-hover); }}
+
+    /* Separate Floating Paper AI Chat & Voice Window */
+    .paper-ai-box {{
+      position: fixed;
+      right: 22px;
+      top: 78px;
+      bottom: 22px;
+      width: min(440px, calc(100vw - 448px));
+      min-width: 340px;
+      background: rgba(253, 251, 247, 0.98);
+      border: 2px solid rgba(255, 255, 255, 0.98);
+      border-radius: 26px;
+      box-shadow: 0 26px 64px rgba(14, 34, 72, 0.24), 0 4px 14px rgba(14, 34, 72, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 115;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }}
+    .paper-ai-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(22, 20, 18, 0.09);
+      background: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }}
+    .paper-ai-head-left {{
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }}
+    .paper-ai-head-meta {{
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }}
+    .paper-ai-title {{
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #161412;
+      line-height: 1.15;
+    }}
+    .paper-ai-ctx {{
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(22, 20, 18, 0.62);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+    .paper-ai-head-btns {{
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }}
+    .paper-ai-icon-btn {{
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(22, 20, 18, 0.12);
+      background: #ffffff;
+      color: #161412;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }}
+    .paper-ai-icon-btn:hover {{ border-color: var(--accent); }}
+    .paper-ai-icon-btn.is-active {{
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }}
+    .paper-ai-icon-btn.is-saved {{
+      border-color: #059669;
+      background: rgba(5, 150, 105, 0.12);
+      color: #059669;
+    }}
+    .paper-ai-messages {{
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .paper-msg {{
+      max-width: 92%;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 12.8px;
+      line-height: 1.5;
+      word-break: break-word;
+    }}
+    .paper-msg.user {{
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }}
+    .paper-msg.assistant {{
+      align-self: flex-start;
+      background: #ffffff;
+      color: #161412;
+      border: 1px solid rgba(22, 20, 18, 0.1);
+      border-bottom-left-radius: 5px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }}
+    .paper-msg.error {{
+      border-color: rgba(220, 38, 38, 0.35);
+      background: rgba(254, 242, 242, 0.96);
+      color: #991b1b;
+    }}
+    .paper-msg-text {{
+      white-space: pre-wrap;
+    }}
+    .paper-code-block {{
+      margin: 8px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+    }}
+    .paper-code-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }}
+    .paper-code-copy {{
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }}
+    .paper-code-copy.is-copied {{
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }}
+    .paper-code-pre {{
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      white-space: pre;
+    }}
+    .paper-inline-code {{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.08);
+    }}
+    .paper-msg.user .paper-inline-code {{
+      background: rgba(255, 255, 255, 0.22);
+    }}
+    .paper-ai-status {{
+      min-height: 16px;
+      padding: 0 14px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(22, 20, 18, 0.6);
+      flex-shrink: 0;
+    }}
+    .paper-ai-composer {{
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      padding: 8px 12px 12px;
+      border-top: 1px solid rgba(22, 20, 18, 0.08);
+      background: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }}
+    .paper-ai-input {{
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      max-height: 110px;
+      resize: none;
+      border: 1.5px solid rgba(22, 20, 18, 0.14);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.4;
+      background: #ffffff;
+      color: #161412;
+      outline: none;
+    }}
+    .paper-ai-input:focus {{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }}
+    .paper-ai-send {{
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }}
+    .paper-ai-send:disabled {{
+      opacity: 0.55;
+      cursor: not-allowed;
+    }}
+    @media (max-width: 860px) {{
+      .paper-ai-box {{
+        left: 12px;
+        right: 12px;
+        top: 68px;
+        bottom: 14px;
+        width: auto;
+        min-width: 0;
+      }}
+    }}
     .top-home-pill {{
       min-width: 98px;
       border: none;
@@ -2716,7 +3110,17 @@ def render_mobile_call_html(
             <button class="chat-back-btn" id="resBackBtn" type="button">&larr; Folders</button>
             <span class="chat-thread-title" id="resFolderTitle">Folder</span>
           </div>
+          <div class="res-folder-hint">Double-click any paper to ask about it, or use the AI assistant below.</div>
           <div class="res-list" id="resFilesHost"></div>
+          <div class="paper-ai-folder-bar" id="resFolderAiBar">
+            <button class="paper-ai-open-btn" id="resFolderAiChatBtn" type="button" aria-label="Chat with Olirm AI about this folder">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Ask Olirm AI</span>
+            </button>
+            <button class="paper-ai-mic-trigger" id="resFolderAiMicBtn" type="button" title="Ask Olirm by Voice" aria-label="Ask Olirm AI by Voice">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2860,6 +3264,50 @@ def render_mobile_call_html(
         <span class="hold-toast toast-above" id="cornerLogoutToast" role="status" aria-live="polite">Hold to confirm</span>
       </div>
     </div>
+    <!-- Double-Click Paper Quick-Ask Prompt (separate small box) -->
+    <div class="paper-quick-ask hidden" id="paperQuickAskBox" role="dialog" aria-label="Ask Olirm AI about selected paper">
+      <div class="paper-quick-head">
+        <div>
+          <div class="paper-quick-badge">Ask Olirm AI</div>
+          <div class="paper-quick-title" id="paperQuickAskTitle">Selected Paper</div>
+        </div>
+        <button class="drawer-close-btn" id="paperQuickAskCloseBtn" type="button" aria-label="Close prompt">&times;</button>
+      </div>
+      <form class="paper-quick-form" id="paperQuickAskForm">
+        <input class="paper-quick-input" id="paperQuickAskInput" type="text" placeholder="Ask anything about this paper..." autocomplete="off" />
+        <button class="paper-ai-mic-trigger" id="paperQuickAskMicBtn" type="button" title="Speak your question" aria-label="Speak your question">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button class="paper-quick-send" id="paperQuickAskSendBtn" type="submit">Ask</button>
+      </form>
+    </div>
+
+    <!-- Separate Floating Paper AI Chat & Voice Box -->
+    <aside class="paper-ai-box hidden" id="paperAiBox" role="dialog" aria-label="Olirm Paper AI Assistant">
+      <div class="paper-ai-head">
+        <div class="paper-ai-head-left">
+          <img src="{icon_base}/favicon.svg?v=8" alt="" width="24" height="24" style="display:block;flex-shrink:0;" />
+          <div class="paper-ai-head-meta">
+            <span class="paper-ai-title">Olirm Paper AI</span>
+            <span class="paper-ai-ctx" id="paperAiContextPill">Past Papers Assistant</span>
+          </div>
+        </div>
+        <div class="paper-ai-head-btns">
+          <button class="paper-ai-icon-btn" id="paperAiSpeakToggle" type="button" title="Toggle voice replies" aria-label="Toggle voice replies">Voice</button>
+          <button class="paper-ai-icon-btn" id="paperAiSaveBtn" type="button" title="Save chat to computer" aria-label="Save Paper AI chat to computer">Save</button>
+          <button class="drawer-close-btn" id="paperAiCloseBtn" type="button" aria-label="Close Paper AI">&times;</button>
+        </div>
+      </div>
+      <div class="paper-ai-messages" id="paperAiMessages"></div>
+      <div class="paper-ai-status" id="paperAiStatus" role="status" aria-live="polite"></div>
+      <form class="paper-ai-composer" id="paperAiForm">
+        <textarea class="paper-ai-input" id="paperAiInput" rows="1" placeholder="Ask a question or ask for C++ code..."></textarea>
+        <button class="paper-ai-mic-trigger" id="paperAiMicBtn" type="button" title="Ask by Voice" aria-label="Ask by Voice">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button class="paper-ai-send" id="paperAiSendBtn" type="submit">Send</button>
+      </form>
+    </aside>
   </main>
 
   <script type="application/json" id="olirm-config">{cfg_json}</script>
@@ -3267,6 +3715,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         chatListHost.appendChild(empty);
       }
       if (chatBubblesHost) chatBubblesHost.textContent = "";
+      if (typeof resetPaperAiState === "function") resetPaperAiState();
       showChatListMode();
     }
 
@@ -3618,7 +4067,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           const b = document.createElement("div");
           b.className = "chat-bubble " + (msg.role === "user" ? "user" : "assistant");
           const txt = document.createElement("div");
-          txt.textContent = String(msg.content || "");
+          renderRichTextInto(txt, String(msg.content || ""));
           const meta = document.createElement("div");
           meta.className = "chat-bubble-meta";
           meta.textContent = (msg.role === "user" ? "You" : "Olirm") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
@@ -3660,8 +4109,531 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       return svg;
     }
 
+    function appendInlineCodeRuns(targetEl, lineText) {
+      const s = String(lineText || "");
+      const inlineRe = /`([^`\n]+)`/g;
+      let lastIdx = 0;
+      let match;
+      while ((match = inlineRe.exec(s)) !== null) {
+        if (match.index > lastIdx) {
+          targetEl.appendChild(document.createTextNode(s.slice(lastIdx, match.index)));
+        }
+        const codeEl = document.createElement("code");
+        codeEl.className = "paper-inline-code";
+        codeEl.textContent = match[1];
+        targetEl.appendChild(codeEl);
+        lastIdx = inlineRe.lastIndex;
+      }
+      if (lastIdx < s.length) {
+        targetEl.appendChild(document.createTextNode(s.slice(lastIdx)));
+      }
+    }
+
+    function copyTextSafe(text, btn) {
+      const done = () => {
+        if (!btn) return;
+        btn.classList.add("is-copied");
+        btn.textContent = "Copied ✓";
+        setTimeout(() => {
+          btn.classList.remove("is-copied");
+          btn.textContent = "Copy";
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            done();
+          } catch (_) {}
+        });
+      } else {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        } catch (_) {}
+      }
+    }
+
+    function renderRichTextInto(container, rawText) {
+      container.textContent = "";
+      const text = String(rawText || "").replace(/\r\n/g, "\n");
+      const fenceRe = /```([a-zA-Z0-9_+#.-]*)\n?([\s\S]*?)```/g;
+      let lastIdx = 0;
+      let match;
+      while ((match = fenceRe.exec(text)) !== null) {
+        if (match.index > lastIdx) {
+          const before = text.slice(lastIdx, match.index);
+          if (before.trim()) {
+            const p = document.createElement("div");
+            p.className = "paper-msg-text";
+            appendInlineCodeRuns(p, before.trim());
+            container.appendChild(p);
+          }
+        }
+        const lang = (match[1] || "code").trim();
+        const codeBody = String(match[2] || "").replace(/\n$/, "");
+        const block = document.createElement("div");
+        block.className = "paper-code-block";
+        const head = document.createElement("div");
+        head.className = "paper-code-head";
+        const langEl = document.createElement("span");
+        langEl.className = "paper-code-lang";
+        langEl.textContent = lang;
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "paper-code-copy";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          copyTextSafe(codeBody, copyBtn);
+        });
+        head.appendChild(langEl);
+        head.appendChild(copyBtn);
+        const pre = document.createElement("pre");
+        pre.className = "paper-code-pre";
+        const codeEl = document.createElement("code");
+        codeEl.textContent = codeBody;
+        pre.appendChild(codeEl);
+        block.appendChild(head);
+        block.appendChild(pre);
+        container.appendChild(block);
+        lastIdx = fenceRe.lastIndex;
+      }
+      if (lastIdx < text.length) {
+        const tail = text.slice(lastIdx).trim();
+        if (tail) {
+          const p = document.createElement("div");
+          p.className = "paper-msg-text";
+          appendInlineCodeRuns(p, tail);
+          container.appendChild(p);
+        }
+      }
+      if (!container.childNodes.length && text.trim()) {
+        container.textContent = text;
+      }
+    }
+
+    // Separate Floating Paper AI Assistant & Double-Click Quick-Ask Controller
+    const resFolderAiBar = document.getElementById("resFolderAiBar");
+    const resFolderAiChatBtn = document.getElementById("resFolderAiChatBtn");
+    const resFolderAiMicBtn = document.getElementById("resFolderAiMicBtn");
+    const paperQuickAskBox = document.getElementById("paperQuickAskBox");
+    const paperQuickAskTitle = document.getElementById("paperQuickAskTitle");
+    const paperQuickAskForm = document.getElementById("paperQuickAskForm");
+    const paperQuickAskInput = document.getElementById("paperQuickAskInput");
+    const paperQuickAskMicBtn = document.getElementById("paperQuickAskMicBtn");
+    const paperQuickAskCloseBtn = document.getElementById("paperQuickAskCloseBtn");
+    const paperAiBox = document.getElementById("paperAiBox");
+    const paperAiContextPill = document.getElementById("paperAiContextPill");
+    const paperAiSpeakToggle = document.getElementById("paperAiSpeakToggle");
+    const paperAiSaveBtn = document.getElementById("paperAiSaveBtn");
+    const paperAiCloseBtn = document.getElementById("paperAiCloseBtn");
+    const paperAiMessages = document.getElementById("paperAiMessages");
+    const paperAiStatus = document.getElementById("paperAiStatus");
+    const paperAiForm = document.getElementById("paperAiForm");
+    const paperAiInput = document.getElementById("paperAiInput");
+    const paperAiMicBtn = document.getElementById("paperAiMicBtn");
+    const paperAiSendBtn = document.getElementById("paperAiSendBtn");
+
+    let paperQuickContext = { folderName: "", paperTitle: "", paperFile: "" };
+    let paperAiContext = { folderName: "", paperTitle: "", paperFile: "" };
+    let paperAiConversationId = "";
+    let paperAiMessagesList = [];
+    let paperAiBusy = false;
+    let paperAiSpeakEnabled = false;
+    let paperAiRecognition = null;
+    let paperAiListening = false;
+    let paperAiActiveMicBtn = null;
+
+    function setPaperAiStatus(msg) {
+      if (paperAiStatus) paperAiStatus.textContent = msg || "";
+    }
+
+    function stopPaperAiSpeechAndMic() {
+      if (paperAiRecognition) {
+        try { paperAiRecognition.stop(); } catch (_) {}
+        paperAiRecognition = null;
+      }
+      paperAiListening = false;
+      if (paperAiActiveMicBtn) {
+        paperAiActiveMicBtn.classList.remove("is-listening");
+        paperAiActiveMicBtn = null;
+      }
+      [resFolderAiMicBtn, paperQuickAskMicBtn, paperAiMicBtn].forEach((b) => {
+        if (b) b.classList.remove("is-listening");
+      });
+      try {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      } catch (_) {}
+    }
+
+    function closePaperQuickAsk() {
+      if (paperQuickAskBox) paperQuickAskBox.classList.add("hidden");
+    }
+
+    function closePaperAiBox() {
+      stopPaperAiSpeechAndMic();
+      if (paperAiBox) paperAiBox.classList.add("hidden");
+    }
+
+    function resetPaperAiState() {
+      closePaperQuickAsk();
+      closePaperAiBox();
+      paperQuickContext = { folderName: "", paperTitle: "", paperFile: "" };
+      paperAiContext = { folderName: "", paperTitle: "", paperFile: "" };
+      paperAiConversationId = "";
+      paperAiMessagesList = [];
+      paperAiBusy = false;
+      if (paperAiMessages) paperAiMessages.textContent = "";
+      setPaperAiStatus("");
+    }
+
+    function appendPaperAiBubble(role, content, isError = false) {
+      if (!paperAiMessages) return null;
+      const b = document.createElement("div");
+      b.className = "paper-msg " + (role === "user" ? "user" : "assistant") + (isError ? " error" : "");
+      if (role === "assistant" && !isError) {
+        renderRichTextInto(b, content);
+      } else {
+        b.textContent = String(content || "");
+      }
+      paperAiMessages.appendChild(b);
+      paperAiMessages.scrollTop = paperAiMessages.scrollHeight;
+      return b;
+    }
+
+    function speakPaperAiText(rawText) {
+      if (!paperAiSpeakEnabled || !window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        // Skip fenced code blocks so TTS reads the explanation cleanly
+        const clean = String(rawText || "")
+          .replace(/```[\s\S]*?```/g, " Code is shown in the chat box. ")
+          .replace(/`([^`]+)`/g, "$1")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 600);
+        if (!clean) return;
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.rate = 1.03;
+        utter.pitch = 1.04;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function openPaperQuickAsk(fileItem, folderName) {
+      stopPaperAiSpeechAndMic();
+      paperQuickContext = {
+        folderName: String(folderName || (activeResourceFolder && activeResourceFolder.name) || ""),
+        paperTitle: String((fileItem && (fileItem.title || fileItem.file)) || "Selected Paper"),
+        paperFile: String((fileItem && fileItem.file) || ""),
+      };
+      if (paperQuickAskTitle) paperQuickAskTitle.textContent = paperQuickContext.paperTitle;
+      if (paperQuickAskInput) paperQuickAskInput.value = "";
+      if (paperQuickAskBox) paperQuickAskBox.classList.remove("hidden");
+      setTimeout(() => {
+        try { if (paperQuickAskInput) paperQuickAskInput.focus(); } catch (_) {}
+      }, 40);
+    }
+
+    function openPaperAiBox(ctx, resetIfChanged = true) {
+      const nextCtx = {
+        folderName: String((ctx && ctx.folderName) || ""),
+        paperTitle: String((ctx && ctx.paperTitle) || ""),
+        paperFile: String((ctx && ctx.paperFile) || ""),
+      };
+      const changed =
+        nextCtx.folderName !== paperAiContext.folderName ||
+        nextCtx.paperTitle !== paperAiContext.paperTitle ||
+        nextCtx.paperFile !== paperAiContext.paperFile;
+      paperAiContext = nextCtx;
+
+      if (paperAiContextPill) {
+        paperAiContextPill.textContent =
+          nextCtx.paperTitle || nextCtx.folderName || "Past Papers Assistant";
+      }
+      if (resetIfChanged && changed) {
+        paperAiConversationId = "";
+        paperAiMessagesList = [];
+        if (paperAiMessages) paperAiMessages.textContent = "";
+        setPaperAiStatus("");
+      }
+      if (paperAiMessages && !paperAiMessages.childNodes.length) {
+        const label = nextCtx.paperTitle
+          ? `"${nextCtx.paperTitle}"`
+          : nextCtx.folderName
+          ? `the "${nextCtx.folderName}" folder`
+          : "your past papers";
+        appendPaperAiBubble(
+          "assistant",
+          `Hey! I am Olirm Paper AI. Ask me any question, dry run, or C++ coding problem from ${label}. Everything we discuss is saved automatically in Chat History.`
+        );
+      }
+      if (paperAiBox) paperAiBox.classList.remove("hidden");
+      setTimeout(() => {
+        try { if (paperAiInput) paperAiInput.focus(); } catch (_) {}
+      }, 40);
+    }
+
+    async function sendPaperAiQuestion(rawQuestion) {
+      const question = String(rawQuestion || "").trim();
+      if (!question || paperAiBusy) return;
+      if (!AUTH_REQUIRED || !authToken) {
+        appendPaperAiBubble("assistant", "Please sign in to ask Olirm Paper AI.", true);
+        return;
+      }
+      paperAiBusy = true;
+      if (paperAiSendBtn) paperAiSendBtn.disabled = true;
+      appendPaperAiBubble("user", question);
+      const thinkingEl = appendPaperAiBubble("assistant", "Thinking...");
+      setPaperAiStatus("Olirm is analyzing your question...");
+
+      try {
+        const edgeBase = await ensureAuthEdgeBase();
+        if (!edgeBase) throw new Error("Server unreachable right now.");
+        const resp = await fetchWithTimeout(`${edgeBase}/api/papers/ask`, {
+          method: "POST",
+          credentials: "include",
+          headers: buildApiHeaders(true, authToken),
+          body: JSON.stringify({
+            conversation_id: paperAiConversationId,
+            folder_name: paperAiContext.folderName,
+            paper_title: paperAiContext.paperTitle,
+            paper_file: paperAiContext.paperFile,
+            question,
+            history: paperAiMessagesList.slice(-8),
+          }),
+        }, 20000);
+        if (resp.status === 401) {
+          if (thinkingEl && thinkingEl.parentNode) thinkingEl.parentNode.removeChild(thinkingEl);
+          handleExpiredSession();
+          return;
+        }
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok || !data.answer) {
+          throw new Error(data.error || "Unable to get an answer right now.");
+        }
+        if (data.conversation_id) paperAiConversationId = String(data.conversation_id);
+        paperAiMessagesList.push({ role: "user", content: question, created_at: Date.now() });
+        paperAiMessagesList.push({ role: "assistant", content: String(data.answer), created_at: Date.now() + 1 });
+        if (thinkingEl) {
+          renderRichTextInto(thinkingEl, String(data.answer));
+        } else {
+          appendPaperAiBubble("assistant", String(data.answer));
+        }
+        if (paperAiMessages) paperAiMessages.scrollTop = paperAiMessages.scrollHeight;
+        setPaperAiStatus(data.saved ? "Saved to Chat History ✓" : "");
+        speakPaperAiText(data.answer);
+      } catch (err) {
+        if (thinkingEl) {
+          thinkingEl.classList.add("error");
+          thinkingEl.textContent = (err && err.message) || "Could not reach Olirm Paper AI.";
+        }
+        setPaperAiStatus("Please try again.");
+      } finally {
+        paperAiBusy = false;
+        if (paperAiSendBtn) paperAiSendBtn.disabled = false;
+      }
+    }
+
+    function togglePaperAiMic(targetInputEl, triggerBtn, onFinalText) {
+      if (paperAiListening) {
+        stopPaperAiSpeechAndMic();
+        setPaperAiStatus("");
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setPaperAiStatus("Voice dictation isn't supported in this browser — type your question below.");
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = "en-US";
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        paperAiRecognition = rec;
+        paperAiListening = true;
+        paperAiActiveMicBtn = triggerBtn || null;
+        if (paperAiActiveMicBtn) paperAiActiveMicBtn.classList.add("is-listening");
+        setPaperAiStatus("Listening... speak your question");
+        let finalTranscript = "";
+        rec.onresult = (ev) => {
+          let interim = "";
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const t = ev.results[i][0] ? ev.results[i][0].transcript : "";
+            if (ev.results[i].isFinal) finalTranscript += t;
+            else interim += t;
+          }
+          const combined = (finalTranscript + interim).trim();
+          if (targetInputEl && combined) targetInputEl.value = combined;
+        };
+        rec.onerror = () => {
+          setPaperAiStatus("Could not hear microphone. Please try again.");
+        };
+        rec.onend = () => {
+          const textOut = (finalTranscript || (targetInputEl && targetInputEl.value) || "").trim();
+          stopPaperAiSpeechAndMic();
+          if (textOut && typeof onFinalText === "function") {
+            setPaperAiStatus("");
+            onFinalText(textOut);
+          } else {
+            setPaperAiStatus("");
+          }
+        };
+        rec.start();
+      } catch (_) {
+        stopPaperAiSpeechAndMic();
+        setPaperAiStatus("Unable to start voice mic right now.");
+      }
+    }
+
+    if (resFolderAiBar) resFolderAiBar.addEventListener("click", (e) => e.stopPropagation());
+    if (paperQuickAskBox) paperQuickAskBox.addEventListener("click", (e) => e.stopPropagation());
+    if (paperAiBox) paperAiBox.addEventListener("click", (e) => e.stopPropagation());
+
+    if (resFolderAiChatBtn) {
+      resFolderAiChatBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closePaperQuickAsk();
+        openPaperAiBox({
+          folderName: (activeResourceFolder && activeResourceFolder.name) || "Past Papers",
+          paperTitle: "",
+          paperFile: "",
+        }, true);
+      });
+    }
+    if (resFolderAiMicBtn) {
+      resFolderAiMicBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closePaperQuickAsk();
+        openPaperAiBox({
+          folderName: (activeResourceFolder && activeResourceFolder.name) || "Past Papers",
+          paperTitle: "",
+          paperFile: "",
+        }, true);
+        togglePaperAiMic(paperAiInput, paperAiMicBtn, (spoken) => {
+          if (paperAiInput) paperAiInput.value = "";
+          sendPaperAiQuestion(spoken);
+        });
+      });
+    }
+    if (paperQuickAskCloseBtn) {
+      paperQuickAskCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        stopPaperAiSpeechAndMic();
+        closePaperQuickAsk();
+      });
+    }
+    if (paperQuickAskMicBtn) {
+      paperQuickAskMicBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePaperAiMic(paperQuickAskInput, paperQuickAskMicBtn, (spoken) => {
+          const ctx = { ...paperQuickContext };
+          closePaperQuickAsk();
+          openPaperAiBox(ctx, true);
+          sendPaperAiQuestion(spoken);
+        });
+      });
+    }
+    if (paperQuickAskForm) {
+      paperQuickAskForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const q = (paperQuickAskInput && paperQuickAskInput.value || "").trim();
+        if (!q) return;
+        const ctx = { ...paperQuickContext };
+        closePaperQuickAsk();
+        openPaperAiBox(ctx, true);
+        sendPaperAiQuestion(q);
+      });
+    }
+    if (paperAiCloseBtn) {
+      paperAiCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closePaperAiBox();
+      });
+    }
+    if (paperAiSpeakToggle) {
+      paperAiSpeakToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        paperAiSpeakEnabled = !paperAiSpeakEnabled;
+        paperAiSpeakToggle.classList.toggle("is-active", paperAiSpeakEnabled);
+        paperAiSpeakToggle.textContent = paperAiSpeakEnabled ? "Voice On" : "Voice";
+        if (!paperAiSpeakEnabled) {
+          try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      });
+    }
+    if (paperAiSaveBtn) {
+      paperAiSaveBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!paperAiMessagesList.length) {
+          setPaperAiStatus("Ask a question first before saving.");
+          return;
+        }
+        const conv = {
+          title: "Paper AI - " + (paperAiContext.paperTitle || paperAiContext.folderName || "Session"),
+        };
+        const text = formatChatTranscriptText(conv, paperAiMessagesList);
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        triggerTextFileDownload(`olirm-paper-ai-${slugifyChatFilename(conv.title)}-${dateStamp}.txt`, text);
+        paperAiSaveBtn.classList.add("is-saved");
+        paperAiSaveBtn.textContent = "Saved ✓";
+        setTimeout(() => {
+          paperAiSaveBtn.classList.remove("is-saved");
+          paperAiSaveBtn.textContent = "Save";
+        }, 1600);
+      });
+    }
+    if (paperAiMicBtn) {
+      paperAiMicBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePaperAiMic(paperAiInput, paperAiMicBtn, (spoken) => {
+          if (paperAiInput) paperAiInput.value = "";
+          sendPaperAiQuestion(spoken);
+        });
+      });
+    }
+    if (paperAiInput) {
+      paperAiInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          const q = (paperAiInput.value || "").trim();
+          if (!q) return;
+          paperAiInput.value = "";
+          sendPaperAiQuestion(q);
+        }
+      });
+    }
+    if (paperAiForm) {
+      paperAiForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const q = (paperAiInput && paperAiInput.value || "").trim();
+        if (!q) return;
+        if (paperAiInput) paperAiInput.value = "";
+        sendPaperAiQuestion(q);
+      });
+    }
+
     function buildPdfCard(fileItem, folderLabel) {
       const card = document.createElement("div"); card.className = "res-file-card";
+      card.title = "Double-click to ask Olirm AI about this paper";
       const title = document.createElement("div"); title.className = "res-file-title";
       title.textContent = String(fileItem.title || fileItem.file || "PDF"); card.appendChild(title);
       const meta = document.createElement("div"); meta.className = "res-file-meta";
@@ -3674,6 +4646,11 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       const dlLink = document.createElement("a"); dlLink.className = "res-btn";
       dlLink.href = href; dlLink.setAttribute("download", String(fileItem.file || "document.pdf")); dlLink.textContent = "Save";
       actions.appendChild(openLink); actions.appendChild(dlLink); meta.appendChild(actions); card.appendChild(meta);
+      card.addEventListener("dblclick", (e) => {
+        if (e.target && e.target.closest("a")) return;
+        e.stopPropagation();
+        openPaperQuickAsk(fileItem, folderLabel || (activeResourceFolder && activeResourceFolder.name) || "");
+      });
       return card;
     }
 

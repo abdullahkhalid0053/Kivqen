@@ -2439,6 +2439,7 @@ async function callGeminiBackend(env, { systemPrompt, userPrompt, temperature = 
     "gemini-3.1-flash-lite",
     "gemini-3.8-flash",
     "gemini-3.5-flash-lite",
+    "gemini-2.5-flash",
   ]) {
     try {
       const generationConfig = { temperature, maxOutputTokens: maxTokens };
@@ -4731,6 +4732,167 @@ async function handleChatDelete(request, env) {
   return jsonResponse({ ok: true, deleted_id: convId });
 }
 
+function sanitizePaperAnswerText(raw, maxLen = 6000) {
+  const cleaned = String(raw || "")
+    .replace(/\r\n/g, "\n")
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, "")
+    .trim()
+    .slice(0, maxLen);
+  if (!cleaned) return "";
+  if (looksSecret(cleaned)) return CHAT_REDACTED_TEXT;
+  return cleaned;
+}
+
+async function handlePaperAiAsk(request, env) {
+  const auth = await requireAuth(request, env);
+  if (!auth) {
+    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+  }
+  const rl = await enforceRateLimit(env, "rl:paperask:u:" + auth.user.id, 40, 10 * 60 * 1000);
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
+  await ensureSecuritySchema(env);
+
+  const { data: body, errorResponse } = await parseJsonOrError(request);
+  if (errorResponse) return errorResponse;
+
+  const question = sanitizePaperAnswerText(body.question, 1600);
+  if (!question) {
+    return jsonResponse({ ok: false, error: "Please enter a question about the paper." }, 400);
+  }
+  const folderName = String(body.folder_name || "").trim().slice(0, 120);
+  const paperTitle = String(body.paper_title || "").trim().slice(0, 160);
+  const paperFile = String(body.paper_file || "").trim().slice(0, 160);
+  let conversationId = String(body.conversation_id || "").trim().slice(0, 80);
+
+  const rawHistory = Array.isArray(body.history) ? body.history.slice(-8) : [];
+  const historyLines = [];
+  for (const h of rawHistory) {
+    if (!h || typeof h !== "object") continue;
+    const roleLabel = h.role === "assistant" ? "Olirm" : "Student";
+    const content = sanitizePaperAnswerText(h.content, 1200);
+    if (content) historyLines.push(`${roleLabel}: ${content}`);
+  }
+
+  let kbExcerpt = "";
+  try {
+    const searchHint = [paperTitle, paperFile, folderName, question].filter(Boolean).join(" ").slice(0, 400);
+    const guideResult = lookupFastNucesGuide({
+      topic: searchHint,
+      course: [folderName, paperTitle].filter(Boolean).join(" ").slice(0, 160),
+    });
+    if (guideResult && guideResult.ok && guideResult.data) {
+      const serialized = JSON.stringify(guideResult.data);
+      kbExcerpt = serialized.length > 6000 ? serialized.slice(0, 6000) + "...(truncated)" : serialized;
+    }
+  } catch {
+    kbExcerpt = "";
+  }
+
+  const scopeParts = [];
+  if (folderName) scopeParts.push(`Folder: ${folderName}`);
+  if (paperTitle) scopeParts.push(`Selected Paper: ${paperTitle}`);
+  if (paperFile) scopeParts.push(`File: ${paperFile}`);
+  const scopeBlock = scopeParts.length ? scopeParts.join("\n") : "Folder: FAST-NUCES Past Papers & PDFs";
+
+  const systemPrompt = [
+    "You are Olirm, an expert FAST-NUCES Past Papers, Exam Prep, and Coding AI assistant.",
+    "IDENTITY RULE: You are strictly Olirm. Never mention Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, or underlying models.",
+    "CODE RULE: Whenever the student asks for code, a program, a solution, a fix, or a dry run implementation, ALWAYS provide complete, accurate, well-indented working code inside fenced markdown code blocks (for example ```cpp ... ```), followed by a crisp clear explanation of how it works and any exam edge cases.",
+    "LANGUAGE RULE: Reply in the exact language the student uses (English, Urdu, or Roman Urdu). Keep Roman Urdu natural and clear.",
+    "ACCURACY RULE: Use the verified FAST-NUCES past paper/course context below when relevant. Never fabricate fake official dates, cutoffs, or download URLs.",
+  ].join("\n");
+
+  const userPromptParts = [scopeBlock];
+  if (kbExcerpt) {
+    userPromptParts.push("VERIFIED PAST PAPER / COURSE CONTEXT:\n" + kbExcerpt);
+  }
+  if (historyLines.length) {
+    userPromptParts.push("RECENT CONVERSATION:\n" + historyLines.join("\n"));
+  }
+  userPromptParts.push("STUDENT QUESTION:\n" + question);
+  const userPrompt = userPromptParts.join("\n\n");
+
+  let rawAnswer = await runCloudChatCompletion(env, {
+    systemPrompt,
+    userPrompt,
+    temperature: 0.2,
+    maxTokens: 1400,
+  });
+  if (!rawAnswer) {
+    rawAnswer = await callGeminiBackend(env, {
+      systemPrompt,
+      userPrompt,
+      temperature: 0.2,
+      maxTokens: 1400,
+    });
+  }
+  const answer = sanitizePaperAnswerText(rawAnswer, 6000);
+  if (!answer) {
+    return jsonResponse(
+      { ok: false, error: "Olirm Paper AI is temporarily busy. Please try again in a moment." },
+      502
+    );
+  }
+
+  const now = Date.now();
+  let conv = null;
+  if (conversationId) {
+    conv = await env.DB.prepare(
+      "SELECT id, title FROM chat_conversations WHERE id = ? AND user_id = ?"
+    )
+      .bind(conversationId, auth.user.id)
+      .first();
+  }
+
+  let title = "";
+  let saved = false;
+  if (!conv) {
+    conversationId = crypto.randomUUID();
+    const createdAt = await nextConversationTimestamp(env, auth.user.id, now);
+    const label = paperTitle || folderName || question;
+    title = buildChatTitle("Paper AI: " + label);
+    await env.DB.prepare(
+      "INSERT INTO chat_conversations (id, user_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"
+    )
+      .bind(conversationId, auth.user.id, title, createdAt, createdAt)
+      .run();
+  } else {
+    title = String(conv.title || "Paper AI Chat");
+    await env.DB.prepare(
+      "UPDATE chat_conversations SET updated_at = ? WHERE id = ? AND user_id = ?"
+    )
+      .bind(now + 1, conversationId, auth.user.id)
+      .run();
+  }
+
+  const storedUserMsg = !conv && paperTitle
+    ? `[Paper: ${paperTitle}]\n${question}`
+    : !conv && folderName
+    ? `[Folder: ${folderName}]\n${question}`
+    : question;
+
+  await env.DB.prepare(
+    "INSERT INTO chat_messages (id, conversation_id, user_id, role, content, created_at) VALUES (?, ?, ?, 'user', ?, ?)"
+  )
+    .bind(crypto.randomUUID(), conversationId, auth.user.id, storedUserMsg, now)
+    .run();
+  await env.DB.prepare(
+    "INSERT INTO chat_messages (id, conversation_id, user_id, role, content, created_at) VALUES (?, ?, ?, 'assistant', ?, ?)"
+  )
+    .bind(crypto.randomUUID(), conversationId, auth.user.id, answer, now + 1)
+    .run();
+  await pruneChatConversations(env, auth.user.id);
+  saved = true;
+
+  return jsonResponse({
+    ok: true,
+    answer,
+    conversation_id: conversationId,
+    title,
+    saved,
+  });
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -4826,6 +4988,8 @@ export default {
         resp = await handleChatSaveTurn(request, env);
       } else if (request.method === "POST" && url.pathname === "/api/chats/delete") {
         resp = await handleChatDelete(request, env);
+      } else if (request.method === "POST" && url.pathname === "/api/papers/ask") {
+        resp = await handlePaperAiAsk(request, env);
       } else if (request.method === "POST" && url.pathname === "/api/user/preferences") {
         resp = await handleUpdatePreferences(request, env);
       } else if (request.method === "POST" && url.pathname === "/api/session") {
