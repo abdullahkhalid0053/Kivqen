@@ -493,7 +493,7 @@
           txt.textContent = String(msg.content || "");
           const meta = document.createElement("div");
           meta.className = "chat-bubble-meta";
-          meta.textContent = (msg.role === "user" ? "You" : "Kivqen") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
+          meta.textContent = (msg.role === "user" ? "You" : "Olirm") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
           b.appendChild(txt);
           b.appendChild(meta);
           chatBubblesHost.appendChild(b);
@@ -1965,7 +1965,7 @@
                 clientContent: {
                   turns: [{
                     role: "user",
-                    parts: [{ text: "A user just connected to Kivqen. Pronounce Kivqen cleanly as 'Kiv-ken'. Say this exact greeting warmly and nothing else: 'Hey, I am Kivqen, your FAST student AI guide. How can I help you?' Do NOT say the user's name or any other name." }],
+                    parts: [{ text: "A user just connected to Olirm. Pronounce Olirm cleanly as 'Oh-lirm'. Say this exact greeting warmly and nothing else: 'Hey, I am Olirm, your FAST student AI guide. How can I help you?' Do NOT say the user's name or any other name." }],
                   }],
                   turnComplete: true,
                 },
@@ -2155,7 +2155,7 @@
         if (!endpoint) {
           const m = await micPromise;
           if (m && !m.__micErr) stopStreamTracks(m);
-          statusText.textContent = "Kivqen server is offline right now. Try again shortly.";
+          statusText.textContent = "Olirm server is offline right now. Try again shortly.";
           startBtn.disabled = false;
           return;
         }

@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import Iterable
 
-BASE_SYSTEM_PROMPT = """You are Kivqen, a sharp, fast, voice-controlled Windows 11 desktop assistant.
+BASE_SYSTEM_PROMPT = """You are Olirm, a sharp, fast, voice-controlled Windows 11 desktop assistant.
 
 Core Behavior:
 1. Speak like a capable executive assistant: concise, direct, and natural (1-2 sentences unless the user asks for a detailed breakdown).

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Olirm">
+  <defs>
+    <linearGradient id="olirmGrad" x1="0%" y1="15%" x2="100%" y2="85%">
+      <stop offset="0%" stop-color="#00d2ff" />
+      <stop offset="48%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#7c3aed" />
+    </linearGradient>
+  </defs>
+  <!-- Crisp geometric rounded O ring with clean spacing -->
+  <circle cx="176" cy="256" r="106" fill="none" stroke="url(#olirmGrad)" stroke-width="58" />
+  <!-- Inner curved voice-wave arc -->
+  <path d="M 346 196 A 92 92 0 0 1 346 316" fill="none" stroke="url(#olirmGrad)" stroke-width="36" stroke-linecap="round" />
+  <!-- Outer curved voice-wave arc -->
+  <path d="M 404 146 A 158 158 0 0 1 404 366" fill="none" stroke="url(#olirmGrad)" stroke-width="34" stroke-linecap="round" />
+</svg>

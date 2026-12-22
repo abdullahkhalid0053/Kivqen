@@ -1,4 +1,4 @@
-const CACHE_NAME = "kivqen-shell-v24";
+const CACHE_NAME = "olirm-shell-v25";
 const STATIC_ASSETS = [
   "./manifest.webmanifest",
   "./icon-192.png?v=7",

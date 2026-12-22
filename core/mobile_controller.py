@@ -430,7 +430,7 @@ class MobileController:
             if feature in {"flashlight", "torch"}:
                 adb_cmds.append(["shell", "cmd", "statusbar", "click-tile", "flashlight"])
             elif feature == "vibrate":
-                adb_cmds.append(["shell", "cmd", "vibrator", "vibrate", "300", "kivqen"])
+                adb_cmds.append(["shell", "cmd", "vibrator", "vibrate", "300", "olirm"])
             elif feature == "volume":
                 if state in {"mute", "off"}:
                     adb_cmds.append(["shell", "input", "keyevent", "164"])

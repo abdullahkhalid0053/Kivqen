@@ -122,7 +122,7 @@ class PhoneBridgeManager:
                 time.sleep(0.08)
 
         return (
-            f"Started Kivqen phone bridge on {self.settings.phone_bridge_host}:{target_port} "
+            f"Started Olirm phone bridge on {self.settings.phone_bridge_host}:{target_port} "
             f"(model={self.settings.gemini_live_model}, voice={self.settings.gemini_live_voice})."
         )
 
@@ -249,8 +249,8 @@ class PhoneBridgeManager:
         if send_push and self.settings.ntfy_topic:
             ok, detail = await self.send_ntfy_ring(
                 call_url=call_url,
-                title=f"Kivqen Calling {self.settings.owner_name}",
-                message=ctx.purpose or "Tap Answer Call to talk live with Kivqen.",
+                title=f"Olirm Calling {self.settings.owner_name}",
+                message=ctx.purpose or "Tap Answer Call to talk live with Olirm.",
             )
             if ok:
                 return (
@@ -385,7 +385,7 @@ def build_phone_tools(
         except ValueError:
             call_mode = CallMode.OUTBOUND_OWNER
         return await manager.ring_owner_mobile(
-            message=message or "Quick live call with Kivqen",
+            message=message or "Quick live call with Olirm",
             mode=call_mode,
             contact_name=contact_name,
             send_push=(call_mode == CallMode.OUTBOUND_OWNER),
@@ -469,7 +469,7 @@ def build_phone_tools(
         ToolDefinition(
             name="call_owner",
             description=(
-                "Call the owner directly on their phone using Kivqen's casual Gemini Live voice "
+                "Call the owner directly on their phone using Olirm's casual Gemini Live voice "
                 "(e.g. to notify that a build finished or an urgent event happened)."
             ),
             parameters={
@@ -519,7 +519,7 @@ def build_phone_tools(
         ToolDefinition(
             name="get_mobile_call_link",
             description=(
-                "Start Kivqen's mobile WebRTC/WebSocket live voice bridge + free Cloudflare HTTPS tunnel, "
+                "Start Olirm's mobile WebRTC/WebSocket live voice bridge + free Cloudflare HTTPS tunnel, "
                 "ring your phone via ntfy, and return the live /call link (no Twilio needed)."
             ),
             parameters={
