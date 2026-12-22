@@ -2046,6 +2046,24 @@
       .caller-backdrop-word { font-size: clamp(3.6rem, 20vw, 6.4rem); }
       .top-mode-chip { display: none; }
     }
+    .res-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; }
+    .res-folder-card { display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-align: left; cursor: pointer; transition: border-color 0.16s ease, transform 0.14s ease, background 0.16s ease; }
+    .res-folder-card:hover { border-color: var(--border-strong); background: var(--surface); transform: translateY(-1px); }
+    .res-folder-icon { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--brand-blue); }
+    .res-folder-meta { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+    .res-folder-name { font-size: 13px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .res-folder-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .res-count-pill { font-size: 11px; font-weight: 700; color: var(--pill-text); background: var(--pill-bg); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px; flex-shrink: 0; }
+    .res-chev { font-size: 16px; color: var(--muted); flex-shrink: 0; line-height: 1; }
+    .res-file-card { display: flex; flex-direction: column; gap: 7px; padding: 10px 11px; border-radius: 12px; border: 1px solid var(--border); background: var(--card); }
+    .res-file-title { font-size: 12.5px; font-weight: 600; line-height: 1.35; color: var(--text); }
+    .res-file-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .res-file-info { font-size: 11px; color: var(--muted); }
+    .res-actions { display: flex; align-items: center; gap: 6px; }
+    .res-btn { display: inline-flex; align-items: center; justify-content: center; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text); font-size: 11.5px; font-weight: 600; text-decoration: none; cursor: pointer; }
+    .res-btn:hover { border-color: var(--brand-blue); }
+    .res-btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .res-btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -2280,10 +2298,9 @@
       </div>
 
       <div class="rail-mid-group">
-        <button class="rail-btn" id="railSearchBtn" type="button" title="Search Chats" aria-label="Search Chats">
+        <button class="rail-btn" id="railResourcesBtn" type="button" title="Past Papers &amp; PDFs" aria-label="Past Papers and PDFs">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="7"/>
-            <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
           </svg>
         </button>
         <button class="rail-btn" id="railDesignBtn" type="button" title="Design Themes" aria-label="Design Themes">
@@ -2362,6 +2379,22 @@
           </div>
           <div class="chat-bubbles" id="chatBubblesHost"></div>
           <button class="acc-action-btn" id="chatContinueBtn" type="button">Continue Voice Call</button>
+        </div>
+      </div>
+
+      <div class="hidden" id="panelResources" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
+        <div class="chat-toolbar">
+          <input class="chat-search-input" id="resSearchInput" type="search" placeholder="Filter folders &amp; PDFs..." aria-label="Filter folders and PDFs" />
+        </div>
+        <div id="resFolderView" class="res-list">
+          <div class="chat-empty">Loading PDF folders...</div>
+        </div>
+        <div class="hidden" id="resFilesView" style="display:flex;flex-direction:column;gap:8px;flex:1;min-height:0;">
+          <div class="chat-thread-head">
+            <button class="chat-back-btn" id="resBackBtn" type="button">&larr; Folders</button>
+            <span class="chat-thread-title" id="resFolderTitle">Folder</span>
+          </div>
+          <div class="res-list" id="resFilesHost"></div>
         </div>
       </div>
 
