@@ -1763,7 +1763,7 @@ def render_mobile_call_html(
       overflow-x: hidden;
     }}
     #themeAmbientCanvas {{
-      opacity: 0.18;
+      opacity: 0.64;
       pointer-events: none;
     }}
     .phone-shell {{
@@ -2095,7 +2095,184 @@ def render_mobile_call_html(
       box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.4), inset 0 -2px 5px rgba(0, 0, 0, 0.25);
     }}
 
+    /* Reusable Hold-to-Confirm Pill + Bottom-Left Circular Logout Control */
+    .hold-pill-wrap {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }}
+    .hold-btn {{
+      position: relative;
+      overflow: hidden;
+      border: none;
+      cursor: pointer;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }}
+    .hold-fill {{
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      transform-origin: left center;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.58) 84%, rgba(255,255,255,0.88) 100%);
+      box-shadow: inset -4px 0 12px rgba(255,255,255,0.65);
+      pointer-events: none;
+      will-change: transform;
+    }}
+    .hold-label {{
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }}
+    .hold-btn.is-holding {{ transform: scale(0.955); }}
+    .hold-btn.is-confirmed {{ transform: scale(1.06); }}
+    .hold-toast {{
+      position: absolute;
+      top: calc(100% + 9px);
+      right: 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #18161b;
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.74rem;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 10px 24px rgba(10, 12, 18, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(-4px) scale(0.94);
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 80;
+    }}
+    .hold-toast.is-visible {{
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }}
+    .hold-toast.toast-above {{
+      top: auto;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%) translateY(4px) scale(0.94);
+    }}
+    .hold-toast.toast-above.is-visible {{
+      transform: translateX(-50%) translateY(0) scale(1);
+    }}
+    .corner-logout-wrap {{
+      position: fixed;
+      left: 16px;
+      bottom: 18px;
+      z-index: 68;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }}
+    .corner-logout-circle {{
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.96);
+      background: rgba(253, 251, 247, 0.96);
+      color: #dc2626;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 14px 32px rgba(14, 34, 72, 0.18), 0 3px 8px rgba(14, 34, 72, 0.08);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.18s ease, color 0.18s ease;
+    }}
+    .corner-logout-circle:hover {{
+      transform: scale(1.08);
+      background: #fff5f5;
+    }}
+    .corner-logout-circle.is-active {{
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #ffffff;
+    }}
+    .corner-logout-pop {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-10px) scale(0.92);
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .corner-logout-pop.is-open {{
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }}
+    .corner-logout-confirm {{
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      min-width: 148px;
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 55%, #991b1b 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.48),
+        inset 0 -3px 5px rgba(0, 0, 0, 0.28),
+        0 10px 24px rgba(185, 28, 28, 0.36);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .corner-logout-confirm::before {{
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 10%;
+      right: 10%;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }}
+    #railLogoutBtn {{ display: none !important; }}
+    .res-folder-card, .res-file-card {{
+      background: #ffffff;
+      border: 1.5px solid rgba(22, 20, 18, 0.09);
+      border-radius: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    }}
+    .res-folder-name, .res-file-title, .res-btn {{
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+    }}
+    .res-btn {{ border-radius: 999px; padding: 6px 12px; }}
+    .top-home-pill {{
+      min-width: 98px;
+      border: none;
+    }}
+    .top-home-pill::before {{
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 12%;
+      right: 12%;
+      height: 38%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }}
+    .caller-backdrop-word.is-swapping {{
+      transform: translate(-50%, -50%) scale(0.88);
+      opacity: 0.14;
+    }}
+
     @media (max-width: 680px) {{
+      .corner-logout-wrap {{
+        left: 12px;
+        bottom: 74px;
+      }}
       .icon-rail {{
         left: 50%;
         top: auto;
@@ -2425,7 +2602,13 @@ def render_mobile_call_html(
       <div class="top-pills">
         <span class="top-mode-chip" id="topModeChip">FAST Guide</span>
         <span class="timer-pill hidden" id="timerPill">00:00</span>
-        <a href="./" class="top-home-pill">&larr; Home</a>
+        <div class="hold-pill-wrap">
+          <button type="button" class="top-home-pill hold-btn" id="topHomeHoldBtn" data-hold-href="./" aria-label="Hold to return to Olirm website">
+            <span class="hold-fill" id="topHomeHoldFill" aria-hidden="true"></span>
+            <span class="hold-label" id="topHomeHoldLabel">&larr; Home</span>
+          </button>
+          <span class="hold-toast" id="topHomeHoldToast" role="status" aria-live="polite">Hold to go home</span>
+        </div>
       </div>
     </div>
 
@@ -2479,72 +2662,44 @@ def render_mobile_call_html(
             <button class="design-option active" type="button" data-theme-choice="light">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#78c4f4,#1a4ed8);"></span>
-                <span class="design-opt-name">Olirm Sky</span>
+                <span class="design-opt-name">Azure</span>
               </span>
-              <span class="design-opt-sub">Studio blue</span>
+              <span class="design-opt-sub">Headphones &middot; Bubbles</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="sunset">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#eba834,#a83b14);"></span>
-                <span class="design-opt-name">Researcher</span>
+                <span class="design-opt-name">Solara</span>
               </span>
-              <span class="design-opt-sub">Warm honey amber</span>
+              <span class="design-opt-sub">Lens &middot; Golden embers</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="mint">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#88e224,#15803d);"></span>
-                <span class="design-opt-name">Coder Lime</span>
+                <span class="design-opt-name">Matrix</span>
               </span>
-              <span class="design-opt-sub">Fresh lime green</span>
+              <span class="design-opt-sub">Brackets &middot; Code glyphs</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="aurora">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#a37cf2,#4c1d95);"></span>
-                <span class="design-opt-name">Designer</span>
+                <span class="design-opt-name">Prism</span>
               </span>
-              <span class="design-opt-sub">Playful violet</span>
+              <span class="design-opt-sub">Stylus &middot; Sparkles</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="pink">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#f48a9b,#be123c);"></span>
-                <span class="design-opt-name">Translator</span>
+                <span class="design-opt-name">Pulse</span>
               </span>
-              <span class="design-opt-sub">Coral rose</span>
+              <span class="design-opt-sub">Megaphone &middot; Ripples</span>
             </button>
             <button class="design-option" type="button" data-theme-choice="ocean">
               <span class="design-opt-head">
                 <span class="design-opt-orb" style="background:linear-gradient(135deg,#5dd6b8,#0f766e);"></span>
-                <span class="design-opt-name">Analyst</span>
+                <span class="design-opt-name">Tide</span>
               </span>
-              <span class="design-opt-sub">Mint teal</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="wine">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#f08098,#be123c);"></span>
-                <span class="design-opt-name">Ruby Rose</span>
-              </span>
-              <span class="design-opt-sub">Bright coral red</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="gold">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#f2be42,#9a3412);"></span>
-                <span class="design-opt-name">Honey Gold</span>
-              </span>
-              <span class="design-opt-sub">Sunny amber gold</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="cosmic">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#9f7aea,#5b21b6);"></span>
-                <span class="design-opt-name">Electric Lilac</span>
-              </span>
-              <span class="design-opt-sub">Vibrant lavender</span>
-            </button>
-            <button class="design-option" type="button" data-theme-choice="midnight">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#4fd1a5,#047857);"></span>
-                <span class="design-opt-name">Emerald Mint</span>
-              </span>
-              <span class="design-opt-sub">Seafoam green</span>
+              <span class="design-opt-sub">Charts &middot; Wave ribbons</span>
             </button>
           </div>
         </div>
@@ -2590,7 +2745,7 @@ def render_mobile_call_html(
     </aside>
 
     <section class="caller-stage">
-      <div class="caller-backdrop-word" id="callerBackdropWord" aria-hidden="true">Guide</div>
+      <div class="caller-backdrop-word" id="callerBackdropWord" aria-hidden="true">Azure</div>
       <div class="orb-3d-wrap" id="orbWrap">
         <svg class="orb-hud-ring" id="orbHudRing" viewBox="0 0 240 240" aria-hidden="true">
           <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 7" stroke-opacity="0.55" />
@@ -2621,6 +2776,24 @@ def render_mobile_call_html(
       </div>
     </section>
     <audio id="nuvosPlaybackAudio" autoplay playsinline class="hidden"></audio>
+
+    <!-- Bottom-left circular Logout trigger expanding Hold-to-Confirm Logout pill -->
+    <div class="corner-logout-wrap" id="cornerLogoutWrap">
+      <button type="button" class="corner-logout-circle" id="cornerLogoutBtn" title="Log Out" aria-label="Log Out" aria-expanded="false">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+      </button>
+      <div class="corner-logout-pop" id="cornerLogoutPop">
+        <button type="button" class="corner-logout-confirm hold-btn" id="cornerLogoutConfirmBtn" aria-label="Hold to confirm logout">
+          <span class="hold-fill" id="cornerLogoutFill" aria-hidden="true"></span>
+          <span class="hold-label" id="cornerLogoutLabel">Hold to logout</span>
+        </button>
+        <span class="hold-toast toast-above" id="cornerLogoutToast" role="status" aria-live="polite">Hold to confirm</span>
+      </div>
+    </div>
   </main>
 
   <script type="application/json" id="kivqen-config">{cfg_json}</script>
@@ -2756,18 +2929,45 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
     let activeTheme = "light";
     let knownMemoryCount = 0;
 
+    const THEME_DISPLAY_NAMES = {
+      light: "Azure",
+      sunset: "Solara",
+      mint: "Matrix",
+      aurora: "Prism",
+      pink: "Pulse",
+      ocean: "Tide",
+    };
+    const LEGACY_THEME_MAP = {
+      lavender: "pink",
+      wine: "pink",
+      gold: "sunset",
+      cosmic: "aurora",
+      midnight: "ocean",
+    };
+    let themeWordSwapTimer = null;
+
     function applyDesignTheme(themeName, persist = true) {
-      if (themeName === "lavender") themeName = "wine";
-      const chosen = THEME_ORB_PALETTES[themeName] ? themeName : "light";
+      const mapped = LEGACY_THEME_MAP[themeName] || themeName;
+      const chosen = THEME_DISPLAY_NAMES[mapped] ? mapped : "light";
       activeTheme = chosen;
       document.body.dataset.theme = chosen;
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute("content", THEME_META_COLORS[chosen] || "#ffffff");
+      if (metaTheme) metaTheme.setAttribute("content", THEME_META_COLORS[chosen] || "#78c4f4");
       document.querySelectorAll("[data-theme-choice]").forEach((btn) => {
         const isCurrent = btn.getAttribute("data-theme-choice") === chosen;
         btn.classList.toggle("active", isCurrent);
         btn.setAttribute("aria-pressed", isCurrent ? "true" : "false");
       });
+      const wordEl = document.getElementById("callerBackdropWord");
+      const nextWord = THEME_DISPLAY_NAMES[chosen];
+      if (wordEl && wordEl.textContent !== nextWord) {
+        wordEl.classList.add("is-swapping");
+        clearTimeout(themeWordSwapTimer);
+        themeWordSwapTimer = setTimeout(() => {
+          wordEl.textContent = nextWord;
+          wordEl.classList.remove("is-swapping");
+        }, 120);
+      }
       if (persist) {
         saveScopedPreferences();
         syncUserPreferencesToServer();
@@ -2950,16 +3150,14 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           btn.classList.toggle("active", btn.getAttribute("data-mode-choice") === selectedCallMode);
         });
       }
-      const modeWordEl = document.getElementById("callerBackdropWord");
       const modeChipEl = document.getElementById("topModeChip");
       const modeLabels = {
-        assistant: { word: "Guide", chip: "FAST Guide" },
-        tutor: { word: "Tutor", chip: "Past Papers" },
-        translator: { word: "Translator", chip: "Translator" },
+        assistant: "FAST Guide",
+        tutor: "Past Papers",
+        translator: "Translator",
       };
-      const meta = modeLabels[selectedCallMode] || modeLabels.assistant;
-      if (modeWordEl && modeWordEl.textContent !== meta.word) modeWordEl.textContent = meta.word;
-      if (modeChipEl && modeChipEl.textContent !== meta.chip) modeChipEl.textContent = meta.chip;
+      const chipText = modeLabels[selectedCallMode] || modeLabels.assistant;
+      if (modeChipEl && modeChipEl.textContent !== chipText) modeChipEl.textContent = chipText;
     }
     refreshPickerChips();
 
@@ -6065,39 +6263,103 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         ctx2d.rotate(tilt * 0.65);
         ctx2d.scale(1 + wob, 1 - wob);
 
-        if (selectedCallMode === "tutor") {
-          // Magnifying glass handle behind ring
+        // Distinct glossy 3D mascot shape synced to each of the 6 unique themes
+        if (activeTheme === "sunset") {
+          // SOLARA — Magnifying Glass + Orbiting Droplets
           ctx2d.save();
           ctx2d.rotate(-0.56);
           ctx2d.lineCap = "round";
           ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.34;
           ctx2d.beginPath(); ctx2d.moveTo(0, r * 0.96); ctx2d.lineTo(0, r * 1.72); ctx2d.stroke();
-          ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.26;
+          ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.25;
           ctx2d.beginPath(); ctx2d.moveTo(0, r * 0.96); ctx2d.lineTo(0, r * 1.72); ctx2d.stroke();
+          ctx2d.strokeStyle = "rgba(255,255,255,0.62)"; ctx2d.lineWidth = 3.5;
+          ctx2d.beginPath(); ctx2d.moveTo(-r * 0.05, r * 1.08); ctx2d.lineTo(-r * 0.05, r * 1.62); ctx2d.stroke();
           ctx2d.restore();
-          jellySphere(0, 0, r * 0.95, pal, 0.90);
-          drawEyes(r * 0.94, lx, ly, blink);
+          jellySphere(0, 0, r * 0.94, pal, 0.90);
+          drawEyes(r * 0.93, lx, ly, blink);
           ctx2d.save();
           ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.24;
           ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.07, 0, Math.PI * 2); ctx2d.stroke();
           ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.17;
           ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.07, 0, Math.PI * 2); ctx2d.stroke();
-          ctx2d.strokeStyle = "rgba(255,255,255,0.8)"; ctx2d.lineWidth = 3.5; ctx2d.lineCap = "round";
+          ctx2d.strokeStyle = "rgba(255,255,255,0.82)"; ctx2d.lineWidth = 3.6; ctx2d.lineCap = "round";
           ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.09, Math.PI * 1.1, Math.PI * 1.52); ctx2d.stroke();
           ctx2d.restore();
-          jellySphere(Math.cos(elapsed * 1.4) * r * 1.32, -r * 0.80, r * 0.11, pal, 0.94);
-        } else if (selectedCallMode === "translator") {
-          // Handle + animated soundwave arcs + megaphone cone
+          jellySphere(Math.cos(elapsed * 1.5) * r * 1.34, -r * 0.80 + Math.sin(elapsed * 2.1) * 6, r * 0.12, pal, 0.94);
+          jellySphere(-r * 1.24, r * 0.64 + Math.cos(elapsed * 1.8) * 5, r * 0.09, pal, 0.90);
+        } else if (activeTheme === "mint") {
+          // MATRIX — Chunky Glossy < > Code Brackets + / Slash
+          const bob = Math.sin(elapsed * 2.3) * 4;
+          const drawCap = (x1, y1, x2, y2, w) => {
+            ctx2d.save();
+            ctx2d.lineCap = "round";
+            ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = w;
+            ctx2d.beginPath(); ctx2d.moveTo(x1, y1); ctx2d.lineTo(x2, y2); ctx2d.stroke();
+            ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = w * 0.82;
+            ctx2d.beginPath(); ctx2d.moveTo(x1, y1); ctx2d.lineTo(x2, y2); ctx2d.stroke();
+            ctx2d.strokeStyle = "rgba(255,255,255,0.70)"; ctx2d.lineWidth = Math.max(2, w * 0.18);
+            ctx2d.beginPath(); ctx2d.moveTo(x1, y1 - w * 0.12); ctx2d.lineTo(x2, y2 - w * 0.12); ctx2d.stroke();
+            ctx2d.restore();
+          };
+          drawCap(-r * 0.92, -r * 0.56 + bob, -r * 1.44, 0 + bob, r * 0.25);
+          drawCap(-r * 1.44, 0 + bob, -r * 0.92, r * 0.56 + bob, r * 0.25);
+          drawCap(r * 0.92, -r * 0.56 - bob, r * 1.44, 0 - bob, r * 0.25);
+          drawCap(r * 1.44, 0 - bob, r * 0.92, r * 0.56 - bob, r * 0.25);
+          drawCap(r * 0.16, -r * 1.24 + bob * 0.5, -r * 0.10, -r * 0.92 + bob * 0.5, r * 0.15);
+          jellySphere(0, 0, r * 0.96, pal, 0.94);
+          drawEyes(r * 0.95, lx, ly, blink);
+        } else if (activeTheme === "aurora") {
+          // PRISM — Tilted Beret Cap + Studio Glasses + Floating Stylus
+          ctx2d.save();
+          ctx2d.translate(r * 1.18, -r * 0.06 + Math.sin(elapsed * 2.4) * 5);
+          ctx2d.rotate(0.55);
+          ctx2d.lineCap = "round";
+          ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.24;
+          ctx2d.beginPath(); ctx2d.moveTo(0, -r * 0.64); ctx2d.lineTo(0, r * 0.48); ctx2d.stroke();
+          ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.18;
+          ctx2d.beginPath(); ctx2d.moveTo(0, -r * 0.64); ctx2d.lineTo(0, r * 0.48); ctx2d.stroke();
+          ctx2d.strokeStyle = "rgba(255,255,255,0.68)"; ctx2d.lineWidth = 2.5;
+          ctx2d.beginPath(); ctx2d.moveTo(-r * 0.05, -r * 0.55); ctx2d.lineTo(-r * 0.05, r * 0.38); ctx2d.stroke();
+          ctx2d.fillStyle = pal.hi;
+          ctx2d.beginPath(); ctx2d.moveTo(-r * 0.11, r * 0.50); ctx2d.lineTo(r * 0.11, r * 0.50); ctx2d.lineTo(0, r * 0.78); ctx2d.closePath(); ctx2d.fill();
+          ctx2d.restore();
+          jellySphere(0, 0, r * 0.96, pal, 0.94);
+          ctx2d.save();
+          ctx2d.translate(-r * 0.12, -r * 0.80);
+          ctx2d.rotate(-0.18);
+          ctx2d.fillStyle = pal.pDark;
+          ctx2d.beginPath(); ctx2d.ellipse(0, 0, r * 0.68, r * 0.24, 0, 0, Math.PI * 2); ctx2d.fill();
+          const cg = ctx2d.createRadialGradient(-r * 0.18, -r * 0.08, 4, 0, 0, r * 0.66);
+          cg.addColorStop(0, pal.hi); cg.addColorStop(0.5, pal.pMid); cg.addColorStop(1, pal.pDark);
+          ctx2d.fillStyle = cg;
+          ctx2d.beginPath(); ctx2d.ellipse(0, -r * 0.04, r * 0.66, r * 0.21, 0, 0, Math.PI * 2); ctx2d.fill();
+          jellySphere(0, -r * 0.24, r * 0.10, pal, 0.96);
+          ctx2d.restore();
+          drawEyes(r * 0.94, lx, ly, blink);
+          ctx2d.save();
+          ctx2d.strokeStyle = "rgba(255,255,255,0.68)"; ctx2d.lineWidth = 3.2; ctx2d.fillStyle = "rgba(255,255,255,0.14)";
+          const gy = -r * 0.06 + ly * r * 0.10;
+          [-1, 1].forEach((side) => {
+            const gx = lx * r * 0.14 + side * r * 0.29 - r * 0.23;
+            ctx2d.beginPath();
+            if (ctx2d.roundRect) ctx2d.roundRect(gx, gy - r * 0.22, r * 0.46, r * 0.42, r * 0.14);
+            else ctx2d.rect(gx, gy - r * 0.22, r * 0.46, r * 0.42);
+            ctx2d.fill(); ctx2d.stroke();
+          });
+          ctx2d.restore();
+        } else if (activeTheme === "pink") {
+          // PULSE — Flared Megaphone + Animated Soundwave Arcs
           ctx2d.save();
           ctx2d.lineCap = "round";
           ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.24;
           ctx2d.beginPath(); ctx2d.moveTo(r * 0.30, r * 0.36); ctx2d.lineTo(r * 0.12, r * 1.14); ctx2d.stroke();
           ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.18;
           ctx2d.beginPath(); ctx2d.moveTo(r * 0.30, r * 0.36); ctx2d.lineTo(r * 0.12, r * 1.14); ctx2d.stroke();
-          const wp = (elapsed * (callLive ? 2.6 : 1.4)) % 1;
+          const wp = (elapsed * (callLive ? 2.6 : 1.45)) % 1;
           for (let i = 0; i < 2; i++) {
             const p = (wp + i * 0.5) % 1;
-            ctx2d.strokeStyle = "rgba(255,255,255," + ((1 - p) * 0.78).toFixed(2) + ")";
+            ctx2d.strokeStyle = "rgba(255,255,255," + ((1 - p) * 0.80).toFixed(2) + ")";
             ctx2d.lineWidth = 4;
             ctx2d.beginPath();
             ctx2d.arc(r * 1.24, -r * 0.24, r * (0.28 + p * 0.55), -0.78, 0.58);
@@ -6122,8 +6384,18 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           ctx2d.restore();
           jellySphere(-r * 0.10, r * 0.04, r * 0.92, pal, 0.95);
           ctx2d.save(); ctx2d.translate(-r * 0.10, r * 0.04); drawEyes(r * 0.90, lx, ly, blink); ctx2d.restore();
+        } else if (activeTheme === "ocean") {
+          // TIDE — 3 Bobbing Glossy 3D Bar-Chart Pillars
+          const h1 = r * (0.58 + 0.15 * Math.sin(elapsed * 2.2));
+          const h2 = r * (0.86 + 0.15 * Math.sin(elapsed * 2.6 + 1.1));
+          const h3 = r * (1.14 + 0.15 * Math.sin(elapsed * 2.0 + 2.2));
+          glossRoundRect(-r * 1.34, r * 0.54 - h1, r * 0.34, h1, r * 0.17, pal);
+          glossRoundRect(r * 0.92, r * 0.54 - h2, r * 0.34, h2, r * 0.17, pal);
+          glossRoundRect(r * 1.34, r * 0.54 - h3, r * 0.34, h3, r * 0.17, pal);
+          jellySphere(0, 0, r * 0.96, pal, 0.94);
+          drawEyes(r * 0.95, lx, ly, blink);
         } else {
-          // Support Headphones + Curved Boom Mic
+          // AZURE — Support Headphones + Curved Boom Mic
           ctx2d.save();
           ctx2d.lineCap = "round";
           ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.28;
@@ -6169,588 +6441,372 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       resize();
       window.addEventListener("resize", resize);
 
-      // Deterministic PRNG so layout looks balanced on every load
-      let seed = 1337;
+      let seed = 4242;
       function rand() {
         seed = (seed * 16807) % 2147483647;
         return (seed - 1) / 2147483646;
       }
 
-      const items = [];
-      for (let i = 0; i < 42; i++) {
-        items.push({
-          x: rand(),
-          y: rand(),
-          size: 4 + rand() * 14,
-          speed: 0.00018 + rand() * 0.00055,
-          drift: (rand() - 0.5) * 0.00032,
-          phase: rand() * Math.PI * 2,
-          rot: rand() * Math.PI * 2,
-          rotSpd: (rand() - 0.5) * 0.022,
-          kind: Math.floor(rand() * 3),
-          edgeBias: i % 5 !== 0,
-        });
-      }
+      const glyphs = ["<", ">", "{", "}", "/", "0", "1", ";", "(", ")"];
+      const particles = Array.from({ length: 34 }, (_, i) => ({
+        x: rand(),
+        y: rand(),
+        r: 6 + rand() * 18,
+        vy: 0.00045 + rand() * 0.0012,
+        vx: (rand() - 0.5) * 0.0005,
+        phase: rand() * Math.PI * 2,
+        rot: rand() * Math.PI * 2,
+        rotSpd: (rand() - 0.5) * 0.025,
+        glyph: glyphs[i % glyphs.length],
+        alpha: 0.30 + rand() * 0.45,
+      }));
 
-      const stars = [];
-      for (let i = 0; i < 72; i++) {
-        stars.push({
-          x: rand(),
-          y: rand(),
-          r: 0.7 + rand() * 2.1,
-          phase: rand() * Math.PI * 2,
-          spd: 0.015 + rand() * 0.035,
-        });
-      }
+      const ripples = Array.from({ length: 7 }, (_, i) => ({
+        x: 0.1 + (i % 4) * 0.26,
+        y: 0.16 + Math.floor(i / 4) * 0.64,
+        p: rand(),
+        spd: 0.0038 + rand() * 0.0028,
+        maxR: 90 + rand() * 110,
+      }));
 
-      const shooters = [];
-      const ripples = [
-        { x: 0.14, y: 0.24, r: 0.0, max: 110, spd: 0.45 },
-        { x: 0.86, y: 0.72, r: 45, max: 120, spd: 0.38 },
-        { x: 0.82, y: 0.20, r: 80, max: 95, spd: 0.32 },
-        { x: 0.18, y: 0.78, r: 20, max: 105, spd: 0.41 },
-      ];
-
-      const nodes = [];
-      for (let i = 0; i < 24; i++) {
-        const side = i % 2 === 0 ? rand() * 0.30 : 0.70 + rand() * 0.30;
-        nodes.push({
-          x: side,
-          y: rand(),
-          vx: (rand() - 0.5) * 0.00025,
-          vy: (rand() - 0.5) * 0.00025,
-          r: 2 + rand() * 2.5,
-        });
-      }
-
-      function edgeX(normX, avoidCenter) {
-        if (!avoidCenter || w < 640) return normX * w;
-        if (normX > 0.34 && normX < 0.66) {
-          return normX < 0.5 ? (normX - 0.18) * w : (normX + 0.18) * w;
-        }
-        return normX * w;
-      }
-
-      function drawSparkle(x, y, r, color, alpha, rot) {
+      function drawSparkle(x, y, r, rot, alpha) {
         ctx.save();
         ctx.translate(x, y);
-        ctx.rotate(rot || 0);
-        ctx.fillStyle = color;
-        ctx.globalAlpha = alpha;
+        ctx.rotate(rot);
+        ctx.fillStyle = "rgba(255,255,255," + alpha.toFixed(2) + ")";
         ctx.beginPath();
         for (let i = 0; i < 4; i++) {
           const a = (i * Math.PI) / 2;
           ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
           const a2 = a + Math.PI / 4;
-          ctx.lineTo(Math.cos(a2) * (r * 0.22), Math.sin(a2) * (r * 0.22));
+          ctx.lineTo(Math.cos(a2) * (r * 0.24), Math.sin(a2) * (r * 0.24));
         }
         ctx.closePath();
         ctx.fill();
         ctx.restore();
       }
 
-      function drawHexagon(x, y, r, rot, stroke, alpha, lineW) {
+      function drawFacet(x, y, r, rot, alpha) {
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(rot);
-        ctx.strokeStyle = stroke;
-        ctx.globalAlpha = alpha;
-        ctx.lineWidth = lineW || 1.2;
+        ctx.strokeStyle = "rgba(255,255,255," + (alpha * 0.85).toFixed(2) + ")";
+        ctx.fillStyle = "rgba(255,255,255," + (alpha * 0.22).toFixed(2) + ")";
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        for (let i = 0; i < 6; i++) {
-          const a = (i * Math.PI) / 3;
-          const px = Math.cos(a) * r, py = Math.sin(a) * r;
-          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        }
+        ctx.moveTo(0, -r);
+        ctx.lineTo(r * 0.72, 0);
+        ctx.lineTo(0, r);
+        ctx.lineTo(-r * 0.72, 0);
         ctx.closePath();
+        ctx.fill();
         ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawPetal(x, y, size, rot, color, alpha) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.fillStyle = color;
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.moveTo(0, -size * 0.5);
-        ctx.bezierCurveTo(size * 0.65, -size * 0.35, size * 0.55, size * 0.48, 0, size * 0.6);
-        ctx.bezierCurveTo(-size * 0.55, size * 0.48, -size * 0.65, -size * 0.35, 0, -size * 0.5);
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawLeaf(x, y, size, rot, color, alpha) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.fillStyle = color;
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.moveTo(0, -size);
-        ctx.quadraticCurveTo(size * 0.72, -size * 0.1, 0, size);
-        ctx.quadraticCurveTo(-size * 0.72, -size * 0.1, 0, -size);
-        ctx.fill();
-        ctx.strokeStyle = color;
-        ctx.globalAlpha = Math.min(1, alpha * 1.4);
-        ctx.lineWidth = 0.8;
-        ctx.beginPath();
-        ctx.moveTo(0, -size * 0.8);
-        ctx.lineTo(0, size * 0.85);
-        ctx.stroke();
-        ctx.restore();
-      }
-
-      function drawMoon(x, y, r, color, alpha, rot) {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.rotate(rot);
-        ctx.fillStyle = color;
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.arc(0, 0, r, 0.25 * Math.PI, 1.75 * Math.PI, false);
-        ctx.arc(r * 0.36, 0, r * 0.82, 1.68 * Math.PI, 0.32 * Math.PI, true);
-        ctx.closePath();
-        ctx.fill();
-        ctx.restore();
-      }
-
-      function drawCornerArcs(color, alpha, rads) {
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = 1.2;
-        const corners = [[0, 0], [w, 0], [0, h], [w, h]];
-        corners.forEach(([cx, cy]) => {
-          rads.forEach((r, idx) => {
-            ctx.globalAlpha = alpha * (1 - idx * 0.22);
-            ctx.beginPath();
-            ctx.arc(cx, cy, r + Math.sin(t * 0.5 + idx) * 6, 0, Math.PI * 2);
-            ctx.stroke();
-          });
-        });
-        ctx.restore();
-      }
-
-      function drawWaveBand(baseY, amp, freq, spd, color, alpha) {
-        ctx.save();
-        ctx.fillStyle = color;
-        ctx.globalAlpha = alpha;
-        ctx.beginPath();
-        ctx.moveTo(0, h);
-        for (let x = 0; x <= w + 24; x += 24) {
-          const y = baseY + Math.sin(x * freq + t * spd) * amp + Math.cos(x * freq * 0.55 - t * spd * 0.7) * (amp * 0.45);
-          ctx.lineTo(x, y);
-        }
-        ctx.lineTo(w, h);
-        ctx.closePath();
-        ctx.fill();
         ctx.restore();
       }
 
       function renderAmbient() {
         requestAnimationFrame(renderAmbient);
         if (document.hidden) return;
-        const energyBoost = typeof audioEnergy === "number" ? audioEnergy * 0.6 : 0;
-        t += 0.014 + energyBoost * 0.03;
+        const authOn = authShell && !authShell.classList.contains("hidden");
+        if (authOn) {
+          ctx.clearRect(0, 0, w, h);
+          return;
+        }
+
+        t += 0.016;
         ctx.clearRect(0, 0, w, h);
+        const th = activeTheme || "light";
 
-        const theme = typeof activeTheme === "string" ? activeTheme : "light";
-
-        if (theme === "pink") {
-          drawCornerArcs("#ec4899", 0.14, [90, 150, 215]);
-          // Floating pastel bokeh orbs
-          items.slice(0, 10).forEach((it, idx) => {
-            const x = edgeX(it.x, true) + Math.sin(t * 0.55 + it.phase) * 18;
-            const y = ((it.y * h + t * 8 * (idx % 2 === 0 ? 1 : -0.6)) % (h + 120) + h + 120) % (h + 120) - 60;
-            const grad = ctx.createRadialGradient(x, y, 2, x, y, it.size * 3.8);
-            grad.addColorStop(0, idx % 2 === 0 ? "rgba(244,114,182,0.22)" : "rgba(251,113,133,0.18)");
-            grad.addColorStop(1, "rgba(244,114,182,0)");
-            ctx.fillStyle = grad;
-            ctx.globalAlpha = 1;
+        if (th === "light") {
+          // AZURE: Rising translucent glossy glass bubbles with specular dot
+          for (const p of particles) {
+            p.y = (p.y - p.vy * 0.85 + 1.08) % 1.08;
+            const px = p.x * w + Math.sin(t * 1.1 + p.phase) * 16;
+            const py = (p.y - 0.04) * h;
+            const r = p.r * 1.05;
+            ctx.save();
             ctx.beginPath();
-            ctx.arc(x, y, it.size * 3.8, 0, Math.PI * 2);
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(255,255,255," + (p.alpha * 0.24).toFixed(2) + ")";
             ctx.fill();
-          });
-          // Soft bottom rose wave silhouette
-          drawWaveBand(h * 0.87, 16, 0.005, 0.85, "#fbcfe8", 0.24);
-          drawWaveBand(h * 0.92, 12, 0.007, -0.7, "#f9a8d4", 0.20);
-          // Tumbling cherry-blossom petals
-          const petalCols = ["#f472b6", "#fb7185", "#f9a8d4"];
-          items.slice(0, 26).forEach((it) => {
-            it.y = (it.y + it.speed * 1.15) % 1.08;
-            it.x = (it.x + it.drift + Math.sin(t * 0.9 + it.phase) * 0.00035 + 1) % 1;
-            it.rot += it.rotSpd;
-            const x = it.x * w;
-            const y = (it.y - 0.04) * h;
-            drawPetal(x, y, it.size * 1.15, it.rot, petalCols[it.kind], 0.34);
-          });
-          // Twinkling 4-point rose-gold sparkles
-          stars.slice(0, 22).forEach((s) => {
-            const tw = 0.22 + 0.58 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.1 + s.phase), 2);
-            drawSparkle(edgeX(s.x, true), s.y * h, 4.5 + s.r * 3.2, "#ec4899", tw * 0.55, t * 0.25 + s.phase);
-          });
-        } else if (theme === "light") {
-          // Subtle architectural blueprint dot grid
-          ctx.fillStyle = "rgba(37, 99, 235, 0.11)";
-          const step = w < 640 ? 42 : 52;
-          ctx.globalAlpha = 1;
-          for (let gx = 26; gx < w; gx += step) {
-            for (let gy = 26; gy < h; gy += step) {
-              const dist = Math.hypot(gx - w / 2, gy - h / 2);
-              if (dist < Math.min(w, h) * 0.24) continue;
-              ctx.fillRect(gx, gy, 1.8, 1.8);
-            }
-          }
-          // Edge neural constellation network
-          nodes.forEach((n) => {
-            n.x += n.vx;
-            n.y += n.vy;
-            if (n.x < 0.02 || n.x > 0.98) n.vx *= -1;
-            if (n.y < 0.03 || n.y > 0.97) n.vy *= -1;
-          });
-          ctx.strokeStyle = "#2563eb";
-          ctx.lineWidth = 1;
-          for (let i = 0; i < nodes.length; i++) {
-            for (let j = i + 1; j < nodes.length; j++) {
-              const d = Math.hypot((nodes[i].x - nodes[j].x) * w, (nodes[i].y - nodes[j].y) * h);
-              if (d < 155) {
-                ctx.globalAlpha = (1 - d / 155) * 0.18;
-                ctx.beginPath();
-                ctx.moveTo(nodes[i].x * w, nodes[i].y * h);
-                ctx.lineTo(nodes[j].x * w, nodes[j].y * h);
-                ctx.stroke();
-              }
-            }
-            ctx.fillStyle = i % 2 === 0 ? "#2563eb" : "#0891b2";
-            ctx.globalAlpha = 0.26;
+            ctx.strokeStyle = "rgba(255,255,255," + (p.alpha * 0.65).toFixed(2) + ")";
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+            ctx.fillStyle = "rgba(255,255,255," + (p.alpha * 0.9).toFixed(2) + ")";
             ctx.beginPath();
-            ctx.arc(nodes[i].x * w, nodes[i].y * h, nodes[i].r, 0, Math.PI * 2);
+            ctx.arc(px - r * 0.34, py - r * 0.34, Math.max(1.8, r * 0.18), 0, Math.PI * 2);
             ctx.fill();
+            ctx.restore();
           }
-          // Floating geometric glass hexagons & rings
-          drawCornerArcs("#2563eb", 0.10, [110, 185]);
-          items.slice(0, 10).forEach((it, idx) => {
-            const x = edgeX(it.x, true) + Math.sin(t * 0.45 + it.phase) * 14;
-            const y = it.y * h + Math.cos(t * 0.35 + it.phase) * 16;
-            if (idx % 2 === 0) {
-              drawHexagon(x, y, it.size * 1.9, t * 0.12 + it.phase, "#2563eb", 0.16, 1.2);
-            } else {
-              ctx.strokeStyle = "#0891b2";
-              ctx.globalAlpha = 0.14;
-              ctx.lineWidth = 1.4;
-              ctx.beginPath();
-              ctx.arc(x, y, it.size * 1.7, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-          });
-        } else if (theme === "cosmic") {
-          // Nebula glow clouds
-          const neb = [
-            [w * 0.15, h * 0.22, 220, "rgba(139,92,246,0.16)"],
-            [w * 0.86, h * 0.28, 200, "rgba(34,211,238,0.13)"],
-            [w * 0.80, h * 0.82, 240, "rgba(245,158,11,0.10)"],
-            [w * 0.20, h * 0.80, 210, "rgba(168,85,247,0.14)"],
-          ];
-          neb.forEach(([nx, ny, nr, col]) => {
-            const g = ctx.createRadialGradient(nx, ny, 8, nx, ny, nr);
-            g.addColorStop(0, col);
-            g.addColorStop(1, "rgba(0,0,0,0)");
-            ctx.globalAlpha = 1;
+        } else if (th === "sunset") {
+          // SOLARA: Warm golden rising embers & glowing sun motes
+          for (const p of particles) {
+            p.y = (p.y - p.vy * 1.05 + 1.08) % 1.08;
+            const px = p.x * w + Math.sin(t * 1.4 + p.phase) * 20;
+            const py = (p.y - 0.04) * h;
+            const pulse = 0.6 + 0.4 * Math.sin(t * 3.1 + p.phase);
+            const r = p.r * 0.68 * pulse;
+            const g = ctx.createRadialGradient(px, py, 0, px, py, r * 2.2);
+            g.addColorStop(0, "rgba(255,250,205," + (0.82 * pulse).toFixed(2) + ")");
+            g.addColorStop(0.45, "rgba(255,214,102," + (0.35 * pulse).toFixed(2) + ")");
+            g.addColorStop(1, "rgba(255,200,80,0)");
             ctx.fillStyle = g;
             ctx.beginPath();
-            ctx.arc(nx, ny, nr, 0, Math.PI * 2);
+            ctx.arc(px, py, r * 2.2, 0, Math.PI * 2);
             ctx.fill();
-          });
-          drawCornerArcs("#a855f7", 0.14, [130, 220]);
-          // Twinkling starfield
-          stars.forEach((s, idx) => {
-            const tw = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.8 * s.spd * 30 + s.phase), 2);
-            ctx.fillStyle = idx % 7 === 0 ? "#fde68a" : (idx % 5 === 0 ? "#67e8f9" : "#f5f3ff");
-            ctx.globalAlpha = tw * 0.78;
-            ctx.beginPath();
-            ctx.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2);
-            ctx.fill();
-            if (idx % 9 === 0) {
-              drawSparkle(s.x * w, s.y * h, 5 + s.r * 2.5, "#c4b5fd", tw * 0.55, 0);
-            }
-          });
-          // Occasional shooting stars
-          if (shooters.length < 2 && Math.random() < 0.008) {
-            shooters.push({ x: Math.random() * w * 0.7, y: Math.random() * h * 0.45, vx: 6.5 + Math.random() * 4, vy: 3.2 + Math.random() * 2, life: 1 });
           }
-          for (let i = shooters.length - 1; i >= 0; i--) {
-            const sh = shooters[i];
-            sh.x += sh.vx; sh.y += sh.vy; sh.life -= 0.022;
-            if (sh.life <= 0) { shooters.splice(i, 1); continue; }
-            const sg = ctx.createLinearGradient(sh.x, sh.y, sh.x - sh.vx * 11, sh.y - sh.vy * 11);
-            sg.addColorStop(0, "rgba(255,255,255," + (sh.life * 0.85).toFixed(2) + ")");
-            sg.addColorStop(1, "rgba(168,85,247,0)");
-            ctx.strokeStyle = sg;
-            ctx.lineWidth = 2;
-            ctx.globalAlpha = 1;
-            ctx.beginPath();
-            ctx.moveTo(sh.x, sh.y);
-            ctx.lineTo(sh.x - sh.vx * 11, sh.y - sh.vy * 11);
-            ctx.stroke();
-          }
-        } else if (theme === "aurora") {
-          // Flowing northern-lights ribbons
-          const ribbons = [
-            { y: h * 0.14, amp: 26, freq: 0.0042, spd: 0.7, col: "rgba(236,72,153,0.14)", lw: 52 },
-            { y: h * 0.22, amp: 32, freq: 0.0036, spd: -0.55, col: "rgba(139,92,246,0.13)", lw: 60 },
-            { y: h * 0.82, amp: 24, freq: 0.0048, spd: 0.62, col: "rgba(56,189,248,0.14)", lw: 54 },
-            { y: h * 0.89, amp: 20, freq: 0.0055, spd: -0.8, col: "rgba(168,85,247,0.12)", lw: 42 },
-          ];
-          ribbons.forEach((rb) => {
+        } else if (th === "mint") {
+          // MATRIX: Floating crisp translucent code glyphs (<, >, {, }, /, 0, 1)
+          ctx.save();
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          for (const p of particles) {
+            p.y = (p.y + p.vy * 0.72) % 1.08;
+            p.rot += p.rotSpd * 0.28;
+            const px = p.x * w + Math.sin(t * 0.8 + p.phase) * 10;
+            const py = (p.y - 0.04) * h;
+            const fz = Math.round(18 + p.r * 1.3);
             ctx.save();
-            ctx.strokeStyle = rb.col;
-            ctx.lineWidth = rb.lw;
-            ctx.lineCap = "round";
-            ctx.globalAlpha = 1;
-            ctx.beginPath();
-            for (let x = -20; x <= w + 20; x += 28) {
-              const y = rb.y + Math.sin(x * rb.freq + t * rb.spd) * rb.amp;
-              if (x === -20) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            ctx.translate(px, py);
+            ctx.rotate(Math.sin(t * 0.6 + p.phase) * 0.22);
+            ctx.font = "700 " + fz + "px ui-monospace, SFMono-Regular, Consolas, monospace";
+            ctx.fillStyle = "rgba(255,255,255," + (0.28 + p.alpha * 0.36).toFixed(2) + ")";
+            ctx.fillText(p.glyph, 0, 0);
+            ctx.restore();
+          }
+          ctx.restore();
+        } else if (th === "aurora") {
+          // PRISM: Rotating 4-point diamond sparkles & floating translucent prism facets
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.y = (p.y - p.vy * 0.42 + 1.08) % 1.08;
+            p.rot += p.rotSpd;
+            const px = p.x * w + Math.sin(t * 0.9 + p.phase) * 14;
+            const py = (p.y - 0.04) * h;
+            const tw = 0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + p.phase), 2);
+            if (i % 3 === 0) {
+              drawFacet(px, py, p.r * 0.95, p.rot, tw * 0.65);
+            } else {
+              drawSparkle(px, py, p.r * 0.92 * (0.65 + 0.35 * tw), p.rot * 0.6, tw * 0.78);
             }
+          }
+        } else if (th === "pink") {
+          // PULSE: Expanding concentric sound-ripple rings & soft floating coral petals
+          for (const rp of ripples) {
+            rp.p = (rp.p + rp.spd) % 1;
+            const rr = 12 + rp.p * rp.maxR;
+            ctx.save();
+            ctx.strokeStyle = "rgba(255,255,255," + ((1 - rp.p) * 0.52).toFixed(2) + ")";
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.arc(rp.x * w, rp.y * h, rr, 0, Math.PI * 2);
             ctx.stroke();
             ctx.restore();
-          });
-          // Floating prism diamonds & sparkles
-          items.slice(0, 16).forEach((it, idx) => {
-            const x = edgeX(it.x, true) + Math.sin(t * 0.5 + it.phase) * 16;
-            const y = it.y * h + Math.cos(t * 0.4 + it.phase) * 14;
-            const col = idx % 3 === 0 ? "#ec4899" : (idx % 3 === 1 ? "#8b5cf6" : "#0ea5e9");
-            drawSparkle(x, y, 5 + it.size * 0.55, col, 0.34, t * 0.25 + it.phase);
-          });
-          drawCornerArcs("#a855f7", 0.12, [95, 160]);
-        } else if (theme === "midnight") {
-          // Perspective cyber grid
-          ctx.save();
-          ctx.strokeStyle = "#10b981";
-          ctx.lineWidth = 1;
-          const gyStep = 56;
-          for (let x = 0; x < w; x += 64) {
-            ctx.globalAlpha = 0.06;
-            ctx.beginPath();
-            ctx.moveTo(x, 0);
-            ctx.lineTo(x, h);
-            ctx.stroke();
           }
-          for (let y = (t * 14) % gyStep; y < h; y += gyStep) {
-            ctx.globalAlpha = 0.05;
+          for (const p of particles.slice(0, 22)) {
+            p.y = (p.y + p.vy * 0.75) % 1.08;
+            p.rot += p.rotSpd;
+            const px = p.x * w + Math.sin(t * 1.2 + p.phase) * 20;
+            const py = (p.y - 0.04) * h;
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = "rgba(255,255,255," + (p.alpha * 0.42).toFixed(2) + ")";
             ctx.beginPath();
-            ctx.moveTo(0, y);
-            ctx.lineTo(w, y);
-            ctx.stroke();
+            ctx.ellipse(0, 0, p.r * 0.62, p.r * 0.30, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
           }
-          ctx.restore();
-          // Corner radar arcs & cyber brackets
-          drawCornerArcs("#10b981", 0.16, [85, 145, 210]);
-          // Rising data-stream light pulses on sides
-          items.slice(0, 18).forEach((it, idx) => {
-            it.y = (it.y - it.speed * 1.6 + 1) % 1;
-            const x = edgeX(it.x, true);
-            const y = it.y * h;
-            const len = 26 + it.size * 2.4;
-            const col = idx % 2 === 0 ? "rgba(16,185,129," : "rgba(6,182,212,";
-            const g = ctx.createLinearGradient(x, y, x, y + len);
-            g.addColorStop(0, col + "0.48)");
-            g.addColorStop(1, col + "0)");
-            ctx.strokeStyle = g;
-            ctx.lineWidth = 2;
-            ctx.globalAlpha = 1;
-            ctx.beginPath();
-            ctx.moveTo(x, y);
-            ctx.lineTo(x, y + len);
-            ctx.stroke();
-            ctx.fillStyle = idx % 2 === 0 ? "#34d399" : "#22d3ee";
-            ctx.globalAlpha = 0.65;
-            ctx.beginPath();
-            ctx.arc(x, y, 2.2, 0, Math.PI * 2);
-            ctx.fill();
-          });
-        } else if (theme === "ocean") {
-          // Sunlit water caustic rays from top
-          ctx.save();
-          for (let i = 0; i < 5; i++) {
-            const rx = w * (0.12 + i * 0.20) + Math.sin(t * 0.4 + i) * 28;
-            const g = ctx.createLinearGradient(rx, 0, rx + 70, h * 0.68);
-            g.addColorStop(0, "rgba(56,189,248,0.16)");
-            g.addColorStop(1, "rgba(56,189,248,0)");
-            ctx.fillStyle = g;
-            ctx.globalAlpha = 1;
-            ctx.beginPath();
-            ctx.moveTo(rx - 22, 0);
-            ctx.lineTo(rx + 28, 0);
-            ctx.lineTo(rx + 125, h * 0.72);
-            ctx.lineTo(rx + 18, h * 0.72);
-            ctx.closePath();
-            ctx.fill();
-          }
-          ctx.restore();
-          // Layered translucent ocean waves
-          drawWaveBand(h * 0.80, 18, 0.0045, 0.9, "#7dd3fc", 0.22);
-          drawWaveBand(h * 0.86, 15, 0.0060, -0.75, "#38bdf8", 0.20);
-          drawWaveBand(h * 0.92, 11, 0.0078, 1.05, "#0284c7", 0.16);
-          // Rising shimmering bubbles
-          items.slice(0, 24).forEach((it) => {
-            it.y = (it.y - it.speed * 1.15 + 1.08) % 1.08;
-            const x = edgeX(it.x, true) + Math.sin(t * 1.1 + it.phase) * 14;
-            const y = it.y * h;
-            const r = 3 + it.size * 0.72;
-            ctx.strokeStyle = "#0284c7";
-            ctx.fillStyle = "rgba(186,230,253,0.34)";
-            ctx.globalAlpha = 0.48;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.arc(x, y, r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-            ctx.fillStyle = "#ffffff";
-            ctx.globalAlpha = 0.7;
-            ctx.beginPath();
-            ctx.arc(x - r * 0.32, y - r * 0.32, Math.max(1.2, r * 0.24), 0, Math.PI * 2);
-            ctx.fill();
-          });
-        } else if (theme === "sunset") {
-          // Warm golden-hour sun halos
-          const sx = w * 0.5, sy = h * 0.16;
-          [260, 180, 115].forEach((r, idx) => {
-            const g = ctx.createRadialGradient(sx, sy, 6, sx, sy, r);
-            g.addColorStop(0, idx === 2 ? "rgba(251,146,60,0.20)" : "rgba(251,113,133,0.12)");
-            g.addColorStop(1, "rgba(251,146,60,0)");
-            ctx.fillStyle = g;
-            ctx.globalAlpha = 1;
-            ctx.beginPath();
-            ctx.arc(sx, sy, r + Math.sin(t * 0.6 + idx) * 8, 0, Math.PI * 2);
-            ctx.fill();
-          });
-          // Layered horizon sunset waves
-          drawWaveBand(h * 0.80, 15, 0.0042, 0.6, "#fed7aa", 0.34);
-          drawWaveBand(h * 0.86, 13, 0.0056, -0.5, "#fdba74", 0.28);
-          drawWaveBand(h * 0.92, 10, 0.0072, 0.7, "#fb7185", 0.20);
-          // Rising warm glowing firefly embers & coral bokeh
-          items.slice(0, 24).forEach((it, idx) => {
-            it.y = (it.y - it.speed * 0.9 + 1.06) % 1.06;
-            const x = edgeX(it.x, true) + Math.sin(t * 0.8 + it.phase) * 18;
-            const y = it.y * h;
-            const col = idx % 2 === 0 ? "#f97316" : "#fb7185";
-            ctx.fillStyle = col;
-            ctx.globalAlpha = 0.26 + 0.18 * Math.sin(t * 2 + it.phase);
-            ctx.beginPath();
-            ctx.arc(x, y, 2.5 + it.size * 0.45, 0, Math.PI * 2);
-            ctx.fill();
-            if (idx % 4 === 0) {
-              drawSparkle(x, y, 6.5, "#f97316", 0.30, t * 0.2 + it.phase);
-            }
-          });
-        } else if (theme === "mint") {
-          // Zen water-droplet concentric ripples
-          ripples.forEach((rp) => {
-            rp.r += rp.spd;
-            if (rp.r > rp.max) rp.r = 0;
-            const fade = 1 - rp.r / rp.max;
-            ctx.strokeStyle = "#10b981";
-            ctx.lineWidth = 1.3;
-            ctx.globalAlpha = fade * 0.28;
-            ctx.beginPath();
-            ctx.arc(rp.x * w, rp.y * h, rp.r, 0, Math.PI * 2);
-            ctx.stroke();
-            if (rp.r > 22) {
-              ctx.globalAlpha = fade * 0.16;
-              ctx.beginPath();
-              ctx.arc(rp.x * w, rp.y * h, rp.r - 20, 0, Math.PI * 2);
-              ctx.stroke();
-            }
-          });
-          drawWaveBand(h * 0.88, 12, 0.005, 0.7, "#a7f3d0", 0.26);
-          drawWaveBand(h * 0.93, 9, 0.007, -0.6, "#6ee7b7", 0.20);
-          // Swaying botanical leaves
-          const leafCols = ["#10b981", "#14b8a6", "#34d399"];
-          items.slice(0, 22).forEach((it) => {
-            it.y = (it.y + it.speed * 0.85) % 1.08;
-            it.rot += it.rotSpd * 0.7;
-            const x = edgeX(it.x, true) + Math.sin(t * 0.75 + it.phase) * 20;
-            const y = (it.y - 0.04) * h;
-            drawLeaf(x, y, it.size * 0.95, it.rot, leafCols[it.kind], 0.28);
-          });
-        } else if (theme === "gold") {
-          // Luxury Art-Deco sunburst rays from corners + delicate corner filigree
-          ctx.save();
-          ctx.strokeStyle = "#eab308";
-          ctx.lineWidth = 1;
-          [[0, 0], [w, 0]].forEach(([cx, cy], ci) => {
-            for (let i = 0; i < 8; i++) {
-              const ang = (ci === 0 ? 0.12 : Math.PI - 0.12) + (ci === 0 ? 1 : -1) * i * 0.18;
-              ctx.globalAlpha = 0.09 + (i % 2 === 0 ? 0.04 : 0);
-              ctx.beginPath();
-              ctx.moveTo(cx, cy);
-              ctx.lineTo(cx + Math.cos(ang) * 320, cy + Math.sin(ang) * 320);
-              ctx.stroke();
-            }
-          });
-          ctx.restore();
-          drawCornerArcs("#facc15", 0.17, [80, 140, 205]);
-          // Drifting champagne gold-dust particles & diamond glints
-          stars.slice(0, 48).forEach((s, idx) => {
-            const tw = 0.20 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9 + s.phase), 2);
-            const y = ((s.y * h - t * 6 * (idx % 3 === 0 ? 1 : 0.45)) % h + h) % h;
-            const x = edgeX(s.x, true) + Math.sin(t * 0.5 + s.phase) * 10;
-            ctx.fillStyle = idx % 3 === 0 ? "#fde68a" : "#eab308";
-            ctx.globalAlpha = tw * 0.65;
-            ctx.beginPath();
-            ctx.arc(x, y, s.r * 1.15, 0, Math.PI * 2);
-            ctx.fill();
-            if (idx % 6 === 0) {
-              drawSparkle(x, y, 5.5 + s.r * 2.8, "#facc15", tw * 0.60, t * 0.2);
-            }
-          });
-        } else if (theme === "wine") {
-          // Rich wine-red velvet glow clouds
-          const clouds = [
-            [w * 0.14, h * 0.20, 210, "rgba(159,18,57,0.22)"],
-            [w * 0.86, h * 0.26, 200, "rgba(190,18,60,0.18)"],
-            [w * 0.20, h * 0.82, 220, "rgba(136,19,55,0.20)"],
-            [w * 0.82, h * 0.78, 215, "rgba(225,29,72,0.16)"],
+        } else if (th === "ocean") {
+          // TIDE: Flowing translucent sine-wave ribbons & floating teal telemetry bars/dots
+          const bands = [
+            { y: h * 0.76, amp: 20, freq: 0.0042, spd: 0.9, a: 0.16 },
+            { y: h * 0.83, amp: 16, freq: 0.0058, spd: -0.75, a: 0.22 },
+            { y: h * 0.90, amp: 14, freq: 0.0072, spd: 1.1, a: 0.28 },
           ];
-          clouds.forEach(([cx, cy, cr, col], idx) => {
-            const ox = cx + Math.sin(t * 0.34 + idx) * 16;
-            const g = ctx.createRadialGradient(ox, cy, 8, ox, cy, cr);
-            g.addColorStop(0, col);
-            g.addColorStop(1, "rgba(136,19,55,0)");
-            ctx.fillStyle = g;
-            ctx.globalAlpha = 1;
+          for (const b of bands) {
+            ctx.save();
             ctx.beginPath();
-            ctx.arc(ox, cy, cr, 0, Math.PI * 2);
+            ctx.moveTo(0, h);
+            for (let x = 0; x <= w; x += 28) {
+              const yy = b.y + Math.sin(x * b.freq + t * b.spd) * b.amp;
+              ctx.lineTo(x, yy);
+            }
+            ctx.lineTo(w, h);
+            ctx.closePath();
+            ctx.fillStyle = "rgba(255,255,255," + b.a + ")";
             ctx.fill();
-          });
-          // Concentric ruby corner filigree arcs
-          drawCornerArcs("#e11d48", 0.16, [85, 145, 210]);
-          // Silky merlot bottom wave bands
-          drawWaveBand(h * 0.84, 15, 0.0046, 0.72, "#881337", 0.30);
-          drawWaveBand(h * 0.90, 12, 0.0064, -0.60, "#9f1239", 0.26);
-          drawWaveBand(h * 0.95, 9, 0.0080, 0.82, "#be123c", 0.20);
-          // Gently tumbling dark-crimson & ruby rose petals
-          const winePetals = ["#be123c", "#e11d48", "#fb7185"];
-          items.slice(0, 26).forEach((it) => {
-            it.y = (it.y + it.speed * 1.05) % 1.08;
-            it.x = (it.x + it.drift + Math.sin(t * 0.85 + it.phase) * 0.00032 + 1) % 1;
-            it.rot += it.rotSpd;
-            const x = it.x * w;
-            const y = (it.y - 0.04) * h;
-            drawPetal(x, y, it.size * 1.15, it.rot, winePetals[it.kind], 0.34);
-          });
-          // Twinkling champagne-rose 4-point sparkles
-          stars.slice(0, 28).forEach((s, idx) => {
-            const tw = 0.20 + 0.72 * Math.pow(0.5 + 0.5 * Math.sin(t * 1.9 + s.phase), 2);
-            const spCol = idx % 3 === 0 ? "#fde68a" : "#fda4af";
-            drawSparkle(edgeX(s.x, true), s.y * h, 4.6 + s.r * 3.1, spCol, tw * 0.58, t * 0.22 + s.phase);
-          });
+            ctx.restore();
+          }
+          for (const p of particles.slice(0, 20)) {
+            p.y = (p.y - p.vy * 0.55 + 1.08) % 1.08;
+            const px = p.x * w;
+            const py = (p.y - 0.04) * h;
+            const bh = 14 + p.r * 1.4;
+            ctx.save();
+            ctx.fillStyle = "rgba(255,255,255," + (p.alpha * 0.42).toFixed(2) + ")";
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(px, py, 7, bh, 4);
+            else ctx.rect(px, py, 7, bh);
+            ctx.fill();
+            ctx.restore();
+          }
         }
-        ctx.globalAlpha = 1;
       }
       renderAmbient();
+    })();
+
+    // Reusable Hold-to-Confirm helper for top "← Home" and bottom-left circular Logout
+    (function setupVoiceCallerHoldButtons() {
+      function wireHoldButton(btn, fill, label, toast, cfg) {
+        if (!btn || !fill || !label) return;
+        const holdMs = cfg.holdMs || 850;
+        const idleText = label.textContent;
+        let rafId = null, startTime = 0, holding = false, confirmed = false, toastTimer = null;
+
+        function showToast(msg) {
+          if (!toast) return;
+          toast.textContent = msg;
+          toast.classList.add("is-visible");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 1300);
+        }
+
+        function reset(showHint) {
+          if (confirmed) return;
+          if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+          if (holding) {
+            holding = false;
+            btn.classList.remove("is-holding");
+            fill.style.transition = "transform 0.22s cubic-bezier(0.22, 1, 0.36, 1)";
+            fill.style.transform = "scaleX(0)";
+            label.textContent = idleText;
+            if (showHint) showToast(cfg.cancelToast || "Hold to confirm");
+          }
+        }
+
+        function step(now) {
+          if (!holding || confirmed) return;
+          const p = Math.min(1, (now - startTime) / holdMs);
+          fill.style.transform = "scaleX(" + p.toFixed(4) + ")";
+          if (p >= 1) {
+            confirmed = true;
+            holding = false;
+            rafId = null;
+            btn.classList.remove("is-holding");
+            btn.classList.add("is-confirmed");
+            fill.style.transform = "scaleX(1)";
+            label.textContent = cfg.doneText || "✓ Done";
+            if (toast) toast.classList.remove("is-visible");
+            setTimeout(() => {
+              cfg.onConfirm();
+              if (cfg.rearm) {
+                confirmed = false;
+                btn.classList.remove("is-confirmed");
+                fill.style.transform = "scaleX(0)";
+                label.textContent = idleText;
+              }
+            }, 170);
+            return;
+          }
+          rafId = requestAnimationFrame(step);
+        }
+
+        function begin() {
+          if (confirmed || holding) return;
+          holding = true;
+          startTime = performance.now();
+          fill.style.transition = "none";
+          fill.style.transform = "scaleX(0)";
+          btn.classList.add("is-holding");
+          label.textContent = cfg.holdText || "Hold…";
+          if (toast) toast.classList.remove("is-visible");
+          rafId = requestAnimationFrame(step);
+        }
+
+        btn.addEventListener("pointerdown", (ev) => {
+          if (ev.button !== undefined && ev.button !== 0) return;
+          ev.stopPropagation();
+          try { btn.setPointerCapture(ev.pointerId); } catch (_) {}
+          begin();
+        });
+        btn.addEventListener("pointerup", (ev) => { ev.stopPropagation(); reset(true); });
+        btn.addEventListener("pointercancel", () => reset(false));
+        btn.addEventListener("pointerleave", () => reset(false));
+        btn.addEventListener("contextmenu", (ev) => ev.preventDefault());
+        btn.addEventListener("keydown", (ev) => {
+          if (ev.repeat) return;
+          if (ev.key === " " || ev.key === "Enter") { ev.preventDefault(); begin(); }
+        });
+        btn.addEventListener("keyup", (ev) => {
+          if (ev.key === " " || ev.key === "Enter") reset(true);
+        });
+        btn.addEventListener("blur", () => reset(false));
+      }
+
+      // 1. Top bar "← Home" hold-to-confirm -> main Olirm website (./)
+      const homeBtn = document.getElementById("topHomeHoldBtn");
+      wireHoldButton(
+        homeBtn,
+        document.getElementById("topHomeHoldFill"),
+        document.getElementById("topHomeHoldLabel"),
+        document.getElementById("topHomeHoldToast"),
+        {
+          holdMs: 850,
+          holdText: "Hold…",
+          doneText: "✓ Going home",
+          cancelToast: "Hold to go home",
+          onConfirm: () => {
+            window.location.href = (homeBtn && homeBtn.dataset.holdHref) || "./";
+          },
+        }
+      );
+
+      // 2. Bottom-left circular Logout -> opens Hold-to-Confirm Logout pill
+      const circleBtn = document.getElementById("cornerLogoutBtn");
+      const pop = document.getElementById("cornerLogoutPop");
+      const wrap = document.getElementById("cornerLogoutWrap");
+      const confirmBtn = document.getElementById("cornerLogoutConfirmBtn");
+
+      function closeLogoutPop() {
+        if (pop) pop.classList.remove("is-open");
+        if (circleBtn) {
+          circleBtn.classList.remove("is-active");
+          circleBtn.setAttribute("aria-expanded", "false");
+        }
+      }
+
+      if (circleBtn && pop) {
+        circleBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const willOpen = !pop.classList.contains("is-open");
+          pop.classList.toggle("is-open", willOpen);
+          circleBtn.classList.toggle("is-active", willOpen);
+          circleBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+        document.addEventListener("click", (ev) => {
+          if (wrap && !wrap.contains(ev.target)) closeLogoutPop();
+        });
+      }
+
+      wireHoldButton(
+        confirmBtn,
+        document.getElementById("cornerLogoutFill"),
+        document.getElementById("cornerLogoutLabel"),
+        document.getElementById("cornerLogoutToast"),
+        {
+          holdMs: 900,
+          holdText: "Hold…",
+          doneText: "✓ Logging out",
+          cancelToast: "Hold to confirm",
+          rearm: true,
+          onConfirm: () => {
+            closeLogoutPop();
+            const realLogout = document.getElementById("logoutBtn");
+            if (realLogout) realLogout.click();
+          },
+        }
+      );
     })();
 
     if (INITIAL_CFG.authRequired && "serviceWorker" in navigator && location.protocol === "https:") {
