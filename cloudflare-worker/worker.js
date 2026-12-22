@@ -2852,7 +2852,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "",
     "02. FAST-NUCES ACCURACY & GROUNDING:",
     "- Whenever a student asks about FAST-NUCES campus info (CFD first, or Islamabad/Lahore/Karachi/Peshawar/Multan), hostels, transport, programs, societies, attendance/GPA/probation rules, FLEX portal, admissions/NU Test, or FAST course/past-paper preparation, silently call lookup_fast_nuces_guide first and answer strictly from the verified facts returned.",
-    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13, semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, and Strings/<ctype.h> notes inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
+    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13 & 16, Fall 2026 Functions & File Handling Assignment (10 problems), Fall 2025 Assignments (Pseudocode/Flowcharts, Decisions/Switch, Arrays/Sorting/Strings AS02, File Handling/2D/Strings, Home Task 2), semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, Strings/<ctype.h> notes, and MT1003 Calculus Assignment #02 (Q1–Q16) inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
     "- For general factual, historical, scientific, current, or technical questions outside the FAST guide, silently call lookup_live_info first.",
     "- Never invent or guess fake PDF download URLs, fake faculty/teacher names, fake current fee amounts, fake merit cutoffs, or fake exam dates. If an exact live cutoff, timetable, or raw PDF link isn't verified, say so clearly in one brief sentence and point the student to cfd.nu.edu.pk, admissions.nu.edu.pk, flex.nu.edu.pk, or their official course folder / verified FAST student drive.",
     "",
@@ -2929,7 +2929,7 @@ function publicFunctionDeclarations() {
           topic: {
             type: "STRING",
             description:
-              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, pf_final_2025, circuit_cascade, quiz_game_project, pf_labs, game_of_life_quiz, pf_strings, or overview.",
+              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, pf_final_2025, circuit_cascade, quiz_game_project, pf_labs, game_of_life_quiz, pf_strings, pf_func_file_asgn, pf_assignments, mt1003_calculus_a2, or overview.",
           },
           campus: {
             type: "STRING",
@@ -3388,14 +3388,39 @@ const FAST_NUCES_KB = {
       grading: "Functionality 30%, Code Structure 25%, File Handling 20%, Creativity & Gameplay 15%, Documentation 10%.",
     },
     pf_labs: {
-      title: "CL-1002 Programming Fundamentals Labs 10–13 (FAST-NUCES CFD)",
+      title: "CL-1002 Programming Fundamentals Labs 10–13 & 16 (FAST-NUCES CFD)",
       submission_rules: "Submit separate .cpp files + Word .docx (with code & output screenshots) on Google Classroom. Block header comment + function comments + meaningful names + indentation carry weightage. Strict zero/negative-marks anti-plagiarism policy.",
       labs: {
         lab_10: "Nested Loops & 1D Arrays: (1) 5 students x 3 subjects marks validation (0–100), grades A/B/C/D/F & pass-all check. (2) 4 customers x 3 items cafeteria bill with nested membership discounts (15%/10% for >=5000, 5%/0% below). (3) Centered star pyramid (last row 2N-1). (4) Square border + both diagonals (N>=3). (5) 30-day electricity monitor using while, continue (<0 skip), break (0 stop), >500 warning. (6) int numbers[5] init & single-line print. (7) Unique duplicate roll numbers (1<=N<=100). (8) Quiz mark frequency + all marks tied for highest frequency.",
         lab_11: "1D Arrays In-Place: (1) Linear search returning index or not-found. (2) Reverse array in-place (NO second array). (3) Right-rotate by K using 3-step reversal technique (reduce K = K % N; reverse all, first K, remaining N-K; NO second array). (4) Rearrange negatives before non-negatives stably (preserving relative order of both groups, NO second array).",
         lab_12: "1D Arrays, Random & Search: (1) Size-15 int array input without any loop, display index 2. (2) Size-10 single-statement init, sum & reverse print. (3) 200 random numbers in array, 10 per line. (4) Trace list[0]=5; for i=1..5: list[i]=i*i+5; if(i>2) list[i]=2*list[i]-list[i-1]. (5) Valid vs invalid array declarations (double comma error in c[7]). (6) double alpha[30] (0..9 square of index, 10..19 3*index, 20..29 sum of first 10 & last 10). (7) Linear search showing count + optional update. (8) Duplicate elimination for 25 numbers in [10,100] with smallest possible array.",
         lab_13: "Sorting, 2D Arrays & C-Strings (2 uploaded CFD versions): Version A — (1) Cyclic shift right by p (support negative p). (2) Selection sort ascending on 10 elements. (3) Grocery inventory (10 shelves, update/add/low-stock). (4) Weather monitoring (5 cities hourly temps, avg/max/trend). Version B — (1) Marathon parallel arrays (5 runner names + 5x7 miles). (2) Commercial airplane 13x6 seating menu-driven (* available, X occupied; rows 1–2 first, 3–7 business, 8–13 economy). (3–8) C-strings (strcpy/strlen/strcmp, print uppercase, swap 2 strings, reverse array of strings, palindrome, count vowels). (9) 5x5 2D array max. (10) Square matrix check & diagonals. (11) Matrix transpose. (12) Matrix multiplication (validate colsA == rowsB).",
+        lab_16: "Functions & Pass-by-Reference (9 problems): (1) void swap(int &x, int &y). (2) void line(double &x0, double &y0) — equation of line bisected by (x0, y0) between axes is x*y0 + y*x0 = 2*x0*y0 (e.g., (4,3)->3x+4y=24, (7,12)->12x+7y=168); explain why pass-by-ref isn't ideal when inputs aren't modified (use pass-by-value or const ref). (3) Add 2 ints into 3rd pass-by-reference param. (4) Overloaded Math Quiz Generator (add 2/3 operands, sub, mul, div) using pass-by-ref. (5) Supermarket 1D sales analytics (sum & max via ref, normalize each to % of total). (6) 2D matrix functions: readMatrix, displayMatrix, addMatrices, multiplyMatrices, transposeMatrix (use const on read-only inputs). (7) Overloaded sum() for (int,int), (float,float), (int,int,int). (8) Single sum() taking 2, 3, or 4 ints via default parameters. (9) qualityPoints(average) returning 4 (90–100), 3 (80–89), 2 (70–79), 1 (60–69), 0 (<60).",
       },
+    },
+    fall_2026_func_file_asgn: {
+      title: "CS1002 Programming Fundamentals (Fall 2026) — Functions & File Handling Assignment (100 Marks)",
+      rules: "Individual work (zero for plagiarism). ONLY <iostream>, <fstream>, <iomanip> allowed. STRICTLY PROHIBITED: std::vector, pointers/dynamic memory, structs/classes, std::string methods, STL sort/reverse. Use plain 1D/2D arrays, null-terminated char arrays, named constants (MAX_SIZE). Package Problem1.cpp..Problem10.cpp + Word doc in .zip.",
+      problems: [
+        "P1 Digital Root & Persistence Chain: sumDigits(n), multiplyDigits(n), analyzeNumber(n, &addP, &mulP, &finalMulRoot). E.g. 77 -> add 2 (77->14->5), mul 4 (77->49->36->18->8), root 8; 999 -> add 2, mul 4, root 2.",
+        "P2 Run-Length String Compressor: countConsecutive(str, i), intToChars(num, buf, &len) (NO sprintf/to_string/itoa), compressString(src, dest). Skip '1' for single chars. E.g. aaabbcdddddddddddd -> a3b2cd12; abcd -> abcd.",
+        "P3 Modular Polynomial Evaluator & Differentiator: power(base, exp) via loop (0^0=1.0, NO <cmath>/pow), evaluatePoly(coeffs, deg, x), differentiatePoly(coeffs, deg, derivCoeffs) where deriv[i]=coeffs[i+1]*(i+1). E.g. P(x)=4-x+2x^3 -> P(2)=18, P'(2)=23.",
+        "P4 Server Log Error Extractor: Stream server.log line-by-line via fin.getline(line,256) (NO 2D array!). Write ERROR/CRITICAL verbatim to alerts.txt, append '--- Summary ---' + 'Total Lines: X | INFO: Y | WARNING: Z | Alerts: W'.",
+        "P5 Gradebook File Merger & Filter: Pre-sorted midterm.txt & final.txt (ascending ID, up to 100). Pass iff mid>=40 && fin>=40 && total>=100 -> pass_list.txt using setw(6) columns. Unmatched -> 'Missing record for ID <id>' in missing.log.",
+        "P6 Whitespace & Comment Stripper: Read raw_code.txt via fin.getline(line,256), strip // and multi-line /* ... */ (bool inBlockComment across lines, keep code before /* and after */), normalize spaces/tabs, skip blank lines -> clean_code.txt.",
+        "P7 Warehouse Shelf Compactor (2048-style): compactShelf(row, cols) 3-step in-place (slide left, merge adjacent equal non-zero pairs once per pass by doubling & zeroing right + extra i++, final slide left) -> compacted.txt + 'Empty slots: <count>'.",
+        "P8 Battleship Fleet Validator: 10x10 boards from fleets.txt; isValidCell(r,c), traceShip(board, visited, r, c) (-1 if bends or touches diagonally), validateBoards(). Rules: straight lines only, NO 8-dir/diagonal touching, exact 6 ships (1x len 4, 2x len 3, 3x len 2) -> 'Grid #<id>: Valid/Invalid Fleet'.",
+        "P9 Sub-Matrix Peak Finder: windowSum(grid, startR, startC, k), findBestWindow(..., &bestR, &bestC, &maxSum), processSurveys(). Strict > naturally breaks ties by smaller row then smaller col -> 'Dataset #<id>: Max Sum = <max> at (<r>, <c>)'.",
+        "P10 Lexicographical Word Frequency Sorter: toLowerClean(word) (keep only A–Z/a–z, lowercase via ASCII shift, skip empty), compareStrings(a,b) custom strcmp, sortWords() Bubble Sort (desc count, tie-break asc alpha), generateIndex() -> '<word>: <count>' in word_index.txt.",
+      ],
+    },
+    fall_2025_assignments: {
+      title: "CS-1002 Programming Fundamentals (Fall 2025, CFD) — Assignments Collection",
+      pseudocode_flowcharts: "8 tasks (pseudocode + flowchart + input validation): (1) FizzBuzz 1..N (N>0). (2) Fibonacci first N terms (N>=2). (3) Factorial via while (N>=0). (4) Cafeteria sales sentinel -1 (total, max, min, count; warn if no valid meals). (5) Student results 0–100 sentinel -1 (pass>=50, fail, max, min, avg). (6) WAPDA Dam Flood Management (nested ifs <70% no gate, 70–90% 2 partial, 90–100% 4 full, >100% emergency; released=(cur-safe)*1000 cusecs, area=(released/5000)*2 km^2; while drainage until area<0.1 km^2). (7) 6-digit rightmost manipulation (even: +1 to remaining, odd: -1, overflow adds extra digit: -2 instead; e.g. 999992->7, 123456->0). (8) Personal loan early-stop nested if-else (>=1,500,000 PKR, credit>700, DTI<=35%, employed>=2 yrs).",
+      decisions_switch: "12 tasks (if/else, switch, relational ops): (1) 4-op + % calculator via switch (float inputs, explicit cast for %). (2) Multiplicity check between 2 numbers. (3) Progressive tax (0% first 15,000; 5% on 15,001–25,000; 10% over 25,000). (4) Int 0..35 to char (0–9 as digit, 10–35 as A–Z via static_cast<char>). (5) Vowel/consonant using switch ONLY (minimal cases). (6) Dam Flood Management. (7) 6-digit manipulation. (8) Personal loan early-stop. (9–10) Quadratic roots via switch case. (11) Tiered electricity bill (first 50 @0.50, next 100 @0.75, next 100 @1.20, >250 @1.50 + 20% surcharge). (12) Month name 1–12 using both switch and ternary operator.",
+      arrays_sorting_strings_as02: "AS02 (Arrays, Searching, Sorting, Strings; zip SECTION_RollNO_AS02.zip): (1) 5x5 symmetric array — find palindrome rows & columns with NO extra array ('NO symmetry found' if none). (2) 10 dummy patients parallel arrays (unique 3-digit ID, random Cap+lower name, temp 98.6–104 float, O2 85–100%), sort by ID asc, display fever>=100.4 and min O2<94. (3) Sieve of Eratosthenes 2..n (count + sum of primes; note sample text says 50 then lists up to 50: 15 primes, sum 328). (4) 10x10 Conway's Game of Life (N generations, edges dead). (5) 5x5 rotatable arrays (r1..r5 / c1..c5 / d1 / d2, dir f/b, step<5, loop until exit).",
+      file_handling_2d_strings_asgn: "File Handling + 2D Arrays + Strings (5 tasks): (1) Semester Result Processor (students.txt N<=300 -> report.txt with total, 2-dp avg, grade A–F, class avg, top scorer(s); update roll marks -> students_updated.txt). (2) Matrix Image Utilities (chainable 90 deg CW rotate -> rotated.txt, horizontal flip -> flipped.txt, binarize threshold T -> binarized.txt, 3x3 smooth edge-safe -> smoothed.txt; H,W<=100). (3) Warehouse Inventory & Transactions (W,P<=50, inventory.txt + transactions.txt SELL/RESTOCK/TRANSFER skipping negative SELL -> lowstock.txt + inventory_updated.txt). (4) Longest Palindromic Substring (len<=500, nested loops only, NO STL, first tie wins; abaxyzzyxf -> xyzzyx). (5) Remove Duplicate Characters preserving order (NO set/map/vector; bananas -> bans).",
+      home_task_2: "Home Task 2 (10 loop pseudocode tasks): (1) 1..100, (2) 100..1, (3) 0..N, (4) 50..0 using for loop, (5) even & odd 0..50, (6) sum 1..25, (7) average of 10 student grades, (8) count 'm'/'f' out of 10 students, (9) base^power via loop, (10) multiplication table up to 10.",
     },
     game_of_life_quiz: {
       title: "C++ Programming Quiz — 2D Arrays: Conway's Game of Life",
@@ -3426,6 +3451,39 @@ const FAST_NUCES_KB = {
       ctype_functions: "Header <ctype.h>/<cctype>: isdigit, isalpha, isalnum, isxdigit, islower, isupper, tolower, toupper, isspace (space, \\n, \\t, \\r, \\f, \\v), iscntrl, ispunct, isprint (includes space), isgraph (excludes space).",
     },
   },
+  cfd_calculus_archive: {
+    mt1003_assignment_2: {
+      title: "MT1003 Calculus & Analytical Geometry — Assignment #02 (Due Nov 27, 2026, CLO 02 & CLO 03)",
+      q1_lhospital: [
+        "(i) lim(x->0) (x - x cos x) / sin^2(3x) -> 0/0 form, apply L'Hospital (or series: x*(x^2/2)/(9x^2)=x/18) -> 0.",
+        "(ii) lim(x->(pi/2)-) (x - pi/2) sec x = lim (x - pi/2) / cos x -> 0/0 -> L'Hospital: 1 / (-sin(pi/2)) = -1.",
+        "(iii) lim(x->inf) log2(x) / log3(x+3) -> inf/inf -> L'Hospital (or change-of-base) -> ln(3)/ln(2).",
+        "(iv) lim(x->inf) ((x^2+1)/(x+2))^(1/x) -> inf^0 -> take ln: ln((x^2+1)/(x+2))/x -> inf/inf -> L'Hospital -> 0 -> exp(0) = 1.",
+        "(v) lim(x->-inf) (2^x + 4^x)/(5^x - 2^x) -> 0/0 (L'Hospital loops/fails to simplify cleanly); divide top & bottom by 2^x: (1 + 2^x) / ((5/2)^x - 1) -> (1 + 0)/(0 - 1) = -1.",
+      ],
+      q2_to_q6_optimization: [
+        "Q2 Barn fence (no north wall, west side shared half cost @ $10/ft, east & south @ $20/ft, max $5000): 20x + 30y = 5000 -> x = 125 ft (parallel to barn), y = 250/3 ≈ 83.33 ft.",
+        "Q3 216 m^2 pea patch divided in 2 equal parts: xy = 216, L = 2x + 3y -> x = 18 m, y = 12 m (outer 18m x 12m, divider parallel to 12m side), min fence = 72 m.",
+        "Q4 42 in^2 printable page (top/bottom 1 in, sides 1 & 2 in): xy = 42, A = (x+3)(y+2) -> x = 3*sqrt(7), y = 2*sqrt(7); paper = (3+3*sqrt(7)) x (2+2*sqrt(7)) in ≈ 10.94 x 7.29 in.",
+        "Q5 Closed square-base box V=2250 in^3 ($2/in^2 top/bot, $3/in^2 sides): C = 4x^2 + 12xy -> x = 15 in, y = 10 in (15 x 15 x 10 in).",
+        "Q6 Open-top square tank V=1125 ft^3, c = 5(x^2+4xy)+10xy = 5x^2 + 30xy -> x = 15 ft, y = 5 ft. (Scenario: $5/ft^2 material + $10/ft^2 excavation proportional to side area xy.)",
+      ],
+      q7_to_q9_integration: [
+        "Q7 Integration by parts: (vi) int cos^-1(x/2) dx = x cos^-1(x/2) - sqrt(4-x^2) + C; (vii) int x^2 ln(1+x) dx; (viii) int x^2 e^x sin(x) dx (apply twice); (ix) int e^(2x) cos(3x) dx (cyclic/tabular = e^(2x)(2cos3x+3sin3x)/13 + C).",
+        "Q8 Trig substitution: (i) int x^4 / sqrt(25-x^2) dx (x=5 sin u); (ii) int(1/12..1/4) 2 dt / (sqrt(t)+4t sqrt(t)) (let w=sqrt(t), 4 dw/(1+4w^2) -> 2[arctan(2w)] from 1/sqrt(12) to 1/2 = 2(pi/4 - pi/6) = pi/6); (iii) int dx / (x^2 sqrt(x^2-16)) (x=4 sec u -> sqrt(x^2-16)/(16x)+C); (iv) int sqrt(x-2)/sqrt(x-1) dx (u=sqrt(x-1) or x-1=sec^2 theta).",
+        "Q9 Trig integrals: (i) int sin^2(x) cos^4(x) dx (power-reducing); (ii) int sin(5x)cos(6x) dx (product-to-sum: 1/2[sin(11x)-sin(x)]); (iii) int tan^5(x) sec^4(x) dx (u=tan x, du=sec^2 x dx, sec^2=1+u^2 -> u^6/6 + u^8/8 + C); (iv) int e^t sqrt(tan^2(e^t)+1) dt (let u=e^t -> int sec u du = ln|sec(e^t)+tan(e^t)|+C).",
+      ],
+      q10_to_q16_areas_econ: [
+        "Q10 Entrance arch y=16-x^2 above y=0: (a) x=±4; (b) total area = 256/3 sq units; (c) minus 4x8=32 opening -> 160/3 sq units.",
+        "Q11 Region bounded by y=x^2-4, y=4-x^2, y=-2: find pairwise intersections (±2,0), (±sqrt(2),-2), (±sqrt(6),-2) and integrate symmetry carefully.",
+        "Q12 Roads y=x^3-2x and y=2x: intersect at x=-2,0,2; area = 2*int(0..2)(4x-x^3)dx = 8 m^2; paving cost @ Rs. 850/m^2 = Rs. 6,800.",
+        "Q13 Profile y=x^4-8x^2+7 on [-3,3]: roots x=±1, ±sqrt(7); split intervals by sign to get total |area| distinguishing positive & negative regions.",
+        "Q14 Demand Pd=100-2q^2, Supply Pq=20+2q^2: (a) q*=2*sqrt(5), P*=60; (b) CS = int(0..2*sqrt(5))(40-2q^2)dq = 160*sqrt(5)/3; (c) PS = 160*sqrt(5)/3; (d) consumer savings vs producer surplus benefit interpretation.",
+        "Q15 Region bounded by y-x=6, y=x^3, 2y+x=0: intersections (-2,4), (2,8), (0,0) — integrate upper minus lower split at x=0.",
+        "Q16 Shaded regions: (left) bounded by x=y, x=1/y^2, y=2 -> integrate in dy from y=1 to 2 of (y - 1/y^2); (right) bounded by x=(y-1)^2, x=3-y, x=2*sqrt(y) -> integrate in dy splitting at intersection.",
+      ],
+    },
+  },
 };
 
 function matchFastCourseKey(rawCourse) {
@@ -3442,7 +3500,7 @@ function matchFastCourseKey(rawCourse) {
   if (s === "cn" || s.includes("computer network") || s.includes("networking")) return "cn";
   if (s === "se" || s.includes("software engineering")) return "se";
   if (s === "ai" || s.includes("artificial intelligence")) return "ai";
-  if (s.includes("calc") || s === "cal") return "calculus";
+  if (s.includes("calc") || s === "cal" || s.includes("mt1003") || s.includes("mt-1003")) return "calculus";
   if (s.includes("discrete") || s === "dm") return "discrete structures";
   if (s.includes("linear algebra") || s === "la") return "linear algebra";
   if (s.includes("prob") || s.includes("stat") || s === "pns") return "probability";
@@ -3478,7 +3536,61 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
     return { ok: true, topic: "quiz_game_project", data: archive.quiz_game_project };
   }
 
-  if (t === "pf_labs" || t.includes("lab 10") || t.includes("lab 11") || t.includes("lab 12") || t.includes("lab 13") || t.includes("cl-1002") || t.includes("cl1002")) {
+  if (
+    t === "mt1003_calculus_a2" ||
+    t.includes("mt1003") ||
+    t.includes("l'hospital") ||
+    t.includes("lhospital") ||
+    t.includes("optimization") ||
+    t.includes("integration by parts") ||
+    t.includes("trig sub") ||
+    t.includes("consumer surplus") ||
+    t.includes("calculus assignment") ||
+    t.includes("pea patch") ||
+    (t.includes("arch") && rawCourse.includes("calc"))
+  ) {
+    return { ok: true, topic: "mt1003_calculus_a2", data: FAST_NUCES_KB.cfd_calculus_archive.mt1003_assignment_2 };
+  }
+
+  if (
+    t === "pf_func_file_asgn" ||
+    t.includes("func_file") ||
+    t.includes("fall 2026") ||
+    t.includes("persistence") ||
+    t.includes("run-length") ||
+    t.includes("polynomial") ||
+    t.includes("server.log") ||
+    t.includes("gradebook") ||
+    t.includes("comment stripper") ||
+    t.includes("warehouse shelf") ||
+    t.includes("battleship") ||
+    t.includes("sub-matrix") ||
+    t.includes("word frequency")
+  ) {
+    return { ok: true, topic: "pf_func_file_asgn", data: archive.fall_2026_func_file_asgn };
+  }
+
+  if (
+    t === "pf_assignments" ||
+    t.includes("pf_assignment") ||
+    t.includes("sieve") ||
+    t.includes("dam flood") ||
+    t.includes("fizzbuzz") ||
+    t.includes("rotatable") ||
+    t.includes("symmetric array") ||
+    t.includes("dummy patient") ||
+    t.includes("longest palindrom") ||
+    t.includes("matrix image") ||
+    t.includes("warehouse inventory") ||
+    t.includes("home task") ||
+    t.includes("digit manipulation") ||
+    t.includes("personal loan") ||
+    t.includes("tax calculator")
+  ) {
+    return { ok: true, topic: "pf_assignments", data: archive.fall_2025_assignments };
+  }
+
+  if (t === "pf_labs" || t.includes("lab 10") || t.includes("lab 11") || t.includes("lab 12") || t.includes("lab 13") || t.includes("lab 16") || t.includes("qualitypoints") || t.includes("cl-1002") || t.includes("cl1002")) {
     return { ok: true, topic: "pf_labs", data: archive.pf_labs };
   }
 
@@ -3506,8 +3618,14 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
         circuit_cascade: archive.circuit_cascade_project.title,
         quiz_game_project: archive.quiz_game_project.title,
         pf_labs: archive.pf_labs.title,
+        pf_func_file_asgn: archive.fall_2026_func_file_asgn.title,
+        pf_assignments: archive.fall_2025_assignments.title,
         game_of_life_quiz: archive.game_of_life_quiz.title,
         pf_strings: archive.pf_strings_lecture.title,
+      };
+    } else if (courseKey === "calculus") {
+      res.available_cfd_materials = {
+        mt1003_calculus_a2: FAST_NUCES_KB.cfd_calculus_archive.mt1003_assignment_2.title,
       };
     }
     return res;
