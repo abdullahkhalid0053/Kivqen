@@ -85,18 +85,18 @@ def render_mobile_call_html(
   <link rel="preconnect" href="https://generativelanguage.googleapis.com" crossorigin />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Kivqen" />
-  <meta name="description" content="Kivqen is an AI voice assistant, real-time translator, and interactive study tutor supporting Roman Urdu and English with private account memory and customizable visual themes." />
+  <meta name="description" content="Kivqen is an AI voice guide and past-papers exam tutor built for FAST-NUCES students — starting with Chiniot-Faisalabad (CFD) campus and supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English." />
   <meta name="google-site-verification" content="onrucWvuQEFOSKnWH4yiVoxwi9dhSm4-U3YOl2JhsNA" />
   <link rel="canonical" href="https://kivqen.pages.dev/" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Kivqen" />
-  <meta property="og:title" content="Kivqen — AI Voice Assistant, Translator &amp; Study Tutor" />
-  <meta property="og:description" content="Real-time AI voice assistant, live translator, and interactive study tutor supporting Roman Urdu and English." />
+  <meta property="og:title" content="Kivqen — FAST-NUCES CFD Voice Guide &amp; Past Papers AI Tutor" />
+  <meta property="og:description" content="Voice AI guide for FAST-NUCES students (Chiniot-Faisalabad CFD &amp; all campuses): campus info, FLEX/GPA/attendance rules, and past-papers exam prep in Roman Urdu and English." />
   <meta property="og:url" content="https://kivqen.pages.dev/" />
   <meta property="og:image" content="https://kivqen.pages.dev/og-image.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Kivqen — AI Voice Assistant, Translator &amp; Study Tutor" />
-  <meta name="twitter:description" content="Real-time AI voice assistant, live translator, and interactive study tutor supporting Roman Urdu and English." />
+  <meta name="twitter:title" content="Kivqen — FAST-NUCES CFD Voice Guide &amp; Past Papers AI Tutor" />
+  <meta name="twitter:description" content="Voice AI guide for FAST-NUCES students (Chiniot-Faisalabad CFD &amp; all campuses): campus info, FLEX/GPA/attendance rules, and past-papers exam prep in Roman Urdu and English." />
   <meta name="twitter:image" content="https://kivqen.pages.dev/og-image.png" />
   <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=6" />
   <link rel="apple-touch-icon" sizes="180x180" href="{icon_base}/apple-touch-icon-180x180.png?v=6" />
@@ -106,8 +106,8 @@ def render_mobile_call_html(
   <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=6" />
   <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=6" />
   <link rel="manifest" href="{safe_manifest}" />
-  <title>Kivqen — AI Voice Assistant, Translator &amp; Study Tutor</title>
-  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebApplication","name":"Kivqen","alternateName":"Kivqen Voice AI","url":"https://kivqen.pages.dev/","applicationCategory":"ProductivityApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","inLanguage":["en","ur"],"description":"Kivqen is an AI voice assistant, real-time translator, and interactive study tutor supporting Roman Urdu and English.","offers":{{"@type":"Offer","price":"0","priceCurrency":"USD"}}}}</script>
+  <title>Kivqen — FAST-NUCES CFD Voice Guide &amp; Past Papers AI Tutor</title>
+  <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebApplication","name":"Kivqen","alternateName":"Kivqen Voice AI","url":"https://kivqen.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","inLanguage":["en","ur"],"description":"Kivqen is an AI voice guide and past-papers exam tutor for FAST-NUCES students, prioritizing Chiniot-Faisalabad (CFD) campus while supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English.","offers":{{"@type":"Offer","price":"0","priceCurrency":"USD"}}}}</script>
   <style>
     :root,
     body[data-theme="light"] {{
@@ -1643,7 +1643,7 @@ def render_mobile_call_html(
       </div>
     </section>
 
-    <p class="auth-seo-intro">Kivqen is an AI voice assistant, real-time translator, and study tutor built for fast, natural spoken conversations. It supports Roman Urdu and English seamlessly with private account history and customizable visual themes.</p>
+    <p class="auth-seo-intro">Kivqen is a real-time AI voice guide and past-papers tutor for FAST-NUCES students, starting with Chiniot-Faisalabad (CFD) campus and covering Islamabad, Lahore, Karachi, Peshawar, and Multan. Ask aloud in Roman Urdu or English for campus guidance, FLEX, GPA and attendance rules, and exam prep.</p>
     <footer class="auth-footnote">Kivqen Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
   </div>
 
@@ -1837,9 +1837,9 @@ def render_mobile_call_html(
         <div class="acc-sec">
           <div class="acc-label">Call Mode</div>
           <div class="acc-chips three" id="modePicker">
-            <button class="acc-chip" type="button" data-mode-choice="assistant">Assistant</button>
+            <button class="acc-chip" type="button" data-mode-choice="assistant">FAST Guide</button>
+            <button class="acc-chip" type="button" data-mode-choice="tutor">Past Papers</button>
             <button class="acc-chip" type="button" data-mode-choice="translator">Translator</button>
-            <button class="acc-chip" type="button" data-mode-choice="tutor">Study Tutor</button>
           </div>
         </div>
       </div>
@@ -3469,6 +3469,8 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
               await collectUserLocationPromise(true);
             }
             result = await callEdgeTool(sessionUrl, "get_live_weather", args);
+          } else if (name === "lookup_fast_nuces_guide") {
+            result = await callEdgeTool(sessionUrl, "lookup_fast_nuces_guide", args);
           } else if (name === "lookup_live_info") {
             result = await callEdgeTool(sessionUrl, "lookup_live_info", args);
           } else if (name === "save_user_memory" || name === "get_user_memories" || name === "forget_user_memory") {
@@ -3862,7 +3864,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
                 clientContent: {
                   turns: [{
                     role: "user",
-                    parts: [{ text: "A user just connected to Kivqen. Pronounce Kivqen as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am Kivqen, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }],
+                    parts: [{ text: "A user just connected to Kivqen. Pronounce Kivqen cleanly as 'Kiv-ken'. Say this exact greeting warmly and nothing else: 'Hey, I am Kivqen, your FAST student AI guide. How can I help you?' Do NOT say the user's name or any other name." }],
                   }],
                   turnComplete: true,
                 },

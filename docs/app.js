@@ -1570,6 +1570,8 @@
               await collectUserLocationPromise(true);
             }
             result = await callEdgeTool(sessionUrl, "get_live_weather", args);
+          } else if (name === "lookup_fast_nuces_guide") {
+            result = await callEdgeTool(sessionUrl, "lookup_fast_nuces_guide", args);
           } else if (name === "lookup_live_info") {
             result = await callEdgeTool(sessionUrl, "lookup_live_info", args);
           } else if (name === "save_user_memory" || name === "get_user_memories" || name === "forget_user_memory") {
@@ -1963,7 +1965,7 @@
                 clientContent: {
                   turns: [{
                     role: "user",
-                    parts: [{ text: "A user just connected to Kivqen. Pronounce Kivqen as 'Zye-voo'. Say this exact greeting warmly and nothing else: 'Hey, I am Kivqen, your AI agent. How can I help you?' Do NOT say the user's name or any other name." }],
+                    parts: [{ text: "A user just connected to Kivqen. Pronounce Kivqen cleanly as 'Kiv-ken'. Say this exact greeting warmly and nothing else: 'Hey, I am Kivqen, your FAST student AI guide. How can I help you?' Do NOT say the user's name or any other name." }],
                   }],
                   turnComplete: true,
                 },
