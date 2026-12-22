@@ -542,8 +542,7 @@ def render_mobile_call_html(
     .drawer-backdrop {{
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.34);
-      backdrop-filter: blur(3px);
+      background: rgba(15, 23, 42, 0.22);
       z-index: 55;
     }}
     .side-drawer {{
@@ -588,6 +587,9 @@ def render_mobile_call_html(
       gap: 7px;
       flex: 1;
       overflow-y: auto;
+      contain: layout style paint;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }}
     .chat-row {{
       width: 100%;
@@ -790,13 +792,13 @@ def render_mobile_call_html(
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: -16px;
-      background: var(--card);
+      padding: 2px 2px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.72);
+      position: static;
+      top: auto;
+      background: transparent;
+      flex-shrink: 0;
       z-index: 2;
-      padding-top: 2px;
     }}
     .drawer-title {{
       font-size: 13px;
@@ -1379,6 +1381,18 @@ def render_mobile_call_html(
       margin-bottom: -24px;
       filter: drop-shadow(0 12px 18px rgba(10, 32, 86, 0.22));
       animation: olirmFloat 3.4s ease-in-out infinite;
+      transition: transform 0.32s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s ease;
+      will-change: transform;
+    }}
+    .auth-mascot-wrap.is-swapping {{
+      opacity: 0.72;
+      scale: 0.84 1.12;
+      translate: 0 -6px;
+    }}
+    #authMascotCanvas {{
+      width: 112px;
+      height: 96px;
+      display: block;
     }}
     @keyframes olirmFloat {{
       0%, 100% {{ transform: translateY(0); }}
@@ -1899,7 +1913,7 @@ def render_mobile_call_html(
     /* Floating Cream Pill Top Bar */
     .top-bar {{
       width: 100%;
-      max-width: 680px;
+      max-width: min(640px, calc(100vw - 160px));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -2046,6 +2060,9 @@ def render_mobile_call_html(
       padding: 2px 6px 14px 2px;
       scrollbar-width: thin;
       scrollbar-color: rgba(22, 20, 18, 0.22) transparent;
+      contain: layout style paint;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }}
     .drawer-card-scroll::-webkit-scrollbar {{
       width: 6px;
@@ -2086,7 +2103,7 @@ def render_mobile_call_html(
       text-align: left;
       cursor: pointer;
       box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease;
     }}
     .design-option.showcase-card:hover,
     .acc-chip.showcase-card:hover {{
@@ -2787,6 +2804,9 @@ def render_mobile_call_html(
       display: flex;
       flex-direction: column;
       gap: 10px;
+      contain: layout style paint;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
     }}
     .paper-msg {{
       max-width: 92%;
@@ -2987,7 +3007,7 @@ def render_mobile_call_html(
       .caller-backdrop-word {{ font-size: clamp(3.6rem, 20vw, 6.4rem); }}
       .top-mode-chip {{ display: none; }}
     }}
-    .res-list {{ display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; }}
+    .res-list {{ display: flex; flex-direction: column; gap: 8px; overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px; contain: layout style paint; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }}
     .res-folder-card {{ display: flex; align-items: center; gap: 11px; width: 100%; padding: 11px 12px; border-radius: 13px; border: 1px solid var(--border); background: var(--card); color: var(--text); text-align: left; cursor: pointer; transition: border-color 0.16s ease, transform 0.14s ease, background 0.16s ease; }}
     .res-folder-card:hover {{ border-color: var(--border-strong); background: var(--surface); transform: translateY(-1px); }}
     .res-folder-icon {{ width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); color: var(--brand-blue); }}
@@ -3048,8 +3068,8 @@ def render_mobile_call_html(
     .icon-rail,
     .wave-wrap {{
       background: var(--jelly-glass);
-      backdrop-filter: blur(22px) saturate(1.48);
-      -webkit-backdrop-filter: blur(22px) saturate(1.48);
+      backdrop-filter: blur(16px) saturate(1.4);
+      -webkit-backdrop-filter: blur(16px) saturate(1.4);
       border: var(--jelly-rim);
       box-shadow: var(--jelly-shadow);
     }}
@@ -3079,8 +3099,6 @@ def render_mobile_call_html(
     .top-mode-chip,
     .timer-pill {{
       background: var(--jelly-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: var(--jelly-rim);
       box-shadow: var(--jelly-shadow-sm);
       color: #161412;
@@ -3092,8 +3110,8 @@ def render_mobile_call_html(
     .paper-ai-box,
     .paper-quick-ask {{
       background: var(--jelly-glass-panel);
-      backdrop-filter: blur(26px) saturate(1.5);
-      -webkit-backdrop-filter: blur(26px) saturate(1.5);
+      backdrop-filter: blur(18px) saturate(1.42);
+      -webkit-backdrop-filter: blur(18px) saturate(1.42);
       border: 2px solid rgba(255, 255, 255, 0.90);
       box-shadow:
         inset 0 3px 5px rgba(255, 255, 255, 0.96),
@@ -3110,7 +3128,7 @@ def render_mobile_call_html(
       overflow: visible;
     }}
 
-    /* --- Cards, Showcase Footers, Chat Bubbles & Inputs --- */
+    /* --- Cards, Showcase Footers, Chat Bubbles & Inputs (No nested backdrop-filter for 60fps scroll) --- */
     .res-folder-card,
     .res-file-card,
     .chat-row,
@@ -3120,8 +3138,6 @@ def render_mobile_call_html(
     .acc-chip.showcase-card,
     #panelVoice #changePwSection {{
       background: var(--jelly-glass);
-      backdrop-filter: blur(18px) saturate(1.42);
-      -webkit-backdrop-filter: blur(18px) saturate(1.42);
       border: var(--jelly-rim);
       box-shadow: var(--jelly-shadow-sm);
     }}
@@ -3223,13 +3239,21 @@ def render_mobile_call_html(
         0 9px 22px rgba(220, 38, 38, 0.36);
     }}
 
-    /* --- Light Translucent Jelly Buttons --- */
+    /* --- Light Translucent Jelly Buttons (no nested backdrop-filter inside drawers) --- */
+    .corner-brand-btn,
+    .corner-logout-circle {{
+      background: var(--jelly-glass);
+      backdrop-filter: blur(16px) saturate(1.42);
+      -webkit-backdrop-filter: blur(16px) saturate(1.42);
+      border: var(--jelly-rim);
+      box-shadow: var(--jelly-shadow-sm);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.18s ease;
+    }}
     .social-btn,
     .pw-toggle,
     .rail-brand-btn,
     .rail-btn:not(.active),
     .drawer-close-btn,
-    .corner-logout-circle,
     .res-btn:not(.res-btn-primary),
     .chat-back-btn,
     .chat-save-btn,
@@ -3241,11 +3265,48 @@ def render_mobile_call_html(
     .acc-danger-btn,
     .ctrl:not(.hangup) {{
       background: var(--jelly-glass);
-      backdrop-filter: blur(18px) saturate(1.45);
-      -webkit-backdrop-filter: blur(18px) saturate(1.45);
       border: var(--jelly-rim);
       box-shadow: var(--jelly-shadow-sm);
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.18s ease;
+    }}
+    /* --- Top-Right Corner Brand Button (moved from left rail) --- */
+    .corner-brand-btn {{
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      padding: 0;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 65;
+    }}
+    .corner-brand-btn:hover {{
+      transform: translateY(-1.5px) scale(1.06);
+    }}
+    .corner-brand-btn:active {{
+      transform: translateY(1px) scale(0.95, 0.92);
+    }}
+    .corner-brand-btn img {{
+      width: 28px;
+      height: 28px;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }}
+    @media (max-width: 760px) {{
+      .corner-brand-btn {{
+        top: 12px;
+        right: 12px;
+        width: 42px;
+        height: 42px;
+      }}
+      .corner-brand-btn img {{
+        width: 24px;
+        height: 24px;
+      }}
     }}
     .paper-ai-icon-btn.is-active {{
       border: 1px solid rgba(255, 255, 255, 0.36);
@@ -3298,7 +3359,7 @@ def render_mobile_call_html(
     <header class="auth-topbar">
       <div class="auth-left-nav">
         <a href="./" class="brand-link">
-          <img src="{icon_base}/favicon.svg?v=8" alt="" width="26" height="26" style="display:block;object-fit:contain;background:transparent;" />
+          <img src="{icon_base}favicon.svg?v=8" alt="" width="26" height="26" style="display:block;object-fit:contain;background:transparent;" />
           Olirm
         </a>
       </div>
@@ -3306,39 +3367,8 @@ def render_mobile_call_html(
     </header>
 
     <section class="auth-stage">
-      <div class="auth-mascot-wrap" aria-hidden="true">
-        <svg width="96" height="86" viewBox="0 0 120 108" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="olBody" cx="38%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#bce8ff" />
-              <stop offset="32%" stop-color="#1b76ff" />
-              <stop offset="82%" stop-color="#0b3ab8" />
-              <stop offset="100%" stop-color="#7dd3fc" />
-            </radialGradient>
-            <linearGradient id="olBand" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#76b9ff" />
-              <stop offset="50%" stop-color="#1256e8" />
-              <stop offset="100%" stop-color="#08298c" />
-            </linearGradient>
-          </defs>
-          <path d="M 22 58 A 38 38 0 0 1 98 58" stroke="#08298c" stroke-width="11" stroke-linecap="round" />
-          <path d="M 22 58 A 38 38 0 0 1 98 58" stroke="url(#olBand)" stroke-width="8" stroke-linecap="round" />
-          <path d="M 38 26 A 38 38 0 0 1 78 24" stroke="rgba(255,255,255,0.75)" stroke-width="2.6" stroke-linecap="round" />
-          <circle cx="60" cy="58" r="34" fill="url(#olBody)" stroke="rgba(255,255,255,0.6)" stroke-width="2" />
-          <ellipse cx="43" cy="40" rx="10" ry="4.5" transform="rotate(-34 43 40)" fill="rgba(255,255,255,0.78)" />
-          <circle cx="35" cy="51" r="2.2" fill="rgba(255,255,255,0.86)" />
-          <ellipse cx="49" cy="56" rx="4.4" ry="6.2" fill="#07090e" />
-          <ellipse cx="71" cy="56" rx="4.4" ry="6.2" fill="#07090e" />
-          <circle cx="47.4" cy="53.6" r="1.6" fill="#ffffff" />
-          <circle cx="69.4" cy="53.6" r="1.6" fill="#ffffff" />
-          <circle cx="50.2" cy="58.4" r="0.8" fill="rgba(255,255,255,0.75)" />
-          <circle cx="72.2" cy="58.4" r="0.8" fill="rgba(255,255,255,0.75)" />
-          <rect x="16" y="45" width="14" height="25" rx="7" fill="url(#olBand)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" />
-          <rect x="90" y="45" width="14" height="25" rx="7" fill="url(#olBand)" stroke="rgba(255,255,255,0.55)" stroke-width="1.5" />
-          <path d="M 96 66 Q 92 84 68 80" stroke="#08298c" stroke-width="5" stroke-linecap="round" fill="none" />
-          <path d="M 96 65 Q 92 82 68 79" stroke="#76b9ff" stroke-width="2.6" stroke-linecap="round" fill="none" />
-          <circle cx="65" cy="79" r="5" fill="url(#olBody)" stroke="rgba(255,255,255,0.75)" stroke-width="1.2" />
-        </svg>
+      <div class="auth-mascot-wrap" id="authMascotWrap" aria-hidden="true">
+        <canvas id="authMascotCanvas" width="124" height="106"></canvas>
       </div>
       <div class="auth-card">
         <div class="auth-checking hidden" id="authChecking">
@@ -3514,13 +3544,11 @@ def render_mobile_call_html(
   </div>
 
   <main class="phone-shell hidden" id="appShell">
-    <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
-      <div class="rail-top-group">
-        <button class="rail-brand-btn" id="railHomeBtn" type="button" title="Olirm Home" aria-label="Olirm Home">
-          <img class="rail-brand-img" src="{icon_base}/favicon.svg?v=8" alt="Olirm" />
-        </button>
-      </div>
+    <button class="corner-brand-btn" id="railHomeBtn" type="button" title="Olirm Home" aria-label="Olirm Home">
+      <img class="rail-brand-img" src="{icon_base}favicon.svg?v=8" alt="Olirm" />
+    </button>
 
+    <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
       <div class="rail-mid-group">
         <button class="rail-btn" id="railResourcesBtn" type="button" title="Past Papers &amp; PDFs" aria-label="Past Papers and PDFs">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -3569,7 +3597,7 @@ def render_mobile_call_html(
 
     <div class="top-bar">
       <span class="brand">
-        <img src="{icon_base}/favicon.svg?v=8" alt="" width="22" height="22" style="display:block;object-fit:contain;" />
+        <img src="{icon_base}favicon.svg?v=8" alt="" width="22" height="22" style="display:block;object-fit:contain;" />
         Olirm
       </span>
       <div class="top-pills">
@@ -3940,7 +3968,7 @@ def render_mobile_call_html(
     <aside class="paper-ai-box hidden" id="paperAiBox" role="dialog" aria-label="Olirm Paper AI Assistant">
       <div class="paper-ai-head">
         <div class="paper-ai-head-left">
-          <img src="{icon_base}/favicon.svg?v=8" alt="" width="24" height="24" style="display:block;flex-shrink:0;" />
+          <img src="{icon_base}favicon.svg?v=8" alt="" width="24" height="24" style="display:block;flex-shrink:0;" />
           <div class="paper-ai-head-meta">
             <span class="paper-ai-title">Olirm Paper AI</span>
             <span class="paper-ai-ctx" id="paperAiContextPill">Past Papers Assistant</span>
@@ -8022,9 +8050,15 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       if (!ctx) return;
       const bars = 36;
       let phase = 0;
+      let lastWaveTs = 0;
 
-      function drawWave() {
+      function drawWave(now) {
         requestAnimationFrame(drawWave);
+        if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
+        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
+        if (!callLive && drawerOpen) return;
+        if (!callLive && now && now - lastWaveTs < 33) return;
+        lastWaveTs = now || performance.now();
         const w = waveCanvas.width;
         const h = waveCanvas.height;
         ctx.clearRect(0, 0, w, h);
@@ -8195,6 +8229,8 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       function renderFrame() {
         requestAnimationFrame(renderFrame);
         if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
+        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
+        if (!callLive && drawerOpen) return;
         elapsed += 0.016;
         phase += 0.24;
         squish *= 0.90;
@@ -8406,11 +8442,23 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       renderFrame();
     })();
 
-    // HiDPI static 3D glossy agent previews for Theme, Voice Style & Call Mode showcase cards
-    (function initDrawerAgentArt() {
-      const canvases = document.querySelectorAll("canvas.showcase-art-canvas[data-mascot]");
-      if (!canvases.length) return;
+    // Shared HiDPI 3D glossy Olirm mascot renderer (used by Drawer Showcase Cards & Login Typewriter)
+    function drawOlirmMascot(canvas, kind, cssW, cssH) {
+      if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = cssW || Number(canvas.getAttribute("width")) || 152;
+      const H = cssH || Number(canvas.getAttribute("height")) || 118;
+      const tw = Math.round(W * dpr);
+      const th = Math.round(H * dpr);
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+      }
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const CARD_PALS = {
         blue:   { hi: "#bce8ff", mid: "#1b76ff", deep: "#0b3ab8", rim: "#7dd3fc", pHi: "#76b9ff", pMid: "#1256e8", pDark: "#08298c" },
@@ -8719,17 +8767,25 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         ctx.restore();
       }
 
+      const scaleFit = Math.min(W / 152, H / 118, 1);
+      if (scaleFit < 0.99) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(scaleFit, scaleFit);
+        ctx.translate(-76, -59);
+        drawMascot(ctx, kind || "theme-light", 152, 118);
+        ctx.restore();
+      } else {
+        drawMascot(ctx, kind || "theme-light", W, H);
+      }
+    }
+
+    (function initDrawerAgentArt() {
+      const canvases = document.querySelectorAll("canvas.showcase-art-canvas[data-mascot]");
+      if (!canvases.length) return;
       canvases.forEach((canvas) => {
-        const W = Number(canvas.getAttribute("width")) || 152;
-        const H = Number(canvas.getAttribute("height")) || 118;
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        canvas.style.width = W + "px";
-        canvas.style.height = H + "px";
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawMascot(ctx, canvas.getAttribute("data-mascot") || "theme-light", W, H);
+        drawOlirmMascot(canvas, canvas.getAttribute("data-mascot") || "theme-light");
       });
     })();
 
@@ -8740,7 +8796,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       let w = 0, h = 0, dpr = 1, t = 0;
 
       function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        dpr = 1;
         w = window.innerWidth || document.documentElement.clientWidth || 390;
         h = window.innerHeight || document.documentElement.clientHeight || 844;
         ambCanvas.width = Math.max(1, Math.floor(w * dpr));
@@ -8813,7 +8869,8 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         ctx.restore();
       }
 
-      function renderAmbient() {
+      let lastAmbTs = 0;
+      function renderAmbient(now) {
         requestAnimationFrame(renderAmbient);
         if (document.hidden) return;
         const authOn = authShell && !authShell.classList.contains("hidden");
@@ -8821,8 +8878,12 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           ctx.clearRect(0, 0, w, h);
           return;
         }
+        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
+        if (drawerOpen) return;
+        if (now && now - lastAmbTs < 32) return;
+        lastAmbTs = now || performance.now();
 
-        t += 0.016;
+        t += 0.032;
         ctx.clearRect(0, 0, w, h);
         const th = activeTheme || "light";
 
@@ -9124,24 +9185,52 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       });
     }
 
-    // Keyboard typewriter + backspace erase loop for login backdrop watermark
+    // Keyboard typewriter + backspace erase loop for login backdrop watermark (synced with 3D mascot)
     (function () {
       const textEl = document.getElementById("authTypeText");
       const caretEl = document.getElementById("authTypeCaret");
       const shellEl = document.getElementById("authShell");
+      const mascotWrap = document.getElementById("authMascotWrap");
+      const mascotCanvas = document.getElementById("authMascotCanvas");
       if (!textEl || !shellEl) return;
 
-      const words = ["Coder", "Researcher", "Support", "Designer", "Translator", "Analyst", "Olirm"];
+      const entries = [
+        { word: "Coder", mascot: "theme-mint" },
+        { word: "Researcher", mascot: "theme-sunset" },
+        { word: "Support", mascot: "theme-light" },
+        { word: "Designer", mascot: "theme-aurora" },
+        { word: "Translator", mascot: "theme-pink" },
+        { word: "Analyst", mascot: "theme-ocean" },
+        { word: "Olirm", mascot: "mode-assistant" },
+      ];
       let wordIdx = 0;
       let charIdx = 0;
       let isDeleting = false;
+      let swapTimer = null;
+
+      function syncAuthMascot(idx, animate) {
+        if (!mascotCanvas || typeof drawOlirmMascot !== "function") return;
+        const entry = entries[idx % entries.length];
+        if (!animate || !mascotWrap) {
+          drawOlirmMascot(mascotCanvas, entry.mascot, 112, 96);
+          return;
+        }
+        mascotWrap.classList.add("is-swapping");
+        clearTimeout(swapTimer);
+        swapTimer = setTimeout(() => {
+          drawOlirmMascot(mascotCanvas, entry.mascot, 112, 96);
+          mascotWrap.classList.remove("is-swapping");
+        }, 120);
+      }
+
+      syncAuthMascot(wordIdx, false);
 
       function tick() {
         if (shellEl.classList.contains("hidden")) {
           setTimeout(tick, 400);
           return;
         }
-        const word = words[wordIdx];
+        const word = entries[wordIdx].word;
         if (!isDeleting) {
           charIdx++;
           textEl.textContent = word.slice(0, charIdx);
@@ -9160,7 +9249,8 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           if (charIdx <= 0) {
             if (caretEl) caretEl.classList.remove("is-typing");
             isDeleting = false;
-            wordIdx = (wordIdx + 1) % words.length;
+            wordIdx = (wordIdx + 1) % entries.length;
+            syncAuthMascot(wordIdx, true);
             setTimeout(tick, 320);
           } else {
             setTimeout(tick, 58 + Math.floor(Math.random() * 24));

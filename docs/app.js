@@ -4045,9 +4045,15 @@
       if (!ctx) return;
       const bars = 36;
       let phase = 0;
+      let lastWaveTs = 0;
 
-      function drawWave() {
+      function drawWave(now) {
         requestAnimationFrame(drawWave);
+        if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
+        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
+        if (!callLive && drawerOpen) return;
+        if (!callLive && now && now - lastWaveTs < 33) return;
+        lastWaveTs = now || performance.now();
         const w = waveCanvas.width;
         const h = waveCanvas.height;
         ctx.clearRect(0, 0, w, h);
@@ -4218,6 +4224,8 @@
       function renderFrame() {
         requestAnimationFrame(renderFrame);
         if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
+        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
+        if (!callLive && drawerOpen) return;
         elapsed += 0.016;
         phase += 0.24;
         squish *= 0.90;
@@ -4429,11 +4437,23 @@
       renderFrame();
     })();
 
-    // HiDPI static 3D glossy agent previews for Theme, Voice Style & Call Mode showcase cards
-    (function initDrawerAgentArt() {
-      const canvases = document.querySelectorAll("canvas.showcase-art-canvas[data-mascot]");
-      if (!canvases.length) return;
+    // Shared HiDPI 3D glossy Olirm mascot renderer (used by Drawer Showcase Cards & Login Typewriter)
+    function drawOlirmMascot(canvas, kind, cssW, cssH) {
+      if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = cssW || Number(canvas.getAttribute("width")) || 152;
+      const H = cssH || Number(canvas.getAttribute("height")) || 118;
+      const tw = Math.round(W * dpr);
+      const th = Math.round(H * dpr);
+      if (canvas.width !== tw || canvas.height !== th) {
+        canvas.width = tw;
+        canvas.height = th;
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+      }
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const CARD_PALS = {
         blue:   { hi: "#bce8ff", mid: "#1b76ff", deep: "#0b3ab8", rim: "#7dd3fc", pHi: "#76b9ff", pMid: "#1256e8", pDark: "#08298c" },
@@ -4742,17 +4762,25 @@
         ctx.restore();
       }
 
+      const scaleFit = Math.min(W / 152, H / 118, 1);
+      if (scaleFit < 0.99) {
+        ctx.clearRect(0, 0, W, H);
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.scale(scaleFit, scaleFit);
+        ctx.translate(-76, -59);
+        drawMascot(ctx, kind || "theme-light", 152, 118);
+        ctx.restore();
+      } else {
+        drawMascot(ctx, kind || "theme-light", W, H);
+      }
+    }
+
+    (function initDrawerAgentArt() {
+      const canvases = document.querySelectorAll("canvas.showcase-art-canvas[data-mascot]");
+      if (!canvases.length) return;
       canvases.forEach((canvas) => {
-        const W = Number(canvas.getAttribute("width")) || 152;
-        const H = Number(canvas.getAttribute("height")) || 118;
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-        canvas.style.width = W + "px";
-        canvas.style.height = H + "px";
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        drawMascot(ctx, canvas.getAttribute("data-mascot") || "theme-light", W, H);
+        drawOlirmMascot(canvas, canvas.getAttribute("data-mascot") || "theme-light");
       });
     })();
 
@@ -4763,7 +4791,7 @@
       let w = 0, h = 0, dpr = 1, t = 0;
 
       function resize() {
-        dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+        dpr = 1;
         w = window.innerWidth || document.documentElement.clientWidth || 390;
         h = window.innerHeight || document.documentElement.clientHeight || 844;
         ambCanvas.width = Math.max(1, Math.floor(w * dpr));
@@ -4836,7 +4864,8 @@
         ctx.restore();
       }
 
-      function renderAmbient() {
+      let lastAmbTs = 0;
+      function renderAmbient(now) {
         requestAnimationFrame(renderAmbient);
         if (document.hidden) return;
         const authOn = authShell && !authShell.classList.contains("hidden");
@@ -4844,8 +4873,12 @@
           ctx.clearRect(0, 0, w, h);
           return;
         }
+        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
+        if (drawerOpen) return;
+        if (now && now - lastAmbTs < 32) return;
+        lastAmbTs = now || performance.now();
 
-        t += 0.016;
+        t += 0.032;
         ctx.clearRect(0, 0, w, h);
         const th = activeTheme || "light";
 
@@ -5147,24 +5180,52 @@
       });
     }
 
-    // Keyboard typewriter + backspace erase loop for login backdrop watermark
+    // Keyboard typewriter + backspace erase loop for login backdrop watermark (synced with 3D mascot)
     (function () {
       const textEl = document.getElementById("authTypeText");
       const caretEl = document.getElementById("authTypeCaret");
       const shellEl = document.getElementById("authShell");
+      const mascotWrap = document.getElementById("authMascotWrap");
+      const mascotCanvas = document.getElementById("authMascotCanvas");
       if (!textEl || !shellEl) return;
 
-      const words = ["Coder", "Researcher", "Support", "Designer", "Translator", "Analyst", "Olirm"];
+      const entries = [
+        { word: "Coder", mascot: "theme-mint" },
+        { word: "Researcher", mascot: "theme-sunset" },
+        { word: "Support", mascot: "theme-light" },
+        { word: "Designer", mascot: "theme-aurora" },
+        { word: "Translator", mascot: "theme-pink" },
+        { word: "Analyst", mascot: "theme-ocean" },
+        { word: "Olirm", mascot: "mode-assistant" },
+      ];
       let wordIdx = 0;
       let charIdx = 0;
       let isDeleting = false;
+      let swapTimer = null;
+
+      function syncAuthMascot(idx, animate) {
+        if (!mascotCanvas || typeof drawOlirmMascot !== "function") return;
+        const entry = entries[idx % entries.length];
+        if (!animate || !mascotWrap) {
+          drawOlirmMascot(mascotCanvas, entry.mascot, 112, 96);
+          return;
+        }
+        mascotWrap.classList.add("is-swapping");
+        clearTimeout(swapTimer);
+        swapTimer = setTimeout(() => {
+          drawOlirmMascot(mascotCanvas, entry.mascot, 112, 96);
+          mascotWrap.classList.remove("is-swapping");
+        }, 120);
+      }
+
+      syncAuthMascot(wordIdx, false);
 
       function tick() {
         if (shellEl.classList.contains("hidden")) {
           setTimeout(tick, 400);
           return;
         }
-        const word = words[wordIdx];
+        const word = entries[wordIdx].word;
         if (!isDeleting) {
           charIdx++;
           textEl.textContent = word.slice(0, charIdx);
@@ -5183,7 +5244,8 @@
           if (charIdx <= 0) {
             if (caretEl) caretEl.classList.remove("is-typing");
             isDeleting = false;
-            wordIdx = (wordIdx + 1) % words.length;
+            wordIdx = (wordIdx + 1) % entries.length;
+            syncAuthMascot(wordIdx, true);
             setTimeout(tick, 320);
           } else {
             setTimeout(tick, 58 + Math.floor(Math.random() * 24));

@@ -86,8 +86,8 @@ a {
   padding: 7px 8px 7px 22px;
   border-radius: var(--radius-pill);
   background: rgba(253, 251, 247, 0.94);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border: 1px solid rgba(255, 255, 255, 0.85);
   box-shadow:
     0 12px 32px rgba(18, 22, 32, 0.12),
@@ -592,7 +592,6 @@ a {
 }
 
 .dock-swap-btn:hover {
-  background: #ffffff;
   transform: scale(1.05);
 }
 
@@ -1551,8 +1550,8 @@ a {
 .control-dock {
   position: relative;
   background: linear-gradient(180deg, rgba(44, 40, 48, 0.84) 0%, rgba(20, 18, 24, 0.90) 56%, rgba(16, 14, 20, 0.94) 100%);
-  backdrop-filter: blur(20px) saturate(1.3);
-  -webkit-backdrop-filter: blur(20px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
   border: 1.5px solid rgba(255, 255, 255, 0.28);
   box-shadow:
     inset 0 2.5px 3px rgba(255, 255, 255, 0.34),
@@ -1580,8 +1579,6 @@ a {
   position: relative;
   border-radius: 26px;
   background: var(--jelly-glass-bg);
-  backdrop-filter: blur(22px) saturate(1.5);
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
   border: var(--jelly-rim);
   box-shadow: var(--jelly-shadow);
   overflow: hidden;
@@ -1629,8 +1626,6 @@ a {
   position: relative;
   border-radius: 26px;
   background: var(--jelly-glass-bg-strong);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
   border: var(--jelly-rim);
   box-shadow: var(--jelly-shadow);
   transition: transform 0.24s var(--ease-bounce), box-shadow 0.22s ease;
@@ -1643,8 +1638,6 @@ a {
 .pipe-step {
   position: relative;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 52%, rgba(255, 255, 255, 0.10) 100%);
-  backdrop-filter: blur(18px) saturate(1.3);
-  -webkit-backdrop-filter: blur(18px) saturate(1.3);
   border: 1.5px solid rgba(255, 255, 255, 0.24);
   box-shadow:
     inset 0 2.5px 3px rgba(255, 255, 255, 0.26),
@@ -1655,8 +1648,6 @@ a {
 .team-strip {
   position: relative;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 52%, rgba(255, 255, 255, 0.10) 100%);
-  backdrop-filter: blur(20px) saturate(1.35);
-  -webkit-backdrop-filter: blur(20px) saturate(1.35);
   border: 1.5px solid rgba(255, 255, 255, 0.26);
   box-shadow:
     inset 0 2.5px 4px rgba(255, 255, 255, 0.30),
@@ -1665,9 +1656,9 @@ a {
 }
 
 .role-popover {
-  background: linear-gradient(180deg, rgba(44, 40, 50, 0.86) 0%, rgba(20, 18, 25, 0.92) 100%);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  background: linear-gradient(180deg, rgba(44, 40, 50, 0.88) 0%, rgba(20, 18, 25, 0.94) 100%);
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
   border: 1.5px solid rgba(255, 255, 255, 0.26);
   box-shadow:
     inset 0 2px 3px rgba(255, 255, 255, 0.28),
@@ -1678,8 +1669,8 @@ a {
 .Olirm-modal {
   position: relative;
   background: var(--jelly-glass-bg-strong);
-  backdrop-filter: blur(26px) saturate(1.5);
-  -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  backdrop-filter: blur(16px) saturate(1.4);
+  -webkit-backdrop-filter: blur(16px) saturate(1.4);
   border: 2px solid rgba(255, 255, 255, 0.92);
   box-shadow:
     inset 0 3px 5px rgba(255, 255, 255, 0.96),
@@ -1708,6 +1699,13 @@ a {
   color: #ffffff;
   box-shadow: var(--jelly-btn-shadow);
   transition: transform 0.2s var(--ease-bounce), box-shadow 0.2s ease, background 0.45s var(--ease-spring);
+}
+.nav-cta-btn:hover,
+.dock-swap-btn:hover,
+.modal-send-btn:hover {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--role-cta) 66%, #ffffff) 0%, color-mix(in srgb, var(--role-cta) 92%, #ffffff) 54%, var(--role-cta-dark) 100%);
+  color: #ffffff;
+  transform: translateY(-1.5px) scale(1.04);
 }
 .dock-swap-btn::before,
 .modal-send-btn::before {
@@ -1740,7 +1738,15 @@ a {
 }
 
 .clone-badge,
-.hero-sound-btn,
+.hero-sound-btn {
+  background: var(--jelly-glass-bg);
+  backdrop-filter: blur(12px) saturate(1.3);
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  border: var(--jelly-rim);
+  box-shadow: var(--jelly-shadow-sm);
+  color: #161412;
+  transition: transform 0.2s var(--ease-bounce), box-shadow 0.2s ease, background 0.2s ease;
+}
 .btn-pill-light,
 .prompt-pill,
 .modal-voice-link,
@@ -1748,8 +1754,6 @@ a {
 .modal-close,
 .bento-chip {
   background: var(--jelly-glass-bg);
-  backdrop-filter: blur(18px) saturate(1.42);
-  -webkit-backdrop-filter: blur(18px) saturate(1.42);
   border: var(--jelly-rim);
   box-shadow: var(--jelly-shadow-sm);
   color: #161412;
@@ -1777,8 +1781,6 @@ a {
 .btn-pill-ghost,
 .team-member-pill {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 54%, rgba(255, 255, 255, 0.12) 100%);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border: 1.5px solid rgba(255, 255, 255, 0.30);
   box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.26), inset 0 -2px 5px rgba(0, 0, 0, 0.22);
   transition: transform 0.2s var(--ease-bounce);
