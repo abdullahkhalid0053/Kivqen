@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./jellico-styles.css?v=5" />
+  <link rel="stylesheet" href="./jellico-styles.css?v=6" />
 </head>
 <body>
   <!-- Floating Cream Pill Top Navigation -->
@@ -27,7 +27,13 @@
         <a href="#how-he-splits">How he splits</a>
         <a href="#questions">Questions</a>
       </div>
-      <button type="button" class="nav-cta-btn" data-open-modal>Get Olirm</button>
+      <div class="hold-confirm-wrap">
+        <button type="button" class="nav-cta-btn hold-confirm-btn" id="getOlirmBtn" data-hold-href="./voice-app.html" aria-label="Hold to open Olirm login page">
+          <span class="hold-progress-fill" id="getOlirmFill" aria-hidden="true"></span>
+          <span class="hold-btn-label" id="getOlirmLabel">Get Olirm</span>
+        </button>
+        <span class="hold-hint-toast" id="getOlirmToast" role="status" aria-live="polite">Hold to confirm</span>
+      </div>
     </nav>
   </header>
 
@@ -328,6 +334,6 @@
   </div>
 
   <script src="./jelly-engine.js?v=5"></script>
-  <script src="./olirm-ui.js?v=5"></script>
+  <script src="./olirm-ui.js?v=6"></script>
 </body>
 </html>

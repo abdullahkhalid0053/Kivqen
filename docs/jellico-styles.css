@@ -191,6 +191,89 @@ a {
   border-radius: 999px;
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 100%);
   pointer-events: none;
+  z-index: 2;
+}
+
+/* Hold-to-Confirm Navbar CTA Wrapper & Fill Animation */
+.hold-confirm-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.hold-confirm-btn {
+  overflow: hidden;
+  min-width: 132px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hold-progress-fill {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.28) 0%,
+    rgba(255, 255, 255, 0.56) 84%,
+    rgba(255, 255, 255, 0.86) 100%
+  );
+  box-shadow: inset -4px 0 12px rgba(255, 255, 255, 0.65);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hold-btn-label {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hold-confirm-btn.is-holding {
+  transform: scale(0.955);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.58),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.24),
+    0 0 0 4px rgba(255, 255, 255, 0.52),
+    0 8px 22px var(--role-cta-glow);
+}
+
+.hold-confirm-btn.is-confirmed {
+  transform: scale(1.06);
+  box-shadow:
+    inset 0 2px 5px rgba(255, 255, 255, 0.72),
+    0 0 0 5px rgba(255, 255, 255, 0.65),
+    0 12px 26px var(--role-cta-glow);
+}
+
+.hold-hint-toast {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%) translateY(-4px) scale(0.94);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--dock);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(10, 12, 18, 0.26);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.22s var(--ease-bounce);
+  z-index: 50;
+}
+
+.hold-hint-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
 }
 
 .nav-cta-btn:hover {
