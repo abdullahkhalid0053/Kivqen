@@ -3325,6 +3325,12 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       try { window.top.location = window.self.location; } catch (_) { document.documentElement.textContent = ""; }
     }
     const INITIAL_CFG = JSON.parse((document.getElementById("olirm-config") && document.getElementById("olirm-config").textContent) || "{}");
+    function getDefaultEdgeOrigin() {
+      if (location.protocol === "https:" && location.hostname.endsWith(".pages.dev")) {
+        return location.origin;
+      }
+      return "https://olirm.pages.dev";
+    }
     let selectedMode = INITIAL_CFG.mode || "owner_command";
 
     const _urlSecret = INITIAL_CFG.authRequired ? "" : (new URLSearchParams(location.search).get("secret") || "");
@@ -3671,7 +3677,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
     function syncUserPreferencesToServer() {
       if (!AUTH_REQUIRED || !authToken) return;
       const tok = authToken;
-      const edgeBase = authEdgeBase || "https://olirm.pages.dev";
+      const edgeBase = authEdgeBase || getDefaultEdgeOrigin();
       fetchWithTimeout(`${edgeBase}/api/user/preferences`, {
         method: "POST",
         credentials: "include",
@@ -5804,6 +5810,9 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
     }
 
     async function resolveEndpoint() {
+      if (INITIAL_CFG.authRequired && location.protocol === "https:" && location.hostname.endsWith(".pages.dev")) {
+        return { type: "edge", sessionUrl: location.origin };
+      }
       const qBackend = INITIAL_CFG.authRequired ? "" : (new URLSearchParams(location.search).get("backend") || "");
       let wsBase = (qBackend || INITIAL_CFG.backendUrl || "").trim();
       let sessionUrl = "";
@@ -5828,7 +5837,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         }
       }
       if (INITIAL_CFG.authRequired) {
-        return { type: "edge", sessionUrl: sessionUrl || "https://olirm.pages.dev" };
+        return { type: "edge", sessionUrl: sessionUrl || getDefaultEdgeOrigin() };
       }
       if (sessionUrl) {
         return { type: "edge", sessionUrl };
@@ -6768,7 +6777,11 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
     async function ensureAuthEdgeBase() {
       if (authEdgeBase) return authEdgeBase;
       if (AUTH_REQUIRED) {
-        authEdgeBase = "https://olirm.pages.dev";
+        if (location.protocol === "https:" && location.hostname.endsWith(".pages.dev")) {
+          authEdgeBase = location.origin;
+          return authEdgeBase;
+        }
+        authEdgeBase = getDefaultEdgeOrigin();
         if (!edgeBaseRefreshStarted) {
           edgeBaseRefreshStarted = true;
           fetchWithTimeout(`./backend.json?t=${Date.now()}`, { cache: "no-store" }, 2000)
@@ -7266,7 +7279,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         showAuthScreen("reset_confirm");
         return;
       }
-      const edgeBase = authEdgeBase || "https://olirm.pages.dev";
+      const edgeBase = authEdgeBase || getDefaultEdgeOrigin();
       ensureAuthEdgeBase().then((eb) => loadOAuthProviders(eb || edgeBase)).catch(() => {});
 
       if (authToken) {
@@ -7288,7 +7301,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       if (hr.hadFreshToken || hr.error || hr.resetToken) {
         if (hr.hadFreshToken && authToken) {
           ensureAuthEdgeBase().then((eb) => {
-            enterWithTokenAndPrefs(eb || "https://olirm.pages.dev", authToken, hr.hashPrefs);
+            enterWithTokenAndPrefs(eb || getDefaultEdgeOrigin(), authToken, hr.hashPrefs);
           });
           return;
         }
@@ -7316,7 +7329,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       const hr = consumeAuthHashParams();
       if (hr.hadFreshToken && authToken) {
         ensureAuthEdgeBase().then((eb) => {
-          enterWithTokenAndPrefs(eb || "https://olirm.pages.dev", authToken, hr.hashPrefs);
+          enterWithTokenAndPrefs(eb || getDefaultEdgeOrigin(), authToken, hr.hashPrefs);
         });
         return;
       }
