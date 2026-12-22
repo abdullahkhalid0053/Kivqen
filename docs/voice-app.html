@@ -1905,6 +1905,9 @@
       padding: 20px 18px;
       color: #161412;
       z-index: 70;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
     .drawer-title {
       font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
@@ -1940,6 +1943,228 @@
       background: var(--accent);
       color: #ffffff;
       border-color: var(--accent);
+    }
+    /* Full-Height Scrollable Agent Showcase Cards (Theme / Voice / Call Mode) */
+    .drawer-full-panel {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      gap: 10px;
+      overflow: hidden;
+    }
+    .drawer-full-panel .acc-sec {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+    .drawer-card-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 2px 6px 14px 2px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(22, 20, 18, 0.22) transparent;
+    }
+    .drawer-card-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .drawer-card-scroll::-webkit-scrollbar-thumb {
+      background: rgba(22, 20, 18, 0.2);
+      border-radius: 999px;
+    }
+    .drawer-card-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .drawer-card-scroll > .acc-sec {
+      flex: 0 0 auto;
+    }
+    .drawer-design-grid.drawer-card-scroll,
+    .acc-chips.drawer-card-scroll,
+    .acc-chips.three.drawer-card-scroll {
+      display: flex;
+      flex-direction: column;
+      grid-template-columns: none;
+      gap: 14px;
+    }
+    .design-option.showcase-card,
+    .acc-chip.showcase-card {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: flex-start;
+      padding: 0;
+      gap: 0;
+      overflow: hidden;
+      border-radius: 22px;
+      border: 2px solid rgba(22, 20, 18, 0.10);
+      background: #ffffff;
+      color: #161412;
+      text-align: left;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+    }
+    .design-option.showcase-card:hover,
+    .acc-chip.showcase-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(22, 20, 18, 0.28);
+      box-shadow: 0 14px 28px rgba(15, 23, 42, 0.12);
+    }
+    .design-option.showcase-card.active,
+    .acc-chip.showcase-card.active {
+      border-color: #161412;
+      background: #ffffff;
+      color: #161412;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18), 0 0 0 2px rgba(22, 20, 18, 0.10);
+    }
+    .showcase-stage {
+      position: relative;
+      width: 100%;
+      height: 126px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .showcase-stage[data-stage="light"],
+    .showcase-stage[data-stage="cute"],
+    .showcase-stage[data-stage="assistant"] {
+      background: radial-gradient(circle at 50% 42%, #b5e3ff 0%, #60b8f5 62%, #3a9ce8 100%);
+    }
+    .showcase-stage[data-stage="sunset"] {
+      background: radial-gradient(circle at 50% 42%, #ffe08a 0%, #f5a623 62%, #d97706 100%);
+    }
+    .showcase-stage[data-stage="mint"] {
+      background: radial-gradient(circle at 50% 42%, #c9f87c 0%, #6ad427 62%, #29a32c 100%);
+    }
+    .showcase-stage[data-stage="aurora"],
+    .showcase-stage[data-stage="tutor"] {
+      background: radial-gradient(circle at 50% 42%, #d8c2ff 0%, #9b70f5 62%, #6e3be0 100%);
+    }
+    .showcase-stage[data-stage="pink"],
+    .showcase-stage[data-stage="translator"] {
+      background: radial-gradient(circle at 50% 42%, #ffc4ce 0%, #f47c92 62%, #de4160 100%);
+    }
+    .showcase-stage[data-stage="ocean"],
+    .showcase-stage[data-stage="breezy"] {
+      background: radial-gradient(circle at 50% 42%, #aaf5e2 0%, #44ccb0 62%, #119986 100%);
+    }
+    .showcase-stage[data-stage="sweet"] {
+      background: radial-gradient(circle at 50% 42%, #ffd4e5 0%, #f68fb2 62%, #dc4d7d 100%);
+    }
+    .showcase-stage[data-stage="bright"] {
+      background: radial-gradient(circle at 50% 42%, #ffeca8 0%, #f7bc38 62%, #dd8209 100%);
+    }
+    .showcase-watermark {
+      position: absolute;
+      left: 50%;
+      top: 52%;
+      transform: translate(-50%, -50%);
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 3.1rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: rgba(255, 255, 255, 0.44);
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      z-index: 1;
+    }
+    .showcase-art-canvas {
+      position: relative;
+      z-index: 2;
+      width: 152px;
+      height: 118px;
+      display: block;
+      pointer-events: none;
+    }
+    .showcase-active-pill {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 3;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(22, 20, 18, 0.86);
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      opacity: 0;
+      transform: scale(0.9);
+      transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+    .showcase-card.active .showcase-active-pill {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .showcase-body {
+      padding: 13px 15px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #ffffff;
+      width: 100%;
+    }
+    .showcase-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+    .showcase-title {
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #161412;
+      line-height: 1.15;
+    }
+    .showcase-tag {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(22, 20, 18, 0.06);
+      color: rgba(22, 20, 18, 0.74);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .showcase-sub {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(22, 20, 18, 0.64);
+      line-height: 1.4;
+      white-space: normal;
+    }
+    .voice-scroll-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(22, 20, 18, 0.56);
+      line-height: 1.35;
+    }
+    #panelVoice #changePwSection {
+      flex-shrink: 0;
+      margin-top: 4px;
+      padding: 14px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 1.5px solid rgba(22, 20, 18, 0.09);
+      gap: 8px;
     }
     .acc-action-btn, .acc-logout-btn, .acc-danger-btn {
       border-radius: 999px;
@@ -3050,84 +3275,221 @@
         </div>
       </div>
 
-      <div class="hidden" id="panelDesign">
+      <div class="hidden drawer-full-panel" id="panelDesign">
         <div class="acc-sec">
           <div class="acc-label">Choose Theme</div>
-          <div class="drawer-design-grid" id="designPicker">
-            <button class="design-option active" type="button" data-theme-choice="light">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#78c4f4,#1a4ed8);"></span>
-                <span class="design-opt-name">Azure</span>
+          <div class="voice-scroll-hint">Scroll to explore all 6 Olirm worlds &amp; mascots.</div>
+          <div class="drawer-design-grid drawer-card-scroll" id="designPicker">
+            <button class="design-option showcase-card active" type="button" data-theme-choice="light">
+              <span class="showcase-stage" data-stage="light">
+                <span class="showcase-watermark" aria-hidden="true">Azure</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-light" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Headphones &middot; Bubbles</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Azure</span>
+                  <span class="showcase-tag">Headphones</span>
+                </span>
+                <span class="showcase-sub">Sky blue studio &middot; Floating bubbles</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="sunset">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#eba834,#a83b14);"></span>
-                <span class="design-opt-name">Solara</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="sunset">
+              <span class="showcase-stage" data-stage="sunset">
+                <span class="showcase-watermark" aria-hidden="true">Solara</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-sunset" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Lens &middot; Golden embers</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Solara</span>
+                  <span class="showcase-tag">Lens</span>
+                </span>
+                <span class="showcase-sub">Warm amber studio &middot; Golden embers</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="mint">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#88e224,#15803d);"></span>
-                <span class="design-opt-name">Matrix</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="mint">
+              <span class="showcase-stage" data-stage="mint">
+                <span class="showcase-watermark" aria-hidden="true">Matrix</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-mint" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Brackets &middot; Code glyphs</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Matrix</span>
+                  <span class="showcase-tag">Brackets</span>
+                </span>
+                <span class="showcase-sub">Neon green studio &middot; Code glyphs</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="aurora">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#a37cf2,#4c1d95);"></span>
-                <span class="design-opt-name">Prism</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="aurora">
+              <span class="showcase-stage" data-stage="aurora">
+                <span class="showcase-watermark" aria-hidden="true">Prism</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-aurora" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Stylus &middot; Sparkles</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Prism</span>
+                  <span class="showcase-tag">Stylus</span>
+                </span>
+                <span class="showcase-sub">Royal violet studio &middot; Sparkles</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="pink">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#f48a9b,#be123c);"></span>
-                <span class="design-opt-name">Pulse</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="pink">
+              <span class="showcase-stage" data-stage="pink">
+                <span class="showcase-watermark" aria-hidden="true">Pulse</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-pink" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Megaphone &middot; Ripples</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Pulse</span>
+                  <span class="showcase-tag">Megaphone</span>
+                </span>
+                <span class="showcase-sub">Coral rose studio &middot; Sound ripples</span>
+              </span>
             </button>
-            <button class="design-option" type="button" data-theme-choice="ocean">
-              <span class="design-opt-head">
-                <span class="design-opt-orb" style="background:linear-gradient(135deg,#5dd6b8,#0f766e);"></span>
-                <span class="design-opt-name">Tide</span>
+            <button class="design-option showcase-card" type="button" data-theme-choice="ocean">
+              <span class="showcase-stage" data-stage="ocean">
+                <span class="showcase-watermark" aria-hidden="true">Tide</span>
+                <canvas class="showcase-art-canvas" data-mascot="theme-ocean" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active</span>
               </span>
-              <span class="design-opt-sub">Charts &middot; Wave ribbons</span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Tide</span>
+                  <span class="showcase-tag">Charts</span>
+                </span>
+                <span class="showcase-sub">Teal ocean studio &middot; Wave ribbons</span>
+              </span>
             </button>
           </div>
         </div>
       </div>
 
-      <div class="hidden" id="panelVoice">
+      <div class="hidden drawer-full-panel" id="panelVoice">
         <div class="acc-sec">
           <div class="acc-label">Voice Style</div>
-          <div class="acc-chips" id="voicePicker">
-            <button class="acc-chip" type="button" data-voice-choice="Achernar">Cute</button>
-            <button class="acc-chip" type="button" data-voice-choice="Vindemiatrix">Sweet</button>
-            <button class="acc-chip" type="button" data-voice-choice="Zephyr">Bright</button>
-            <button class="acc-chip" type="button" data-voice-choice="Aoede">Breezy</button>
+          <div class="voice-scroll-hint">Scroll to preview &amp; pick your favorite voice.</div>
+          <div class="drawer-card-scroll">
+            <div class="acc-chips drawer-card-scroll" id="voicePicker" style="flex:0 0 auto;overflow:visible;padding:0;">
+              <button class="acc-chip showcase-card" type="button" data-voice-choice="Achernar">
+                <span class="showcase-stage" data-stage="cute">
+                  <span class="showcase-watermark" aria-hidden="true">Cute</span>
+                  <canvas class="showcase-art-canvas" data-mascot="voice-cute" width="152" height="118" aria-hidden="true"></canvas>
+                  <span class="showcase-active-pill">Selected</span>
+                </span>
+                <span class="showcase-body">
+                  <span class="showcase-title-row">
+                    <span class="showcase-title">Cute</span>
+                    <span class="showcase-tag">FAST Guide</span>
+                  </span>
+                  <span class="showcase-sub">Soft, playful &amp; friendly voice &mdash; default for FAST Guide</span>
+                </span>
+              </button>
+              <button class="acc-chip showcase-card" type="button" data-voice-choice="Vindemiatrix">
+                <span class="showcase-stage" data-stage="sweet">
+                  <span class="showcase-watermark" aria-hidden="true">Sweet</span>
+                  <canvas class="showcase-art-canvas" data-mascot="voice-sweet" width="152" height="118" aria-hidden="true"></canvas>
+                  <span class="showcase-active-pill">Selected</span>
+                </span>
+                <span class="showcase-body">
+                  <span class="showcase-title-row">
+                    <span class="showcase-title">Sweet</span>
+                    <span class="showcase-tag">Warm</span>
+                  </span>
+                  <span class="showcase-sub">Gentle, calm &amp; comforting tone for relaxed study chats</span>
+                </span>
+              </button>
+              <button class="acc-chip showcase-card" type="button" data-voice-choice="Zephyr">
+                <span class="showcase-stage" data-stage="bright">
+                  <span class="showcase-watermark" aria-hidden="true">Bright</span>
+                  <canvas class="showcase-art-canvas" data-mascot="voice-bright" width="152" height="118" aria-hidden="true"></canvas>
+                  <span class="showcase-active-pill">Selected</span>
+                </span>
+                <span class="showcase-body">
+                  <span class="showcase-title-row">
+                    <span class="showcase-title">Bright</span>
+                    <span class="showcase-tag">Past Papers</span>
+                  </span>
+                  <span class="showcase-sub">Crisp, energetic &amp; clear &mdash; default for Past Papers</span>
+                </span>
+              </button>
+              <button class="acc-chip showcase-card" type="button" data-voice-choice="Aoede">
+                <span class="showcase-stage" data-stage="breezy">
+                  <span class="showcase-watermark" aria-hidden="true">Breezy</span>
+                  <canvas class="showcase-art-canvas" data-mascot="voice-breezy" width="152" height="118" aria-hidden="true"></canvas>
+                  <span class="showcase-active-pill">Selected</span>
+                </span>
+                <span class="showcase-body">
+                  <span class="showcase-title-row">
+                    <span class="showcase-title">Breezy</span>
+                    <span class="showcase-tag">Translator</span>
+                  </span>
+                  <span class="showcase-sub">Smooth, effortless &amp; natural &mdash; default for Translator</span>
+                </span>
+              </button>
+            </div>
+            <div class="acc-sec hidden" id="changePwSection">
+              <div class="acc-label">Change Password</div>
+              <input class="acc-input" id="curPwInput" type="password" autocomplete="current-password" placeholder="Current password" />
+              <input class="acc-input" id="newPwInput" type="password" autocomplete="new-password" placeholder="New password (8+, Aa, symbol)" />
+              <button class="acc-action-btn" id="changePwSubmitBtn" type="button">Update Password</button>
+              <div class="acc-msg hidden" id="changePwMsg"></div>
+            </div>
           </div>
-        </div>
-        <div class="acc-sec hidden" id="changePwSection">
-          <div class="acc-label">Change Password</div>
-          <input class="acc-input" id="curPwInput" type="password" autocomplete="current-password" placeholder="Current password" />
-          <input class="acc-input" id="newPwInput" type="password" autocomplete="new-password" placeholder="New password (8+, Aa, symbol)" />
-          <button class="acc-action-btn" id="changePwSubmitBtn" type="button">Update Password</button>
-          <div class="acc-msg hidden" id="changePwMsg"></div>
         </div>
       </div>
 
-      <div class="hidden" id="panelMode">
+      <div class="hidden drawer-full-panel" id="panelMode">
         <div class="acc-sec">
           <div class="acc-label">Call Mode</div>
-          <div class="acc-chips three" id="modePicker">
-            <button class="acc-chip" type="button" data-mode-choice="assistant">FAST Guide</button>
-            <button class="acc-chip" type="button" data-mode-choice="tutor">Past Papers</button>
-            <button class="acc-chip" type="button" data-mode-choice="translator">Translator</button>
+          <div class="voice-scroll-hint">Each mode switches to its own dedicated voice &amp; greeting.</div>
+          <div class="acc-chips three drawer-card-scroll" id="modePicker">
+            <button class="acc-chip showcase-card" type="button" data-mode-choice="assistant">
+              <span class="showcase-stage" data-stage="assistant">
+                <span class="showcase-watermark" aria-hidden="true">Guide</span>
+                <canvas class="showcase-art-canvas" data-mascot="mode-assistant" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active Mode</span>
+              </span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">FAST Guide</span>
+                  <span class="showcase-tag">Voice: Cute</span>
+                </span>
+                <span class="showcase-sub">FAST-NUCES campuses, FLEX, GPA rules, admissions &amp; everyday help</span>
+              </span>
+            </button>
+            <button class="acc-chip showcase-card" type="button" data-mode-choice="tutor">
+              <span class="showcase-stage" data-stage="tutor">
+                <span class="showcase-watermark" aria-hidden="true">Papers</span>
+                <canvas class="showcase-art-canvas" data-mascot="mode-tutor" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active Mode</span>
+              </span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Past Papers</span>
+                  <span class="showcase-tag">Voice: Bright</span>
+                </span>
+                <span class="showcase-sub">Exam tutor for PF, Calculus, English dry runs, labs &amp; viva practice</span>
+              </span>
+            </button>
+            <button class="acc-chip showcase-card" type="button" data-mode-choice="translator">
+              <span class="showcase-stage" data-stage="translator">
+                <span class="showcase-watermark" aria-hidden="true">Live</span>
+                <canvas class="showcase-art-canvas" data-mascot="mode-translator" width="152" height="118" aria-hidden="true"></canvas>
+                <span class="showcase-active-pill">Active Mode</span>
+              </span>
+              <span class="showcase-body">
+                <span class="showcase-title-row">
+                  <span class="showcase-title">Translator</span>
+                  <span class="showcase-tag">Voice: Breezy</span>
+                </span>
+                <span class="showcase-sub">Instant spoken Urdu / Roman Urdu &harr; English live translation</span>
+              </span>
+            </button>
           </div>
-          <div class="acc-note" style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:1.45;">Each mode uses its own dedicated voice and mode-specific introduction.</div>
         </div>
       </div>
 
@@ -3237,6 +3599,6 @@
   </main>
 
   <script type="application/json" id="olirm-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=29" defer></script>
+  <script src="./app.js?v=30" defer></script>
 </body>
 </html>

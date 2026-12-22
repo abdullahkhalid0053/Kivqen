@@ -4427,6 +4427,333 @@
       renderFrame();
     })();
 
+    // HiDPI static 3D glossy agent previews for Theme, Voice Style & Call Mode showcase cards
+    (function initDrawerAgentArt() {
+      const canvases = document.querySelectorAll("canvas.showcase-art-canvas[data-mascot]");
+      if (!canvases.length) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const CARD_PALS = {
+        blue:   { hi: "#bce8ff", mid: "#1b76ff", deep: "#0b3ab8", rim: "#7dd3fc", pHi: "#76b9ff", pMid: "#1256e8", pDark: "#08298c" },
+        amber:  { hi: "#fff4b0", mid: "#f7a40a", deep: "#b84404", rim: "#fde047", pHi: "#ffd66b", pMid: "#dc6e04", pDark: "#8c3303" },
+        green:  { hi: "#e8ff9c", mid: "#28d422", deep: "#0d741c", rim: "#bef264", pHi: "#9ef86a", pMid: "#19a628", pDark: "#0a5719" },
+        violet: { hi: "#efe0ff", mid: "#8245f8", deep: "#4214a4", rim: "#d8b4fe", pHi: "#c39bff", pMid: "#6529dc", pDark: "#311075" },
+        rose:   { hi: "#ffd6dd", mid: "#f3274d", deep: "#9c092d", rim: "#fda4af", pHi: "#ff889d", pMid: "#d9163c", pDark: "#7b0722" },
+        teal:   { hi: "#cbfff2", mid: "#0bb5a0", deep: "#06625c", rim: "#99f6e4", pHi: "#72f0dc", pMid: "#088f82", pDark: "#044a46" },
+        peach:  { hi: "#ffe3ec", mid: "#f05487", deep: "#9b1749", rim: "#fbcfe8", pHi: "#ffb0ca", pMid: "#d6336c", pDark: "#781038" },
+      };
+
+      function sphere(ctx, x, y, r, pal, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha === undefined ? 0.96 : alpha;
+        const g = ctx.createRadialGradient(x - r * 0.28, y - r * 0.30, r * 0.08, x + r * 0.08, y + r * 0.12, r * 1.06);
+        g.addColorStop(0, pal.hi);
+        g.addColorStop(0.32, pal.mid);
+        g.addColorStop(0.82, pal.deep);
+        g.addColorStop(1, pal.rim);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.62)";
+        ctx.lineWidth = Math.max(1.4, r * 0.036);
+        ctx.beginPath();
+        ctx.arc(x, y, r * 0.985, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.save();
+        ctx.translate(x - r * 0.36, y - r * 0.40);
+        ctx.rotate(-0.6);
+        ctx.fillStyle = "rgba(255,255,255,0.72)";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.32, r * 0.15, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      function eyes(ctx, r) {
+        [-1, 1].forEach((side) => {
+          const ex = side * r * 0.30;
+          const ey = -r * 0.05;
+          ctx.save();
+          ctx.fillStyle = "#0b0d14";
+          ctx.beginPath();
+          ctx.ellipse(ex, ey, r * 0.12, r * 0.20, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.beginPath();
+          ctx.arc(ex - r * 0.035, ey - r * 0.07, r * 0.05, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+      }
+
+      function headphones(ctx, r, pal) {
+        ctx.save();
+        ctx.lineCap = "round";
+        ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.24;
+        ctx.beginPath(); ctx.arc(0, -r * 0.10, r * 1.07, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+        ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.17;
+        ctx.beginPath(); ctx.arc(0, -r * 0.10, r * 1.07, Math.PI * 1.08, Math.PI * 1.92); ctx.stroke();
+        ctx.strokeStyle = "rgba(255,255,255,0.68)"; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(0, -r * 0.10, r * 1.11, Math.PI * 1.2, Math.PI * 1.6); ctx.stroke();
+        [-1, 1].forEach((side) => {
+          ctx.save();
+          ctx.translate(side * r * 1.02, r * 0.04);
+          ctx.fillStyle = pal.pDark;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.20, r * 0.44, 0, 0, Math.PI * 2); ctx.fill();
+          const cg = ctx.createRadialGradient(-r * 0.05, -r * 0.12, 2, 0, 0, r * 0.42);
+          cg.addColorStop(0, pal.hi); cg.addColorStop(0.55, pal.pMid); cg.addColorStop(1, pal.pDark);
+          ctx.fillStyle = cg;
+          ctx.beginPath(); ctx.ellipse(side * r * 0.02, 0, r * 0.16, r * 0.36, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        ctx.strokeStyle = pal.pDark; ctx.lineWidth = 4.6;
+        ctx.beginPath(); ctx.moveTo(r * 0.96, r * 0.26); ctx.quadraticCurveTo(r * 0.65, r * 0.72, r * 0.18, r * 0.54); ctx.stroke();
+        ctx.strokeStyle = pal.pMid; ctx.lineWidth = 2.8;
+        ctx.beginPath(); ctx.moveTo(r * 0.96, r * 0.26); ctx.quadraticCurveTo(r * 0.65, r * 0.72, r * 0.18, r * 0.54); ctx.stroke();
+        sphere(ctx, r * 0.18, r * 0.54, r * 0.12, pal, 1);
+        ctx.restore();
+      }
+
+      function drawMascot(ctx, kind, W, H) {
+        ctx.clearRect(0, 0, W, H);
+        const cx = W / 2;
+        const cy = H / 2 + 2;
+        const r = 34;
+
+        // Ground shadow
+        ctx.save();
+        ctx.translate(cx, cy + 42);
+        ctx.scale(1, 0.26);
+        const sg = ctx.createRadialGradient(0, 0, 4, 0, 0, 38);
+        sg.addColorStop(0, "rgba(10, 22, 42, 0.26)");
+        sg.addColorStop(1, "rgba(10, 22, 42, 0)");
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(0, 0, 38, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(cx, cy);
+
+        if (kind === "theme-light" || kind === "voice-cute" || kind === "mode-assistant") {
+          const pal = CARD_PALS.blue;
+          sphere(ctx, 0, 0, r * 0.95, pal, 0.96);
+          eyes(ctx, r * 0.95);
+          headphones(ctx, r * 0.95, pal);
+          if (kind === "voice-cute") {
+            ctx.fillStyle = "rgba(255,255,255,0.9)";
+            ctx.font = "700 16px Fredoka, sans-serif";
+            ctx.fillText("♪", -r * 1.48, -r * 0.58);
+            ctx.fillText("✦", r * 1.24, -r * 0.72);
+          } else if (kind === "mode-assistant") {
+            ctx.fillStyle = "#fde047";
+            ctx.beginPath();
+            const sx = r * 1.25, sy = -r * 0.78, sr = 8.5;
+            for (let i = 0; i < 4; i++) {
+              const a = (i * Math.PI) / 2;
+              ctx.lineTo(sx + Math.cos(a) * sr, sy + Math.sin(a) * sr);
+              const a2 = a + Math.PI / 4;
+              ctx.lineTo(sx + Math.cos(a2) * sr * 0.32, sy + Math.sin(a2) * sr * 0.32);
+            }
+            ctx.closePath(); ctx.fill();
+          }
+        } else if (kind === "theme-sunset") {
+          const pal = CARD_PALS.amber;
+          ctx.save();
+          ctx.rotate(-0.56);
+          ctx.lineCap = "round";
+          ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.32;
+          ctx.beginPath(); ctx.moveTo(0, r * 0.92); ctx.lineTo(0, r * 1.56); ctx.stroke();
+          ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.24;
+          ctx.beginPath(); ctx.moveTo(0, r * 0.92); ctx.lineTo(0, r * 1.56); ctx.stroke();
+          ctx.restore();
+          sphere(ctx, 0, 0, r * 0.90, pal, 0.92);
+          eyes(ctx, r * 0.90);
+          ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.22;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.03, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.15;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.03, 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.05, Math.PI * 1.1, Math.PI * 1.5); ctx.stroke();
+          sphere(ctx, r * 1.32, -r * 0.78, r * 0.13, pal, 0.95);
+        } else if (kind === "theme-mint") {
+          const pal = CARD_PALS.green;
+          const cap = (x1, y1, x2, y2, w) => {
+            ctx.save(); ctx.lineCap = "round";
+            ctx.strokeStyle = pal.pDark; ctx.lineWidth = w;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.strokeStyle = pal.pMid; ctx.lineWidth = w * 0.78;
+            ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.restore();
+          };
+          cap(-r * 0.92, -r * 0.54, -r * 1.44, 0, r * 0.25);
+          cap(-r * 1.44, 0, -r * 0.92, r * 0.54, r * 0.25);
+          cap(r * 0.92, -r * 0.54, r * 1.44, 0, r * 0.25);
+          cap(r * 1.44, 0, r * 0.92, r * 0.54, r * 0.25);
+          cap(r * 0.16, -r * 1.24, -r * 0.10, -r * 0.92, r * 0.14);
+          sphere(ctx, 0, 0, r * 0.94, pal, 0.96);
+          eyes(ctx, r * 0.94);
+        } else if (kind === "theme-aurora" || kind === "mode-tutor") {
+          const pal = CARD_PALS.violet;
+          ctx.save();
+          ctx.translate(r * 1.18, -r * 0.04);
+          ctx.rotate(0.55);
+          ctx.lineCap = "round";
+          ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.24;
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.lineTo(0, r * 0.45); ctx.stroke();
+          ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.17;
+          ctx.beginPath(); ctx.moveTo(0, -r * 0.62); ctx.lineTo(0, r * 0.45); ctx.stroke();
+          ctx.fillStyle = pal.hi;
+          ctx.beginPath(); ctx.moveTo(-r * 0.11, r * 0.46); ctx.lineTo(r * 0.11, r * 0.46); ctx.lineTo(0, r * 0.72); ctx.closePath(); ctx.fill();
+          ctx.restore();
+          sphere(ctx, 0, 0, r * 0.94, pal, 0.96);
+          ctx.save();
+          ctx.translate(-r * 0.10, -r * 0.80);
+          ctx.rotate(-0.18);
+          ctx.fillStyle = pal.pDark;
+          ctx.beginPath(); ctx.ellipse(0, 0, r * 0.66, r * 0.23, 0, 0, Math.PI * 2); ctx.fill();
+          const cg = ctx.createRadialGradient(-r * 0.16, -r * 0.06, 2, 0, 0, r * 0.64);
+          cg.addColorStop(0, pal.hi); cg.addColorStop(0.55, pal.pMid); cg.addColorStop(1, pal.pDark);
+          ctx.fillStyle = cg;
+          ctx.beginPath(); ctx.ellipse(0, -r * 0.04, r * 0.64, r * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+          sphere(ctx, 0, -r * 0.22, r * 0.10, pal, 1);
+          ctx.restore();
+          eyes(ctx, r * 0.94);
+          ctx.strokeStyle = "rgba(255,255,255,0.72)"; ctx.lineWidth = 2.2;
+          [-1, 1].forEach((side) => {
+            const gx = side * r * 0.29 - r * 0.22;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(gx, -r * 0.28, r * 0.44, r * 0.40, 6);
+            else ctx.rect(gx, -r * 0.28, r * 0.44, r * 0.40);
+            ctx.stroke();
+          });
+          if (kind === "mode-tutor") {
+            // Tiny exam paper sheet icon on bottom left
+            ctx.save();
+            ctx.translate(-r * 1.24, r * 0.26);
+            ctx.rotate(-0.14);
+            ctx.fillStyle = "#ffffff";
+            ctx.strokeStyle = pal.pDark;
+            ctx.lineWidth = 1.6;
+            if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(-10, -13, 20, 26, 4); ctx.fill(); ctx.stroke(); }
+            else { ctx.fillRect(-10, -13, 20, 26); ctx.strokeRect(-10, -13, 20, 26); }
+            ctx.fillStyle = pal.mid;
+            ctx.fillRect(-6, -7, 12, 2.5);
+            ctx.fillRect(-6, -1, 10, 2.5);
+            ctx.fillRect(-6, 5, 11, 2.5);
+            ctx.restore();
+          }
+        } else if (kind === "theme-pink" || kind === "mode-translator") {
+          const pal = CARD_PALS.rose;
+          ctx.save();
+          ctx.lineCap = "round";
+          ctx.strokeStyle = pal.pDark; ctx.lineWidth = r * 0.24;
+          ctx.beginPath(); ctx.moveTo(r * 0.28, r * 0.34); ctx.lineTo(r * 0.12, r * 1.05); ctx.stroke();
+          ctx.strokeStyle = pal.pMid; ctx.lineWidth = r * 0.17;
+          ctx.beginPath(); ctx.moveTo(r * 0.28, r * 0.34); ctx.lineTo(r * 0.12, r * 1.05); ctx.stroke();
+          ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(r * 1.22, -r * 0.20, r * 0.38, -0.78, 0.58); ctx.stroke();
+          ctx.beginPath(); ctx.arc(r * 1.22, -r * 0.20, r * 0.62, -0.72, 0.52); ctx.stroke();
+          ctx.restore();
+          ctx.save();
+          ctx.rotate(-0.22);
+          ctx.beginPath();
+          ctx.moveTo(r * 0.08, -r * 0.32);
+          ctx.lineTo(r * 1.12, -r * 0.68);
+          ctx.quadraticCurveTo(r * 1.32, 0, r * 1.12, r * 0.64);
+          ctx.lineTo(r * 0.08, r * 0.30);
+          ctx.closePath();
+          const mg = ctx.createLinearGradient(0, -r * 0.6, r * 0.4, r * 0.6);
+          mg.addColorStop(0, pal.hi); mg.addColorStop(0.4, pal.mid); mg.addColorStop(1, pal.deep);
+          ctx.fillStyle = mg; ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,0.68)"; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = pal.pDark;
+          ctx.beginPath(); ctx.ellipse(r * 1.12, -r * 0.02, r * 0.20, r * 0.64, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          sphere(ctx, -r * 0.10, r * 0.04, r * 0.90, pal, 0.96);
+          ctx.save(); ctx.translate(-r * 0.10, r * 0.04); eyes(ctx, r * 0.88); ctx.restore();
+        } else if (kind === "theme-ocean") {
+          const pal = CARD_PALS.teal;
+          [-1, 0, 1].forEach((idx, i) => {
+            const h = r * [0.85, 1.38, 1.08][i];
+            const bx = r * 0.92 + idx * r * 0.26;
+            const by = r * 0.85 - h;
+            ctx.fillStyle = pal.pDark;
+            if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx - 5, by, 10, h, 5); ctx.fill(); }
+            else ctx.fillRect(bx - 5, by, 10, h);
+            ctx.fillStyle = pal.pMid;
+            if (ctx.roundRect) { ctx.beginPath(); ctx.roundRect(bx - 4, by + 1, 8, h - 2, 4); ctx.fill(); }
+            else ctx.fillRect(bx - 4, by + 1, 8, h - 2);
+          });
+          sphere(ctx, -r * 0.16, 0, r * 0.94, pal, 0.96);
+          ctx.save(); ctx.translate(-r * 0.16, 0); eyes(ctx, r * 0.92); ctx.restore();
+        } else if (kind === "voice-sweet") {
+          const pal = CARD_PALS.peach;
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.68)";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, r * 1.24, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          sphere(ctx, 0, 0, r * 0.95, pal, 0.96);
+          eyes(ctx, r * 0.95);
+          // Cute glowing heart charm
+          ctx.save();
+          ctx.translate(r * 1.05, -r * 0.78);
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.moveTo(0, 6);
+          ctx.bezierCurveTo(-11, -3, -9, -13, 0, -6);
+          ctx.bezierCurveTo(9, -13, 11, -3, 0, 6);
+          ctx.fill();
+          ctx.restore();
+        } else if (kind === "voice-bright") {
+          const pal = CARD_PALS.amber;
+          ctx.save();
+          [1.22, 1.48].forEach((m, i) => {
+            ctx.strokeStyle = "rgba(255,255,255," + (i ? "0.42" : "0.72") + ")";
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(0, 0, r * m, -0.9, 0.9); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 0, r * m, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+          });
+          ctx.restore();
+          sphere(ctx, 0, 0, r * 0.95, pal, 0.96);
+          eyes(ctx, r * 0.95);
+        } else if (kind === "voice-breezy") {
+          const pal = CARD_PALS.teal;
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.78)";
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = "round";
+          [-18, 0, 18].forEach((dy, i) => {
+            const x0 = r * 0.85;
+            ctx.beginPath();
+            ctx.moveTo(x0, dy);
+            ctx.bezierCurveTo(x0 + 16, dy - 10, x0 + 28, dy + 10, x0 + 40 - i * 4, dy);
+            ctx.stroke();
+          });
+          ctx.restore();
+          sphere(ctx, -r * 0.14, 0, r * 0.95, pal, 0.96);
+          ctx.save(); ctx.translate(-r * 0.14, 0); eyes(ctx, r * 0.94); ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      canvases.forEach((canvas) => {
+        const W = Number(canvas.getAttribute("width")) || 152;
+        const H = Number(canvas.getAttribute("height")) || 118;
+        canvas.width = Math.round(W * dpr);
+        canvas.height = Math.round(H * dpr);
+        canvas.style.width = W + "px";
+        canvas.style.height = H + "px";
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawMascot(ctx, canvas.getAttribute("data-mascot") || "theme-light", W, H);
+      });
+    })();
+
     (function initThemeAmbientArt() {
       const ambCanvas = document.getElementById("themeAmbientCanvas");
       if (!ambCanvas || !ambCanvas.getContext) return;
