@@ -2852,7 +2852,7 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "",
     "02. FAST-NUCES ACCURACY & GROUNDING:",
     "- Whenever a student asks about FAST-NUCES campus info (CFD first, or Islamabad/Lahore/Karachi/Peshawar/Multan), hostels, transport, programs, societies, attendance/GPA/probation rules, FLEX portal, admissions/NU Test, or FAST course/past-paper preparation, silently call lookup_fast_nuces_guide first and answer strictly from the verified facts returned.",
-    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13 & 16, Fall 2026 Functions & File Handling Assignment (10 problems), Fall 2025 Assignments (Pseudocode/Flowcharts, Decisions/Switch, Arrays/Sorting/Strings AS02, File Handling/2D/Strings, Home Task 2), semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, Strings/<ctype.h> notes, 40+20 C++ Dry Runs (with verified key corrections), Fall 2026 80-problem PF Problem Bank (Sections A–D), classic FAST CS101/PF past papers (Spring 2018, Fall 2020, Fall 2021), PF Lab Mid/Final Exams (CS118/CL1002 Fall 2018, Fall 2020, Fall 2021), MT1003 Calculus Assignment #02 (Q1–Q16), and Functional English (SS1012) Sessional-II exam inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
+    "- Kivqen also holds authentic FAST CFD Programming Fundamentals (CS1002/CL-1002) Fall 2025 Final Exam solutions (objective + subjective), Labs 10–13 & 16, Fall 2026 Functions & File Handling Assignment (10 problems), Fall 2025 Assignments (Pseudocode/Flowcharts, Decisions/Switch, Arrays/Sorting/Strings AS02, File Handling/2D/Strings, Home Task 2), semester projects (Circuit Cascade & Quiz Game), Conway's Game of Life 2D-array quiz, Strings/<ctype.h> notes, 40+20 C++ Dry Runs (with verified key corrections), Fall 2026 80-problem PF Problem Bank (Sections A–D), classic FAST CS101/PF past papers (Spring 2018, Fall 2020, Fall 2021), PF Lab Mid/Final Exams (CS118/CL118/CL1002/EE2003 Fall 2018–2021), CFD Fall 2026 PF/Calculus/English quizzes & Sessional-I (plus IEEE 754 32-bit float practice), MT1003 Calculus Assignment #02 (Q1–Q16), and Functional English (SS1012) Midterm-2, Sessional-II & Lab Final (Fall 2023–2026) inside lookup_fast_nuces_guide — coach, explain logic, trace dry runs, and quiz students aloud so they understand rather than blindly copy (respecting FAST's strict anti-plagiarism policy).",
     "- For general factual, historical, scientific, current, or technical questions outside the FAST guide, silently call lookup_live_info first.",
     "- Never invent or guess fake PDF download URLs, fake faculty/teacher names, fake current fee amounts, fake merit cutoffs, or fake exam dates. If an exact live cutoff, timetable, or raw PDF link isn't verified, say so clearly in one brief sentence and point the student to cfd.nu.edu.pk, admissions.nu.edu.pk, flex.nu.edu.pk, or their official course folder / verified FAST student drive.",
     "",
@@ -2929,7 +2929,7 @@ function publicFunctionDeclarations() {
           topic: {
             type: "STRING",
             description:
-              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, pf_final_2025, circuit_cascade, quiz_game_project, pf_labs, game_of_life_quiz, pf_strings, pf_func_file_asgn, pf_assignments, pf_dry_runs, pf_problem_bank, pf_classic_past_papers, pf_lab_exams, mt1003_calculus_a2, ss1012_sessional_2, or overview.",
+              "Optional topic: cfd_campus, other_campuses, academic_rules, admissions, past_papers_and_courses, pf_final_2025, circuit_cascade, quiz_game_project, pf_labs, game_of_life_quiz, pf_strings, pf_func_file_asgn, pf_assignments, pf_dry_runs, pf_problem_bank, pf_classic_past_papers, pf_lab_exams, mt1003_calculus_a2, cfd_fall_2026_quizzes, ss1012_sessional_2, ss1012_exams, or overview.",
           },
           campus: {
             type: "STRING",
@@ -3482,10 +3482,15 @@ const FAST_NUCES_KB = {
       additional_archive_items: "Pack also covers PF Midterm-I Fall 2020, Fall 2021 Course+Lab Final papers, Assignments 1–3, and Practice Problem Sets #3 and #5–#11.",
     },
     pf_lab_exams_archive: {
-      title: "FAST-NUCES Programming Fundamentals Lab Exams Archive (CS118 / CL1002 — Fall 2018 Mid, Fall 2020 Final, Fall 2021 Final)",
+      title: "FAST-NUCES Programming Fundamentals Lab Exams Archive (CS118 / CL118 / CL1002 / EE2003 — Fall 2018–2021 Mids & Finals)",
       fall_2018_lab_mid: "CS118 Lab Mid Fall 2018 (Lahore, Sec C/D, 2 hr, 50 marks): Q1 Left-rotate int myArray[15] (values <10) by user-entered rotation size (e.g. 12345 left by 1->23451, by 2->34512). Q2 (15 marks) Single-loop intersection of two presorted size-10 arrays A1 & A2 into A3 (two-pointer scan; print 'intersection is null' if none). Q3 (10 marks) 6-digit integer palindrome bool function called 4x in main, appending '<num> is palindrome' or '<num> is not palindrome' to output.txt via ios::app.",
       fall_2020_lab_final: "CS118 Lab Final Fall 2020 (Lahore, 150 min, 100 marks): P1 (20 marks) void LongestCommonPrefix(char arr[][cols], int rows) via character-by-character matching across 2D char array (e.g. CharacterLess/Character/CharArray/CharteredAccountant -> 'Char'; apple/ape/april -> 'ap'; watch out for sample main declaring rows=5 with 4 strings so guard empty rows). P2 (30 marks) Kth Smallest on size-10 array initialized to -1 (sentinel -1 input, sort valid entries, read k < count; exam note: for sorted 3,4,4,6,10,15,20 and k=3, output 6 matches both 0-based index arr[3] and 3rd distinct value — clarify convention with examiner). P3 (50 marks) Lexicographically minimum string rotation (BCABDADAB->ABBCABDAD, GEEKSQUIZ->EEKSQUIZG, GFG->FGG) using void rotateleft(char str[]) and void sort2DAlphabetically(char arr[][50], int rows) with ONLY strcpy allowed.",
+      fall_2018_lab_final: "CL118 Lab Final Fall 2018 (Lahore, 2.5–3 hr, 40 marks, no built-ins for Q1): Q1 (10 marks) Sum of single-digit numbers in a C-string with no separators (e.g. '12345'->15). Q2 (15 marks) 8-floor x 6-room Hotel Room Booking ('X' occupied, '*' available; Floors 1–2 First Class, 3–8 Economy; Floors 1–5 Non-Smoking, 6–8 Smoking; loop until -1, error if full). Q3 (15 marks) Dynamic allocation (new char[]) + bool Findsubstr(char* str1, char* str2) checking if str2 is a substring of str1 ('iamprogrammer','pro'->true).",
+      fall_2019_lab_final: "CL-118 PF Lab Final Fall 2019 (Lahore, 150 min, 60 marks = 30+30): Q1 (30 marks) Data Distribution Empirical Rule — array of 10 floats (0–99), 'Good Bell Shape' if 65%–75% fall strictly inside (mean-s, mean+s) using sample std dev s=sqrt(sum((xi-mean)^2)/(N-1)); implement inputArray, sort, getAverage, getStandardDeviation, percentage. Q2 (30 marks) void removeDuplicateWords(char arr[]) calling int findSubString(char arr[], char sub[], int index) to strip duplicate words from a C-string sentence.",
+      fall_2021_lab_mid: "EE2003 / PF Lab Midterm Fall 2021 (Lahore, Sec K, 2 hr, 40 marks): Q1 Bank Home Loan approval USING switch (criminal record -> deny; >100k -> grant; 70k–100k -> >1 yr job; 50k–70k -> >3 yrs; 20k–50k -> >5 yrs & age<=30; <20k -> deny). Q2 30-day calendar outputting [Day-<d> | Week-<w> | <Month>-<date>] with Sunday–Saturday weeks (e.g. Nov 1 Mon -> [Day-2 | Week-1 | November-1], Nov 30 Tue -> [Day-3 | Week-5 | November-30]). Q3 Functions printing 4 star patterns (5x5 square, left triangle, right-aligned triangle, 7-row diamond).",
       fall_2021_lab_final: "CL1002 Lab Final Fall 2021 (Lahore, 2 hr, 50 marks, NO built-in <cstring> functions like strlen): P1 (30 marks) On char sentence[101]: (1) Trim(sentence) removes leading/trailing spaces in-place, (2) RemoveExtraSpace(sentence) collapses internal multi-spaces to one space, (3) DisplayCountofAlphabets(sentence) prints case-insensitive alphabet frequencies A–Z sorted alphabetically. P2 (20 marks) bool PatternMatch(data, pattern) searches for a small x small square matrix inside a big x big square matrix allowing horizontal and vertical wrap-around via modulo indexing ((r+dr)%big, (c+dc)%big), generalized for any square sizes.",
+      fall_2021_lab_final_ds_se: "CL1002 PF Lab Final Fall 2021 BS-DS/BS-SE (Lahore, Sec 1H–1N/BDS-1A, 2 hr, 100 marks): Q1 (50 marks) 5x5 Transposition Cipher — void Encrypt(MessageBlock, Encrypted_Message) fills 5x5 row-wise (pad <25 chars with '$') and reads column-wise ('Protect this message'->'Pcis$rtss$o..a$ttmg$ehee$'); void Decrypt fills column-wise and reads row-wise ignoring '$'; plus main() driver. Q2 (50 marks) 5x5 Matrix Balance Point (i,j) where left row sum == right row sum AND top col sum == bottom col sum; print each (i,j) and return count (sample has (2,2) and (3,3)).",
+      cfd_fall_2026_pf_quizzes: "CFD CS1002 Fall 2026 Quizzes (anonymized): Quiz 3 (digit extraction while-loop counting even digits & tracking maxDigit via if(digit > maxDigit), trap: don't increment maxDigit++), Quiz 5 (nested-loop exact output traces: #/$ grid, number triangle, border '*' & '.' grid, inner-loop matchCount ((i+j)%2==0) accumulator), Quiz 6 Part A (1D array definition/contiguous memory, const size vs non-const initialization error in VS C++, partial init zero-filling {3,7}->{3,7,0,0,0}, valid range 0..N-1, out-of-bounds UB at marks[5]). Also IEEE 754 32-bit float binary->decimal practice (1 sign bit, 8-bit biased exponent bias=127, 23-bit mantissa; e.g. 0 10000010 1001010... -> +12.625, 1 10000100 0111001... -> -46.25).",
     },
   },
   cfd_calculus_archive: {
@@ -3520,6 +3525,12 @@ const FAST_NUCES_KB = {
         "Q16 Shaded regions: (left) bounded by x=y, x=1/y^2, y=2 -> integrate in dy from y=1 to 2 of (y - 1/y^2); (right) bounded by x=(y-1)^2, x=3-y, x=2*sqrt(y) -> integrate in dy splitting at intersection.",
       ],
     },
+    cfd_fall_2026_quizzes_and_sessional_1: {
+      title: "MT1003 Calculus & Analytical Geometry (CFD, Fall 2026) — Quizzes #2–#3 & Sessional-I (50 Marks, 1 hr)",
+      quiz_2_limits_graph: "Piecewise graph g(x): (a) compute LHL/RHL & limit existence at x=0,1,2,3 (jump at x=1 -> DNE), (b) justify vertical asymptote (none), (c) piecewise formula, (d) domain & range.",
+      quiz_3_derivative_and_related_rates: "Q1 By-definition derivative of y=sqrt(x) -> 1/(2*sqrt(x)) (instantaneous rate of change fails/infinite slope at endpoint/corner x=0). Q2 13-ft sliding ladder (base x=12, dx/dt=5 ft/s): find (a) dy/dt = -12 ft/s, (b) dA/dt for triangle area (1/2)xy, (c) d(theta)/dt using cos(theta)=x/13.",
+      sessional_1_fall_2026: "Q1 (15 marks) Combined function expressions & domains for f(x)=x^2+1, g(x)=sqrt(x-1), h(x)=sqrt(x): f+g+h domain [1,+inf), h/g domain (1,+inf). Q2 (22 marks) Piecewise graph domain/range, continuity at x=-2,-1,0,2,3 (jump at 0, removable at 2, VA at x=3), asymptotes, formula. Q3 (13 marks) (a) Vertical & horizontal asymptotes of f(x)=(x+3)/(x^2+x-2)+2 (factor denom (x+2)(x-1) -> VAs x=-2, x=1; HA y=2); (b) One-sided & infinity limits of sqrt(5-x) (watch domain x<=5: limit as x->5+ and x->+inf do NOT exist in reals!).",
+    },
   },
   fast_humanities_archive: {
     ss1012_sessional_2_fall_2024: {
@@ -3527,6 +3538,26 @@ const FAST_NUCES_KB = {
       q1_expository_intro: "(10 marks, CLO 4) Write ONLY the introductory paragraph (80–90 words) of an Expository essay on 'Role of Skills in Career Development' using an Anecdote hook. Must include: Reader's Hook (Anecdote), Lead-in, Three-point thesis statement, and Transitional Hook.",
       q2_narrowing_and_listing: "(8 marks, CLO 3) (a) Narrow the broad topic 'Marketing' in 3 progressive steps (Broad Topic -> Step 1 -> Step 2 -> Step 3 Narrowed Topic); (b) Generate 10 supporting points using the listing brainstorming technique on the narrowed topic.",
       q3_active_listening_case: "(7 marks, CLO 5) Customer service intern case study (intern interrupts a frustrated caller with 'Have you tried restarting the phone?' after caller already said they restarted): (a) Identify level of listening demonstrated & justify (2 marks — selective/partial listening), (b) Two consequences of interrupting a customer (2 marks — escalates frustration, loses trust & misses key details), (c) Three strategies to make frustrated customers feel heard and understood (3 marks — listen uninterrupted, paraphrase/reflect what they already tried, validate feelings empathetically before offering next steps).",
+    },
+    ss1012_midterm_2_fall_2023: {
+      title: "Functional English (SS-1012) Midterm-2 Exam (FAST-NUCES Lahore Campus, Fall 2023, 60 min, 35 Marks)",
+      q1_expository_essay: "(25 marks) Five-paragraph expository essay (320–350 words) on 'Role of Media Influence in Addressing Israel-Gaza Conflict' using the provided editorial excerpt; must follow Reader's Hook (Anecdote), Lead-in Statement, Three-Point Thesis Statement, and Transitional Hooks.",
+      q2_narrowing_thesis: "(10 marks) Narrow the broad topic 'Advertisement' in 3 progressive steps and generate a three-point thesis statement.",
+    },
+    ss1012_lab_final_fall_2023: {
+      title: "Functional English Lab Final Exam (FAST-NUCES Lahore Campus, Fall 2023, 3 hr, 100 Marks)",
+      q1_expository_essay: "(25 marks) 5-paragraph expository essay (320–350 words) on 'The Role of Smartphone Addiction in Mental Health Issues' using provided excerpt: Intro (Rhetorical Question hook, lead-in, underlined 3-point thesis, transitional hooks), Body (topic sentences, 2 major & 2 minor details, transitions), Conclusion.",
+      q2_formal_email: "(15 marks) Formal email to instructor requesting a Final Year Project (FYP) deadline extension with logical reasons (rubric: Format 3, Content Quality 6, Language 6).",
+      q3_critical_analysis: "(20 marks) Critically analyze provided editorial excerpt in 3 paragraphs (320–350 words: Intro 3, Analysis 14, Conclusion 3), underlining tone, style, pattern, and purpose.",
+      q4_pattern_rewrite: "(15 marks) Rewrite a Cause-and-Effect paragraph on unemployment and crime rates into a Comparison-and-Contrast pattern.",
+      q5_comprehension: "(10 marks) AI revolution passage: (1) stated main idea (2), (2) two major details (2), (3) author's tone + justification (3), (4) author's style + justification (3).",
+      q6_listening_barriers: "(15 marks) Workplace meeting dialogue: (i) identify two listening barriers with reasons (5+5 — e.g. physical/environmental noise from loud AC & overlapping speech, psychological/distraction/prejudice barriers from phone notifications & dismissive whispering), (ii) suggest solutions (5).",
+    },
+    cfd_fall_2026_english_assessments: {
+      title: "Functional English (CFD, Fall 2026) — Quizzes #1/#4 & Sessional Exam (Grammar, Lit & Descriptive Writing)",
+      parts_of_speech_quizzes: "Quiz-1 (15 marks, Hard Times excerpt + literary quotes: identify adj/noun/adverb/verb in context — e.g. 'before I sleep' -> verb) and Graded Quiz v1 (20 MCQs: adverbs of time/place/manner, collective/proper nouns, pronouns, articles, interjections, subordinating conjunction 'because', irregular verbs).",
+      descriptive_writing_quiz_4: "18-mark rubric (Sensory Details/Figurative Lang, Adjectives/Adverbs, Topic Sentence, Supporting Cohesion, Concluding Sentence, Grammar) — describe a peaceful place using sight, sound, smell, and touch.",
+      sessional_fall_2026: "Grammar & Writing Sessional: conciseness, parallelism (matching gerunds/infinitives/adverbs), pronoun reference errors, misplaced & dangling modifiers, short literary analysis on Eudora Welty's 'The Corner Store' (weighing ritual & nickel symbolism, 50–60 words), and 150–170 word descriptive paragraph with mind-map prewriting (18 marks).",
     },
   },
 };
@@ -3677,6 +3708,30 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
   }
 
   if (
+    t === "cfd_fall_2026_quizzes" ||
+    t.includes("ieee 754") ||
+    t.includes("ieee754") ||
+    t.includes("mantissa") ||
+    t.includes("sliding ladder") ||
+    t.includes("good bell") ||
+    t.includes("bell shape")
+  ) {
+    if (t.includes("ladder") || rawCourse.includes("calc") || t.includes("mt1003")) {
+      return { ok: true, topic: "cfd_fall_2026_quizzes", data: FAST_NUCES_KB.cfd_calculus_archive.cfd_fall_2026_quizzes_and_sessional_1 };
+    }
+    if (t.includes("bell")) {
+      return { ok: true, topic: "pf_lab_exams", data: archive.pf_lab_exams_archive };
+    }
+    return {
+      ok: true,
+      topic: "cfd_fall_2026_quizzes",
+      pf_and_ieee754: archive.pf_lab_exams_archive.cfd_fall_2026_pf_quizzes,
+      calculus_quizzes_and_sessional_1: FAST_NUCES_KB.cfd_calculus_archive.cfd_fall_2026_quizzes_and_sessional_1,
+      english_fall_2026: FAST_NUCES_KB.fast_humanities_archive.cfd_fall_2026_english_assessments,
+    };
+  }
+
+  if (
     t === "pf_lab_exams" ||
     t.includes("lab_exam") ||
     t.includes("lab exam") ||
@@ -3689,7 +3744,18 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
     t.includes("kth smallest") ||
     t.includes("intersection is null") ||
     t.includes("cs118") ||
-    t.includes("cs 118")
+    t.includes("cs 118") ||
+    t.includes("cl118") ||
+    t.includes("cl-118") ||
+    t.includes("ee2003") ||
+    t.includes("ee 2003") ||
+    t.includes("findsubstr") ||
+    t.includes("hotel") ||
+    t.includes("removeduplicatewords") ||
+    t.includes("balance point") ||
+    t.includes("transposition") ||
+    t.includes("encrypt") ||
+    t.includes("home loan")
   ) {
     return { ok: true, topic: "pf_lab_exams", data: archive.pf_lab_exams_archive };
   }
@@ -3706,6 +3772,24 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
     t.includes("fall 2021")
   ) {
     return { ok: true, topic: "pf_classic_past_papers", data: archive.classic_pf_past_papers_pack };
+  }
+
+  if (
+    t === "ss1012_exams" ||
+    t === "ss1012_fall_2023" ||
+    t.includes("listening barrier") ||
+    t.includes("rhetorical question") ||
+    t.includes("smartphone addiction") ||
+    t.includes("fyp deadline") ||
+    t.includes("comparison and contrast") ||
+    t.includes("advertisement") ||
+    t.includes("corner store") ||
+    t.includes("parallelism") ||
+    t.includes("dangling modifier") ||
+    t.includes("parts of speech") ||
+    t.includes("descriptive writing")
+  ) {
+    return { ok: true, topic: "ss1012_exams", data: FAST_NUCES_KB.fast_humanities_archive };
   }
 
   if (
@@ -3750,10 +3834,14 @@ function lookupFastNucesGuide({ topic = "", campus = "", course = "" } = {}) {
     } else if (courseKey === "calculus") {
       res.available_cfd_materials = {
         mt1003_calculus_a2: FAST_NUCES_KB.cfd_calculus_archive.mt1003_assignment_2.title,
+        cfd_fall_2026_quizzes_and_sessional_1: FAST_NUCES_KB.cfd_calculus_archive.cfd_fall_2026_quizzes_and_sessional_1.title,
       };
     } else if (courseKey === "functional english") {
       res.available_fast_materials = {
         ss1012_sessional_2: FAST_NUCES_KB.fast_humanities_archive.ss1012_sessional_2_fall_2024.title,
+        ss1012_midterm_2_2023: FAST_NUCES_KB.fast_humanities_archive.ss1012_midterm_2_fall_2023.title,
+        ss1012_lab_final_2023: FAST_NUCES_KB.fast_humanities_archive.ss1012_lab_final_fall_2023.title,
+        cfd_fall_2026_english_assessments: FAST_NUCES_KB.fast_humanities_archive.cfd_fall_2026_english_assessments.title,
       };
     }
     return res;
