@@ -2235,6 +2235,400 @@
       font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
     }
     .res-btn { border-radius: 999px; padding: 6px 12px; }
+    .res-folder-hint {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 2px 4px;
+      line-height: 1.4;
+    }
+    .res-file-card {
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .res-file-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    }
+    .paper-ai-folder-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .paper-ai-open-btn {
+      flex: 1;
+      height: 42px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 82%, #ffffff) 0%, var(--accent) 55%, var(--accent-dark) 100%);
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.42),
+        0 8px 20px var(--accent-glow);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .paper-ai-open-btn:hover { transform: translateY(-1px) scale(1.015); }
+    .paper-ai-open-btn:active { transform: scale(0.97); }
+    .paper-ai-mic-trigger {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.92);
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.34);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.18s ease;
+    }
+    .paper-ai-mic-trigger:hover { transform: scale(1.08); }
+    .paper-ai-mic-trigger.is-listening {
+      background: linear-gradient(135deg, #dc2626 0%, #f43f5e 100%);
+      box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.22), 0 8px 18px rgba(220, 38, 38, 0.38);
+      animation: olirmMicPulse 1.1s ease-in-out infinite;
+    }
+    @keyframes olirmMicPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* Separate Double-Click Quick-Ask Prompt */
+    .paper-quick-ask {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(410px, calc(100vw - 28px));
+      background: rgba(253, 251, 247, 0.98);
+      border: 2px solid rgba(255, 255, 255, 0.98);
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 26px 64px rgba(14, 34, 72, 0.26), 0 4px 14px rgba(14, 34, 72, 0.10);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .paper-quick-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .paper-quick-badge {
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+    .paper-quick-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #161412;
+      line-height: 1.35;
+    }
+    .paper-quick-form {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .paper-quick-input {
+      flex: 1;
+      min-width: 0;
+      border: 1.5px solid rgba(22, 20, 18, 0.14);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: inherit;
+      background: #ffffff;
+      color: #161412;
+      outline: none;
+    }
+    .paper-quick-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .paper-quick-send {
+      height: 40px;
+      padding: 0 15px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .paper-quick-send:hover { background: var(--accent-hover); }
+
+    /* Separate Floating Paper AI Chat & Voice Window */
+    .paper-ai-box {
+      position: fixed;
+      right: 22px;
+      top: 78px;
+      bottom: 22px;
+      width: min(440px, calc(100vw - 448px));
+      min-width: 340px;
+      background: rgba(253, 251, 247, 0.98);
+      border: 2px solid rgba(255, 255, 255, 0.98);
+      border-radius: 26px;
+      box-shadow: 0 26px 64px rgba(14, 34, 72, 0.24), 0 4px 14px rgba(14, 34, 72, 0.08);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      z-index: 115;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .paper-ai-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(22, 20, 18, 0.09);
+      background: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+    .paper-ai-head-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+    .paper-ai-head-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .paper-ai-title {
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #161412;
+      line-height: 1.15;
+    }
+    .paper-ai-ctx {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(22, 20, 18, 0.62);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .paper-ai-head-btns {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .paper-ai-icon-btn {
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(22, 20, 18, 0.12);
+      background: #ffffff;
+      color: #161412;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .paper-ai-icon-btn:hover { border-color: var(--accent); }
+    .paper-ai-icon-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    .paper-ai-icon-btn.is-saved {
+      border-color: #059669;
+      background: rgba(5, 150, 105, 0.12);
+      color: #059669;
+    }
+    .paper-ai-messages {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .paper-msg {
+      max-width: 92%;
+      border-radius: 16px;
+      padding: 10px 12px;
+      font-size: 12.8px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .paper-msg.user {
+      align-self: flex-end;
+      background: var(--accent);
+      color: #ffffff;
+      border-bottom-right-radius: 5px;
+    }
+    .paper-msg.assistant {
+      align-self: flex-start;
+      background: #ffffff;
+      color: #161412;
+      border: 1px solid rgba(22, 20, 18, 0.1);
+      border-bottom-left-radius: 5px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05);
+    }
+    .paper-msg.error {
+      border-color: rgba(220, 38, 38, 0.35);
+      background: rgba(254, 242, 242, 0.96);
+      color: #991b1b;
+    }
+    .paper-msg-text {
+      white-space: pre-wrap;
+    }
+    .paper-code-block {
+      margin: 8px 0;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      text-align: left;
+    }
+    .paper-code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 10px;
+      background: #1e293b;
+      color: #cbd5e1;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .paper-code-copy {
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .paper-code-copy.is-copied {
+      background: #059669;
+      border-color: #059669;
+      color: #ffffff;
+    }
+    .paper-code-pre {
+      margin: 0;
+      padding: 10px 12px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.8px;
+      line-height: 1.5;
+      color: #e2e8f0;
+      white-space: pre;
+    }
+    .paper-inline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.9em;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+    .paper-msg.user .paper-inline-code {
+      background: rgba(255, 255, 255, 0.22);
+    }
+    .paper-ai-status {
+      min-height: 16px;
+      padding: 0 14px 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(22, 20, 18, 0.6);
+      flex-shrink: 0;
+    }
+    .paper-ai-composer {
+      display: flex;
+      align-items: flex-end;
+      gap: 7px;
+      padding: 8px 12px 12px;
+      border-top: 1px solid rgba(22, 20, 18, 0.08);
+      background: rgba(255, 255, 255, 0.72);
+      flex-shrink: 0;
+    }
+    .paper-ai-input {
+      flex: 1;
+      min-width: 0;
+      min-height: 40px;
+      max-height: 110px;
+      resize: none;
+      border: 1.5px solid rgba(22, 20, 18, 0.14);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 1.4;
+      background: #ffffff;
+      color: #161412;
+      outline: none;
+    }
+    .paper-ai-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .paper-ai-send {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .paper-ai-send:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    @media (max-width: 860px) {
+      .paper-ai-box {
+        left: 12px;
+        right: 12px;
+        top: 68px;
+        bottom: 14px;
+        width: auto;
+        min-width: 0;
+      }
+    }
     .top-home-pill {
       min-width: 98px;
       border: none;
@@ -2642,7 +3036,17 @@
             <button class="chat-back-btn" id="resBackBtn" type="button">&larr; Folders</button>
             <span class="chat-thread-title" id="resFolderTitle">Folder</span>
           </div>
+          <div class="res-folder-hint">Double-click any paper to ask about it, or use the AI assistant below.</div>
           <div class="res-list" id="resFilesHost"></div>
+          <div class="paper-ai-folder-bar" id="resFolderAiBar">
+            <button class="paper-ai-open-btn" id="resFolderAiChatBtn" type="button" aria-label="Chat with Olirm AI about this folder">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              <span>Ask Olirm AI</span>
+            </button>
+            <button class="paper-ai-mic-trigger" id="resFolderAiMicBtn" type="button" title="Ask Olirm by Voice" aria-label="Ask Olirm AI by Voice">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2786,9 +3190,53 @@
         <span class="hold-toast toast-above" id="cornerLogoutToast" role="status" aria-live="polite">Hold to confirm</span>
       </div>
     </div>
+    <!-- Double-Click Paper Quick-Ask Prompt (separate small box) -->
+    <div class="paper-quick-ask hidden" id="paperQuickAskBox" role="dialog" aria-label="Ask Olirm AI about selected paper">
+      <div class="paper-quick-head">
+        <div>
+          <div class="paper-quick-badge">Ask Olirm AI</div>
+          <div class="paper-quick-title" id="paperQuickAskTitle">Selected Paper</div>
+        </div>
+        <button class="drawer-close-btn" id="paperQuickAskCloseBtn" type="button" aria-label="Close prompt">&times;</button>
+      </div>
+      <form class="paper-quick-form" id="paperQuickAskForm">
+        <input class="paper-quick-input" id="paperQuickAskInput" type="text" placeholder="Ask anything about this paper..." autocomplete="off" />
+        <button class="paper-ai-mic-trigger" id="paperQuickAskMicBtn" type="button" title="Speak your question" aria-label="Speak your question">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button class="paper-quick-send" id="paperQuickAskSendBtn" type="submit">Ask</button>
+      </form>
+    </div>
+
+    <!-- Separate Floating Paper AI Chat & Voice Box -->
+    <aside class="paper-ai-box hidden" id="paperAiBox" role="dialog" aria-label="Olirm Paper AI Assistant">
+      <div class="paper-ai-head">
+        <div class="paper-ai-head-left">
+          <img src="./favicon.svg?v=8" alt="" width="24" height="24" style="display:block;flex-shrink:0;" />
+          <div class="paper-ai-head-meta">
+            <span class="paper-ai-title">Olirm Paper AI</span>
+            <span class="paper-ai-ctx" id="paperAiContextPill">Past Papers Assistant</span>
+          </div>
+        </div>
+        <div class="paper-ai-head-btns">
+          <button class="paper-ai-icon-btn" id="paperAiSpeakToggle" type="button" title="Toggle voice replies" aria-label="Toggle voice replies">Voice</button>
+          <button class="paper-ai-icon-btn" id="paperAiSaveBtn" type="button" title="Save chat to computer" aria-label="Save Paper AI chat to computer">Save</button>
+          <button class="drawer-close-btn" id="paperAiCloseBtn" type="button" aria-label="Close Paper AI">&times;</button>
+        </div>
+      </div>
+      <div class="paper-ai-messages" id="paperAiMessages"></div>
+      <div class="paper-ai-status" id="paperAiStatus" role="status" aria-live="polite"></div>
+      <form class="paper-ai-composer" id="paperAiForm">
+        <textarea class="paper-ai-input" id="paperAiInput" rows="1" placeholder="Ask a question or ask for C++ code..."></textarea>
+        <button class="paper-ai-mic-trigger" id="paperAiMicBtn" type="button" title="Ask by Voice" aria-label="Ask by Voice">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+        </button>
+        <button class="paper-ai-send" id="paperAiSendBtn" type="submit">Send</button>
+      </form>
+    </aside>
   </main>
 
   <script type="application/json" id="olirm-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=27" defer></script>
+  <script src="./app.js?v=28" defer></script>
 </body>
 </html>

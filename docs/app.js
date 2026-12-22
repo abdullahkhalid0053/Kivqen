@@ -392,6 +392,7 @@
         chatListHost.appendChild(empty);
       }
       if (chatBubblesHost) chatBubblesHost.textContent = "";
+      if (typeof resetPaperAiState === "function") resetPaperAiState();
       showChatListMode();
     }
 
@@ -743,7 +744,7 @@
           const b = document.createElement("div");
           b.className = "chat-bubble " + (msg.role === "user" ? "user" : "assistant");
           const txt = document.createElement("div");
-          txt.textContent = String(msg.content || "");
+          renderRichTextInto(txt, String(msg.content || ""));
           const meta = document.createElement("div");
           meta.className = "chat-bubble-meta";
           meta.textContent = (msg.role === "user" ? "You" : "Olirm") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
@@ -785,8 +786,531 @@
       return svg;
     }
 
+    function appendInlineCodeRuns(targetEl, lineText) {
+      const s = String(lineText || "");
+      const inlineRe = /`([^`\n]+)`/g;
+      let lastIdx = 0;
+      let match;
+      while ((match = inlineRe.exec(s)) !== null) {
+        if (match.index > lastIdx) {
+          targetEl.appendChild(document.createTextNode(s.slice(lastIdx, match.index)));
+        }
+        const codeEl = document.createElement("code");
+        codeEl.className = "paper-inline-code";
+        codeEl.textContent = match[1];
+        targetEl.appendChild(codeEl);
+        lastIdx = inlineRe.lastIndex;
+      }
+      if (lastIdx < s.length) {
+        targetEl.appendChild(document.createTextNode(s.slice(lastIdx)));
+      }
+    }
+
+    function copyTextSafe(text, btn) {
+      const done = () => {
+        if (!btn) return;
+        btn.classList.add("is-copied");
+        btn.textContent = "Copied ✓";
+        setTimeout(() => {
+          btn.classList.remove("is-copied");
+          btn.textContent = "Copy";
+        }, 1500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => {
+          try {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+            done();
+          } catch (_) {}
+        });
+      } else {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        } catch (_) {}
+      }
+    }
+
+    function renderRichTextInto(container, rawText) {
+      container.textContent = "";
+      const text = String(rawText || "").replace(/\r\n/g, "\n");
+      const fenceRe = /```([a-zA-Z0-9_+#.-]*)\n?([\s\S]*?)```/g;
+      let lastIdx = 0;
+      let match;
+      while ((match = fenceRe.exec(text)) !== null) {
+        if (match.index > lastIdx) {
+          const before = text.slice(lastIdx, match.index);
+          if (before.trim()) {
+            const p = document.createElement("div");
+            p.className = "paper-msg-text";
+            appendInlineCodeRuns(p, before.trim());
+            container.appendChild(p);
+          }
+        }
+        const lang = (match[1] || "code").trim();
+        const codeBody = String(match[2] || "").replace(/\n$/, "");
+        const block = document.createElement("div");
+        block.className = "paper-code-block";
+        const head = document.createElement("div");
+        head.className = "paper-code-head";
+        const langEl = document.createElement("span");
+        langEl.className = "paper-code-lang";
+        langEl.textContent = lang;
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "paper-code-copy";
+        copyBtn.textContent = "Copy";
+        copyBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          copyTextSafe(codeBody, copyBtn);
+        });
+        head.appendChild(langEl);
+        head.appendChild(copyBtn);
+        const pre = document.createElement("pre");
+        pre.className = "paper-code-pre";
+        const codeEl = document.createElement("code");
+        codeEl.textContent = codeBody;
+        pre.appendChild(codeEl);
+        block.appendChild(head);
+        block.appendChild(pre);
+        container.appendChild(block);
+        lastIdx = fenceRe.lastIndex;
+      }
+      if (lastIdx < text.length) {
+        const tail = text.slice(lastIdx).trim();
+        if (tail) {
+          const p = document.createElement("div");
+          p.className = "paper-msg-text";
+          appendInlineCodeRuns(p, tail);
+          container.appendChild(p);
+        }
+      }
+      if (!container.childNodes.length && text.trim()) {
+        container.textContent = text;
+      }
+    }
+
+    // Separate Floating Paper AI Assistant & Double-Click Quick-Ask Controller
+    const resFolderAiBar = document.getElementById("resFolderAiBar");
+    const resFolderAiChatBtn = document.getElementById("resFolderAiChatBtn");
+    const resFolderAiMicBtn = document.getElementById("resFolderAiMicBtn");
+    const paperQuickAskBox = document.getElementById("paperQuickAskBox");
+    const paperQuickAskTitle = document.getElementById("paperQuickAskTitle");
+    const paperQuickAskForm = document.getElementById("paperQuickAskForm");
+    const paperQuickAskInput = document.getElementById("paperQuickAskInput");
+    const paperQuickAskMicBtn = document.getElementById("paperQuickAskMicBtn");
+    const paperQuickAskCloseBtn = document.getElementById("paperQuickAskCloseBtn");
+    const paperAiBox = document.getElementById("paperAiBox");
+    const paperAiContextPill = document.getElementById("paperAiContextPill");
+    const paperAiSpeakToggle = document.getElementById("paperAiSpeakToggle");
+    const paperAiSaveBtn = document.getElementById("paperAiSaveBtn");
+    const paperAiCloseBtn = document.getElementById("paperAiCloseBtn");
+    const paperAiMessages = document.getElementById("paperAiMessages");
+    const paperAiStatus = document.getElementById("paperAiStatus");
+    const paperAiForm = document.getElementById("paperAiForm");
+    const paperAiInput = document.getElementById("paperAiInput");
+    const paperAiMicBtn = document.getElementById("paperAiMicBtn");
+    const paperAiSendBtn = document.getElementById("paperAiSendBtn");
+
+    let paperQuickContext = { folderName: "", paperTitle: "", paperFile: "" };
+    let paperAiContext = { folderName: "", paperTitle: "", paperFile: "" };
+    let paperAiConversationId = "";
+    let paperAiMessagesList = [];
+    let paperAiBusy = false;
+    let paperAiSpeakEnabled = false;
+    let paperAiRecognition = null;
+    let paperAiListening = false;
+    let paperAiActiveMicBtn = null;
+
+    function setPaperAiStatus(msg) {
+      if (paperAiStatus) paperAiStatus.textContent = msg || "";
+    }
+
+    function stopPaperAiSpeechAndMic() {
+      if (paperAiRecognition) {
+        try { paperAiRecognition.stop(); } catch (_) {}
+        paperAiRecognition = null;
+      }
+      paperAiListening = false;
+      if (paperAiActiveMicBtn) {
+        paperAiActiveMicBtn.classList.remove("is-listening");
+        paperAiActiveMicBtn = null;
+      }
+      [resFolderAiMicBtn, paperQuickAskMicBtn, paperAiMicBtn].forEach((b) => {
+        if (b) b.classList.remove("is-listening");
+      });
+      try {
+        if (window.speechSynthesis) window.speechSynthesis.cancel();
+      } catch (_) {}
+    }
+
+    function closePaperQuickAsk() {
+      if (paperQuickAskBox) paperQuickAskBox.classList.add("hidden");
+    }
+
+    function closePaperAiBox() {
+      stopPaperAiSpeechAndMic();
+      if (paperAiBox) paperAiBox.classList.add("hidden");
+    }
+
+    function resetPaperAiState() {
+      closePaperQuickAsk();
+      closePaperAiBox();
+      paperQuickContext = { folderName: "", paperTitle: "", paperFile: "" };
+      paperAiContext = { folderName: "", paperTitle: "", paperFile: "" };
+      paperAiConversationId = "";
+      paperAiMessagesList = [];
+      paperAiBusy = false;
+      if (paperAiMessages) paperAiMessages.textContent = "";
+      setPaperAiStatus("");
+    }
+
+    function appendPaperAiBubble(role, content, isError = false) {
+      if (!paperAiMessages) return null;
+      const b = document.createElement("div");
+      b.className = "paper-msg " + (role === "user" ? "user" : "assistant") + (isError ? " error" : "");
+      if (role === "assistant" && !isError) {
+        renderRichTextInto(b, content);
+      } else {
+        b.textContent = String(content || "");
+      }
+      paperAiMessages.appendChild(b);
+      paperAiMessages.scrollTop = paperAiMessages.scrollHeight;
+      return b;
+    }
+
+    function speakPaperAiText(rawText) {
+      if (!paperAiSpeakEnabled || !window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        // Skip fenced code blocks so TTS reads the explanation cleanly
+        const clean = String(rawText || "")
+          .replace(/```[\s\S]*?```/g, " Code is shown in the chat box. ")
+          .replace(/`([^`]+)`/g, "$1")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 600);
+        if (!clean) return;
+        const utter = new SpeechSynthesisUtterance(clean);
+        utter.rate = 1.03;
+        utter.pitch = 1.04;
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function openPaperQuickAsk(fileItem, folderName) {
+      stopPaperAiSpeechAndMic();
+      paperQuickContext = {
+        folderName: String(folderName || (activeResourceFolder && activeResourceFolder.name) || ""),
+        paperTitle: String((fileItem && (fileItem.title || fileItem.file)) || "Selected Paper"),
+        paperFile: String((fileItem && fileItem.file) || ""),
+      };
+      if (paperQuickAskTitle) paperQuickAskTitle.textContent = paperQuickContext.paperTitle;
+      if (paperQuickAskInput) paperQuickAskInput.value = "";
+      if (paperQuickAskBox) paperQuickAskBox.classList.remove("hidden");
+      setTimeout(() => {
+        try { if (paperQuickAskInput) paperQuickAskInput.focus(); } catch (_) {}
+      }, 40);
+    }
+
+    function openPaperAiBox(ctx, resetIfChanged = true) {
+      const nextCtx = {
+        folderName: String((ctx && ctx.folderName) || ""),
+        paperTitle: String((ctx && ctx.paperTitle) || ""),
+        paperFile: String((ctx && ctx.paperFile) || ""),
+      };
+      const changed =
+        nextCtx.folderName !== paperAiContext.folderName ||
+        nextCtx.paperTitle !== paperAiContext.paperTitle ||
+        nextCtx.paperFile !== paperAiContext.paperFile;
+      paperAiContext = nextCtx;
+
+      if (paperAiContextPill) {
+        paperAiContextPill.textContent =
+          nextCtx.paperTitle || nextCtx.folderName || "Past Papers Assistant";
+      }
+      if (resetIfChanged && changed) {
+        paperAiConversationId = "";
+        paperAiMessagesList = [];
+        if (paperAiMessages) paperAiMessages.textContent = "";
+        setPaperAiStatus("");
+      }
+      if (paperAiMessages && !paperAiMessages.childNodes.length) {
+        const label = nextCtx.paperTitle
+          ? `"${nextCtx.paperTitle}"`
+          : nextCtx.folderName
+          ? `the "${nextCtx.folderName}" folder`
+          : "your past papers";
+        appendPaperAiBubble(
+          "assistant",
+          `Hey! I am Olirm Paper AI. Ask me any question, dry run, or C++ coding problem from ${label}. Everything we discuss is saved automatically in Chat History.`
+        );
+      }
+      if (paperAiBox) paperAiBox.classList.remove("hidden");
+      setTimeout(() => {
+        try { if (paperAiInput) paperAiInput.focus(); } catch (_) {}
+      }, 40);
+    }
+
+    async function sendPaperAiQuestion(rawQuestion) {
+      const question = String(rawQuestion || "").trim();
+      if (!question || paperAiBusy) return;
+      if (!AUTH_REQUIRED || !authToken) {
+        appendPaperAiBubble("assistant", "Please sign in to ask Olirm Paper AI.", true);
+        return;
+      }
+      paperAiBusy = true;
+      if (paperAiSendBtn) paperAiSendBtn.disabled = true;
+      appendPaperAiBubble("user", question);
+      const thinkingEl = appendPaperAiBubble("assistant", "Thinking...");
+      setPaperAiStatus("Olirm is analyzing your question...");
+
+      try {
+        const edgeBase = await ensureAuthEdgeBase();
+        if (!edgeBase) throw new Error("Server unreachable right now.");
+        const resp = await fetchWithTimeout(`${edgeBase}/api/papers/ask`, {
+          method: "POST",
+          credentials: "include",
+          headers: buildApiHeaders(true, authToken),
+          body: JSON.stringify({
+            conversation_id: paperAiConversationId,
+            folder_name: paperAiContext.folderName,
+            paper_title: paperAiContext.paperTitle,
+            paper_file: paperAiContext.paperFile,
+            question,
+            history: paperAiMessagesList.slice(-8),
+          }),
+        }, 20000);
+        if (resp.status === 401) {
+          if (thinkingEl && thinkingEl.parentNode) thinkingEl.parentNode.removeChild(thinkingEl);
+          handleExpiredSession();
+          return;
+        }
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok || !data.ok || !data.answer) {
+          throw new Error(data.error || "Unable to get an answer right now.");
+        }
+        if (data.conversation_id) paperAiConversationId = String(data.conversation_id);
+        paperAiMessagesList.push({ role: "user", content: question, created_at: Date.now() });
+        paperAiMessagesList.push({ role: "assistant", content: String(data.answer), created_at: Date.now() + 1 });
+        if (thinkingEl) {
+          renderRichTextInto(thinkingEl, String(data.answer));
+        } else {
+          appendPaperAiBubble("assistant", String(data.answer));
+        }
+        if (paperAiMessages) paperAiMessages.scrollTop = paperAiMessages.scrollHeight;
+        setPaperAiStatus(data.saved ? "Saved to Chat History ✓" : "");
+        speakPaperAiText(data.answer);
+      } catch (err) {
+        if (thinkingEl) {
+          thinkingEl.classList.add("error");
+          thinkingEl.textContent = (err && err.message) || "Could not reach Olirm Paper AI.";
+        }
+        setPaperAiStatus("Please try again.");
+      } finally {
+        paperAiBusy = false;
+        if (paperAiSendBtn) paperAiSendBtn.disabled = false;
+      }
+    }
+
+    function togglePaperAiMic(targetInputEl, triggerBtn, onFinalText) {
+      if (paperAiListening) {
+        stopPaperAiSpeechAndMic();
+        setPaperAiStatus("");
+        return;
+      }
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        setPaperAiStatus("Voice dictation isn't supported in this browser — type your question below.");
+        return;
+      }
+      try {
+        const rec = new SR();
+        rec.lang = "en-US";
+        rec.interimResults = true;
+        rec.maxAlternatives = 1;
+        paperAiRecognition = rec;
+        paperAiListening = true;
+        paperAiActiveMicBtn = triggerBtn || null;
+        if (paperAiActiveMicBtn) paperAiActiveMicBtn.classList.add("is-listening");
+        setPaperAiStatus("Listening... speak your question");
+        let finalTranscript = "";
+        rec.onresult = (ev) => {
+          let interim = "";
+          for (let i = ev.resultIndex; i < ev.results.length; i++) {
+            const t = ev.results[i][0] ? ev.results[i][0].transcript : "";
+            if (ev.results[i].isFinal) finalTranscript += t;
+            else interim += t;
+          }
+          const combined = (finalTranscript + interim).trim();
+          if (targetInputEl && combined) targetInputEl.value = combined;
+        };
+        rec.onerror = () => {
+          setPaperAiStatus("Could not hear microphone. Please try again.");
+        };
+        rec.onend = () => {
+          const textOut = (finalTranscript || (targetInputEl && targetInputEl.value) || "").trim();
+          stopPaperAiSpeechAndMic();
+          if (textOut && typeof onFinalText === "function") {
+            setPaperAiStatus("");
+            onFinalText(textOut);
+          } else {
+            setPaperAiStatus("");
+          }
+        };
+        rec.start();
+      } catch (_) {
+        stopPaperAiSpeechAndMic();
+        setPaperAiStatus("Unable to start voice mic right now.");
+      }
+    }
+
+    if (resFolderAiBar) resFolderAiBar.addEventListener("click", (e) => e.stopPropagation());
+    if (paperQuickAskBox) paperQuickAskBox.addEventListener("click", (e) => e.stopPropagation());
+    if (paperAiBox) paperAiBox.addEventListener("click", (e) => e.stopPropagation());
+
+    if (resFolderAiChatBtn) {
+      resFolderAiChatBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closePaperQuickAsk();
+        openPaperAiBox({
+          folderName: (activeResourceFolder && activeResourceFolder.name) || "Past Papers",
+          paperTitle: "",
+          paperFile: "",
+        }, true);
+      });
+    }
+    if (resFolderAiMicBtn) {
+      resFolderAiMicBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closePaperQuickAsk();
+        openPaperAiBox({
+          folderName: (activeResourceFolder && activeResourceFolder.name) || "Past Papers",
+          paperTitle: "",
+          paperFile: "",
+        }, true);
+        togglePaperAiMic(paperAiInput, paperAiMicBtn, (spoken) => {
+          if (paperAiInput) paperAiInput.value = "";
+          sendPaperAiQuestion(spoken);
+        });
+      });
+    }
+    if (paperQuickAskCloseBtn) {
+      paperQuickAskCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        stopPaperAiSpeechAndMic();
+        closePaperQuickAsk();
+      });
+    }
+    if (paperQuickAskMicBtn) {
+      paperQuickAskMicBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePaperAiMic(paperQuickAskInput, paperQuickAskMicBtn, (spoken) => {
+          const ctx = { ...paperQuickContext };
+          closePaperQuickAsk();
+          openPaperAiBox(ctx, true);
+          sendPaperAiQuestion(spoken);
+        });
+      });
+    }
+    if (paperQuickAskForm) {
+      paperQuickAskForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const q = (paperQuickAskInput && paperQuickAskInput.value || "").trim();
+        if (!q) return;
+        const ctx = { ...paperQuickContext };
+        closePaperQuickAsk();
+        openPaperAiBox(ctx, true);
+        sendPaperAiQuestion(q);
+      });
+    }
+    if (paperAiCloseBtn) {
+      paperAiCloseBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closePaperAiBox();
+      });
+    }
+    if (paperAiSpeakToggle) {
+      paperAiSpeakToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        paperAiSpeakEnabled = !paperAiSpeakEnabled;
+        paperAiSpeakToggle.classList.toggle("is-active", paperAiSpeakEnabled);
+        paperAiSpeakToggle.textContent = paperAiSpeakEnabled ? "Voice On" : "Voice";
+        if (!paperAiSpeakEnabled) {
+          try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (_) {}
+        }
+      });
+    }
+    if (paperAiSaveBtn) {
+      paperAiSaveBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (!paperAiMessagesList.length) {
+          setPaperAiStatus("Ask a question first before saving.");
+          return;
+        }
+        const conv = {
+          title: "Paper AI - " + (paperAiContext.paperTitle || paperAiContext.folderName || "Session"),
+        };
+        const text = formatChatTranscriptText(conv, paperAiMessagesList);
+        const dateStamp = new Date().toISOString().slice(0, 10);
+        triggerTextFileDownload(`olirm-paper-ai-${slugifyChatFilename(conv.title)}-${dateStamp}.txt`, text);
+        paperAiSaveBtn.classList.add("is-saved");
+        paperAiSaveBtn.textContent = "Saved ✓";
+        setTimeout(() => {
+          paperAiSaveBtn.classList.remove("is-saved");
+          paperAiSaveBtn.textContent = "Save";
+        }, 1600);
+      });
+    }
+    if (paperAiMicBtn) {
+      paperAiMicBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        togglePaperAiMic(paperAiInput, paperAiMicBtn, (spoken) => {
+          if (paperAiInput) paperAiInput.value = "";
+          sendPaperAiQuestion(spoken);
+        });
+      });
+    }
+    if (paperAiInput) {
+      paperAiInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          const q = (paperAiInput.value || "").trim();
+          if (!q) return;
+          paperAiInput.value = "";
+          sendPaperAiQuestion(q);
+        }
+      });
+    }
+    if (paperAiForm) {
+      paperAiForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const q = (paperAiInput && paperAiInput.value || "").trim();
+        if (!q) return;
+        if (paperAiInput) paperAiInput.value = "";
+        sendPaperAiQuestion(q);
+      });
+    }
+
     function buildPdfCard(fileItem, folderLabel) {
       const card = document.createElement("div"); card.className = "res-file-card";
+      card.title = "Double-click to ask Olirm AI about this paper";
       const title = document.createElement("div"); title.className = "res-file-title";
       title.textContent = String(fileItem.title || fileItem.file || "PDF"); card.appendChild(title);
       const meta = document.createElement("div"); meta.className = "res-file-meta";
@@ -799,6 +1323,11 @@
       const dlLink = document.createElement("a"); dlLink.className = "res-btn";
       dlLink.href = href; dlLink.setAttribute("download", String(fileItem.file || "document.pdf")); dlLink.textContent = "Save";
       actions.appendChild(openLink); actions.appendChild(dlLink); meta.appendChild(actions); card.appendChild(meta);
+      card.addEventListener("dblclick", (e) => {
+        if (e.target && e.target.closest("a")) return;
+        e.stopPropagation();
+        openPaperQuickAsk(fileItem, folderLabel || (activeResourceFolder && activeResourceFolder.name) || "");
+      });
       return card;
     }
 
