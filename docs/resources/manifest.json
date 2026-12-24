@@ -262,6 +262,19 @@
           "size_kb": 1697
         }
       ]
+    },
+    {
+      "id": "oop-lab-exams",
+      "name": "OOP Lab Past Papers (CL1004)",
+      "subtitle": "Object Oriented Programming Lab Mids & Finals",
+      "files": [
+        {
+          "title": "CL1004 OOP Lab Final Exam (Spring 2026)",
+          "file": "CL1004_OOP_Lab_Final_Spring_2026.pdf",
+          "path": "./resources/oop-lab-exams/CL1004_OOP_Lab_Final_Spring_2026.pdf",
+          "size_kb": 1839
+        }
+      ]
     }
   ]
 }
