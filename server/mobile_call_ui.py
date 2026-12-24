@@ -2129,9 +2129,11 @@ def render_mobile_call_html(
       overflow: hidden;
     }}
     .showcase-stage[data-stage="light"],
-    .showcase-stage[data-stage="cute"],
     .showcase-stage[data-stage="assistant"] {{
       background: radial-gradient(circle at 50% 42%, #b5e3ff 0%, #60b8f5 62%, #3a9ce8 100%);
+    }}
+    .showcase-stage[data-stage="cute"] {{
+      background: radial-gradient(circle at 50% 42%, #ddd6fe 0%, #818cf8 62%, #4f46e5 100%);
     }}
     .showcase-stage[data-stage="sunset"] {{
       background: radial-gradient(circle at 50% 42%, #ffe08a 0%, #f5a623 62%, #d97706 100%);
@@ -2147,9 +2149,11 @@ def render_mobile_call_html(
     .showcase-stage[data-stage="translator"] {{
       background: radial-gradient(circle at 50% 42%, #ffc4ce 0%, #f47c92 62%, #de4160 100%);
     }}
-    .showcase-stage[data-stage="ocean"],
-    .showcase-stage[data-stage="breezy"] {{
+    .showcase-stage[data-stage="ocean"] {{
       background: radial-gradient(circle at 50% 42%, #aaf5e2 0%, #44ccb0 62%, #119986 100%);
+    }}
+    .showcase-stage[data-stage="breezy"] {{
+      background: radial-gradient(circle at 50% 42%, #bae6fd 0%, #38bdf8 62%, #0284c7 100%);
     }}
     .showcase-stage[data-stage="sweet"] {{
       background: radial-gradient(circle at 50% 42%, #ffd4e5 0%, #f68fb2 62%, #dc4d7d 100%);
@@ -4659,6 +4663,97 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       chatListHost.appendChild(empty);
     }
 
+    const CHAT_SHORT_NAME_POOL = [
+      "Nova Chat", "Echo Note", "Lumen Talk", "Pulse Log", "Orbit Chat",
+      "Aria Note", "Vibe Talk", "Breeze Log", "Prism Chat", "Aura Note",
+      "Solara Talk", "Tide Log", "Quill Note", "Kite Chat", "Spark Talk",
+      "Drift Log", "Halo Chat", "Lyric Note", "Crest Talk", "Sora Log",
+    ];
+    const CHAT_STOP_WORDS = new Set([
+      "hey", "hi", "hello", "yo", "hola", "salam", "assalam", "assalamualaikum", "alaikum",
+      "olirm", "umm", "uh", "hmm", "ah", "oh", "well", "so", "like", "just", "actually",
+      "please", "plz", "thanks", "thank", "you", "your", "yours", "are", "is", "am", "was",
+      "were", "be", "been", "being", "what", "whats", "who", "whos", "how", "hows", "when",
+      "where", "why", "which", "can", "cant", "cannot", "could", "would", "should", "will",
+      "shall", "do", "does", "did", "dont", "have", "has", "had", "hear", "hearing", "say",
+      "saying", "said", "talk", "talking", "speak", "speaking", "tell", "me", "my", "mine",
+      "i", "im", "ive", "we", "our", "us", "it", "its", "this", "that", "these", "those",
+      "there", "here", "the", "a", "an", "and", "or", "but", "if", "to", "for", "of", "in",
+      "on", "at", "by", "with", "from", "about", "want", "need", "know", "help", "give",
+      "show", "make", "good", "morning", "evening", "afternoon", "night", "today", "now",
+      "right", "voice", "conversation", "new", "chat", "ok", "okay", "yeah", "yes", "no",
+    ]);
+
+    function hashChatSeed(str) {
+      let h = 2166136261;
+      const s = String(str || "olirm");
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h >>> 0);
+    }
+
+    function toTitleWord(w) {
+      const lower = w.toLowerCase();
+      if (["fast", "gpa", "pf", "oop", "dsa", "dbms", "os", "ai", "ml", "cn", "cfd", "pdf", "api", "sql", "cpp", "c++"].includes(lower)) {
+        return lower.toUpperCase();
+      }
+      return lower.charAt(0).toUpperCase() + lower.slice(1);
+    }
+
+    function pickUniquePoolTitle(seed, usedSet) {
+      const start = hashChatSeed(seed) % CHAT_SHORT_NAME_POOL.length;
+      for (let i = 0; i < CHAT_SHORT_NAME_POOL.length; i++) {
+        const cand = CHAT_SHORT_NAME_POOL[(start + i) % CHAT_SHORT_NAME_POOL.length];
+        if (!usedSet || !usedSet.has(cand.toLowerCase())) {
+          if (usedSet) usedSet.add(cand.toLowerCase());
+          return cand;
+        }
+      }
+      const base = CHAT_SHORT_NAME_POOL[start];
+      let n = 2;
+      while (usedSet && usedSet.has(`${base} ${n}`.toLowerCase())) n++;
+      const out = `${base} ${n}`;
+      if (usedSet) usedSet.add(out.toLowerCase());
+      return out;
+    }
+
+    function buildShortUniqueChatTitle(rawTitle, convId, usedSet) {
+      let raw = String(rawTitle || "").replace(/\s+/g, " ").trim();
+      const isPaper = /^paper\s*ai\s*[:·-]/i.test(raw);
+      raw = raw.replace(/^paper\s*ai\s*[:·-]\s*/i, "").replace(/\.{2,}$/g, "").replace(/^#\d+\s*[·-]\s*/, "");
+      // Filter filler phrases before extracting topic keywords
+      const cleaned = raw.replace(/['’]s\b/gi, "").replace(/[^a-zA-Z0-9+\s]/g, " ");
+      const words = cleaned
+        .split(/\s+/)
+        .filter((w) => w.length >= 2 && !CHAT_STOP_WORDS.has(w.toLowerCase()));
+
+      let candidate = "";
+      if (words.length > 0) {
+        const chosen = [];
+        for (const w of words) {
+          const tw = toTitleWord(w);
+          const next = chosen.concat(tw).join(" ");
+          if (next.length > (isPaper ? 16 : 21) || chosen.length >= (isPaper ? 2 : 3)) break;
+          if (!chosen.some((x) => x.toLowerCase() === tw.toLowerCase())) chosen.push(tw);
+        }
+        if (chosen.length > 0) {
+          candidate = isPaper ? `Paper · ${chosen.join(" ")}` : chosen.join(" ");
+        }
+      }
+      if (!candidate) {
+        return pickUniquePoolTitle(convId || raw || "chat", usedSet);
+      }
+      const key = candidate.toLowerCase();
+      if (usedSet && usedSet.has(key)) {
+        const fallback = pickUniquePoolTitle((convId || "") + ":" + candidate, usedSet);
+        return fallback;
+      }
+      if (usedSet) usedSet.add(key);
+      return candidate;
+    }
+
     function renderChatRows(items) {
       if (!chatListHost) return;
       chatListHost.textContent = "";
@@ -4666,8 +4761,10 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         renderChatEmpty("No conversations yet. Tap Start Call to create your first chat.");
         return;
       }
-      items.forEach((c, idx) => {
+      const usedTitles = new Set();
+      items.forEach((c) => {
         const convId = String(c.id || "");
+        const shortTitle = buildShortUniqueChatTitle(c.title || "", convId, usedTitles);
         const wrap = document.createElement("div");
         wrap.className = "chat-row-wrap";
         const btn = document.createElement("button");
@@ -4675,7 +4772,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         btn.className = "chat-row";
         const t = document.createElement("span");
         t.className = "chat-row-title";
-        t.textContent = `#${idx + 1} · ${String(c.title || "Voice Conversation")}`;
+        t.textContent = shortTitle;
         const p = document.createElement("span");
         p.className = "chat-row-preview";
         p.textContent = String(c.preview || "Open to view messages");
@@ -4687,7 +4784,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         btn.appendChild(t);
         btn.appendChild(p);
         btn.appendChild(m);
-        btn.addEventListener("click", () => openChatThread(convId, String(c.title || "Conversation")));
+        btn.addEventListener("click", () => openChatThread(convId, shortTitle));
 
         const actionsWrap = document.createElement("div");
         actionsWrap.className = "chat-row-actions";
@@ -4700,7 +4797,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         saveBtn.appendChild(createDownloadSvgIcon());
         saveBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          saveChatConversationToComputer(convId, String(c.title || "Conversation"), null, saveBtn);
+          saveChatConversationToComputer(convId, shortTitle, null, saveBtn);
         });
 
         const delBtn = document.createElement("button");
@@ -8627,17 +8724,12 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         ctx.save();
         ctx.translate(cx, cy);
 
-        if (kind === "theme-light" || kind === "voice-cute" || kind === "mode-assistant") {
+        if (kind === "theme-light" || kind === "mode-assistant") {
           const pal = CARD_PALS.blue;
           sphere(ctx, 0, 0, r * 0.95, pal, 0.96);
           eyes(ctx, r * 0.95);
           headphones(ctx, r * 0.95, pal);
-          if (kind === "voice-cute") {
-            ctx.fillStyle = "rgba(255,255,255,0.9)";
-            ctx.font = "700 16px Fredoka, sans-serif";
-            ctx.fillText("♪", -r * 1.48, -r * 0.58);
-            ctx.fillText("✦", r * 1.24, -r * 0.72);
-          } else if (kind === "mode-assistant") {
+          if (kind === "mode-assistant") {
             ctx.fillStyle = "#fde047";
             ctx.beginPath();
             const sx = r * 1.25, sy = -r * 0.78, sr = 8.5;
@@ -8779,53 +8871,281 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           });
           sphere(ctx, -r * 0.16, 0, r * 0.94, pal, 0.96);
           ctx.save(); ctx.translate(-r * 0.16, 0); eyes(ctx, r * 0.92); ctx.restore();
-        } else if (kind === "voice-sweet") {
-          const pal = CARD_PALS.peach;
-          ctx.save();
-          ctx.strokeStyle = "rgba(255,255,255,0.68)";
-          ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(0, 0, r * 1.24, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
-          sphere(ctx, 0, 0, r * 0.95, pal, 0.96);
-          eyes(ctx, r * 0.95);
-          // Cute glowing heart charm
-          ctx.save();
-          ctx.translate(r * 1.05, -r * 0.78);
-          ctx.fillStyle = "#ffffff";
-          ctx.beginPath();
-          ctx.moveTo(0, 6);
-          ctx.bezierCurveTo(-11, -3, -9, -13, 0, -6);
-          ctx.bezierCurveTo(9, -13, 11, -3, 0, 6);
-          ctx.fill();
-          ctx.restore();
-        } else if (kind === "voice-bright") {
-          const pal = CARD_PALS.amber;
-          ctx.save();
-          [1.22, 1.48].forEach((m, i) => {
-            ctx.strokeStyle = "rgba(255,255,255," + (i ? "0.42" : "0.72") + ")";
-            ctx.lineWidth = 2.6;
-            ctx.beginPath(); ctx.arc(0, 0, r * m, -0.9, 0.9); ctx.stroke();
-            ctx.beginPath(); ctx.arc(0, 0, r * m, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+        } else if (kind === "voice-cute") {
+          // Rounded glossy melody cloud-squircle with twin ribbon-buds, happy ^ ^ eyes & musical notes
+          const rr = r * 0.96;
+          function cutePath(c) {
+            const w = rr * 1.98, h = rr * 1.66, x = -w / 2, y = -h / 2 + 4, rad = 22;
+            c.beginPath();
+            c.moveTo(x + rad, y);
+            c.lineTo(x + w - rad, y);
+            c.quadraticCurveTo(x + w, y, x + w, y + rad);
+            c.lineTo(x + w, y + h - rad);
+            c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+            c.lineTo(x + rad, y + h);
+            c.quadraticCurveTo(x, y + h, x, y + h - rad);
+            c.lineTo(x, y + rad);
+            c.quadraticCurveTo(x, y, x + rad, y);
+            c.closePath();
+          }
+          // Twin cute ribbon-buds on top
+          [-14, 14].forEach((ox, idx) => {
+            ctx.save();
+            ctx.translate(ox, -rr * 0.86);
+            ctx.rotate(idx === 0 ? -0.35 : 0.35);
+            const bg = ctx.createLinearGradient(-10, -10, 10, 10);
+            bg.addColorStop(0, "#f5d0fe");
+            bg.addColorStop(0.6, "#818cf8");
+            bg.addColorStop(1, "#4338ca");
+            ctx.fillStyle = bg;
+            ctx.beginPath(); ctx.ellipse(0, 0, 11, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255,0.65)";
+            ctx.beginPath(); ctx.ellipse(-3, -2.5, 4, 2, -0.2, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
           });
-          ctx.restore();
-          sphere(ctx, 0, 0, r * 0.95, pal, 0.96);
-          eyes(ctx, r * 0.95);
-        } else if (kind === "voice-breezy") {
-          const pal = CARD_PALS.teal;
+          // Soft shadow
           ctx.save();
-          ctx.strokeStyle = "rgba(255,255,255,0.78)";
-          ctx.lineWidth = 3.2;
+          ctx.fillStyle = "rgba(30,27,75,0.22)";
+          ctx.beginPath(); ctx.ellipse(0, rr * 1.06, rr * 0.92, 7.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          // Glossy squircle body
+          const g = ctx.createLinearGradient(-rr, -rr, rr * 0.9, rr);
+          g.addColorStop(0, "#e0e7ff");
+          g.addColorStop(0.32, "#818cf8");
+          g.addColorStop(0.75, "#4f46e5");
+          g.addColorStop(1, "#312e81");
+          cutePath(ctx);
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "rgba(255,255,255,0.65)";
+          ctx.stroke();
+          // Upper specular sheen
+          ctx.save();
+          cutePath(ctx);
+          ctx.clip();
+          const sg = ctx.createLinearGradient(0, -rr, 0, 0);
+          sg.addColorStop(0, "rgba(255,255,255,0.58)");
+          sg.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = sg;
+          ctx.beginPath(); ctx.ellipse(-8, -rr * 0.56, rr * 0.92, rr * 0.42, -0.1, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          // Joyful curved ^ ^ eyes + blush cheeks + sweet smile
+          ctx.save();
+          ctx.strokeStyle = "#1e1b4b";
+          ctx.lineWidth = 4.2;
           ctx.lineCap = "round";
-          [-18, 0, 18].forEach((dy, i) => {
-            const x0 = r * 0.85;
+          [-13, 13].forEach((ex) => {
             ctx.beginPath();
-            ctx.moveTo(x0, dy);
-            ctx.bezierCurveTo(x0 + 16, dy - 10, x0 + 28, dy + 10, x0 + 40 - i * 4, dy);
+            ctx.arc(ex, 2, 7, Math.PI * 1.12, Math.PI * 1.88);
             ctx.stroke();
           });
+          ctx.fillStyle = "rgba(244,114,182,0.72)";
+          ctx.beginPath(); ctx.ellipse(-20, 11, 6, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(20, 11, 6, 3.8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#1e1b4b";
+          ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.arc(0, 8, 6, 0.25, Math.PI - 0.25); ctx.stroke();
           ctx.restore();
-          sphere(ctx, -r * 0.14, 0, r * 0.95, pal, 0.96);
-          ctx.save(); ctx.translate(-r * 0.14, 0); eyes(ctx, r * 0.94); ctx.restore();
+          // Floating music notes
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.font = "700 19px Fredoka, sans-serif";
+          ctx.fillText("♪", -r * 1.56, -r * 0.35);
+          ctx.font = "700 15px Fredoka, sans-serif";
+          ctx.fillText("♫", r * 1.16, -r * 0.55);
+          ctx.fillStyle = "rgba(255,255,255,0.7)";
+          ctx.beginPath(); ctx.arc(-r * 1.38, r * 0.42, 3.5, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(r * 1.36, r * 0.34, 4, 0, Math.PI * 2); ctx.fill();
+        } else if (kind === "voice-sweet") {
+          // Sculpted coral-rose glossy velvet heart voice capsule with serene smiling eyes & ripples
+          const s = r * 0.96;
+          ctx.save();
+          [1.24, 1.5].forEach((m, i) => {
+            ctx.strokeStyle = "rgba(255,255,255," + (i ? "0.34" : "0.62") + ")";
+            ctx.lineWidth = 2.6;
+            ctx.beginPath(); ctx.arc(0, 2, s * m, -0.75, 0.75); ctx.stroke();
+            ctx.beginPath(); ctx.arc(0, 2, s * m, Math.PI - 0.75, Math.PI + 0.75); ctx.stroke();
+          });
+          ctx.restore();
+          function heartPath(c, sc) {
+            c.beginPath();
+            c.moveTo(0, sc * 0.88);
+            c.bezierCurveTo(-sc * 1.15, sc * 0.28, -sc * 1.24, -sc * 0.72, -sc * 0.54, -sc * 0.86);
+            c.bezierCurveTo(-sc * 0.16, -sc * 0.93, 0, -sc * 0.62, 0, -sc * 0.48);
+            c.bezierCurveTo(0, -sc * 0.62, sc * 0.16, -sc * 0.93, sc * 0.54, -sc * 0.86);
+            c.bezierCurveTo(sc * 1.24, -sc * 0.72, sc * 1.15, sc * 0.28, 0, sc * 0.88);
+            c.closePath();
+          }
+          // Soft shadow
+          ctx.save();
+          ctx.fillStyle = "rgba(131,24,67,0.22)";
+          ctx.beginPath(); ctx.ellipse(0, s * 1.08, s * 0.76, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          const hg = ctx.createLinearGradient(-s, -s, s, s);
+          hg.addColorStop(0, "#ffe4ec");
+          hg.addColorStop(0.28, "#f472b6");
+          hg.addColorStop(0.72, "#db2777");
+          hg.addColorStop(1, "#831843");
+          heartPath(ctx, s * 1.06);
+          ctx.fillStyle = hg;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "rgba(255,255,255,0.68)";
+          ctx.stroke();
+          // Gloss highlight
+          ctx.save();
+          heartPath(ctx, s * 1.06);
+          ctx.clip();
+          ctx.fillStyle = "rgba(255,255,255,0.48)";
+          ctx.beginPath(); ctx.ellipse(-s * 0.42, -s * 0.42, s * 0.28, s * 0.16, -0.5, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          // Calm peaceful eyes + sweet smile
+          ctx.save();
+          ctx.strokeStyle = "#4a0424";
+          ctx.lineWidth = 3.5;
+          ctx.lineCap = "round";
+          [-12, 12].forEach((ex) => {
+            ctx.beginPath();
+            ctx.arc(ex, -2, 6, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+          });
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.arc(0, 7, 5.5, 0.25, Math.PI - 0.25); ctx.stroke();
+          ctx.restore();
+          // Floating pearl sparkles
+          ctx.fillStyle = "rgba(255,255,255,0.92)";
+          ctx.font = "700 15px Fredoka, sans-serif";
+          ctx.fillText("✦", -r * 1.48, -r * 0.6);
+          ctx.fillText("✦", r * 1.16, r * 0.56);
+        } else if (kind === "voice-bright") {
+          // Faceted sunlit-amber glossy voice prism with golden equalizer bars on both sides
+          const s = r * 0.94;
+          const barHeights = [14, 28, 18];
+          [-1, 1].forEach((dir) => {
+            barHeights.forEach((bh, i) => {
+              const bx = dir * (s * 1.18 + i * 9.5);
+              ctx.save();
+              ctx.fillStyle = i === 1 ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.68)";
+              ctx.beginPath();
+              ctx.roundRect ? ctx.roundRect(bx - 2.6, -bh / 2, 5.2, bh, 3) : ctx.rect(bx - 2.6, -bh / 2, 5.2, bh);
+              ctx.fill();
+              ctx.restore();
+            });
+          });
+          // Soft shadow
+          ctx.save();
+          ctx.fillStyle = "rgba(120,53,15,0.24)";
+          ctx.beginPath(); ctx.ellipse(0, s * 1.12, s * 0.72, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          function prismPath(c, sc) {
+            c.beginPath();
+            c.moveTo(0, -sc * 1.06);
+            c.quadraticCurveTo(sc * 0.14, -sc * 0.96, sc * 0.96, -sc * 0.12);
+            c.quadraticCurveTo(sc * 1.08, 0, sc * 0.96, sc * 0.12);
+            c.quadraticCurveTo(sc * 0.14, sc * 0.96, 0, sc * 1.06);
+            c.quadraticCurveTo(-sc * 0.14, sc * 0.96, -sc * 0.96, sc * 0.12);
+            c.quadraticCurveTo(-sc * 1.08, 0, -sc * 0.96, -sc * 0.12);
+            c.quadraticCurveTo(-sc * 0.14, -sc * 0.96, 0, -sc * 1.06);
+            c.closePath();
+          }
+          const pg = ctx.createLinearGradient(-s, -s, s, s);
+          pg.addColorStop(0, "#fef9c3");
+          pg.addColorStop(0.32, "#facc15");
+          pg.addColorStop(0.7, "#ea580c");
+          pg.addColorStop(1, "#9a3412");
+          prismPath(ctx, s);
+          ctx.fillStyle = pg;
+          ctx.fill();
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = "rgba(255,255,255,0.72)";
+          ctx.stroke();
+          ctx.save();
+          prismPath(ctx, s);
+          ctx.clip();
+          ctx.fillStyle = "rgba(255,255,255,0.34)";
+          ctx.beginPath();
+          ctx.moveTo(0, -s * 1.05);
+          ctx.lineTo(s * 0.56, -s * 0.25);
+          ctx.lineTo(-s * 0.56, -s * 0.25);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+          ctx.save();
+          ctx.fillStyle = "#451a03";
+          [-11, 11].forEach((ex) => {
+            ctx.beginPath(); ctx.ellipse(ex, -1, 4.8, 6.2, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.arc(ex - 1.5, -3.5, 2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#451a03";
+          });
+          ctx.strokeStyle = "#451a03";
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(0, 8, 6.5, 0.2, Math.PI - 0.2); ctx.stroke();
+          ctx.restore();
+        } else if (kind === "voice-breezy") {
+          // Aerodynamic sky-aqua wind-chime teardrop with flowing breeze ribbons on both sides
+          const s = r * 0.96;
+          ctx.save();
+          ctx.strokeStyle = "rgba(255,255,255,0.82)";
+          ctx.lineWidth = 2.8;
+          ctx.lineCap = "round";
+          [-16, 2, 20].forEach((dy, i) => {
+            ctx.beginPath();
+            ctx.moveTo(s * 0.88, dy);
+            ctx.bezierCurveTo(s * 1.18, dy - 9, s * 1.44, dy + 9, s * 1.66 - i * 4, dy - 2);
+            ctx.stroke();
+            ctx.globalAlpha = 0.58;
+            ctx.beginPath();
+            ctx.moveTo(-s * 0.88, dy - 3);
+            ctx.bezierCurveTo(-s * 1.16, dy + 8, -s * 1.4, dy - 8, -s * 1.58 + i * 4, dy + 2);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          });
+          ctx.restore();
+          ctx.save();
+          ctx.fillStyle = "rgba(12,74,110,0.22)";
+          ctx.beginPath(); ctx.ellipse(0, s * 1.12, s * 0.72, 6.5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          function dropPath(c, sc) {
+            c.beginPath();
+            c.moveTo(0, -sc * 1.08);
+            c.bezierCurveTo(sc * 0.28, -sc * 0.65, sc * 0.96, -sc * 0.14, sc * 0.9, sc * 0.34);
+            c.bezierCurveTo(sc * 0.84, sc * 0.88, sc * 0.42, sc * 1.02, 0, sc * 1.02);
+            c.bezierCurveTo(-sc * 0.42, sc * 1.02, -sc * 0.84, sc * 0.88, -sc * 0.9, sc * 0.34);
+            c.bezierCurveTo(-sc * 0.96, -sc * 0.14, -sc * 0.28, -sc * 0.65, 0, -sc * 1.08);
+            c.closePath();
+          }
+          const dg = ctx.createLinearGradient(-s, -s, s, s);
+          dg.addColorStop(0, "#e0f2fe");
+          dg.addColorStop(0.32, "#38bdf8");
+          dg.addColorStop(0.75, "#0284c7");
+          dg.addColorStop(1, "#075985");
+          dropPath(ctx, s);
+          ctx.fillStyle = dg;
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "rgba(255,255,255,0.72)";
+          ctx.stroke();
+          ctx.save();
+          dropPath(ctx, s);
+          ctx.clip();
+          ctx.fillStyle = "rgba(255,255,255,0.52)";
+          ctx.beginPath(); ctx.ellipse(-s * 0.32, -s * 0.08, s * 0.16, s * 0.42, 0.22, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+          ctx.save();
+          ctx.fillStyle = "#082f49";
+          [-11, 11].forEach((ex) => {
+            ctx.beginPath(); ctx.ellipse(ex, 12, 4.4, 5.6, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath(); ctx.arc(ex - 1.3, 9.8, 1.8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#082f49";
+          });
+          ctx.strokeStyle = "#082f49";
+          ctx.lineWidth = 2.4;
+          ctx.lineCap = "round";
+          ctx.beginPath(); ctx.arc(0, 20, 5, 0.25, Math.PI - 0.25); ctx.stroke();
+          ctx.restore();
         }
 
         ctx.restore();
