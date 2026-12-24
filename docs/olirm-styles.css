@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Olirm — Jellico-Calibrated Playful 3D Agent Interface
+   Olirm — Frosted-Jelly Playful 3D Agent Interface
    ========================================================================== */
 
 :root {
@@ -152,7 +152,7 @@ a {
   transform: scaleX(1);
 }
 
-/* Glossy 3D-Beveled CTA Button (matches "Get Jellico") */
+/* Glossy 3D-Beveled CTA Button ("Get Olirm") */
 .nav-cta-btn {
   position: relative;
   display: inline-flex;
@@ -395,12 +395,13 @@ a {
   height: calc(100% + 72px);
   z-index: 2;
   cursor: grab;
-  touch-action: none;
+  touch-action: pan-y;
   display: block;
 }
 
 .jelly-canvas.is-dragging {
   cursor: grabbing;
+  touch-action: none;
 }
 
 .jelly-canvas.is-hover-clone {
@@ -1125,26 +1126,46 @@ a {
 .site-footer {
   background: #f4f1ea;
   border-top: 1px solid rgba(22, 20, 18, 0.08);
-  padding: 36px 24px;
+  padding: 36px 24px 28px;
 }
 
 .footer-inner {
   max-width: 1120px;
   margin: 0 auto;
   display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 0.9rem;
+  color: var(--ink-muted);
+}
+
+.footer-top {
+  width: 100%;
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  font-size: 0.88rem;
-  color: var(--ink-muted);
+}
+
+.footer-brand-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
 }
 
 .footer-brand {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   color: var(--ink);
+  line-height: 1.1;
+}
+
+.footer-tagline {
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-muted);
 }
 
 .footer-links {
@@ -1156,6 +1177,18 @@ a {
 
 .footer-links a:hover {
   color: var(--ink);
+}
+
+.footer-bottom {
+  width: 100%;
+  padding-top: 14px;
+  border-top: 1px solid rgba(22, 20, 18, 0.08);
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 /* ==========================================================================
@@ -1486,7 +1519,7 @@ a {
 
 /* ==========================================================================
    Universal Translucent Glossy Jelly Effect (Bars, Dialogue Boxes, FAQ & Buttons)
-   Calibrated to the Jellico Frosted-Jelly Glass Aesthetic
+   Calibrated to the Olirm Frosted-Jelly Glass Aesthetic
    ========================================================================== */
 
 :root {
@@ -1560,7 +1593,7 @@ a {
     0 4px 12px rgba(10, 12, 18, 0.18);
 }
 
-/* --- FAQ Band with Vibrant Role Backdrop (Matches Jellico Screenshot) --- */
+/* --- FAQ Band with Vibrant Role Backdrop --- */
 #questions.band {
   background:
     radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 58%),

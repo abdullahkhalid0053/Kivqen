@@ -282,7 +282,7 @@
     ctx.arc(x, y, r * 0.985, 0, Math.PI * 2);
     ctx.stroke();
 
-    // 6. Signature Pixar/Jellico upper-left glossy curved specular ribbon
+    // 6. Signature Olirm upper-left glossy curved specular ribbon
     ctx.save();
     ctx.translate(x - r * 0.42, y - r * 0.44);
     ctx.rotate(-0.62);
@@ -1090,26 +1090,38 @@
       return { x: ev.clientX - rect.left, y: ev.clientY - rect.top };
     }
 
-    function hitTest(px, py) {
+    function hitTest(px, py, isTouch = false) {
       const cloneR = baseCloneRadius();
+      const cloneScale = isTouch ? 1.18 : 1.42;
+      const mainScale = isTouch ? 1.08 : 1.32;
       for (let i = 5; i >= 1; i--) {
         const a = state.agents[i];
         if (!a.active) continue;
-        if (Math.hypot(px - a.x, py - a.y) < cloneR * 1.42) return i;
+        if (Math.hypot(px - a.x, py - a.y) < cloneR * cloneScale) return i;
       }
       const m = state.agents[0];
-      if (Math.hypot(px - m.x, py - m.y) < baseMainRadius() * 1.32) return 0;
+      if (Math.hypot(px - m.x, py - m.y) < baseMainRadius() * mainScale) return 0;
       return -1;
     }
 
     function onPointerDown(ev) {
       if (ev.button !== undefined && ev.button !== 0) return;
       const pt = toCanvasPt(ev);
+      const isTouch = ev.pointerType === "touch";
+      const hit = hitTest(pt.x, pt.y, isTouch);
+
+      if (hit === -1) {
+        if (state.selectedIndex !== 0) {
+          state.selectedIndex = 0;
+          emitState();
+        }
+        return;
+      }
+
       pointer.x = pt.x;
       pointer.y = pt.y;
       pointer.down = true;
 
-      const hit = hitTest(pt.x, pt.y);
       if (hit === 0) {
         state.selectedIndex = 0;
         pointer.dragMode = "pull-main";
@@ -1130,9 +1142,6 @@
         state.agents[hit].squishAmp = 0.72;
         canvas.classList.add("is-dragging");
         try { canvas.setPointerCapture(ev.pointerId); } catch (_) {}
-        emitState();
-      } else if (state.selectedIndex !== 0) {
-        state.selectedIndex = 0;
         emitState();
       }
     }
@@ -1211,7 +1220,25 @@
       pointer.dragAgentIdx = -1;
     }
 
+    function onTouchStart(ev) {
+      if (!ev.touches || ev.touches.length !== 1) return;
+      const rect = canvas.getBoundingClientRect();
+      const tx = ev.touches[0].clientX - rect.left;
+      const ty = ev.touches[0].clientY - rect.top;
+      if (hitTest(tx, ty, true) >= 0) {
+        ev.preventDefault();
+      }
+    }
+
+    function onTouchMove(ev) {
+      if (pointer.down && pointer.dragMode !== null) {
+        ev.preventDefault();
+      }
+    }
+
     canvas.addEventListener("pointerdown", onPointerDown);
+    canvas.addEventListener("touchstart", onTouchStart, { passive: false });
+    canvas.addEventListener("touchmove", onTouchMove, { passive: false });
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);

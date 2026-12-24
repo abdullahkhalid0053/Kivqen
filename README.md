@@ -1,20 +1,20 @@
 # Olirm — Voice-Controlled Windows AI Agent
 
-Olirm (pronounced *"Oh-lirm"*, formerly NUVOS) is a multilingual, voice-controlled Windows 11 desktop, WhatsApp, and phone AI agent powered by [CursorTouch/Windows-MCP](https://github.com/CursorTouch/Windows-MCP) (`21` OS automation tools + `56` custom tools = **`77` unified tools**), Gemini (`gemini-3.5-flash` + automatic multi-model & FreeLLMAPI fallback), local `FreeLLMAPI` (`http://localhost:3001/v1`), or local `Ollama` (`qwen2.5:7b`), [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) deep-research/agents/memory integration, local `faster-whisper` multilingual STT (`base`), natural neural `edge-tts` voices (`en-US-EmmaMultilingualNeural`, `ur-PK-UzmaNeural`, `hi-IN-SwaraNeural`, `ar-SA-ZariyahNeural`), and a modern dark glassmorphic PyQt6 Command Center UI.
+Olirm (pronounced *"Oh-lirm"*) is a multilingual, voice-controlled Windows 11 desktop, WhatsApp, and phone AI agent powered by [CursorTouch/Windows-MCP](https://github.com/CursorTouch/Windows-MCP) (`21` OS automation tools + `56` custom tools = **`77` unified tools**), Gemini (`gemini-3.5-flash` + automatic multi-model & FreeLLMAPI fallback), local `FreeLLMAPI` (`http://localhost:3001/v1`), or local `Ollama` (`qwen2.5:7b`), [OpenJarvis](https://github.com/open-jarvis/OpenJarvis) deep-research/agents/memory integration, local `faster-whisper` multilingual STT (`base`), natural neural `edge-tts` voices (`en-US-EmmaMultilingualNeural`, `ur-PK-UzmaNeural`, `hi-IN-SwaraNeural`, `ar-SA-ZariyahNeural`), and a modern dark glassmorphic PyQt6 Command Center UI.
 
 ## Key Highlights
 
-- **Multimodal Live Screen Vision (`tools/vision_tools.py`):** Ask *"What is on my screen?"* or capture screenshots to `Pictures/NUVOS Screenshots`—captures the active Windows display cleanly and analyzes errors, code, UI, or images via Gemini vision.
+- **Multimodal Live Screen Vision (`tools/vision_tools.py`):** Ask *"What is on my screen?"* or capture screenshots to `Pictures/Olirm Screenshots`—captures the active Windows display cleanly and analyzes errors, code, UI, or images via Gemini vision.
 - **Persistent Reminders, Timers & Pomodoro (`core/scheduler.py`):** SQLite-backed alarms, relative countdowns (*"in 15 minutes"*), clock reminders (*"5:30 pm"*), and 25-minute Pomodoro focus sessions with voice chime + toast alerts.
 - **System Health & Network Diagnostics (`tools/diagnostics_tools.py`):** Live CPU/RAM/disk/battery/uptime checks, top memory/CPU process monitoring, and DNS + TCP latency diagnostics.
 - **Persistent Clipboard History (`core/clipboard_history.py`):** Automatically tracks unique copied snippets in SQLite so you can list, keyword-search, and restore previous clipboard entries by voice.
 - **Command Center Pro UI (`ui/command_center.py`):** Live CPU/RAM telemetry chip, Full Screen mode (`⛶` / `F11`), `Ctrl+F` feed filter, one-click **Analyze Screen** & **Pomodoro 25m** triggers, Markdown transcript export, in-app **Gemini API Key & Model** switcher, and hide-to-tray single-instance IPC (`restart_nuvos.bat`).
 - **Zero-Latency Fast-Path & Smart Tool Pruning:** Instant local responses for common triggers plus query-scoped tool selection (`core/fast_path.py`, `tools/registry.py`).
 - **Multilingual Voice & Spoken Urdu Routing:** Auto-detects spoken languages via `faster-whisper` (`base`) and replies natively in the same language (including Urdu script spoken via `ur-PK-AsadNeural`), with Urdu/Roman-Urdu safety confirmations.
-- **Always-On Background Wake Words (`NUVOS` / `Penguin`):** Silero VAD + speech-confidence filtering (`strict_speech`) catches start-of-phrase wake triggers cleanly and pops NUVOS up in Full Screen.
-- **3D Holographic Core & Web Command Deck (`ui/command_center.py`, `server/web_dashboard_3d.py`):** Interactive 3D perspective icosahedron orb in the PyQt6 desktop app plus a Three.js 3D Dual-Core Web Command Deck (`/` and `/dashboard`) unifying NUVOS and OpenJarvis.
+- **Always-On Background Wake Word (`Olirm`):** Silero VAD + speech-confidence filtering (`strict_speech`) catches start-of-phrase wake triggers cleanly and pops Olirm up in Full Screen.
+- **3D Holographic Core & Web Command Deck (`ui/command_center.py`, `server/web_dashboard_3d.py`):** Interactive 3D perspective icosahedron orb in the PyQt6 desktop app plus a Three.js 3D Dual-Core Web Command Deck (`/` and `/dashboard`) unifying Olirm and OpenJarvis.
 - **Bidirectional OpenJarvis Attachment (`core/openjarvis_bridge.py`, `tools/openjarvis_tools.py`):** Deep-research agents, skills (`jarvis_skills`), Intelligence-Per-Watt telemetry (`jarvis_telemetry`), memory (`jarvis_memory`), digest (`jarvis_digest`), and reverse localhost bridge (`/api/openjarvis/execute`).
-- **Live Phone-Call Mobile Control (`core/mobile_controller.py`, `tools/mobile_control_tools.py`, `server/mobile_call_ui.py`):** Call NUVOS from your phone at `/call?mode=owner_command` to control apps (WhatsApp, YouTube, Spotify, Maps, Camera), hardware (flashlight/torch, vibrate, volume, media, Wi-Fi/Bluetooth), and Android ADB actions hands-free with an owner-only voice `"Confirm"` safety gate.
+- **Live Phone-Call Mobile Control (`core/mobile_controller.py`, `tools/mobile_control_tools.py`, `server/mobile_call_ui.py`):** Call Olirm from your phone at `/call?mode=owner_command` to control apps (WhatsApp, YouTube, Spotify, Maps, Camera), hardware (flashlight/torch, vibrate, volume, media, Wi-Fi/Bluetooth), and Android ADB actions hands-free with an owner-only voice `"Confirm"` safety gate.
 - **WhatsApp Desktop & Full-Duplex Phone Engine:** Open chats, message, read recent messages, or place WhatsApp calls (`tools/whatsapp_tools.py`), plus full-duplex `gemini-4-live` mobile calling over `ntfy` + Cloudflare Quick Tunnel (`server/twilio_bridge.py`).
 
 ## Project Structure
@@ -41,7 +41,7 @@ nuvos/
 │   ├── scheduler.py            # Background reminder & Pomodoro timer daemon
 │   ├── stt.py                  # Local faster-whisper + Silero VAD + CoreAudio unmute
 │   ├── tts.py                  # edge-tts + SentenceStreamSpeaker + barge-in monitor
-│   └── wake_word.py            # Global hotkeys (Ctrl+Space / Esc) & strict NUVOS/Penguin listener
+│   └── wake_word.py            # Global hotkeys (Ctrl+Space / Esc) & strict Olirm listener
 ├── server/
 │   ├── mobile_call_ui.py       # Mobile Web Audio PCM live call UI (/call)
 │   ├── phone_prompts.py        # Natural human phone persona & dynamic context injection
@@ -67,7 +67,7 @@ nuvos/
 ├── tests/
 │   ├── verify_advanced_features.py # Vision, scheduler, diagnostics, clipboard & UI suite
 │   ├── verify_integrations.py  # FreeLLMAPI router/fallback & OpenJarvis tool integration suite
-│   ├── verify_nuvos.py         # 11-subsystem NUVOS verification suite
+│   ├── verify_nuvos.py         # 11-subsystem Olirm verification suite
 │   └── verify_phone_engine.py  # 8-check phone & mobile live call verification suite
 ├── .env.example
 ├── main.py
@@ -110,13 +110,13 @@ nuvos/
 
 ## Running & Controls
 
-- **Launch silently:** double-click `run_nuvos.bat` or `restart_nuvos.bat` (or press **Windows** -> `NUVOS`).
+- **Launch silently:** double-click `run_nuvos.bat` or `restart_nuvos.bat` (or press **Windows** -> `Olirm`).
   - Background tray mode: `.venv\Scripts\pythonw.exe main.py --background`
   - Mini Pill HUD only: `.venv\Scripts\pythonw.exe main.py --pill-only`
   - Headless text CLI: `.venv\Scripts\python.exe main.py --text-cli`
 - **Full Screen & Search:** Click **`⛶`** in the title bar, press **`F11`**, or double-click the top bar for Full Screen; press **`Ctrl + F`** to filter the live transcript & tool cards, or click **Export Chat** to save a Markdown log.
 - **`Ctrl + Space`:** Toggle Push-to-Talk voice capture.
 - **`Esc` / `STOP`:** Interrupt speech, capture, or running tools immediately.
-- **Wake Words (`NUVOS` / `Penguin`):** Toggle in the sidebar; pops NUVOS to Full Screen when addressed at the start of a phrase.
+- **Wake Word (`Olirm`):** Toggle in the sidebar; pops Olirm to Full Screen when addressed at the start of a phrase.
 - **Switch Brain & API Key:** Click **Brain: Gemini** to toggle between Gemini and local Ollama (`qwen2.5:7b`), or **Gemini API Key & Model** to update your key/model live.
 - **Two-Tier Safety Gate:** Safe actions run immediately; destructive actions (deleting files, killing processes, registry edits, mutating PowerShell, shutdown/sleep, organizing folders, outgoing calls/messages) pause for spoken **`"Confirm"` / `"Yes"` / `"Haan"` / `"ہاں"`** or clicking **Confirm**.

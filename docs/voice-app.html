@@ -2906,30 +2906,93 @@
     }
 
     @media (max-width: 680px) {
+      .corner-brand-btn {
+        display: none !important;
+      }
+      .top-bar {
+        width: calc(100% - 24px);
+        max-width: 440px;
+        padding: 7px 8px 7px 14px;
+        gap: 8px;
+        box-sizing: border-box;
+      }
+      .brand {
+        font-size: 1.15rem;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .top-pills {
+        gap: 6px;
+        flex-shrink: 0;
+      }
+      .timer-pill {
+        padding: 4px 10px;
+        font-size: 0.78rem;
+      }
+      .top-home-pill {
+        min-width: auto;
+        padding: 7px 13px;
+        font-size: 0.82rem;
+      }
+      .controls {
+        width: calc(100% - 24px);
+        max-width: 400px;
+        padding-bottom: 10px;
+      }
+      .btn-row {
+        padding: 6px;
+        gap: 5px;
+      }
+      .btn-row button.ctrl,
+      .btn-row.has-cam button.ctrl {
+        padding: 11px 6px;
+        font-size: 0.8rem;
+        min-width: 0;
+      }
       .corner-logout-wrap {
         left: 12px;
-        bottom: 74px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        gap: 0;
+      }
+      .corner-logout-circle {
+        width: 42px;
+        height: 42px;
+      }
+      .corner-logout-pop {
+        position: absolute;
+        left: 0;
+        bottom: calc(100% + 10px);
+        transform: translateY(8px) scale(0.92);
+      }
+      .corner-logout-pop.is-open {
+        transform: translateY(0) scale(1);
       }
       .icon-rail {
-        left: 50%;
+        left: calc(50% + 26px);
         top: auto;
-        bottom: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         transform: translateX(-50%);
         flex-direction: row;
-        padding: 6px 10px;
+        padding: 5px 8px;
+      }
+      .rail-btn {
+        width: 38px;
+        height: 38px;
       }
       .rail-top-group, .rail-mid-group, .rail-bottom-group {
         flex-direction: row;
         padding: 0;
         width: auto;
-        gap: 4px;
+        gap: 3px;
       }
-      .phone-shell { padding-bottom: 72px; }
+      .phone-shell {
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+      }
       .side-drawer {
         left: 12px;
         right: 12px;
         width: auto;
-        bottom: 76px;
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
       }
       .caller-backdrop-word { font-size: clamp(3.6rem, 20vw, 6.4rem); }
       .top-mode-chip { display: none; }
@@ -2956,7 +3019,7 @@
 
     /* ======================================================================
        Universal Translucent Glossy Jelly UI (Bars, Drawers, Boxes & Buttons)
-       Calibrated to the Jellico Frosted-Jelly Glass Aesthetic
+       Calibrated to the Olirm Frosted-Jelly Glass Aesthetic
        ====================================================================== */
     :root {
       --jelly-glass: linear-gradient(
@@ -3467,7 +3530,7 @@
       </div>
     </section>
 
-    <footer class="auth-footnote">Olirm Voice AI &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
+    <footer class="auth-footnote">Olirm &mdash; The AI Agent &middot; &copy; 2026 Olirm. All rights reserved. &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
   </div>
 
   <main class="phone-shell hidden" id="appShell">
