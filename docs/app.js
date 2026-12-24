@@ -1047,7 +1047,7 @@
 
       if (paperAiContextPill) {
         paperAiContextPill.textContent =
-          nextCtx.paperTitle || nextCtx.folderName || "Past Papers Assistant";
+          nextCtx.paperTitle || nextCtx.folderName || "Course Documents Assistant";
       }
       if (resetIfChanged && changed) {
         paperAiConversationId = "";
@@ -1059,11 +1059,11 @@
         const label = nextCtx.paperTitle
           ? `"${nextCtx.paperTitle}"`
           : nextCtx.folderName
-          ? `the "${nextCtx.folderName}" folder`
-          : "your past papers";
+          ? `"${nextCtx.folderName}"`
+          : "your course documents";
         appendPaperAiBubble(
           "assistant",
-          `Hey! I am Olirm Paper AI. Ask me any question, dry run, or C++ coding problem from ${label}. Everything we discuss is saved automatically in Chat History.`
+          `Hi! Ask me anything about ${label} — I can answer questions, explain concepts, and help with any course document you upload.`
         );
       }
       if (paperAiBox) paperAiBox.classList.remove("hidden");
