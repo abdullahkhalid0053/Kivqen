@@ -1574,7 +1574,6 @@
       openRailPanel(activePanelName || "chats", false);
     }
 
-    if (railHomeBtn) railHomeBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleAccountPopover(false); });
     if (railResourcesBtn) railResourcesBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("resources", false); });
     if (resBackBtn) resBackBtn.addEventListener("click", () => showResourceFolders());
     if (resSearchInput) resSearchInput.addEventListener("input", () => renderResources());
@@ -4143,8 +4142,6 @@
       function drawWave(now) {
         requestAnimationFrame(drawWave);
         if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
-        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
-        if (!callLive && drawerOpen) return;
         if (!callLive && now && now - lastWaveTs < 33) return;
         lastWaveTs = now || performance.now();
         const w = waveCanvas.width;
@@ -4317,8 +4314,6 @@
       function renderFrame() {
         requestAnimationFrame(renderFrame);
         if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
-        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
-        if (!callLive && drawerOpen) return;
         elapsed += 0.016;
         phase += 0.24;
         squish *= 0.90;
@@ -5189,8 +5184,6 @@
           ctx.clearRect(0, 0, w, h);
           return;
         }
-        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
-        if (drawerOpen) return;
         if (now && now - lastAmbTs < 32) return;
         lastAmbTs = now || performance.now();
 
@@ -5449,6 +5442,12 @@
       const wrap = document.getElementById("cornerLogoutWrap");
       const confirmBtn = document.getElementById("cornerLogoutConfirmBtn");
 
+      // 3. Corner Olirm logo -> opens green Hold-to-Confirm "Contact us" -> Gmail compose
+      const contactWrap = document.getElementById("cornerContactWrap");
+      const contactBtn = document.getElementById("railHomeBtn");
+      const contactPop = document.getElementById("cornerContactPop");
+      const contactConfirmBtn = document.getElementById("cornerContactConfirmBtn");
+
       function closeLogoutPop() {
         if (pop) pop.classList.remove("is-open");
         if (circleBtn) {
@@ -5457,16 +5456,39 @@
         }
       }
 
+      function closeContactPop() {
+        if (contactPop) contactPop.classList.remove("is-open");
+        if (contactBtn) {
+          contactBtn.classList.remove("is-active");
+          contactBtn.setAttribute("aria-expanded", "false");
+        }
+      }
+
       if (circleBtn && pop) {
         circleBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
           const willOpen = !pop.classList.contains("is-open");
+          if (willOpen) closeContactPop();
           pop.classList.toggle("is-open", willOpen);
           circleBtn.classList.toggle("is-active", willOpen);
           circleBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
         });
         document.addEventListener("click", (ev) => {
           if (wrap && !wrap.contains(ev.target)) closeLogoutPop();
+        });
+      }
+
+      if (contactBtn && contactPop) {
+        contactBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const willOpen = !contactPop.classList.contains("is-open");
+          if (willOpen) closeLogoutPop();
+          contactPop.classList.toggle("is-open", willOpen);
+          contactBtn.classList.toggle("is-active", willOpen);
+          contactBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+        document.addEventListener("click", (ev) => {
+          if (contactWrap && !contactWrap.contains(ev.target)) closeContactPop();
         });
       }
 
@@ -5485,6 +5507,26 @@
             closeLogoutPop();
             const realLogout = document.getElementById("logoutBtn");
             if (realLogout) realLogout.click();
+          },
+        }
+      );
+
+      wireHoldButton(
+        contactConfirmBtn,
+        document.getElementById("cornerContactFill"),
+        document.getElementById("cornerContactLabel"),
+        document.getElementById("cornerContactToast"),
+        {
+          holdMs: 900,
+          holdText: "Hold…",
+          doneText: "✓ Opening Gmail",
+          cancelToast: "Hold to confirm",
+          rearm: true,
+          onConfirm: () => {
+            closeContactPop();
+            const gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=olirm.support%40gmail.com&su=Olirm%20Support";
+            const opened = window.open(gmailUrl, "_blank", "noopener,noreferrer");
+            if (!opened) window.location.href = gmailUrl;
           },
         }
       );
