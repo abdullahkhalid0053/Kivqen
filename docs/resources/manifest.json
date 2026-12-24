@@ -327,6 +327,45 @@
           "size_kb": 962
         }
       ]
+    },
+    {
+      "id": "algo-exams",
+      "name": "Analysis of Algorithms Past Papers",
+      "subtitle": "Design & Analysis of Algorithms Exams",
+      "files": [
+        {
+          "title": "Design & Analysis of Algorithms Final Exam (Fall 2019)",
+          "file": "Algorithms_Final_Fall_2019.pdf",
+          "path": "./resources/algo-exams/Algorithms_Final_Fall_2019.pdf",
+          "size_kb": 1356
+        }
+      ]
+    },
+    {
+      "id": "os-exams",
+      "name": "Operating Systems Past Papers",
+      "subtitle": "Operating Systems Midterms & Finals",
+      "files": [
+        {
+          "title": "Operating Systems Final Exam (Spring 2020)",
+          "file": "Operating_Systems_Final_Spring_2020.pdf",
+          "path": "./resources/os-exams/Operating_Systems_Final_Spring_2020.pdf",
+          "size_kb": 1234
+        }
+      ]
+    },
+    {
+      "id": "ppit-exams",
+      "name": "Professional Practices in IT Past Papers",
+      "subtitle": "Professional Practices in IT Exams",
+      "files": [
+        {
+          "title": "Professional Practices in IT Final Exam (Fall 2025)",
+          "file": "Professional_Practices_IT_Final_Fall_2025.pdf",
+          "path": "./resources/ppit-exams/Professional_Practices_IT_Final_Fall_2025.pdf",
+          "size_kb": 2280
+        }
+      ]
     }
   ]
 }
