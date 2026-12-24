@@ -1,0 +1,56 @@
+name: Security Tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  worker-security-tests:
+    name: Node Worker Security Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Run Worker security tests
+        run: node tests/test_worker_security_fixes.mjs
+
+  python-security-tests:
+    name: Python Security Tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-web.txt psutil rapidfuzz screen-brightness-control
+      - name: Run Python security tests
+        env:
+          NUVOS_DISABLE_TOASTS: "1"
+        run: python -m unittest discover -s tests -p "test_security_fixes.py" -v
+
+  windows-powershell-tests:
+    name: Python & PowerShell Injection Tests (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Python test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-web.txt psutil rapidfuzz screen-brightness-control
+      - name: Run Python & PowerShell security tests
+        env:
+          NUVOS_DISABLE_TOASTS: "1"
+        run: python -m unittest discover -s tests -p "test_security_fixes.py" -v
