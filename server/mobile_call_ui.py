@@ -2300,9 +2300,10 @@ def render_mobile_call_html(
       height: 240px;
       border-radius: 36px;
       background: transparent;
-      cursor: grab;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
     }}
-    .orb-3d-wrap:active {{ cursor: grabbing; }}
+    .orb-3d-wrap:active {{ cursor: pointer; transform: scale(0.96); }}
     .orb-hud-ring {{ opacity: 0; pointer-events: none; }}
     #nuvosCall3dCanvas {{
       width: 268px;
@@ -4061,7 +4062,7 @@ def render_mobile_call_html(
 
     <section class="caller-stage">
       <div class="caller-backdrop-word" id="callerBackdropWord" aria-hidden="true">Azure</div>
-      <div class="orb-3d-wrap" id="orbWrap">
+      <div class="orb-3d-wrap" id="orbWrap" title="Tap me!" aria-label="Tap Olirm to interact">
         <svg class="orb-hud-ring" id="orbHudRing" viewBox="0 0 240 240" aria-hidden="true">
           <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 7" stroke-opacity="0.55" />
           <circle cx="120" cy="120" r="98" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="14 8" stroke-opacity="0.4" />
@@ -8285,18 +8286,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
 
     runAuthGate();
 
-    (function handleQuickPopup() {
-      const orbWrap = document.getElementById("orbWrap");
-      let orbDownX = 0, orbDownY = 0;
-      if (orbWrap) {
-        orbWrap.addEventListener("pointerdown", (e) => { orbDownX = e.clientX; orbDownY = e.clientY; });
-        orbWrap.addEventListener("pointerup", (e) => {
-          if (!callLive && Math.hypot(e.clientX - orbDownX, e.clientY - orbDownY) < 8) {
-            startCall();
-          }
-        });
-      }
-    })();
+    // Mascot tap reactions are handled inside the 3D orb renderer (never starts a call on click).
 
     // Reactive Live Audio Waveform Renderer
     (function initVoiceWaveform() {
@@ -8435,12 +8425,416 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         ctx2d.restore();
       }
 
-      function drawEyes(r, lx, ly, blink) {
+      // --- Mascot Emotion Engine & Synthesized Web Audio SFX (all 6 agents) ---
+      let sfxCtx = null;
+      const EMOTIONS = ["happy", "love", "wink", "surprised", "excited", "shy"];
+      const THEME_SFX_CFG = {
+        light:  { base: 523.25, wave: "sine",     part: "note" },
+        sunset: { base: 587.33, wave: "triangle", part: "sparkle" },
+        mint:   { base: 493.88, wave: "triangle", part: "star" },
+        aurora: { base: 659.25, wave: "sine",     part: "sparkle" },
+        pink:   { base: 554.37, wave: "triangle", part: "heart" },
+        ocean:  { base: 440.00, wave: "sine",     part: "bubble" },
+      };
+
+      function toneNote(ctx, freqStart, freqEnd, start, dur, wave, peak) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave || "sine";
+        osc.frequency.setValueAtTime(Math.max(80, freqStart), start);
+        if (freqEnd && freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), start + dur);
+        }
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(peak, start + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + dur + 0.025);
+      }
+
+      function playMascotSfx(themeKey, emotion) {
+        if (callLive) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!sfxCtx) sfxCtx = new AC();
+          if (sfxCtx.state === "suspended") sfxCtx.resume().catch(() => {});
+          const cfg = THEME_SFX_CFG[themeKey] || THEME_SFX_CFG.light;
+          const b = cfg.base;
+          const w = cfg.wave;
+          const t0 = sfxCtx.currentTime + 0.005;
+          if (emotion === "happy") {
+            toneNote(sfxCtx, b * 0.9, b * 1.15, t0, 0.11, w, 0.085);
+            toneNote(sfxCtx, b * 1.2, b * 1.5, t0 + 0.085, 0.13, w, 0.09);
+            toneNote(sfxCtx, b * 1.5, b * 1.85, t0 + 0.175, 0.18, "sine", 0.075);
+          } else if (emotion === "love") {
+            toneNote(sfxCtx, b, b * 1.02, t0, 0.34, "sine", 0.065);
+            toneNote(sfxCtx, b * 1.25, b * 1.27, t0 + 0.04, 0.34, "sine", 0.06);
+            toneNote(sfxCtx, b * 1.5, b * 1.52, t0 + 0.08, 0.38, "sine", 0.055);
+          } else if (emotion === "wink") {
+            toneNote(sfxCtx, b * 1.05, b * 1.48, t0, 0.08, w, 0.085);
+            toneNote(sfxCtx, b * 1.65, b * 1.72, t0 + 0.09, 0.19, "sine", 0.08);
+          } else if (emotion === "surprised") {
+            toneNote(sfxCtx, b * 0.72, b * 1.85, t0, 0.18, "sine", 0.095);
+            toneNote(sfxCtx, b * 1.85, b * 1.45, t0 + 0.17, 0.12, "sine", 0.06);
+          } else if (emotion === "excited") {
+            [1, 1.25, 1.5, 2].forEach((m, idx) => {
+              toneNote(sfxCtx, b * m, b * m * 1.06, t0 + idx * 0.055, 0.14, w, 0.075);
+            });
+          } else if (emotion === "shy") {
+            toneNote(sfxCtx, b * 1.15, b * 0.92, t0, 0.14, "sine", 0.075);
+            toneNote(sfxCtx, b * 1.02, b * 1.22, t0 + 0.12, 0.2, "sine", 0.065);
+          } else if (emotion === "dizzy") {
+            const osc = sfxCtx.createOscillator();
+            const lfo = sfxCtx.createOscillator();
+            const lfoGain = sfxCtx.createGain();
+            const gain = sfxCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(b * 1.1, t0);
+            osc.frequency.exponentialRampToValueAtTime(b * 0.65, t0 + 0.42);
+            lfo.frequency.setValueAtTime(14, t0);
+            lfoGain.gain.setValueAtTime(52, t0);
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.linearRampToValueAtTime(0.08, t0 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.44);
+            osc.connect(gain);
+            gain.connect(sfxCtx.destination);
+            osc.start(t0); lfo.start(t0);
+            osc.stop(t0 + 0.46); lfo.stop(t0 + 0.46);
+          }
+          // Signature aqua plop for Tide (ocean)
+          if (themeKey === "ocean") {
+            toneNote(sfxCtx, 280, 740, t0 + 0.01, 0.095, "sine", 0.06);
+          }
+        } catch (_) {}
+      }
+
+      const react = {
+        emotion: "",
+        timer: 0,
+        dur: 1.55,
+        tapCount: 0,
+        lastTap: 0,
+        lastIdx: -1,
+        particles: [],
+      };
+
+      function spawnEmoParticles(emotion, themeKey) {
+        const cfg = THEME_SFX_CFG[themeKey] || THEME_SFX_CFG.light;
+        const kindsByEmo = {
+          happy: ["sparkle", "note", cfg.part],
+          love: ["heart", "heart", "sparkle"],
+          wink: ["star", "sparkle", cfg.part],
+          surprised: ["bang", "sparkle", "bubble"],
+          excited: ["star", "sparkle", "heart"],
+          shy: ["heart", "bubble", "sparkle"],
+          dizzy: ["star", "bubble", "sparkle"],
+        };
+        const kinds = kindsByEmo[emotion] || ["sparkle", "star"];
+        const count = emotion === "excited" || emotion === "love" ? 9 : 7;
+        for (let i = 0; i < count; i++) {
+          const ang = -Math.PI * 0.92 + (Math.PI * 0.84) * (i / Math.max(1, count - 1)) + (Math.random() - 0.5) * 0.35;
+          const spd = 55 + Math.random() * 55;
+          react.particles.push({
+            kind: kinds[i % kinds.length],
+            x: Math.cos(ang) * 42,
+            y: Math.sin(ang) * 32 - 22,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 24,
+            size: 8 + Math.random() * 7,
+            life: 1,
+            decay: 0.78 + Math.random() * 0.35,
+            rot: (Math.random() - 0.5) * 0.8,
+            sway: Math.random() * Math.PI * 2,
+          });
+        }
+        if (react.particles.length > 36) react.particles.splice(0, react.particles.length - 36);
+      }
+
+      function drawHeartShape(c, s, fill) {
+        c.fillStyle = fill;
+        c.beginPath();
+        c.moveTo(0, s * 0.38);
+        c.bezierCurveTo(-s * 0.95, -s * 0.25, -s * 0.55, -s * 0.98, 0, -s * 0.32);
+        c.bezierCurveTo(s * 0.55, -s * 0.98, s * 0.95, -s * 0.25, 0, s * 0.38);
+        c.closePath();
+        c.fill();
+      }
+
+      function drawSparkStar(c, s, fill) {
+        c.fillStyle = fill;
+        c.beginPath();
+        for (let i = 0; i < 8; i++) {
+          const rad = i % 2 === 0 ? s : s * 0.34;
+          const a = (Math.PI / 4) * i - Math.PI / 2;
+          if (i === 0) c.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          else c.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        }
+        c.closePath();
+        c.fill();
+      }
+
+      function drawReactionParticles(cx, cy, dt, pal) {
+        for (let i = react.particles.length - 1; i >= 0; i--) {
+          const p = react.particles[i];
+          p.life -= dt * p.decay;
+          if (p.life <= 0) { react.particles.splice(i, 1); continue; }
+          p.x += (p.vx + Math.sin(elapsed * 5 + p.sway) * 18) * dt;
+          p.y += p.vy * dt;
+          p.vy += 45 * dt;
+          p.vx *= 0.96;
+          const sc = Math.min(1, p.life * 2.2) * (0.65 + (1 - p.life) * 0.45);
+          ctx2d.save();
+          ctx2d.translate(cx + p.x, cy + p.y);
+          ctx2d.rotate(p.rot + Math.sin(elapsed * 4 + p.sway) * 0.18);
+          ctx2d.scale(sc, sc);
+          ctx2d.globalAlpha = Math.max(0, Math.min(1, p.life * 1.15));
+          if (p.kind === "heart") {
+            drawHeartShape(ctx2d, p.size * 1.05, "#ff4d8d");
+            drawHeartShape(ctx2d, p.size * 0.52, "rgba(255,255,255,0.55)");
+          } else if (p.kind === "star") {
+            drawSparkStar(ctx2d, p.size * 1.05, "#ffe45e");
+            ctx2d.strokeStyle = "rgba(255,255,255,0.85)";
+            ctx2d.lineWidth = 1.4;
+            ctx2d.stroke();
+          } else if (p.kind === "sparkle") {
+            drawSparkStar(ctx2d, p.size * 0.95, "#ffffff");
+          } else if (p.kind === "note") {
+            ctx2d.fillStyle = "#ffffff";
+            ctx2d.strokeStyle = pal.pDark;
+            ctx2d.lineWidth = 2;
+            ctx2d.beginPath();
+            ctx2d.ellipse(-2, 3, p.size * 0.45, p.size * 0.34, -0.35, 0, Math.PI * 2);
+            ctx2d.fill(); ctx2d.stroke();
+            ctx2d.beginPath();
+            ctx2d.moveTo(p.size * 0.32, 2);
+            ctx2d.lineTo(p.size * 0.32, -p.size * 0.95);
+            ctx2d.lineTo(p.size * 0.92, -p.size * 0.7);
+            ctx2d.strokeStyle = "#ffffff";
+            ctx2d.lineWidth = 2.6;
+            ctx2d.lineCap = "round";
+            ctx2d.stroke();
+          } else if (p.kind === "bang") {
+            ctx2d.fillStyle = "#fff8dc";
+            ctx2d.strokeStyle = pal.pDark;
+            ctx2d.lineWidth = 2;
+            ctx2d.font = "900 " + Math.round(p.size * 1.85) + "px 'Fredoka', sans-serif";
+            ctx2d.textAlign = "center";
+            ctx2d.textBaseline = "middle";
+            ctx2d.strokeText("!", 0, 0);
+            ctx2d.fillText("!", 0, 0);
+          } else {
+            ctx2d.strokeStyle = "rgba(255,255,255,0.92)";
+            ctx2d.fillStyle = "rgba(255,255,255,0.28)";
+            ctx2d.lineWidth = 1.8;
+            ctx2d.beginPath();
+            ctx2d.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+            ctx2d.fill(); ctx2d.stroke();
+            ctx2d.fillStyle = "rgba(255,255,255,0.88)";
+            ctx2d.beginPath();
+            ctx2d.arc(-p.size * 0.22, -p.size * 0.22, p.size * 0.18, 0, Math.PI * 2);
+            ctx2d.fill();
+          }
+          ctx2d.restore();
+        }
+      }
+
+      function drawCheeks(r, ly, alpha) {
+        const cy = r * 0.18 + ly * r * 0.08;
+        [-1, 1].forEach((side) => {
+          ctx2d.save();
+          ctx2d.fillStyle = "rgba(255, 110, 155, " + alpha.toFixed(2) + ")";
+          ctx2d.beginPath();
+          ctx2d.ellipse(side * r * 0.44, cy, r * 0.15, r * 0.085, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+        });
+      }
+
+      function drawEyes(r, lx, ly, blink, emotion, emoP) {
         const sep = r * 0.30;
         const ey = -r * 0.05 + ly * r * 0.12;
         const ex = lx * r * 0.16;
         const rx = r * 0.125;
         const ry = Math.max(r * 0.025, r * 0.185 * (1 - blink * 0.92));
+
+        if (emotion === "happy") {
+          drawCheeks(r, ly, 0.56);
+          ctx2d.save();
+          ctx2d.strokeStyle = "#06080d";
+          ctx2d.lineWidth = Math.max(3, r * 0.085);
+          ctx2d.lineCap = "round";
+          [-1, 1].forEach((side) => {
+            ctx2d.beginPath();
+            ctx2d.arc(ex + side * sep, ey + r * 0.05, r * 0.14, Math.PI * 1.12, Math.PI * 1.88);
+            ctx2d.stroke();
+          });
+          // Cute smile
+          ctx2d.lineWidth = Math.max(2.5, r * 0.065);
+          ctx2d.beginPath();
+          ctx2d.arc(ex * 0.7, ey + r * 0.24, r * 0.16, Math.PI * 0.14, Math.PI * 0.86);
+          ctx2d.stroke();
+          ctx2d.restore();
+          return;
+        }
+        if (emotion === "love") {
+          drawCheeks(r, ly, 0.68);
+          const beat = 1 + Math.sin(elapsed * 16) * 0.13;
+          [-1, 1].forEach((side) => {
+            ctx2d.save();
+            ctx2d.translate(ex + side * sep, ey + r * 0.02);
+            ctx2d.scale(beat, beat);
+            drawHeartShape(ctx2d, r * 0.21, "#ff2e7a");
+            ctx2d.translate(-r * 0.05, -r * 0.05);
+            drawHeartShape(ctx2d, r * 0.075, "rgba(255,255,255,0.78)");
+            ctx2d.restore();
+          });
+          ctx2d.save();
+          ctx2d.strokeStyle = "#06080d";
+          ctx2d.lineWidth = Math.max(2.4, r * 0.058);
+          ctx2d.lineCap = "round";
+          ctx2d.beginPath();
+          ctx2d.arc(ex * 0.7, ey + r * 0.25, r * 0.14, Math.PI * 0.15, Math.PI * 0.85);
+          ctx2d.stroke();
+          ctx2d.restore();
+          return;
+        }
+        if (emotion === "wink") {
+          drawCheeks(r, ly, 0.44);
+          // Left eye wide & sparkly
+          ctx2d.save();
+          ctx2d.translate(ex - sep, ey);
+          ctx2d.fillStyle = "#06080d";
+          ctx2d.beginPath(); ctx2d.ellipse(0, 0, rx * 1.12, r * 0.20, 0, 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.fillStyle = "#ffffff";
+          ctx2d.beginPath(); ctx2d.ellipse(-rx * 0.28, -r * 0.07, rx * 0.36, r * 0.055, -0.35, 0, Math.PI * 2); ctx2d.fill();
+          ctx2d.restore();
+          // Right eye cheeky wink chevron
+          ctx2d.save();
+          ctx2d.strokeStyle = "#06080d";
+          ctx2d.lineWidth = Math.max(3, r * 0.082);
+          ctx2d.lineCap = "round";
+          ctx2d.lineJoin = "round";
+          ctx2d.beginPath();
+          ctx2d.moveTo(ex + sep - r * 0.12, ey - r * 0.08);
+          ctx2d.lineTo(ex + sep + r * 0.12, ey + r * 0.01);
+          ctx2d.lineTo(ex + sep - r * 0.12, ey + r * 0.10);
+          ctx2d.stroke();
+          // Cheeky smirk
+          ctx2d.lineWidth = Math.max(2.4, r * 0.058);
+          ctx2d.beginPath();
+          ctx2d.moveTo(ex * 0.7 - r * 0.10, ey + r * 0.32);
+          ctx2d.quadraticCurveTo(ex * 0.7 + r * 0.06, ey + r * 0.39, ex * 0.7 + r * 0.19, ey + r * 0.25);
+          ctx2d.stroke();
+          ctx2d.restore();
+          return;
+        }
+        if (emotion === "surprised") {
+          [-1, 1].forEach((side) => {
+            ctx2d.save();
+            ctx2d.translate(ex + side * sep, ey - r * 0.02);
+            ctx2d.fillStyle = "#06080d";
+            ctx2d.beginPath(); ctx2d.ellipse(0, 0, rx * 1.24, r * 0.24, 0, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.fillStyle = "#ffffff";
+            ctx2d.beginPath(); ctx2d.arc(-rx * 0.30, -r * 0.09, rx * 0.38, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.fillStyle = "rgba(255,255,255,0.82)";
+            ctx2d.beginPath(); ctx2d.arc(rx * 0.28, r * 0.09, rx * 0.17, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.restore();
+          });
+          // Cute round "o" mouth
+          ctx2d.save();
+          ctx2d.fillStyle = "#06080d";
+          ctx2d.beginPath();
+          ctx2d.ellipse(ex * 0.6, ey + r * 0.34, r * 0.095, r * 0.12, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.fillStyle = "rgba(255,140,170,0.8)";
+          ctx2d.beginPath();
+          ctx2d.ellipse(ex * 0.6, ey + r * 0.38, r * 0.055, r * 0.045, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+          return;
+        }
+        if (emotion === "excited") {
+          drawCheeks(r, ly, 0.58);
+          const spin = elapsed * 2.6;
+          [-1, 1].forEach((side) => {
+            ctx2d.save();
+            ctx2d.translate(ex + side * sep, ey);
+            ctx2d.fillStyle = "#06080d";
+            ctx2d.beginPath(); ctx2d.ellipse(0, 0, rx * 1.18, r * 0.21, 0, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.rotate(spin * side);
+            drawSparkStar(ctx2d, r * 0.135, "#ffe45e");
+            ctx2d.restore();
+          });
+          // Joyful open "D" grin
+          ctx2d.save();
+          ctx2d.fillStyle = "#06080d";
+          ctx2d.beginPath();
+          ctx2d.arc(ex * 0.7, ey + r * 0.24, r * 0.16, 0, Math.PI, false);
+          ctx2d.closePath();
+          ctx2d.fill();
+          ctx2d.fillStyle = "#ff7aa2";
+          ctx2d.beginPath();
+          ctx2d.ellipse(ex * 0.7, ey + r * 0.34, r * 0.09, r * 0.05, 0, 0, Math.PI * 2);
+          ctx2d.fill();
+          ctx2d.restore();
+          return;
+        }
+        if (emotion === "shy") {
+          drawCheeks(r, ly, 0.80);
+          ctx2d.save();
+          ctx2d.strokeStyle = "#06080d";
+          ctx2d.lineWidth = Math.max(2.6, r * 0.072);
+          ctx2d.lineCap = "round";
+          [-1, 1].forEach((side) => {
+            ctx2d.beginPath();
+            ctx2d.arc(ex + side * sep, ey + r * 0.01, r * 0.11, Math.PI * 0.18, Math.PI * 0.82);
+            ctx2d.stroke();
+          });
+          // Tiny cute "w" smile
+          ctx2d.lineWidth = Math.max(2.2, r * 0.052);
+          ctx2d.beginPath();
+          ctx2d.moveTo(ex * 0.6 - r * 0.11, ey + r * 0.29);
+          ctx2d.quadraticCurveTo(ex * 0.6 - r * 0.05, ey + r * 0.36, ex * 0.6, ey + r * 0.29);
+          ctx2d.quadraticCurveTo(ex * 0.6 + r * 0.05, ey + r * 0.36, ex * 0.6 + r * 0.11, ey + r * 0.29);
+          ctx2d.stroke();
+          ctx2d.restore();
+          return;
+        }
+        if (emotion === "dizzy") {
+          drawCheeks(r, ly, 0.42);
+          ctx2d.save();
+          ctx2d.strokeStyle = "#06080d";
+          ctx2d.lineWidth = Math.max(2.4, r * 0.062);
+          ctx2d.lineCap = "round";
+          [-1, 1].forEach((side) => {
+            ctx2d.save();
+            ctx2d.translate(ex + side * sep, ey);
+            ctx2d.rotate(elapsed * 9 * side);
+            ctx2d.beginPath();
+            for (let a = 0; a < Math.PI * 3.8; a += 0.28) {
+              const sr = (a / (Math.PI * 3.8)) * r * 0.16;
+              const px = Math.cos(a) * sr;
+              const py = Math.sin(a) * sr;
+              if (a === 0) ctx2d.moveTo(px, py);
+              else ctx2d.lineTo(px, py);
+            }
+            ctx2d.stroke();
+            ctx2d.restore();
+          });
+          // Wavy mouth
+          ctx2d.beginPath();
+          ctx2d.moveTo(ex * 0.6 - r * 0.16, ey + r * 0.31);
+          ctx2d.bezierCurveTo(ex * 0.6 - r * 0.06, ey + r * 0.22, ex * 0.6 + r * 0.06, ey + r * 0.40, ex * 0.6 + r * 0.16, ey + r * 0.31);
+          ctx2d.stroke();
+          ctx2d.restore();
+          return;
+        }
+
         [-1, 1].forEach((side) => {
           const cx = ex + side * sep;
           ctx2d.save();
@@ -8468,9 +8862,41 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       }
 
       let pointerX = W / 2, pointerY = H / 2, tilt = 0, squish = 0, phase = 0, elapsed = 0, blink = 0, nextBlink = 2.5;
+      let lastFrameTs = 0;
       const wrap = document.getElementById("orbWrap");
       if (wrap) {
-        wrap.addEventListener("pointerdown", () => { squish = 1.05; });
+        let downX = 0, downY = 0;
+        wrap.addEventListener("pointerdown", (e) => {
+          downX = e.clientX;
+          downY = e.clientY;
+          squish = 1.15;
+        });
+        wrap.addEventListener("pointerup", (e) => {
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) >= 14) return;
+          const nowMs = performance.now();
+          if (nowMs - react.lastTap < 1800) react.tapCount += 1;
+          else react.tapCount = 1;
+          react.lastTap = nowMs;
+
+          let nextEmo;
+          if (react.tapCount >= 4) {
+            nextEmo = "dizzy";
+            react.tapCount = 0;
+          } else {
+            let idx = (react.lastIdx + 1 + Math.floor(Math.random() * 2)) % EMOTIONS.length;
+            if (idx === react.lastIdx) idx = (idx + 1) % EMOTIONS.length;
+            react.lastIdx = idx;
+            nextEmo = EMOTIONS[idx];
+          }
+          react.emotion = nextEmo;
+          react.dur = nextEmo === "dizzy" ? 1.85 : 1.55;
+          react.timer = react.dur;
+          squish = 1.38;
+          wrap.dataset.emotion = nextEmo;
+          wrap.dataset.reactCount = String((Number(wrap.dataset.reactCount || 0) + 1));
+          spawnEmoParticles(nextEmo, activeTheme || "light");
+          playMascotSfx(activeTheme || "light", nextEmo);
+        });
       }
       window.addEventListener("pointermove", (e) => {
         if (!wrap) return;
@@ -8480,13 +8906,36 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         tilt = Math.max(-0.16, Math.min(0.16, ((e.clientX - (rect.left + rect.width / 2)) / 360) * 0.18));
       });
 
-      function renderFrame() {
+      function renderFrame(now) {
         requestAnimationFrame(renderFrame);
         if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
-        elapsed += 0.016;
+        const dt = lastFrameTs ? Math.min(0.05, Math.max(0.008, ((now || performance.now()) - lastFrameTs) / 1000)) : 0.016;
+        lastFrameTs = now || performance.now();
+        elapsed += dt;
         phase += 0.24;
         squish *= 0.90;
         audioEnergy *= 0.90;
+        if (react.timer > 0) {
+          react.timer = Math.max(0, react.timer - dt);
+          if (react.timer === 0) {
+            react.emotion = "";
+            if (wrap) wrap.dataset.emotion = "";
+          }
+        }
+        const emoActive = react.timer > 0 ? react.emotion : "";
+        const emoP = emoActive ? 1 - react.timer / react.dur : 0;
+        const emoBoost = emoActive ? Math.sin(Math.min(1, emoP * 1.4) * Math.PI) : 0;
+        const hopY = emoActive ? Math.sin(Math.min(1, emoP * 2.2) * Math.PI) * 18 : 0;
+        const emoTilt = emoActive === "dizzy"
+          ? Math.sin(elapsed * 18) * 0.22 * (1 - emoP)
+          : emoActive === "excited"
+            ? Math.sin(elapsed * 22) * 0.11 * (1 - emoP)
+            : emoActive === "wink"
+              ? 0.09 * Math.sin(emoP * Math.PI)
+              : emoActive === "shy"
+                ? -0.07 * Math.sin(emoP * Math.PI)
+                : 0;
+
         if (elapsed > nextBlink) {
           const bp = (elapsed - nextBlink) / 0.16;
           if (bp < 1) blink = Math.sin(bp * Math.PI);
@@ -8496,17 +8945,18 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         const pal = JELLY_PALS[activeTheme] || JELLY_PALS.light;
         const r = 68 * (1 + (callLive ? audioEnergy * 0.14 : 0));
         const cx = W / 2;
-        const cy = H / 2 - 4 + Math.sin(elapsed * 2.2) * 5;
+        const cy = H / 2 - 4 + Math.sin(elapsed * 2.2) * 5 - hopY;
         const lx = Math.max(-1, Math.min(1, (pointerX - cx) / 180));
         const ly = Math.max(-1, Math.min(1, (pointerY - cy) / 180));
-        const wob = Math.sin(phase) * squish * 0.10 + (callLive ? Math.sin(elapsed * 10) * audioEnergy * 0.08 : 0);
+        const wob = Math.sin(phase) * squish * 0.11 + (callLive ? Math.sin(elapsed * 10) * audioEnergy * 0.08 : 0);
 
         ctx2d.clearRect(0, 0, W, H);
 
-        // Soft grounded shadow ellipse
+        // Soft grounded shadow ellipse (shrinks slightly during hop)
+        const shadowScale = Math.max(0.68, 1 - hopY * 0.015);
         ctx2d.save();
         ctx2d.translate(cx, H / 2 + 82);
-        ctx2d.scale(1, 0.24);
+        ctx2d.scale(shadowScale, 0.24 * shadowScale);
         const sg = ctx2d.createRadialGradient(0, 0, 8, 0, 0, 74);
         sg.addColorStop(0, "rgba(10, 22, 42, 0.22)");
         sg.addColorStop(1, "rgba(10, 22, 42, 0)");
@@ -8516,21 +8966,21 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         ctx2d.fill();
         ctx2d.restore();
 
-        // Voice-reactive expanding halo pulse when call is live
-        if (callLive || audioEnergy > 0.05) {
-          const pulse = (elapsed * 1.4) % 1;
+        // Voice-reactive or tap-reaction expanding halo pulse
+        if (callLive || audioEnergy > 0.05 || emoBoost > 0.08) {
+          const pulse = (elapsed * (emoBoost > 0.08 ? 2.4 : 1.4)) % 1;
           ctx2d.save();
-          ctx2d.strokeStyle = "rgba(255,255,255," + ((1 - pulse) * (0.45 + audioEnergy * 0.45)).toFixed(2) + ")";
+          ctx2d.strokeStyle = "rgba(255,255,255," + ((1 - pulse) * Math.max(0.45 + audioEnergy * 0.45, emoBoost * 0.72)).toFixed(2) + ")";
           ctx2d.lineWidth = 4;
           ctx2d.beginPath();
-          ctx2d.arc(cx, cy, r * (1.05 + pulse * (0.55 + audioEnergy * 0.35)), 0, Math.PI * 2);
+          ctx2d.arc(cx, cy, r * (1.05 + pulse * (0.55 + Math.max(audioEnergy, emoBoost * 0.5) * 0.35)), 0, Math.PI * 2);
           ctx2d.stroke();
           ctx2d.restore();
         }
 
         ctx2d.save();
         ctx2d.translate(cx, cy);
-        ctx2d.rotate(tilt * 0.65);
+        ctx2d.rotate(tilt * 0.65 + emoTilt);
         ctx2d.scale(1 + wob, 1 - wob);
 
         // Distinct glossy 3D mascot shape synced to each of the 6 unique themes
@@ -8547,20 +8997,22 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           ctx2d.beginPath(); ctx2d.moveTo(-r * 0.05, r * 1.08); ctx2d.lineTo(-r * 0.05, r * 1.62); ctx2d.stroke();
           ctx2d.restore();
           jellySphere(0, 0, r * 0.94, pal, 0.90);
-          drawEyes(r * 0.93, lx, ly, blink);
+          drawEyes(r * 0.93, lx, ly, blink, emoActive, emoP);
           ctx2d.save();
           ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.24;
           ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.07, 0, Math.PI * 2); ctx2d.stroke();
           ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.17;
           ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.07, 0, Math.PI * 2); ctx2d.stroke();
-          ctx2d.strokeStyle = "rgba(255,255,255,0.82)"; ctx2d.lineWidth = 3.6; ctx2d.lineCap = "round";
+          ctx2d.strokeStyle = "rgba(255,255,255," + (0.82 + emoBoost * 0.16).toFixed(2) + ")"; ctx2d.lineWidth = 3.6 + emoBoost * 1.4; ctx2d.lineCap = "round";
           ctx2d.beginPath(); ctx2d.arc(0, 0, r * 1.09, Math.PI * 1.1, Math.PI * 1.52); ctx2d.stroke();
           ctx2d.restore();
-          jellySphere(Math.cos(elapsed * 1.5) * r * 1.34, -r * 0.80 + Math.sin(elapsed * 2.1) * 6, r * 0.12, pal, 0.94);
-          jellySphere(-r * 1.24, r * 0.64 + Math.cos(elapsed * 1.8) * 5, r * 0.09, pal, 0.90);
+          const orbitSpeed = 1.5 + emoBoost * 2.8;
+          jellySphere(Math.cos(elapsed * orbitSpeed) * r * (1.34 + emoBoost * 0.14), -r * 0.80 + Math.sin(elapsed * (2.1 + emoBoost * 3)) * (6 + emoBoost * 5), r * (0.12 + emoBoost * 0.03), pal, 0.94);
+          jellySphere(-r * (1.24 + emoBoost * 0.12), r * 0.64 + Math.cos(elapsed * (1.8 + emoBoost * 2.6)) * (5 + emoBoost * 5), r * 0.09, pal, 0.90);
         } else if (activeTheme === "mint") {
           // MATRIX — Chunky Glossy < > Code Brackets + / Slash
-          const bob = Math.sin(elapsed * 2.3) * 4;
+          const bob = Math.sin(elapsed * (2.3 + emoBoost * 3.8)) * (4 + emoBoost * 5);
+          const flare = emoBoost * r * 0.22;
           const drawCap = (x1, y1, x2, y2, w) => {
             ctx2d.save();
             ctx2d.lineCap = "round";
@@ -8572,18 +9024,18 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
             ctx2d.beginPath(); ctx2d.moveTo(x1, y1 - w * 0.12); ctx2d.lineTo(x2, y2 - w * 0.12); ctx2d.stroke();
             ctx2d.restore();
           };
-          drawCap(-r * 0.92, -r * 0.56 + bob, -r * 1.44, 0 + bob, r * 0.25);
-          drawCap(-r * 1.44, 0 + bob, -r * 0.92, r * 0.56 + bob, r * 0.25);
-          drawCap(r * 0.92, -r * 0.56 - bob, r * 1.44, 0 - bob, r * 0.25);
-          drawCap(r * 1.44, 0 - bob, r * 0.92, r * 0.56 - bob, r * 0.25);
-          drawCap(r * 0.16, -r * 1.24 + bob * 0.5, -r * 0.10, -r * 0.92 + bob * 0.5, r * 0.15);
+          drawCap(-r * 0.92 - flare, -r * 0.56 + bob, -r * 1.44 - flare, 0 + bob, r * 0.25);
+          drawCap(-r * 1.44 - flare, 0 + bob, -r * 0.92 - flare, r * 0.56 + bob, r * 0.25);
+          drawCap(r * 0.92 + flare, -r * 0.56 - bob, r * 1.44 + flare, 0 - bob, r * 0.25);
+          drawCap(r * 1.44 + flare, 0 - bob, r * 0.92 + flare, r * 0.56 - bob, r * 0.25);
+          drawCap(r * 0.16, -r * 1.24 + bob * 0.5 - flare * 0.5, -r * 0.10, -r * 0.92 + bob * 0.5 - flare * 0.5, r * 0.15);
           jellySphere(0, 0, r * 0.96, pal, 0.94);
-          drawEyes(r * 0.95, lx, ly, blink);
+          drawEyes(r * 0.95, lx, ly, blink, emoActive, emoP);
         } else if (activeTheme === "aurora") {
           // PRISM — Tilted Beret Cap + Studio Glasses + Floating Stylus
           ctx2d.save();
-          ctx2d.translate(r * 1.18, -r * 0.06 + Math.sin(elapsed * 2.4) * 5);
-          ctx2d.rotate(0.55);
+          ctx2d.translate(r * 1.18, -r * 0.06 + Math.sin(elapsed * 2.4) * 5 - emoBoost * 10);
+          ctx2d.rotate(0.55 + emoBoost * Math.sin(elapsed * 14) * 0.45);
           ctx2d.lineCap = "round";
           ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.24;
           ctx2d.beginPath(); ctx2d.moveTo(0, -r * 0.64); ctx2d.lineTo(0, r * 0.48); ctx2d.stroke();
@@ -8596,8 +9048,8 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           ctx2d.restore();
           jellySphere(0, 0, r * 0.96, pal, 0.94);
           ctx2d.save();
-          ctx2d.translate(-r * 0.12, -r * 0.80);
-          ctx2d.rotate(-0.18);
+          ctx2d.translate(-r * 0.12, -r * 0.80 - emoBoost * 8);
+          ctx2d.rotate(-0.18 - emoBoost * 0.14);
           ctx2d.fillStyle = pal.pDark;
           ctx2d.beginPath(); ctx2d.ellipse(0, 0, r * 0.68, r * 0.24, 0, 0, Math.PI * 2); ctx2d.fill();
           const cg = ctx2d.createRadialGradient(-r * 0.18, -r * 0.08, 4, 0, 0, r * 0.66);
@@ -8606,7 +9058,7 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           ctx2d.beginPath(); ctx2d.ellipse(0, -r * 0.04, r * 0.66, r * 0.21, 0, 0, Math.PI * 2); ctx2d.fill();
           jellySphere(0, -r * 0.24, r * 0.10, pal, 0.96);
           ctx2d.restore();
-          drawEyes(r * 0.94, lx, ly, blink);
+          drawEyes(r * 0.94, lx, ly, blink, emoActive, emoP);
           ctx2d.save();
           ctx2d.strokeStyle = "rgba(255,255,255,0.68)"; ctx2d.lineWidth = 3.2; ctx2d.fillStyle = "rgba(255,255,255,0.14)";
           const gy = -r * 0.06 + ly * r * 0.10;
@@ -8626,18 +9078,19 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           ctx2d.beginPath(); ctx2d.moveTo(r * 0.30, r * 0.36); ctx2d.lineTo(r * 0.12, r * 1.14); ctx2d.stroke();
           ctx2d.strokeStyle = pal.pMid; ctx2d.lineWidth = r * 0.18;
           ctx2d.beginPath(); ctx2d.moveTo(r * 0.30, r * 0.36); ctx2d.lineTo(r * 0.12, r * 1.14); ctx2d.stroke();
-          const wp = (elapsed * (callLive ? 2.6 : 1.45)) % 1;
-          for (let i = 0; i < 2; i++) {
-            const p = (wp + i * 0.5) % 1;
-            ctx2d.strokeStyle = "rgba(255,255,255," + ((1 - p) * 0.80).toFixed(2) + ")";
-            ctx2d.lineWidth = 4;
+          const wp = (elapsed * (callLive ? 2.6 : 1.45 + emoBoost * 2.2)) % 1;
+          const arcCount = emoBoost > 0.1 ? 3 : 2;
+          for (let i = 0; i < arcCount; i++) {
+            const p = (wp + i / arcCount) % 1;
+            ctx2d.strokeStyle = "rgba(255,255,255," + ((1 - p) * (0.80 + emoBoost * 0.18)).toFixed(2) + ")";
+            ctx2d.lineWidth = 4 + emoBoost * 1.4;
             ctx2d.beginPath();
-            ctx2d.arc(r * 1.24, -r * 0.24, r * (0.28 + p * 0.55), -0.78, 0.58);
+            ctx2d.arc(r * 1.24, -r * 0.24, r * (0.28 + p * (0.55 + emoBoost * 0.25)), -0.78, 0.58);
             ctx2d.stroke();
           }
           ctx2d.restore();
           ctx2d.save();
-          ctx2d.rotate(-0.22);
+          ctx2d.rotate(-0.22 - emoBoost * Math.sin(elapsed * 16) * 0.08);
           ctx2d.beginPath();
           ctx2d.moveTo(r * 0.08, -r * 0.34);
           ctx2d.lineTo(r * 1.18, -r * 0.72);
@@ -8653,20 +9106,24 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           ctx2d.strokeStyle = "rgba(255,255,255,0.75)"; ctx2d.lineWidth = 2.5; ctx2d.stroke();
           ctx2d.restore();
           jellySphere(-r * 0.10, r * 0.04, r * 0.92, pal, 0.95);
-          ctx2d.save(); ctx2d.translate(-r * 0.10, r * 0.04); drawEyes(r * 0.90, lx, ly, blink); ctx2d.restore();
+          ctx2d.save(); ctx2d.translate(-r * 0.10, r * 0.04); drawEyes(r * 0.90, lx, ly, blink, emoActive, emoP); ctx2d.restore();
         } else if (activeTheme === "ocean") {
-          // TIDE — 3 Bobbing Glossy 3D Bar-Chart Pillars
-          const h1 = r * (0.58 + 0.15 * Math.sin(elapsed * 2.2));
-          const h2 = r * (0.86 + 0.15 * Math.sin(elapsed * 2.6 + 1.1));
-          const h3 = r * (1.14 + 0.15 * Math.sin(elapsed * 2.0 + 2.2));
-          glossRoundRect(-r * 1.34, r * 0.54 - h1, r * 0.34, h1, r * 0.17, pal);
-          glossRoundRect(r * 0.92, r * 0.54 - h2, r * 0.34, h2, r * 0.17, pal);
-          glossRoundRect(r * 1.34, r * 0.54 - h3, r * 0.34, h3, r * 0.17, pal);
+          // TIDE — 3 Bobbing Glossy 3D Bar-Chart Pillars (jump like an EQ wave on tap!)
+          const eqSpd = 1 + emoBoost * 4.5;
+          const eqAmp = 0.15 + emoBoost * 0.28;
+          const h1 = r * (0.58 + eqAmp * Math.sin(elapsed * 2.2 * eqSpd));
+          const h2 = r * (0.86 + eqAmp * Math.sin(elapsed * 2.6 * eqSpd + 1.1));
+          const h3 = r * (1.14 + eqAmp * Math.sin(elapsed * 2.0 * eqSpd + 2.2));
+          glossRoundRect(-r * 1.34, r * 0.54 - h1, r * 0.34, Math.max(r * 0.32, h1), r * 0.17, pal);
+          glossRoundRect(r * 0.92, r * 0.54 - h2, r * 0.34, Math.max(r * 0.32, h2), r * 0.17, pal);
+          glossRoundRect(r * 1.34, r * 0.54 - h3, r * 0.34, Math.max(r * 0.32, h3), r * 0.17, pal);
           jellySphere(0, 0, r * 0.96, pal, 0.94);
-          drawEyes(r * 0.95, lx, ly, blink);
+          drawEyes(r * 0.95, lx, ly, blink, emoActive, emoP);
         } else {
           // AZURE — Support Headphones + Curved Boom Mic
+          const hpBob = -emoBoost * 6;
           ctx2d.save();
+          ctx2d.translate(0, hpBob * 0.6);
           ctx2d.lineCap = "round";
           ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.28;
           ctx2d.beginPath(); ctx2d.arc(0, -r * 0.02, r * 1.18, Math.PI * 1.04, Math.PI * 1.96); ctx2d.stroke();
@@ -8676,20 +9133,25 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           ctx2d.beginPath(); ctx2d.arc(0, -r * 0.06, r * 1.21, Math.PI * 1.22, Math.PI * 1.72); ctx2d.stroke();
           ctx2d.restore();
           jellySphere(0, 0, r, pal, 0.94);
-          drawEyes(r, lx, ly, blink);
-          glossRoundRect(-r * 1.30, -r * 0.34, r * 0.42, r * 0.72, r * 0.20, pal);
-          glossRoundRect(r * 0.88, -r * 0.34, r * 0.42, r * 0.72, r * 0.20, pal);
+          drawEyes(r, lx, ly, blink, emoActive, emoP);
+          glossRoundRect(-r * 1.30, -r * 0.34 + hpBob, r * 0.42, r * 0.72, r * 0.20, pal);
+          glossRoundRect(r * 0.88, -r * 0.34 + hpBob, r * 0.42, r * 0.72, r * 0.20, pal);
           ctx2d.save();
           ctx2d.lineCap = "round";
           ctx2d.strokeStyle = pal.pDark; ctx2d.lineWidth = r * 0.14;
-          ctx2d.beginPath(); ctx2d.moveTo(r * 1.04, r * 0.24); ctx2d.quadraticCurveTo(r * 0.94, r * 0.68, r * 0.30, r * 0.62); ctx2d.stroke();
+          ctx2d.beginPath(); ctx2d.moveTo(r * 1.04, r * 0.24 + hpBob); ctx2d.quadraticCurveTo(r * 0.94, r * 0.68, r * 0.30, r * 0.62); ctx2d.stroke();
           ctx2d.strokeStyle = pal.pHi; ctx2d.lineWidth = r * 0.08;
-          ctx2d.beginPath(); ctx2d.moveTo(r * 1.04, r * 0.22); ctx2d.quadraticCurveTo(r * 0.94, r * 0.65, r * 0.30, r * 0.59); ctx2d.stroke();
+          ctx2d.beginPath(); ctx2d.moveTo(r * 1.04, r * 0.22 + hpBob); ctx2d.quadraticCurveTo(r * 0.94, r * 0.65, r * 0.30, r * 0.59); ctx2d.stroke();
           ctx2d.restore();
           jellySphere(r * 0.24, r * 0.60, r * 0.145, pal, 0.98);
         }
 
         ctx2d.restore();
+
+        // Floating reaction particles (hearts, stars, sparkles, music notes, bubbles, !)
+        if (react.particles.length > 0) {
+          drawReactionParticles(cx, cy, dt, pal);
+        }
       }
       renderFrame();
     })();
