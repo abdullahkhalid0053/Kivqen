@@ -264,6 +264,127 @@
       ]
     },
     {
+      "id": "oop-exams",
+      "name": "OOP Past Papers",
+      "subtitle": "Object Oriented Programming Mids, Finals & Solutions",
+      "files": [
+        {
+          "title": "OOP Final Exam (Spring 2025)",
+          "file": "OOP_Final_Spring_2025.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2025.pdf",
+          "size_kb": 3976
+        },
+        {
+          "title": "OOP Final Exam (Spring 2024)",
+          "file": "OOP_Final_Spring_2024.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2024.pdf",
+          "size_kb": 3338
+        },
+        {
+          "title": "OOP Final Exam \u2014 Partial Solution (Spring 2024)",
+          "file": "OOP_Final_Spring_2024_Partial_Solution.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2024_Partial_Solution.pdf",
+          "size_kb": 2442
+        },
+        {
+          "title": "OOP Final Exam (Fall 2023)",
+          "file": "OOP_Final_Fall_2023.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Fall_2023.pdf",
+          "size_kb": 2600
+        },
+        {
+          "title": "OOP Final Exam (Spring 2023)",
+          "file": "OOP_Final_Spring_2023.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2023.pdf",
+          "size_kb": 2882
+        },
+        {
+          "title": "OOP Final Exam (Summer 2023)",
+          "file": "OOP_Final_Summer_2023.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Summer_2023.pdf",
+          "size_kb": 1661
+        },
+        {
+          "title": "OOP Final Exam (Spring 2021)",
+          "file": "OOP_Final_Spring_2021.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2021.pdf",
+          "size_kb": 5003
+        },
+        {
+          "title": "OOP Final Exam (Fall 2019)",
+          "file": "OOP_Final_Fall_2019.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Fall_2019.pdf",
+          "size_kb": 2912
+        },
+        {
+          "title": "OOP Final Exam (Spring 2018)",
+          "file": "OOP_Final_Spring_2018.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2018.pdf",
+          "size_kb": 3300
+        },
+        {
+          "title": "OOP / CP Final Part I + Solution (Fall 2018)",
+          "file": "OOP_CP_Final_Part_I_Fall_2018.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Part_I_Fall_2018.pdf",
+          "size_kb": 974
+        },
+        {
+          "title": "OOP / CP Final Part II + Solution (Fall 2018)",
+          "file": "OOP_CP_Final_Part_II_Fall_2018.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Part_II_Fall_2018.pdf",
+          "size_kb": 1670
+        },
+        {
+          "title": "OOP / CP Final Exam (Spring 2017)",
+          "file": "OOP_CP_Final_Spring_2017.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Spring_2017.pdf",
+          "size_kb": 954
+        },
+        {
+          "title": "OOP / CP Final Exam Solution (Spring 2015)",
+          "file": "OOP_CP_Final_Solution_Spring_2015.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Solution_Spring_2015.pdf",
+          "size_kb": 4174
+        },
+        {
+          "title": "OOP / CP Final Exam (Spring 2014)",
+          "file": "OOP_CP_Final_Spring_2014.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Spring_2014.pdf",
+          "size_kb": 2093
+        },
+        {
+          "title": "OOP / CP Final Exam Solution (Spring 2013)",
+          "file": "OOP_CP_Final_Solution_2013.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Solution_2013.pdf",
+          "size_kb": 1732
+        },
+        {
+          "title": "OOP / CP Final Exam (Spring 2012)",
+          "file": "OOP_CP_Final_Spring_2012.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Spring_2012.pdf",
+          "size_kb": 1933
+        },
+        {
+          "title": "OOP Final Exam (Classic Archive)",
+          "file": "OOP_Final_Spring_2002.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2002.pdf",
+          "size_kb": 923
+        },
+        {
+          "title": "OOP Midterm-1 (2020)",
+          "file": "OOP_Mid_1_2020.pdf",
+          "path": "./resources/oop-exams/OOP_Mid_1_2020.pdf",
+          "size_kb": 1465
+        },
+        {
+          "title": "OOP Midterm-1 Solution (2020)",
+          "file": "OOP_Mid_1_2020_Solution.pdf",
+          "path": "./resources/oop-exams/OOP_Mid_1_2020_Solution.pdf",
+          "size_kb": 1749
+        }
+      ]
+    },
+    {
       "id": "oop-lab-exams",
       "name": "OOP Lab Past Papers",
       "subtitle": "Object Oriented Programming Lab Mids & Finals",
@@ -272,7 +393,73 @@
           "title": "OOP Lab Final Exam (Spring 2026)",
           "file": "OOP_Lab_Final_Spring_2026.pdf",
           "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2026.pdf",
-          "size_kb": 1839
+          "size_kb": 1241
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2025)",
+          "file": "OOP_Lab_Final_Spring_2025.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2025.pdf",
+          "size_kb": 1038
+        },
+        {
+          "title": "OOP Lab Midterm (Spring 2025)",
+          "file": "OOP_Lab_Mid_Spring_2025.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Mid_Spring_2025.pdf",
+          "size_kb": 1269
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2024)",
+          "file": "OOP_Lab_Final_Spring_2024.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2024.pdf",
+          "size_kb": 961
+        },
+        {
+          "title": "OOP Lab Midterm (Spring 2024)",
+          "file": "OOP_Lab_Mid_Spring_2024.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Mid_Spring_2024.pdf",
+          "size_kb": 1196
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2023)",
+          "file": "OOP_Lab_Final_Spring_2023.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2023.pdf",
+          "size_kb": 1927
+        },
+        {
+          "title": "OOP Lab Final Exam (Fall 2021)",
+          "file": "OOP_Lab_Final_Fall_2021.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Fall_2021.pdf",
+          "size_kb": 1325
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2021)",
+          "file": "OOP_Lab_Final_Spring_2021.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2021.pdf",
+          "size_kb": 1254
+        },
+        {
+          "title": "OOP Lab Final Exam (Fall 2020)",
+          "file": "OOP_Lab_Final_Fall_2020.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Fall_2020.pdf",
+          "size_kb": 1703
+        },
+        {
+          "title": "OOP Lab Final Exam (Fall 2019)",
+          "file": "OOP_Lab_Final_Fall_2019.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Fall_2019.pdf",
+          "size_kb": 1010
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2019)",
+          "file": "OOP_Lab_Final_Spring_2019.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2019.pdf",
+          "size_kb": 1214
+        },
+        {
+          "title": "OOP / CP Lab Final Exam (Summer 2017)",
+          "file": "OOP_CP_Lab_Final_Summer_2017.pdf",
+          "path": "./resources/oop-lab-exams/OOP_CP_Lab_Final_Summer_2017.pdf",
+          "size_kb": 962
         }
       ]
     }
