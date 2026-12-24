@@ -18,34 +18,41 @@ from tools.registry import ToolDefinition
 logger = logging.getLogger("nuvos.tools.vision")
 
 
+_CAPTURE_SCREEN_PS_SCRIPT = """\
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+$targetW = [int]$env:OLIRM_CAPTURE_MAX_WIDTH
+$outPath = [string]$env:OLIRM_CAPTURE_PATH
+$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+$bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+$g = [System.Drawing.Graphics]::FromImage($bmp)
+$g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+if ($bounds.Width -gt $targetW) {
+    $newH = [int][Math]::Max(1, [Math]::Round($bounds.Height * ($targetW / [double]$bounds.Width)))
+    $scaled = New-Object System.Drawing.Bitmap($bmp, $targetW, $newH)
+    $scaled.Save($outPath, [System.Drawing.Imaging.ImageFormat]::Png)
+    $scaled.Dispose()
+} else {
+    $bmp.Save($outPath, [System.Drawing.Imaging.ImageFormat]::Png)
+}
+$g.Dispose()
+$bmp.Dispose()
+"""
+
+
 def capture_screen_png_bytes(max_width: int = 1600) -> bytes:
     """Capture the primary Windows display as PNG bytes via .NET System.Drawing."""
     target_w = max(320, int(max_width or 1600))
     with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as tf:
         tmp_path = Path(tf.name)
 
-    ps_path = str(tmp_path).replace("'", "''")
-    ps_script = f"""
-Add-Type -AssemblyName System.Windows.Forms
-Add-Type -AssemblyName System.Drawing
-$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
-$bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
-$g = [System.Drawing.Graphics]::FromImage($bmp)
-$g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
-if ($bounds.Width -gt {target_w}) {{
-    $newH = [int][Math]::Max(1, [Math]::Round($bounds.Height * ({target_w} / [double]$bounds.Width)))
-    $scaled = New-Object System.Drawing.Bitmap($bmp, [int]{target_w}, $newH)
-    $scaled.Save('{ps_path}', [System.Drawing.Imaging.ImageFormat]::Png)
-    $scaled.Dispose()
-}} else {{
-    $bmp.Save('{ps_path}', [System.Drawing.Imaging.ImageFormat]::Png)
-}}
-$g.Dispose()
-$bmp.Dispose()
-"""
+    env = os.environ.copy()
+    env["OLIRM_CAPTURE_PATH"] = str(tmp_path).replace("\x00", "")
+    env["OLIRM_CAPTURE_MAX_WIDTH"] = str(target_w)
     try:
         proc = subprocess.run(
-            ["powershell", "-NoProfile", "-Command", ps_script],
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", _CAPTURE_SCREEN_PS_SCRIPT],
+            env=env,
             capture_output=True,
             text=True,
             timeout=15,

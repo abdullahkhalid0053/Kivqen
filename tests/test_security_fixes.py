@@ -365,6 +365,140 @@ class SecurityFixesTests(unittest.TestCase):
                     err = ws.receive_json()
                     self.assertEqual(err["type"], "error")
 
+    def test_powershell_injection_toasts_and_subprocess_hardening(self) -> None:
+        from core import scheduler
+        from server import twilio_bridge
+        from tools import install_shortcut, system_controls, vision_tools
+
+        payloads = [
+            "$(Start-Process calc.exe)",
+            "`whoami`",
+            "straight 'single' and \"double\" quotes",
+            "curly \u2018single\u2019 and \u201cdouble\u201d quotes",
+            "<text id='1'>&injected;</text>\nnewline\x00nul",
+        ]
+
+        # Ensure constant scripts use CreateTextNode and NEVER LoadXml or string interpolation
+        for script in (scheduler._TOAST_PS_SCRIPT, twilio_bridge._URGENT_TOAST_PS_SCRIPT):
+            self.assertIn("CreateTextNode", script)
+            self.assertIn("$env:OLIRM_TOAST_TITLE", script)
+            self.assertIn("$env:OLIRM_TOAST_BODY", script)
+            self.assertNotIn("LoadXml", script)
+
+        with patch.dict(os.environ, {"NUVOS_DISABLE_TOASTS": "0"}):
+            for payload in payloads:
+                expected = payload.replace("\x00", "")
+                with patch("core.scheduler.subprocess.Popen") as sched_popen:
+                    scheduler._show_desktop_toast(payload, payload)
+                    sched_popen.assert_called_once()
+                    cmd = sched_popen.call_args.args[0]
+                    kwargs = sched_popen.call_args.kwargs
+                    self.assertEqual(cmd[-1], scheduler._TOAST_PS_SCRIPT)
+                    self.assertNotIn(expected.replace("\n", ""), cmd[-1])
+                    self.assertEqual(kwargs["env"]["OLIRM_TOAST_TITLE"], expected)
+                    self.assertEqual(kwargs["env"]["OLIRM_TOAST_BODY"], expected)
+
+                with patch("server.twilio_bridge.subprocess.Popen") as bridge_popen:
+                    twilio_bridge._send_local_urgent_toast(payload, payload)
+                    bridge_popen.assert_called_once()
+                    cmd = bridge_popen.call_args.args[0]
+                    kwargs = bridge_popen.call_args.kwargs
+                    self.assertEqual(cmd[-1], twilio_bridge._URGENT_TOAST_PS_SCRIPT)
+                    self.assertEqual(kwargs["env"]["OLIRM_TOAST_TITLE"], expected)
+                    self.assertEqual(kwargs["env"]["OLIRM_TOAST_BODY"], expected)
+
+        # Verify shortcut, vision, and wireless helpers pass constant scripts + env vars
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp = Path(tmpdir)
+            tricky = "O\u2019Brien $(id) `x` 'q'"
+            with patch("tools.install_shortcut.subprocess.run") as run_mock:
+                run_mock.return_value = SimpleNamespace(returncode=0, stdout="", stderr="")
+                install_shortcut._write_shortcut(
+                    tmp / "a.lnk",
+                    tmp / "pythonw.exe",
+                    tricky,
+                    tmp,
+                    tmp / "icon.ico",
+                    tricky,
+                )
+                cmd = run_mock.call_args.args[0]
+                env = run_mock.call_args.kwargs["env"]
+                self.assertEqual(cmd[-1], install_shortcut._SHORTCUT_PS_SCRIPT)
+                self.assertNotIn(tricky, cmd[-1])
+                self.assertEqual(env["OLIRM_DESCRIPTION"], tricky)
+                self.assertEqual(env["OLIRM_ARGUMENTS"], tricky)
+
+            with patch("tools.vision_tools.subprocess.run") as run_mock:
+                run_mock.return_value = SimpleNamespace(returncode=1, stdout="", stderr="mock")
+                with self.assertRaises(RuntimeError):
+                    vision_tools.capture_screen_png_bytes(800)
+                cmd = run_mock.call_args.args[0]
+                env = run_mock.call_args.kwargs["env"]
+                self.assertEqual(cmd[-1], vision_tools._CAPTURE_SCREEN_PS_SCRIPT)
+                self.assertEqual(env["OLIRM_CAPTURE_MAX_WIDTH"], "800")
+
+            with patch("tools.system_controls.subprocess.run") as run_mock:
+                run_mock.return_value = SimpleNamespace(returncode=0, stdout="Bluetooth:On:Allowed", stderr="")
+                system_controls.toggle_wireless("bluetooth", "on")
+                cmd = run_mock.call_args.args[0]
+                env = run_mock.call_args.kwargs["env"]
+                self.assertEqual(cmd[-1], system_controls._TOGGLE_WIRELESS_PS_SCRIPT)
+                self.assertEqual(env["OLIRM_RADIO_KIND"], "Bluetooth")
+                self.assertEqual(env["OLIRM_RADIO_STATE"], "On")
+
+        # Verify macro close_apps rejects invalid process names before invoking taskkill
+        with tempfile.TemporaryDirectory() as tmpdir:
+            engine = MacroEngine(Path(tmpdir) / "macros.json")
+            engine.save_macro("bad_close", "bad", ["bad"], [{"action": "close_apps", "processes": ["foo.exe & calc"]}])
+            with patch("tools.macros.subprocess.run") as run_mock:
+                out = engine.execute_macro("bad_close")
+                self.assertIn("blocked invalid process name", out)
+                run_mock.assert_not_called()
+
+    @unittest.skipUnless(sys.platform == "win32", "Live Windows PowerShell test")
+    def test_powershell_toast_xml_no_execution_on_windows(self) -> None:
+        import subprocess
+        import xml.etree.ElementTree as ET
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            sentinel = Path(tmpdir) / "pwned.txt"
+            malicious_title = f"$(Set-Content -Path '{sentinel}' -Value 'bad') `whoami` ' \" \u2018\u2019\u201c\u201d"
+            malicious_body = f"line1 <text id='1'>&amp;</text> \u2019); New-Item '{sentinel}'; # 'line2"
+            ps_check = (
+                "$doc = New-Object System.Xml.XmlDocument; "
+                "$toast = $doc.CreateElement('toast'); "
+                "$visual = $doc.CreateElement('visual'); "
+                "$binding = $doc.CreateElement('binding'); "
+                "$binding.SetAttribute('template', 'ToastText02'); "
+                "$t1 = $doc.CreateElement('text'); $t1.SetAttribute('id', '1'); "
+                "$t1.AppendChild($doc.CreateTextNode([string]$env:OLIRM_TOAST_TITLE)) | Out-Null; "
+                "$t2 = $doc.CreateElement('text'); $t2.SetAttribute('id', '2'); "
+                "$t2.AppendChild($doc.CreateTextNode([string]$env:OLIRM_TOAST_BODY)) | Out-Null; "
+                "$binding.AppendChild($t1) | Out-Null; "
+                "$binding.AppendChild($t2) | Out-Null; "
+                "$visual.AppendChild($binding) | Out-Null; "
+                "$toast.AppendChild($visual) | Out-Null; "
+                "$doc.AppendChild($toast) | Out-Null; "
+                "[Console]::Out.Write($doc.OuterXml)"
+            )
+            env = os.environ.copy()
+            env["OLIRM_TOAST_TITLE"] = malicious_title
+            env["OLIRM_TOAST_BODY"] = malicious_body
+            proc = subprocess.run(
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_check],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=15,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertFalse(sentinel.exists(), "PowerShell injection executed sentinel file creation!")
+            root = ET.fromstring(proc.stdout)
+            texts = [el.text for el in root.iter("text")]
+            self.assertEqual(texts[0], malicious_title)
+            self.assertEqual(texts[1], malicious_body)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ctypes
 import logging
+import os
 import subprocess
 
 import psutil
@@ -47,6 +48,36 @@ def get_brightness() -> str:
         return f"Unable to read screen brightness: {exc}"
 
 
+_SET_BRIGHTNESS_PS_SCRIPT = (
+    "(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods)"
+    ".WmiSetBrightness(1, [int]$env:OLIRM_BRIGHTNESS_LEVEL)"
+)
+
+_TOGGLE_WIRELESS_PS_SCRIPT = """\
+Add-Type -AssemblyName System.Runtime.WindowsRuntime
+$asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {
+    $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
+})[0]
+function Await($WinRtTask, $ResultType) {
+    $asTask = $asTaskGeneric.MakeGenericMethod($ResultType)
+    $netTask = $asTask.Invoke($null, @($WinRtTask))
+    $netTask.Wait(-1) | Out-Null
+    $netTask.Result
+}
+$kind = [string]$env:OLIRM_RADIO_KIND
+$targetState = [string]$env:OLIRM_RADIO_STATE
+[Windows.Devices.Radios.Radio,Windows.System.Devices,ContentType=WindowsRuntime] | Out-Null
+[Windows.Devices.Radios.RadioAccessStatus,Windows.System.Devices,ContentType=WindowsRuntime] | Out-Null
+[Windows.Devices.Radios.RadioState,Windows.System.Devices,ContentType=WindowsRuntime] | Out-Null
+$access = Await ([Windows.Devices.Radios.Radio]::RequestAccessAsync()) ([Windows.Devices.Radios.RadioAccessStatus])
+$radios = Await ([Windows.Devices.Radios.Radio]::GetRadiosAsync()) ([System.Collections.Generic.IReadOnlyList[Windows.Devices.Radios.Radio]])
+$target = $radios | Where-Object { $_.Kind -eq $kind } | Select-Object -First 1
+if (-not $target) { Write-Output "NOT_FOUND"; exit 2 }
+$res = Await ($target.SetStateAsync([Windows.Devices.Radios.RadioState]::$targetState)) ([Windows.Devices.Radios.RadioAccessStatus])
+Write-Output "$($target.Kind):$($target.State):$res"
+"""
+
+
 def set_brightness(level: int) -> str:
     """Set screen brightness (0-100%)."""
     clamped = max(0, min(100, int(level)))
@@ -55,12 +86,11 @@ def set_brightness(level: int) -> str:
         return f"Screen brightness set to {clamped}%."
     except Exception as exc:
         try:
-            ps = (
-                f"(Get-CimInstance -Namespace root/WMI -ClassName WmiMonitorBrightnessMethods)"
-                f".WmiSetBrightness(1, {clamped})"
-            )
+            env = os.environ.copy()
+            env["OLIRM_BRIGHTNESS_LEVEL"] = str(clamped)
             res = subprocess.run(
-                ["powershell", "-NoProfile", "-Command", ps],
+                ["powershell", "-NoProfile", "-NonInteractive", "-Command", _SET_BRIGHTNESS_PS_SCRIPT],
+                env=env,
                 capture_output=True,
                 text=True,
                 timeout=6,

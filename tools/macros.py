@@ -22,6 +22,7 @@ logger = logging.getLogger("nuvos.tools.macros")
 
 
 _MACRO_UNSAFE_SHELL_RE = re.compile(r"[\x00-\x1f\x7f;&|$`><]")
+_SAFE_PROCESS_NAME_RE = re.compile(r"^[A-Za-z0-9._ -]{1,120}\.exe$", re.IGNORECASE)
 _BLOCKED_MACRO_EXES = {"cmd", "cmd.exe", "powershell", "powershell.exe", "pwsh", "pwsh.exe", "wscript", "wscript.exe", "cscript", "cscript.exe", "mshta", "mshta.exe"}
 
 
@@ -171,6 +172,9 @@ class MacroEngine:
                             continue
                     closed = []
                     for proc_name in processes:
+                        if not _SAFE_PROCESS_NAME_RE.match(proc_name):
+                            results.append(f"blocked invalid process name: {proc_name}")
+                            continue
                         res = subprocess.run(
                             ["taskkill", "/IM", proc_name, "/F"],
                             capture_output=True,

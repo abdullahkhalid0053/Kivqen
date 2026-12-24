@@ -32,25 +32,46 @@ def _play_alert_chime() -> None:
         pass
 
 
+_TOAST_PS_SCRIPT = """\
+[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
+[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
+$tpl = [Windows.UI.Notifications.ToastNotificationManager]::GetTemplateContent([Windows.UI.Notifications.ToastTemplateType]::ToastText02)
+$nodes = $tpl.GetElementsByTagName('text')
+$nodes.Item(0).AppendChild($tpl.CreateTextNode([string]$env:OLIRM_TOAST_TITLE)) | Out-Null
+$nodes.Item(1).AppendChild($tpl.CreateTextNode([string]$env:OLIRM_TOAST_BODY)) | Out-Null
+$toast = [Windows.UI.Notifications.ToastNotification]::new($tpl)
+[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier([string]$env:OLIRM_TOAST_APP_ID).Show($toast)
+"""
+
+
+def _sanitize_env_text(value: Any) -> str:
+    """Coerce value to text safe for OS environment variables (strip NUL bytes)."""
+    return str("" if value is None else value).replace("\x00", "")
+
+
 def _show_desktop_toast(title: str, body: str) -> None:
     """Show a non-blocking Windows toast notification unless suppressed for tests."""
     if os.getenv("NUVOS_DISABLE_TOASTS") == "1":
         return
-    t_safe = title.replace("'", "''")
-    b_safe = body.replace("'", "''")
-    ps = f"""
-[Windows.UI.Notifications.ToastNotificationManager, Windows.UI.Notifications, ContentType = WindowsRuntime] | Out-Null
-[Windows.Data.Xml.Dom.XmlDocument, Windows.Data.Xml.Dom.XmlDocument, ContentType = WindowsRuntime] | Out-Null
-$xml = New-Object Windows.Data.Xml.Dom.XmlDocument
-$xml.LoadXml("<toast><visual><binding template='ToastText02'><text id='1'>{t_safe}</text><text id='2'>{b_safe}</text></binding></visual></toast>")
-$toast = [Windows.UI.Notifications.ToastNotification]::new($xml)
-[Windows.UI.Notifications.ToastNotificationManager]::CreateToastNotifier('NUVOS').Show($toast)
-"""
+    env = os.environ.copy()
+    env["OLIRM_TOAST_TITLE"] = _sanitize_env_text(title)
+    env["OLIRM_TOAST_BODY"] = _sanitize_env_text(body)
+    env["OLIRM_TOAST_APP_ID"] = "Olirm"
     try:
         subprocess.Popen(
-            ["powershell", "-NoProfile", "-WindowStyle", "Hidden", "-Command", ps],
+            [
+                "powershell",
+                "-NoProfile",
+                "-NonInteractive",
+                "-WindowStyle",
+                "Hidden",
+                "-Command",
+                _TOAST_PS_SCRIPT,
+            ],
+            env=env,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
     except Exception:
         pass
