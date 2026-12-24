@@ -3,7 +3,7 @@
     {
       "id": "pf-exams",
       "name": "PF Past Papers & Lab Exams",
-      "subtitle": "CS1002 / CS118 / CL118 / CL1002 / CS101",
+      "subtitle": "Midterms, Sessionals, Quizzes & Lab Finals",
       "files": [
         {
           "title": "PF Final Exam \u2014 Objective Solution (Fall 2025)",
@@ -24,75 +24,75 @@
           "size_kb": 31
         },
         {
-          "title": "CS118 PF Lab Mid (Fall 2018)",
-          "file": "CS118_PF_Lab_Mid_Fall_2018.pdf",
-          "path": "./resources/pf-exams/CS118_PF_Lab_Mid_Fall_2018.pdf",
+          "title": "PF Lab Mid (Fall 2018)",
+          "file": "PF_Lab_Mid_Fall_2018.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Mid_Fall_2018.pdf",
           "size_kb": 576
         },
         {
-          "title": "CL118 PF Lab Final (Fall 2018)",
-          "file": "CL118_PF_Lab_Final_Fall_2018.pdf",
-          "path": "./resources/pf-exams/CL118_PF_Lab_Final_Fall_2018.pdf",
+          "title": "PF Lab Final (Fall 2018)",
+          "file": "PF_Lab_Final_Fall_2018.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Final_Fall_2018.pdf",
           "size_kb": 157
         },
         {
-          "title": "CL118 PF Lab Final (Fall 2019)",
-          "file": "CL118_PF_Lab_Final_Fall_2019.pdf",
-          "path": "./resources/pf-exams/CL118_PF_Lab_Final_Fall_2019.pdf",
+          "title": "PF Lab Final (Fall 2019)",
+          "file": "PF_Lab_Final_Fall_2019.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Final_Fall_2019.pdf",
           "size_kb": 243
         },
         {
-          "title": "CS118 PF Lab Final (Fall 2020)",
-          "file": "CS118_PF_Lab_Final_Fall_2020.pdf",
-          "path": "./resources/pf-exams/CS118_PF_Lab_Final_Fall_2020.pdf",
+          "title": "PF Lab Final (Fall 2020)",
+          "file": "PF_Lab_Final_Fall_2020.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Final_Fall_2020.pdf",
           "size_kb": 1139
         },
         {
-          "title": "EE2003 PF Lab Midterm (Fall 2021)",
-          "file": "EE2003_PF_Lab_Midterm_Fall_2021.pdf",
-          "path": "./resources/pf-exams/EE2003_PF_Lab_Midterm_Fall_2021.pdf",
+          "title": "PF Lab Midterm (Fall 2021)",
+          "file": "PF_Lab_Midterm_Fall_2021.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Midterm_Fall_2021.pdf",
           "size_kb": 496
         },
         {
-          "title": "CL1002 PF Lab Final \u2014 CS (Fall 2021)",
-          "file": "CL1002_PF_Lab_Final_Fall_2021_CS.pdf",
-          "path": "./resources/pf-exams/CL1002_PF_Lab_Final_Fall_2021_CS.pdf",
+          "title": "PF Lab Final \u2014 CS (Fall 2021)",
+          "file": "PF_Lab_Final_Fall_2021_CS.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Final_Fall_2021_CS.pdf",
           "size_kb": 945
         },
         {
-          "title": "CL1002 PF Lab Final \u2014 DS/SE (Fall 2021)",
-          "file": "CL1002_PF_Lab_Final_Fall_2021_DS_SE.pdf",
-          "path": "./resources/pf-exams/CL1002_PF_Lab_Final_Fall_2021_DS_SE.pdf",
+          "title": "PF Lab Final \u2014 DS/SE (Fall 2021)",
+          "file": "PF_Lab_Final_Fall_2021_DS_SE.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Final_Fall_2021_DS_SE.pdf",
           "size_kb": 997
         },
         {
-          "title": "CS101 Sessional-1 (Spring 2018)",
-          "file": "CS101_Mid1_Spring_2018.pdf",
-          "path": "./resources/pf-exams/CS101_Mid1_Spring_2018.pdf",
+          "title": "PF Sessional-1 (Spring 2018)",
+          "file": "PF_Sessional_1_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Sessional_1_Spring_2018.pdf",
           "size_kb": 443
         },
         {
-          "title": "CS101 Sessional-2 (Spring 2018)",
-          "file": "CS101_Mid2_Spring_2018.pdf",
-          "path": "./resources/pf-exams/CS101_Mid2_Spring_2018.pdf",
+          "title": "PF Sessional-2 (Spring 2018)",
+          "file": "PF_Sessional_2_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Sessional_2_Spring_2018.pdf",
           "size_kb": 538
         },
         {
-          "title": "CS101 Sessional-2 Solution (Spring 2018)",
-          "file": "CS101_Mid2_Spring_2018_Solution.pdf",
-          "path": "./resources/pf-exams/CS101_Mid2_Spring_2018_Solution.pdf",
+          "title": "PF Sessional-2 Solution (Spring 2018)",
+          "file": "PF_Sessional_2_Solution_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Sessional_2_Solution_Spring_2018.pdf",
           "size_kb": 116
         },
         {
-          "title": "CS101 Final Exam (Spring 2018)",
-          "file": "CS101_Final_Spring_2018.pdf",
-          "path": "./resources/pf-exams/CS101_Final_Spring_2018.pdf",
+          "title": "PF Final Exam (Spring 2018)",
+          "file": "PF_Final_Exam_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Spring_2018.pdf",
           "size_kb": 624
         },
         {
-          "title": "CS101 Final Exam Solution (Spring 2018)",
-          "file": "CS101_Final_Spring_2018_Solution.pdf",
-          "path": "./resources/pf-exams/CS101_Final_Spring_2018_Solution.pdf",
+          "title": "PF Final Exam Solution (Spring 2018)",
+          "file": "PF_Final_Exam_Solution_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Solution_Spring_2018.pdf",
           "size_kb": 144
         },
         {
@@ -175,9 +175,9 @@
           "size_kb": 2489
         },
         {
-          "title": "CS1002 Assignment 5 \u2014 Functions & Files (Fall 2026)",
-          "file": "CS1002_Assignment_5_Functions_and_File_Handling_Fall_2026.pdf",
-          "path": "./resources/pf-labs-assignments/CS1002_Assignment_5_Functions_and_File_Handling_Fall_2026.pdf",
+          "title": "Assignment 5 \u2014 Functions & Files (Fall 2026)",
+          "file": "PF_Assignment_5_Functions_and_File_Handling_Fall_2026.pdf",
+          "path": "./resources/pf-labs-assignments/PF_Assignment_5_Functions_and_File_Handling_Fall_2026.pdf",
           "size_kb": 302
         },
         {
@@ -227,51 +227,51 @@
     },
     {
       "id": "calculus",
-      "name": "Calculus (MT1003)",
+      "name": "Calculus",
       "subtitle": "Assignments & Exam Practice",
       "files": [
         {
-          "title": "MT1003 Calculus Assignment #02",
-          "file": "MT1003_Calculus_Assignment_02.pdf",
-          "path": "./resources/calculus/MT1003_Calculus_Assignment_02.pdf",
+          "title": "Calculus Assignment #02",
+          "file": "Calculus_Assignment_02.pdf",
+          "path": "./resources/calculus/Calculus_Assignment_02.pdf",
           "size_kb": 334
         }
       ]
     },
     {
       "id": "functional-english",
-      "name": "Functional English (SS1012)",
+      "name": "Functional English",
       "subtitle": "Midterm, Sessional-II & Lab Final",
       "files": [
         {
-          "title": "SS1012 Midterm-2 (Fall 2023)",
-          "file": "SS1012_Midterm_2_Fall_2023.pdf",
-          "path": "./resources/functional-english/SS1012_Midterm_2_Fall_2023.pdf",
+          "title": "Functional English Midterm-2 (Fall 2023)",
+          "file": "Functional_English_Midterm_2_Fall_2023.pdf",
+          "path": "./resources/functional-english/Functional_English_Midterm_2_Fall_2023.pdf",
           "size_kb": 1217
         },
         {
-          "title": "SS1012 Lab Final (Fall 2023)",
-          "file": "SS1012_Lab_Final_Fall_2023.pdf",
-          "path": "./resources/functional-english/SS1012_Lab_Final_Fall_2023.pdf",
+          "title": "Functional English Lab Final (Fall 2023)",
+          "file": "Functional_English_Lab_Final_Fall_2023.pdf",
+          "path": "./resources/functional-english/Functional_English_Lab_Final_Fall_2023.pdf",
           "size_kb": 1647
         },
         {
-          "title": "SS1012 Sessional-II (Fall 2024)",
-          "file": "SS1012_Sessional_II_Fall_2024.pdf",
-          "path": "./resources/functional-english/SS1012_Sessional_II_Fall_2024.pdf",
+          "title": "Functional English Sessional-II (Fall 2024)",
+          "file": "Functional_English_Sessional_II_Fall_2024.pdf",
+          "path": "./resources/functional-english/Functional_English_Sessional_II_Fall_2024.pdf",
           "size_kb": 1697
         }
       ]
     },
     {
       "id": "oop-lab-exams",
-      "name": "OOP Lab Past Papers (CL1004)",
+      "name": "OOP Lab Past Papers",
       "subtitle": "Object Oriented Programming Lab Mids & Finals",
       "files": [
         {
-          "title": "CL1004 OOP Lab Final Exam (Spring 2026)",
-          "file": "CL1004_OOP_Lab_Final_Spring_2026.pdf",
-          "path": "./resources/oop-lab-exams/CL1004_OOP_Lab_Final_Spring_2026.pdf",
+          "title": "OOP Lab Final Exam (Spring 2026)",
+          "file": "OOP_Lab_Final_Spring_2026.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2026.pdf",
           "size_kb": 1839
         }
       ]
