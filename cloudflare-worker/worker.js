@@ -2062,10 +2062,10 @@ async function handleGoogleAuth(request, env, ctx = null) {
     const csrfToken = await deriveSessionCsrfToken(token, env);
     await detectAndLogNewLogin(env, request, user, ctx);
     const preferences = await loadUserPreferences(env, user.id);
-    const payload = { ok: true, csrf_token: csrfToken, user, preferences };
-    if (wantsBearerTokenResponse(request)) payload.token = token;
+    const respPayload = { ok: true, csrf_token: csrfToken, user, preferences };
+    if (wantsBearerTokenResponse(request)) respPayload.token = token;
     return jsonResponseWithCookies(
-      payload,
+      respPayload,
       200,
       buildSessionCookieHeaders(token, csrfToken)
     );
@@ -2121,10 +2121,10 @@ async function handleAppleAuth(request, env, ctx = null) {
     const csrfToken = await deriveSessionCsrfToken(token, env);
     await detectAndLogNewLogin(env, request, user, ctx);
     const preferences = await loadUserPreferences(env, user.id);
-    const payload = { ok: true, csrf_token: csrfToken, user, preferences };
-    if (wantsBearerTokenResponse(request)) payload.token = token;
+    const respPayload = { ok: true, csrf_token: csrfToken, user, preferences };
+    if (wantsBearerTokenResponse(request)) respPayload.token = token;
     return jsonResponseWithCookies(
-      payload,
+      respPayload,
       200,
       buildSessionCookieHeaders(token, csrfToken)
     );

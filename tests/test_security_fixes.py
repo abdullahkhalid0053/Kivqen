@@ -366,9 +366,29 @@ class SecurityFixesTests(unittest.TestCase):
                     self.assertEqual(err["type"], "error")
 
     def test_powershell_injection_toasts_and_subprocess_hardening(self) -> None:
+        from types import ModuleType
         from core import scheduler
         from server import twilio_bridge
-        from tools import install_shortcut, system_controls, vision_tools
+        from tools import system_controls, vision_tools
+
+        if "PyQt6" not in sys.modules:
+            try:
+                import PyQt6  # noqa: F401
+            except ImportError:
+                pyqt = ModuleType("PyQt6")
+                qtcore = ModuleType("PyQt6.QtCore")
+                qtgui = ModuleType("PyQt6.QtGui")
+                qtwidgets = ModuleType("PyQt6.QtWidgets")
+                for attr in ("QBuffer", "QIODevice", "QRectF", "Qt"):
+                    setattr(qtcore, attr, object)
+                for attr in ("QColor", "QImage", "QLinearGradient", "QPainter", "QPen", "QPixmap", "QRadialGradient", "QFont"):
+                    setattr(qtgui, attr, object)
+                qtwidgets.QApplication = object
+                sys.modules["PyQt6"] = pyqt
+                sys.modules["PyQt6.QtCore"] = qtcore
+                sys.modules["PyQt6.QtGui"] = qtgui
+                sys.modules["PyQt6.QtWidgets"] = qtwidgets
+        from tools import install_shortcut
 
         payloads = [
             "$(Start-Process calc.exe)",
