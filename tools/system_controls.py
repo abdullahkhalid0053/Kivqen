@@ -139,30 +139,13 @@ def toggle_wireless(radio: str, state: str) -> str:
     kind = "WiFi" if "wi" in radio_norm else "Bluetooth"
     target_state = "On" if state_norm == "on" else "Off"
 
-    ps_script = f"""
-Add-Type -AssemblyName System.Runtime.WindowsRuntime
-$asTaskGeneric = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object {{
-    $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1'
-}})[0]
-function Await($WinRtTask, $ResultType) {{
-    $asTask = $asTaskGeneric.MakeGenericMethod($ResultType)
-    $netTask = $asTask.Invoke($null, @($WinRtTask))
-    $netTask.Wait(-1) | Out-Null
-    $netTask.Result
-}}
-[Windows.Devices.Radios.Radio,Windows.System.Devices,ContentType=WindowsRuntime] | Out-Null
-[Windows.Devices.Radios.RadioAccessStatus,Windows.System.Devices,ContentType=WindowsRuntime] | Out-Null
-[Windows.Devices.Radios.RadioState,Windows.System.Devices,ContentType=WindowsRuntime] | Out-Null
-$access = Await ([Windows.Devices.Radios.Radio]::RequestAccessAsync()) ([Windows.Devices.Radios.RadioAccessStatus])
-$radios = Await ([Windows.Devices.Radios.Radio]::GetRadiosAsync()) ([System.Collections.Generic.IReadOnlyList[Windows.Devices.Radios.Radio]])
-$target = $radios | Where-Object {{ $_.Kind -eq '{kind}' }} | Select-Object -First 1
-if (-not $target) {{ Write-Output "NOT_FOUND"; exit 2 }}
-$res = Await ($target.SetStateAsync([Windows.Devices.Radios.RadioState]::{target_state})) ([Windows.Devices.Radios.RadioAccessStatus])
-Write-Output "$($target.Kind):$($target.State):$res"
-"""
+    env = os.environ.copy()
+    env["OLIRM_RADIO_KIND"] = kind
+    env["OLIRM_RADIO_STATE"] = target_state
     try:
         proc = subprocess.run(
-            ["powershell", "-NoProfile", "-Command", ps_script],
+            ["powershell", "-NoProfile", "-NonInteractive", "-Command", _TOGGLE_WIRELESS_PS_SCRIPT],
+            env=env,
             capture_output=True,
             text=True,
             timeout=12,
