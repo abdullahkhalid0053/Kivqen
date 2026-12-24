@@ -1327,7 +1327,7 @@
       const openLink = document.createElement("a"); openLink.className = "res-btn res-btn-primary";
       openLink.href = href; openLink.target = "_blank"; openLink.rel = "noopener"; openLink.textContent = "Open";
       const dlLink = document.createElement("a"); dlLink.className = "res-btn";
-      dlLink.href = href; dlLink.setAttribute("download", String(fileItem.file || "document.pdf")); dlLink.textContent = "Save";
+      dlLink.href = fileItem.download || href; dlLink.setAttribute("download", String(fileItem.file || "document.pdf")); dlLink.textContent = "Save";
       actions.appendChild(openLink); actions.appendChild(dlLink); meta.appendChild(actions); card.appendChild(meta);
       card.addEventListener("dblclick", (e) => {
         if (e.target && e.target.closest("a")) return;
@@ -1359,7 +1359,7 @@
         for (const folder of resourcesManifest.folders) {
           const fname = String(folder.name || "");
           for (const f of (folder.files || [])) {
-            const hay = (fname + " " + String(f.title || "") + " " + String(f.file || "")).toLowerCase();
+            const hay = (fname + " " + String(folder.subtitle || "") + " " + String(f.title || "") + " " + String(f.file || "")).toLowerCase();
             if (hay.includes(q)) { resFolderView.appendChild(buildPdfCard(f, fname)); matches += 1; }
           }
         }

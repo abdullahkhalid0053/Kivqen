@@ -2,8 +2,8 @@
   "folders": [
     {
       "id": "pf-exams",
-      "name": "PF Past Papers & Lab Exams",
-      "subtitle": "Midterms, Sessionals, Quizzes & Lab Finals",
+      "name": "PF Past Papers",
+      "subtitle": "Programming Fundamentals \u00b7 Theory & quizzes",
       "files": [
         {
           "title": "PF Final Exam \u2014 Objective Solution (Fall 2025)",
@@ -23,6 +23,63 @@
           "path": "./resources/pf-exams/Conways_Game_of_Life_2D_Arrays_Quiz.pdf",
           "size_kb": 31
         },
+        {
+          "title": "PF Sessional-1 (Spring 2018)",
+          "file": "PF_Sessional_1_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Sessional_1_Spring_2018.pdf",
+          "size_kb": 443
+        },
+        {
+          "title": "PF Sessional-2 (Spring 2018)",
+          "file": "PF_Sessional_2_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Sessional_2_Spring_2018.pdf",
+          "size_kb": 538
+        },
+        {
+          "title": "PF Sessional-2 Solution (Spring 2018)",
+          "file": "PF_Sessional_2_Solution_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Sessional_2_Solution_Spring_2018.pdf",
+          "size_kb": 116
+        },
+        {
+          "title": "PF Final Exam (Spring 2018)",
+          "file": "PF_Final_Exam_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Spring_2018.pdf",
+          "size_kb": 624
+        },
+        {
+          "title": "PF Final Exam Solution (Spring 2018)",
+          "file": "PF_Final_Exam_Solution_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Solution_Spring_2018.pdf",
+          "size_kb": 144
+        },
+        {
+          "title": "PF Midterm-I (Fall 2020)",
+          "file": "PF_Midterm_I_Fall_2020.pdf",
+          "path": "./resources/pf-exams/PF_Midterm_I_Fall_2020.pdf",
+          "size_kb": 2028
+        },
+        {
+          "title": "PF \u2014 Past Paper 1",
+          "file": "past paper 1.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Programming%20Fundamentals/past%20paper%201.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Programming%20Fundamentals/past%20paper%201.pdf",
+          "size_kb": 85
+        },
+        {
+          "title": "PF \u2014 Past Paper 2",
+          "file": "past paper 2.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Programming%20Fundamentals/past%20paper%202.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Programming%20Fundamentals/past%20paper%202.pdf",
+          "size_kb": 77
+        }
+      ]
+    },
+    {
+      "id": "pf-lab-exams",
+      "name": "PF Lab Past Papers",
+      "subtitle": "Programming Fundamentals \u00b7 Lab mids & finals",
+      "files": [
         {
           "title": "PF Lab Mid (Fall 2018)",
           "file": "PF_Lab_Mid_Fall_2018.pdf",
@@ -64,42 +121,6 @@
           "file": "PF_Lab_Final_Fall_2021_DS_SE.pdf",
           "path": "./resources/pf-exams/PF_Lab_Final_Fall_2021_DS_SE.pdf",
           "size_kb": 997
-        },
-        {
-          "title": "PF Sessional-1 (Spring 2018)",
-          "file": "PF_Sessional_1_Spring_2018.pdf",
-          "path": "./resources/pf-exams/PF_Sessional_1_Spring_2018.pdf",
-          "size_kb": 443
-        },
-        {
-          "title": "PF Sessional-2 (Spring 2018)",
-          "file": "PF_Sessional_2_Spring_2018.pdf",
-          "path": "./resources/pf-exams/PF_Sessional_2_Spring_2018.pdf",
-          "size_kb": 538
-        },
-        {
-          "title": "PF Sessional-2 Solution (Spring 2018)",
-          "file": "PF_Sessional_2_Solution_Spring_2018.pdf",
-          "path": "./resources/pf-exams/PF_Sessional_2_Solution_Spring_2018.pdf",
-          "size_kb": 116
-        },
-        {
-          "title": "PF Final Exam (Spring 2018)",
-          "file": "PF_Final_Exam_Spring_2018.pdf",
-          "path": "./resources/pf-exams/PF_Final_Exam_Spring_2018.pdf",
-          "size_kb": 624
-        },
-        {
-          "title": "PF Final Exam Solution (Spring 2018)",
-          "file": "PF_Final_Exam_Solution_Spring_2018.pdf",
-          "path": "./resources/pf-exams/PF_Final_Exam_Solution_Spring_2018.pdf",
-          "size_kb": 144
-        },
-        {
-          "title": "PF Midterm-I (Fall 2020)",
-          "file": "PF_Midterm_I_Fall_2020.pdf",
-          "path": "./resources/pf-exams/PF_Midterm_I_Fall_2020.pdf",
-          "size_kb": 2028
         }
       ]
     },
@@ -246,6 +267,34 @@
           "file": "OOP_Mid_1_2020_Solution.pdf",
           "path": "./resources/oop-exams/OOP_Mid_1_2020_Solution.pdf",
           "size_kb": 1749
+        },
+        {
+          "title": "OOP \u2014 Mid-term I Solution",
+          "file": "Mid-term I _Solution_.docx.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Object%20Oriented%20Porgamming/Mid-term%20I%20_Solution_.docx.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Object%20Oriented%20Porgamming/Mid-term%20I%20_Solution_.docx.pdf",
+          "size_kb": 159
+        },
+        {
+          "title": "OOP \u2014 Mid-term II Solution",
+          "file": "Mid-term II _Solution_.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Object%20Oriented%20Porgamming/Mid-term%20II%20_Solution_.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Object%20Oriented%20Porgamming/Mid-term%20II%20_Solution_.pdf",
+          "size_kb": 239
+        },
+        {
+          "title": "OOP Mid I Spring 2020 Solution",
+          "file": "OOP_MID I_Spring 2020 _ Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Object%20Oriented%20Porgamming/OOP_MID%20I_Spring%202020%20_%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Object%20Oriented%20Porgamming/OOP_MID%20I_Spring%202020%20_%20Solution.pdf",
+          "size_kb": 365
+        },
+        {
+          "title": "OOP \u2014 One Hour Test",
+          "file": "One Hour Test.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Object%20Oriented%20Porgamming/One%20Hour%20Test.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Object%20Oriented%20Porgamming/One%20Hour%20Test.pdf",
+          "size_kb": 222
         }
       ]
     },
@@ -325,6 +374,916 @@
           "file": "OOP_CP_Lab_Final_Summer_2017.pdf",
           "path": "./resources/oop-lab-exams/OOP_CP_Lab_Final_Summer_2017.pdf",
           "size_kb": 962
+        }
+      ]
+    },
+    {
+      "id": "algorithms-exams",
+      "name": "Algorithms Past Papers",
+      "subtitle": "Analysis of Algorithms",
+      "files": [
+        {
+          "title": "Algorithms \u2014 Final 2019 Fall Paper",
+          "file": "Final 2019 Fall Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Final%202019%20Fall%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Final%202019%20Fall%20Paper.pdf",
+          "size_kb": 493
+        },
+        {
+          "title": "Algorithms \u2014 Final 2019 Fall Solution",
+          "file": "Final 2019 Fall Soution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Final%202019%20Fall%20Soution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Final%202019%20Fall%20Soution.pdf",
+          "size_kb": 1113
+        },
+        {
+          "title": "Algorithms \u2014 Final 2021 December Solution",
+          "file": "Final 2021 December Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Final%202021%20December%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Final%202021%20December%20Solution.pdf",
+          "size_kb": 1323
+        },
+        {
+          "title": "Algorithms \u2014 Final 2021 January Paper Solution",
+          "file": "Final 2021 January Paper + Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Final%202021%20January%20Paper%20%2B%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Final%202021%20January%20Paper%20%2B%20Solution.pdf",
+          "size_kb": 1200
+        },
+        {
+          "title": "Algorithms \u2014 Mid 1 2017 September Paper",
+          "file": "Mid1 2017 September Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202017%20September%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202017%20September%20Paper.pdf",
+          "size_kb": 803
+        },
+        {
+          "title": "Algorithms \u2014 Mid 1 2017 September Solution v1",
+          "file": "Mid1 2017 September Solution_v1.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202017%20September%20Solution_v1.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202017%20September%20Solution_v1.pdf",
+          "size_kb": 619
+        },
+        {
+          "title": "Algorithms \u2014 Mid 1 2018 October Paper Solution",
+          "file": "Mid1 2018 October Paper + Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202018%20October%20Paper%20%2B%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202018%20October%20Paper%20%2B%20Solution.pdf",
+          "size_kb": 744
+        },
+        {
+          "title": "Algorithms \u2014 Mid 1 2018 September Paper Solution",
+          "file": "Mid1 2018 September Paper + solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202018%20September%20Paper%20%2B%20solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202018%20September%20Paper%20%2B%20solution.pdf",
+          "size_kb": 560
+        },
+        {
+          "title": "Algorithms \u2014 Mid 1 2018 September Solution",
+          "file": "Mid1 2018 September Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202018%20September%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202018%20September%20Solution.pdf",
+          "size_kb": 663
+        },
+        {
+          "title": "Algorithms \u2014 Mid 1 2020 October Paper Solution",
+          "file": "Mid1 2020 October Paper + Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202020%20October%20Paper%20%2B%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202020%20October%20Paper%20%2B%20Solution.pdf",
+          "size_kb": 2999
+        },
+        {
+          "title": "Algorithms \u2014 Mid 1 2021 October Paper",
+          "file": "Mid1 2021 October Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202021%20October%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202021%20October%20Paper.pdf",
+          "size_kb": 253
+        },
+        {
+          "title": "Algorithms \u2014 Mid 1 2021 October Solution",
+          "file": "Mid1 2021 October solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202021%20October%20solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid1%202021%20October%20solution.pdf",
+          "size_kb": 1214
+        },
+        {
+          "title": "Algorithms \u2014 Mid 2 2017 October Paper",
+          "file": "Mid2 2017 October Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202017%20October%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202017%20October%20Paper.pdf",
+          "size_kb": 562
+        },
+        {
+          "title": "Algorithms \u2014 Mid 2 2017 October Solution",
+          "file": "Mid2 2017 October Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202017%20October%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202017%20October%20Solution.pdf",
+          "size_kb": 888
+        },
+        {
+          "title": "Algorithms \u2014 Mid 2 2018 November Paper",
+          "file": "Mid2 2018 November Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202018%20November%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202018%20November%20Paper.pdf",
+          "size_kb": 398
+        },
+        {
+          "title": "Algorithms \u2014 Mid 2 2018 November Solution",
+          "file": "Mid2 2018 November Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202018%20November%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202018%20November%20Solution.pdf",
+          "size_kb": 1027
+        },
+        {
+          "title": "Algorithms \u2014 Mid 2 2019 November Paper",
+          "file": "Mid2 2019 November Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202019%20November%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202019%20November%20Paper.pdf",
+          "size_kb": 364
+        },
+        {
+          "title": "Algorithms \u2014 Mid 2 2019 November Solution",
+          "file": "Mid2 2019 November Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202019%20November%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202019%20November%20Solution.pdf",
+          "size_kb": 424
+        },
+        {
+          "title": "Algorithms \u2014 Mid 2 2020 November Paper",
+          "file": "Mid2 2020 November Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202020%20November%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202020%20November%20Paper.pdf",
+          "size_kb": 556
+        },
+        {
+          "title": "Algorithms \u2014 Mid 2 2020 November Solution",
+          "file": "Mid2 2020 November Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202020%20November%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Alanysis%20of%20Algorithms/Mid2%202020%20November%20Solution.pdf",
+          "size_kb": 894
+        }
+      ]
+    },
+    {
+      "id": "ai-exams",
+      "name": "AI Past Papers",
+      "subtitle": "Artificial Intelligence",
+      "files": [
+        {
+          "title": "AI Mid 2 Spring 2018",
+          "file": "AI MID 2 SPRING 2018.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/AI%20MID%202%20SPRING%202018.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/AI%20MID%202%20SPRING%202018.pdf",
+          "size_kb": 4443
+        },
+        {
+          "title": "AI \u2014 AI2002 2022 Mid 2 BSCS BSE 4 03 2022",
+          "file": "AI2002_2022_Mid_2_BSCS_BSE_4_03_2022.docx.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/AI2002_2022_Mid_2_BSCS_BSE_4_03_2022.docx.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/AI2002_2022_Mid_2_BSCS_BSE_4_03_2022.docx.pdf",
+          "size_kb": 146
+        },
+        {
+          "title": "AI \u2014 CS 401-AI-Spring 2015-MT2-Solution",
+          "file": "CS+401-AI-Spring+2015-MT2-sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/CS%2B401-AI-Spring%2B2015-MT2-sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/CS%2B401-AI-Spring%2B2015-MT2-sol.pdf",
+          "size_kb": 634
+        },
+        {
+          "title": "AI \u2014 CS 401-AI-Spring 2016-MT2-Solution",
+          "file": "CS+401-AI-Spring+2016-MT2-Sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/CS%2B401-AI-Spring%2B2016-MT2-Sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/CS%2B401-AI-Spring%2B2016-MT2-Sol.pdf",
+          "size_kb": 158
+        },
+        {
+          "title": "AI \u2014 CS401-AI-Spring 2017-MT2-Solution",
+          "file": "CS401-AI-Spring2017-MT2-Sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/CS401-AI-Spring2017-MT2-Sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/CS401-AI-Spring2017-MT2-Sol.pdf",
+          "size_kb": 694
+        },
+        {
+          "title": "AI \u2014 Solution AI2002 MidTerm 1 Fall 2022",
+          "file": "SOLUTION___AI2002____MidTerm_1_Fall2022.docx.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/SOLUTION___AI2002____MidTerm_1_Fall2022.docx.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/SOLUTION___AI2002____MidTerm_1_Fall2022.docx.pdf",
+          "size_kb": 388
+        },
+        {
+          "title": "AI \u2014 Mid Spring 2021 Mid 1",
+          "file": "mid spring 2021 mid 1.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/mid%20spring%202021%20mid%201.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/mid%20spring%202021%20mid%201.pdf",
+          "size_kb": 109
+        },
+        {
+          "title": "AI \u2014 Mid 2 Solution",
+          "file": "mid2 solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/mid2%20solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Artificial%20Intelligence/mid2%20solution.pdf",
+          "size_kb": 133
+        }
+      ]
+    },
+    {
+      "id": "cn-exams",
+      "name": "CN Past Papers",
+      "subtitle": "Computer Networks",
+      "files": [
+        {
+          "title": "CN \u2014 Assignment-1",
+          "file": "Assignment-1.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Assignment-1.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Assignment-1.pdf",
+          "size_kb": 147
+        },
+        {
+          "title": "CN Mid 1 Spring 2018",
+          "file": "CN MID 1 Spring 2018 (1).pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/CN%20MID%201%20Spring%202018%20%281%29.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/CN%20MID%201%20Spring%202018%20%281%29.pdf",
+          "size_kb": 5947
+        },
+        {
+          "title": "CN Mid II Spring 2018",
+          "file": "CN MID II Sring 2018.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/CN%20MID%20II%20Sring%202018.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/CN%20MID%20II%20Sring%202018.pdf",
+          "size_kb": 14667
+        },
+        {
+          "title": "CN Mid 2 - Solution",
+          "file": "CN Mid 2 - Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/CN%20Mid%202%20-%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/CN%20Mid%202%20-%20Solution.pdf",
+          "size_kb": 904
+        },
+        {
+          "title": "CN - Assignment 4 (Solution)",
+          "file": "Computer Networks - Assignment 4 (Solution).pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Assignment%204%20%28Solution%29.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Assignment%204%20%28Solution%29.pdf",
+          "size_kb": 569
+        },
+        {
+          "title": "CN - Assignment 4",
+          "file": "Computer Networks - Assignment 4.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Assignment%204.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Assignment%204.pdf",
+          "size_kb": 130
+        },
+        {
+          "title": "CN - Final with Solution",
+          "file": "Computer Networks - Final with Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Final%20with%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Final%20with%20Solution.pdf",
+          "size_kb": 1028
+        },
+        {
+          "title": "CN - Homework 2 (Solution)",
+          "file": "Computer Networks - Homework 2 (Solution).pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Homework%202%20%28Solution%29.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Homework%202%20%28Solution%29.pdf",
+          "size_kb": 334
+        },
+        {
+          "title": "CN - Past Paper",
+          "file": "Computer Networks - Past Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Past%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Past%20Paper.pdf",
+          "size_kb": 154
+        },
+        {
+          "title": "CN - Practice Exam",
+          "file": "Computer Networks - Practice Exam.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Practice%20Exam.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Practice%20Exam.pdf",
+          "size_kb": 271
+        },
+        {
+          "title": "CN - Solution Paper 2012",
+          "file": "Computer Networks - Solution Paper 2012.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Solution%20Paper%202012.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20-%20Solution%20Paper%202012.pdf",
+          "size_kb": 221
+        },
+        {
+          "title": "CN Finals - Spring 2015",
+          "file": "Computer Networks Finals - Spring 2015.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20Finals%20-%20Spring%202015.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20Finals%20-%20Spring%202015.pdf",
+          "size_kb": 1267
+        },
+        {
+          "title": "CN Mid 1 - Solution",
+          "file": "Computer Networks Mid 1 - Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20Mid%201%20-%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20Mid%201%20-%20Solution.pdf",
+          "size_kb": 1219
+        },
+        {
+          "title": "CN Mid 2 - Solution Paper",
+          "file": "Computer Networks Mid 2 - Solution Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20Mid%202%20-%20Solution%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Computer%20Networks%20Mid%202%20-%20Solution%20Paper.pdf",
+          "size_kb": 18414
+        },
+        {
+          "title": "CN \u2014 Mid 2 Solved",
+          "file": "Mid_2_Solved.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Mid_2_Solved.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Mid_2_Solved.pdf",
+          "size_kb": 328
+        },
+        {
+          "title": "CN \u2014 Quiz I Solution",
+          "file": "Quiz I Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Quiz%20I%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/Quiz%20I%20Solution.pdf",
+          "size_kb": 1025
+        },
+        {
+          "title": "CN \u2014 Final",
+          "file": "final.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/final.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/final.pdf",
+          "size_kb": 373
+        },
+        {
+          "title": "CN \u2014 Mid 1",
+          "file": "mid 1.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/mid%201.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/mid%201.pdf",
+          "size_kb": 83
+        },
+        {
+          "title": "CN \u2014 Mid 2",
+          "file": "mid 2.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/mid%202.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/mid%202.pdf",
+          "size_kb": 402
+        },
+        {
+          "title": "CN \u2014 Past Mid 2 Paper",
+          "file": "past mid2 paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/past%20mid2%20paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Networks/past%20mid2%20paper.pdf",
+          "size_kb": 403
+        }
+      ]
+    },
+    {
+      "id": "coal-exams",
+      "name": "COAL Past Papers",
+      "subtitle": "Computer Organization and Assembly Language (COAL)",
+      "files": [
+        {
+          "title": "COAL Final Fall 20(Solution)",
+          "file": "COAL Final_Fall20(Solution).pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/COAL%20Final_Fall20%28Solution%29.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/COAL%20Final_Fall20%28Solution%29.pdf",
+          "size_kb": 438
+        },
+        {
+          "title": "COAL Mid 2 Fall 20 Solution",
+          "file": "COAL MID 2_Fall20_Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/COAL%20MID%202_Fall20_Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/COAL%20MID%202_Fall20_Solution.pdf",
+          "size_kb": 423
+        },
+        {
+          "title": "COAL Mid II Spring 19 Solution",
+          "file": "COAL+MID+II_SPRING19_SOL.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/COAL%2BMID%2BII_SPRING19_SOL.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/COAL%2BMID%2BII_SPRING19_SOL.pdf",
+          "size_kb": 448
+        },
+        {
+          "title": "COAL Final Spring 2020",
+          "file": "COAL_Final_Spring2020.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/COAL_Final_Spring2020.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/COAL_Final_Spring2020.pdf",
+          "size_kb": 310
+        },
+        {
+          "title": "COAL \u2014 Quiz III GR1 Paper B Spring 19 Solution",
+          "file": "Quiz+III_GR1+_Paper+B__Spring19_Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BIII_GR1%2B_Paper%2BB__Spring19_Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BIII_GR1%2B_Paper%2BB__Spring19_Solution.pdf",
+          "size_kb": 404
+        },
+        {
+          "title": "COAL \u2014 Quiz III GR2 GR3 Paper A Spring 19 Solution",
+          "file": "Quiz+III_GR2_GR3+_Paper+A__Spring19_Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BIII_GR2_GR3%2B_Paper%2BA__Spring19_Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BIII_GR2_GR3%2B_Paper%2BA__Spring19_Solution.pdf",
+          "size_kb": 335
+        },
+        {
+          "title": "COAL \u2014 Quiz III GR2 GR3 Paper B Spring 19 Solution",
+          "file": "Quiz+III_GR2_GR3+_Paper+B__Spring19_Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BIII_GR2_GR3%2B_Paper%2BB__Spring19_Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BIII_GR2_GR3%2B_Paper%2BB__Spring19_Solution.pdf",
+          "size_kb": 332
+        },
+        {
+          "title": "COAL \u2014 Quiz II GR1 Paper B Spring 19",
+          "file": "Quiz+II_GR1+_Paper+B__Spring19.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BII_GR1%2B_Paper%2BB__Spring19.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BII_GR1%2B_Paper%2BB__Spring19.pdf",
+          "size_kb": 166
+        },
+        {
+          "title": "COAL \u2014 Quiz II GR2 Paper A Spring 19",
+          "file": "Quiz+II_GR2+_Paper+A__Spring19.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BII_GR2%2B_Paper%2BA__Spring19.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BII_GR2%2B_Paper%2BA__Spring19.pdf",
+          "size_kb": 163
+        },
+        {
+          "title": "COAL \u2014 Quiz II GR3 Paper A Spring 19",
+          "file": "Quiz+II_GR3+_Paper+A__Spring19.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BII_GR3%2B_Paper%2BA__Spring19.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/Quiz%2BII_GR3%2B_Paper%2BA__Spring19.pdf",
+          "size_kb": 165
+        },
+        {
+          "title": "coal Final Paper Spring 2017",
+          "file": "coal final paper spring 2017.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/coal%20final%20paper%20spring%202017.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29/coal%20final%20paper%20spring%202017.pdf",
+          "size_kb": 2432
+        }
+      ]
+    },
+    {
+      "id": "db-exams",
+      "name": "DB Past Papers",
+      "subtitle": "Database Systems",
+      "files": [
+        {
+          "title": "DB Final Fall 2015 Solution-1",
+          "file": "DB_Final_Fall2015_Solution-1.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Database%20Systems/DB_Final_Fall2015_Solution-1.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Database%20Systems/DB_Final_Fall2015_Solution-1.pdf",
+          "size_kb": 651
+        },
+        {
+          "title": "DB \u2014 Database Systems Final - Fall 2018",
+          "file": "Database Systems Final - Fall 2018.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Database%20Systems/Database%20Systems%20Final%20-%20Fall%202018.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Database%20Systems/Database%20Systems%20Final%20-%20Fall%202018.pdf",
+          "size_kb": 462
+        },
+        {
+          "title": "DB \u2014 Database Systems Past Paper",
+          "file": "Database Systems Past Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Database%20Systems/Database%20Systems%20Past%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Database%20Systems/Database%20Systems%20Past%20Paper.pdf",
+          "size_kb": 421
+        },
+        {
+          "title": "DB \u2014 DatabaseSystemsFinal-Fall 2018 Solution",
+          "file": "DatabaseSystemsFinal-Fall2018_SOLUTION_.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Database%20Systems/DatabaseSystemsFinal-Fall2018_SOLUTION_.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Database%20Systems/DatabaseSystemsFinal-Fall2018_SOLUTION_.pdf",
+          "size_kb": 463
+        }
+      ]
+    },
+    {
+      "id": "deep-learning-exams",
+      "name": "Deep Learning Past Papers",
+      "subtitle": "Deep Learning with Perception",
+      "files": [
+        {
+          "title": "Deep Learning \u2014 Mid 1",
+          "file": "MID1.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Deep%20Learning%20with%20Perception/MID1.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Deep%20Learning%20with%20Perception/MID1.pdf",
+          "size_kb": 219
+        }
+      ]
+    },
+    {
+      "id": "de-exams",
+      "name": "DE Past Papers",
+      "subtitle": "Differential Equations",
+      "files": [
+        {
+          "title": "DE Final Spring 2020",
+          "file": "DE Final Spring 2020.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Differential%20Equations/DE%20Final%20Spring%202020.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Differential%20Equations/DE%20Final%20Spring%202020.pdf",
+          "size_kb": 251
+        }
+      ]
+    },
+    {
+      "id": "dld-exams",
+      "name": "DLD Past Papers",
+      "subtitle": "Digital Logic Design",
+      "files": [
+        {
+          "title": "DLD Mid-1 Exam Sp-19-KEY",
+          "file": "DLD Mid-1 Exam Sp-19-KEY.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Digital%20Logic%20Design/DLD%20Mid-1%20Exam%20Sp-19-KEY.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Digital%20Logic%20Design/DLD%20Mid-1%20Exam%20Sp-19-KEY.pdf",
+          "size_kb": 331
+        },
+        {
+          "title": "DLD \u2014 Final 2020 DLD",
+          "file": "Final 2020 DLD.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Digital%20Logic%20Design/Final%202020%20DLD.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Digital%20Logic%20Design/Final%202020%20DLD.pdf",
+          "size_kb": 634
+        }
+      ]
+    },
+    {
+      "id": "ecc-exams",
+      "name": "ECC Past Papers",
+      "subtitle": "Exams & study materials",
+      "files": [
+        {
+          "title": "ECC \u2014 Final (Final Version)",
+          "file": "Final (Final Version).pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/ECC/Final%20%28Final%20Version%29.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/ECC/Final%20%28Final%20Version%29.pdf",
+          "size_kb": 552
+        },
+        {
+          "title": "ECC \u2014 Final Exam ECC Theory",
+          "file": "Final Exam ECC Theory.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/ECC/Final%20Exam%20ECC%20Theory.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/ECC/Final%20Exam%20ECC%20Theory.pdf",
+          "size_kb": 703
+        }
+      ]
+    },
+    {
+      "id": "ecc-lab-exams",
+      "name": "ECC Lab Past Papers",
+      "subtitle": "Exams & study materials",
+      "files": [
+        {
+          "title": "ECC Lab \u2014 Final Exam ECC Lab",
+          "file": "Final Exam ECC Lab.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/ECC/Final%20Exam%20ECC%20Lab.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/ECC/Final%20Exam%20ECC%20Lab.pdf",
+          "size_kb": 473
+        },
+        {
+          "title": "ECC Lab \u2014 FinalLab(Final Version)",
+          "file": "FinalLab(Final Version).pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/ECC/FinalLab%28Final%20Version%29.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/ECC/FinalLab%28Final%20Version%29.pdf",
+          "size_kb": 479
+        }
+      ]
+    },
+    {
+      "id": "ir-exams",
+      "name": "IR Past Papers",
+      "subtitle": "Information Retrieval",
+      "files": [
+        {
+          "title": "IR \u2014 CS317-IR-Final Exam - Spring 2020-Solution",
+          "file": "CS317-IR-Final Exam - Spring 2020-sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS317-IR-Final%20Exam%20-%20Spring%202020-sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS317-IR-Final%20Exam%20-%20Spring%202020-sol.pdf",
+          "size_kb": 1058
+        },
+        {
+          "title": "IR \u2014 CS317-IR-FinalExam - Spring 2018 -Solution",
+          "file": "CS317-IR-FinalExam+-+Spring+2018+-Sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS317-IR-FinalExam%2B-%2BSpring%2B2018%2B-Sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS317-IR-FinalExam%2B-%2BSpring%2B2018%2B-Sol.pdf",
+          "size_kb": 885
+        },
+        {
+          "title": "IR \u2014 CS317-IR-Midterm II- Spring 2018 -Solution",
+          "file": "CS317-IR-Midterm+II-+Spring+2018+-Sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS317-IR-Midterm%2BII-%2BSpring%2B2018%2B-Sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS317-IR-Midterm%2BII-%2BSpring%2B2018%2B-Sol.pdf",
+          "size_kb": 626
+        },
+        {
+          "title": "IR \u2014 CS4051-IR-Midterm-I Spring 2022-Solution",
+          "file": "CS4051-IR-Midterm-I Spring 2022-sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS4051-IR-Midterm-I%20Spring%202022-sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS4051-IR-Midterm-I%20Spring%202022-sol.pdf",
+          "size_kb": 565
+        },
+        {
+          "title": "IR \u2014 CS567-IRTM-M2-Fall 2017-Solution",
+          "file": "CS567-IRTM-M2-Fall+2017-sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IRTM-M2-Fall%2B2017-sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IRTM-M2-Fall%2B2017-sol.pdf",
+          "size_kb": 357
+        },
+        {
+          "title": "IR \u2014 CS567-IR TM-FinalExam2015-Solution",
+          "file": "CS567-IR_TM-FinalExam2015-sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IR_TM-FinalExam2015-sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IR_TM-FinalExam2015-sol.pdf",
+          "size_kb": 153
+        },
+        {
+          "title": "IR \u2014 CS567-IR TM-FinalExam2016-Solution",
+          "file": "CS567-IR_TM-FinalExam2016-sol (1).pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IR_TM-FinalExam2016-sol%20%281%29.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IR_TM-FinalExam2016-sol%20%281%29.pdf",
+          "size_kb": 187
+        },
+        {
+          "title": "IR \u2014 CS567-IR TM-M2-Fall 2016-Solution",
+          "file": "CS567-IR_TM-M2-Fall+2016-sol.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IR_TM-M2-Fall%2B2016-sol.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IR_TM-M2-Fall%2B2016-sol.pdf",
+          "size_kb": 138
+        },
+        {
+          "title": "IR \u2014 CS567-IR TM-M2-Solution",
+          "file": "CS567-IR_TM-M2-solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IR_TM-M2-solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/CS567-IR_TM-M2-solution.pdf",
+          "size_kb": 111
+        },
+        {
+          "title": "IR \u2014 Mid 1 Fall 2014",
+          "file": "MID 1 FaLL 2014.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/MID%201%20FaLL%202014.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/MID%201%20FaLL%202014.pdf",
+          "size_kb": 123
+        },
+        {
+          "title": "IR \u2014 Mid 1 Fall 2016",
+          "file": "MID 1 FaLL 2016.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/MID%201%20FaLL%202016.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/MID%201%20FaLL%202016.pdf",
+          "size_kb": 128
+        },
+        {
+          "title": "IR \u2014 Mid 1 Fall 2017",
+          "file": "MID 1 FaLL 2017.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/MID%201%20FaLL%202017.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/MID%201%20FaLL%202017.pdf",
+          "size_kb": 761
+        },
+        {
+          "title": "IR \u2014 Mid 1 Spring 2018",
+          "file": "MID 1 SPRING 2018.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/MID%201%20SPRING%202018.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Retrieval/MID%201%20SPRING%202018.pdf",
+          "size_kb": 719
+        }
+      ]
+    },
+    {
+      "id": "infosec-exams",
+      "name": "InfoSec Past Papers",
+      "subtitle": "Information Security",
+      "files": [
+        {
+          "title": "InfoSec \u2014 CS3002 IS Mid 2 Fall 2021 Solution",
+          "file": "CS3002 IS Mid2 Fall 2021 solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Security/CS3002%20IS%20Mid2%20Fall%202021%20solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Security/CS3002%20IS%20Mid2%20Fall%202021%20solution.pdf",
+          "size_kb": 320
+        },
+        {
+          "title": "InfoSec \u2014 Midterm 2 - Solution",
+          "file": "Midterm 2 - Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Information%20Security/Midterm%202%20-%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Information%20Security/Midterm%202%20-%20Solution.pdf",
+          "size_kb": 225
+        }
+      ]
+    },
+    {
+      "id": "nc-exams",
+      "name": "NC Past Papers",
+      "subtitle": "Numerical Computing",
+      "files": [
+        {
+          "title": "NC \u2014 Final-NC-2020",
+          "file": "Final-NC-2020.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/NUMERICAL%20COMPUTING/Final-NC-2020.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/NUMERICAL%20COMPUTING/Final-NC-2020.pdf",
+          "size_kb": 580
+        }
+      ]
+    },
+    {
+      "id": "ncys-exams",
+      "name": "NCYS Past Papers",
+      "subtitle": "Network and Cyber Security",
+      "files": [
+        {
+          "title": "NCYS \u2014 Network and cyber security",
+          "file": "Network and cyber security.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Ncys/Network%20and%20cyber%20security.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Ncys/Network%20and%20cyber%20security.pdf",
+          "size_kb": 1397
+        }
+      ]
+    },
+    {
+      "id": "os-exams",
+      "name": "OS Past Papers",
+      "subtitle": "Operating Systems",
+      "files": [
+        {
+          "title": "OS \u2014 CS205-FINALEXAM",
+          "file": "CS205-FINALEXAM.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/CS205-FINALEXAM.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/CS205-FINALEXAM.pdf",
+          "size_kb": 400
+        },
+        {
+          "title": "OS \u2014 Final 2020 Solution",
+          "file": "Final 2020 Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/Final%202020%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/Final%202020%20Solution.pdf",
+          "size_kb": 337
+        },
+        {
+          "title": "OS \u2014 Mid # 2 - Solution",
+          "file": "Mid # 2 - Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/Mid%20%23%202%20-%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/Mid%20%23%202%20-%20Solution.pdf",
+          "size_kb": 867
+        },
+        {
+          "title": "OS Mid 1 - Exam",
+          "file": "OS Mid 1 - Exam.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/OS%20Mid%201%20-%20Exam.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/OS%20Mid%201%20-%20Exam.pdf",
+          "size_kb": 164
+        },
+        {
+          "title": "OS Mid 1",
+          "file": "OS_Mid1.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/OS_Mid1.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/OS_Mid1.pdf",
+          "size_kb": 126
+        },
+        {
+          "title": "OS \u2014 Paper Final-2020",
+          "file": "Paper_Final-2020.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/Paper_Final-2020.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/Paper_Final-2020.pdf",
+          "size_kb": 494
+        },
+        {
+          "title": "OS \u2014 Solve-Mid 1-OS-Spring 2022",
+          "file": "Solve-Mid1-OS-Spring2022.docx.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/Solve-Mid1-OS-Spring2022.docx.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Operating%20Systems/Solve-Mid1-OS-Spring2022.docx.pdf",
+          "size_kb": 688
+        }
+      ]
+    },
+    {
+      "id": "pdc-exams",
+      "name": "PDC Past Papers",
+      "subtitle": "Parallel and Distributed Computing",
+      "files": [
+        {
+          "title": "PDC \u2014 Mid # 2 Solution",
+          "file": "Mid # 2 Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Parallel%20and%20Distributed%20Computing/Mid%20%23%202%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Parallel%20and%20Distributed%20Computing/Mid%20%23%202%20Solution.pdf",
+          "size_kb": 727
+        },
+        {
+          "title": "PDC \u2014 Solution PDC Final Fall 2021",
+          "file": "Solution PDC final fall2021.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Parallel%20and%20Distributed%20Computing/Solution%20PDC%20final%20fall2021.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Parallel%20and%20Distributed%20Computing/Solution%20PDC%20final%20fall2021.pdf",
+          "size_kb": 1124
+        }
+      ]
+    },
+    {
+      "id": "stats-exams",
+      "name": "Stats Past Papers",
+      "subtitle": "Probability & Statistics",
+      "files": [
+        {
+          "title": "Stats \u2014 Mid-2 Solution and Paper",
+          "file": "Mid-2 Solution and Paper.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Probability%20%26%20Statistics/Mid-2%20Solution%20and%20Paper.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Probability%20%26%20Statistics/Mid-2%20Solution%20and%20Paper.pdf",
+          "size_kb": 2146
+        },
+        {
+          "title": "Stats \u2014 Prob Notes",
+          "file": "Prob Notes.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Probability%20%26%20Statistics/Prob%20Notes.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Probability%20%26%20Statistics/Prob%20Notes.pdf",
+          "size_kb": 4857
+        }
+      ]
+    },
+    {
+      "id": "ppit-exams",
+      "name": "PPIT Past Papers",
+      "subtitle": "Professional Practices in IT",
+      "files": [
+        {
+          "title": "PPIT \u2014 Final Paper 2025",
+          "file": "Final Paper 2025.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Professional%20Practices%20in%20IT/Final%20Paper%202025.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Professional%20Practices%20in%20IT/Final%20Paper%202025.pdf",
+          "size_kb": 2424
+        }
+      ]
+    },
+    {
+      "id": "se-exams",
+      "name": "SE Past Papers",
+      "subtitle": "Software Engineering",
+      "files": [
+        {
+          "title": "SE \u2014 Mid 1 Exam Solution",
+          "file": "Mid1_ exam_solutiom.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Software%20Engineering/Mid1_%20exam_solutiom.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Software%20Engineering/Mid1_%20exam_solutiom.pdf",
+          "size_kb": 122
+        },
+        {
+          "title": "SE \u2014 Mid 2 Exam Solution",
+          "file": "Mid2_ exam_solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Software%20Engineering/Mid2_%20exam_solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Software%20Engineering/Mid2_%20exam_solution.pdf",
+          "size_kb": 228
+        }
+      ]
+    },
+    {
+      "id": "toa-exams",
+      "name": "TOA Past Papers",
+      "subtitle": "Theory of Automata",
+      "files": [
+        {
+          "title": "TOA \u2014 Final Paper Automata",
+          "file": "Final Paper Automata.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/Final%20Paper%20Automata.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/Final%20Paper%20Automata.pdf",
+          "size_kb": 756
+        },
+        {
+          "title": "TOA \u2014 MidTwoExam(ToA) Fall 2017",
+          "file": "MidTwoExam(ToA)_Fall2017 (1) (1).pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/MidTwoExam%28ToA%29_Fall2017%20%281%29%20%281%29.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/MidTwoExam%28ToA%29_Fall2017%20%281%29%20%281%29.pdf",
+          "size_kb": 914
+        },
+        {
+          "title": "TOA Final Exam Spring 2022",
+          "file": "TOA FInal Exam Spring 2022.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA%20FInal%20Exam%20Spring%202022.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA%20FInal%20Exam%20Spring%202022.pdf",
+          "size_kb": 1190
+        },
+        {
+          "title": "TOA Final 2021 Deficiency",
+          "file": "TOA Final 2021 Deficiency.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA%20Final%202021%20Deficiency.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA%20Final%202021%20Deficiency.pdf",
+          "size_kb": 306
+        },
+        {
+          "title": "TOA Final 2021 Solution",
+          "file": "TOA Final 2021 Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA%20Final%202021%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA%20Final%202021%20Solution.pdf",
+          "size_kb": 612
+        },
+        {
+          "title": "TOA Final Exam Spring 2022 Solution",
+          "file": "TOA Final Exam Spring 2022 Solution.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA%20Final%20Exam%20Spring%202022%20Solution.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA%20Final%20Exam%20Spring%202022%20Solution.pdf",
+          "size_kb": 4802
+        },
+        {
+          "title": "TOA Mid 2 Spring 2021",
+          "file": "TOA_mid2_Spring2021 (3).pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA_mid2_Spring2021%20%283%29.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/TOA_mid2_Spring2021%20%283%29.pdf",
+          "size_kb": 884
+        },
+        {
+          "title": "ToA example Questions",
+          "file": "ToA example Questions.pdf",
+          "path": "https://github.com/codewith-usama/PastPaper-FAST-NUCES/blob/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/ToA%20example%20Questions.pdf",
+          "download": "https://raw.githubusercontent.com/codewith-usama/PastPaper-FAST-NUCES/5b500ddfa00387021c57801936eace92c0356c02/Theory%20of%20Automata/ToA%20example%20Questions.pdf",
+          "size_kb": 1836
         }
       ]
     }
