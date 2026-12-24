@@ -101,14 +101,14 @@ def render_mobile_call_html(
   <meta name="twitter:title" content="Olirm" />
   <meta name="twitter:description" content="Voice AI guide for FAST-NUCES students (Chiniot-Faisalabad CFD &amp; all campuses): campus info, FLEX/GPA/attendance rules, and past-papers exam prep in Roman Urdu and English." />
   <meta name="twitter:image" content="https://olirm.pages.dev/og-image.png" />
-  <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=8" />
-  <link rel="apple-touch-icon" sizes="180x180" href="{icon_base}/apple-touch-icon-180x180.png?v=8" />
-  <link rel="apple-touch-icon" sizes="167x167" href="{icon_base}/apple-touch-icon.png?v=8" />
-  <link rel="apple-touch-icon" sizes="152x152" href="{icon_base}/apple-touch-icon.png?v=8" />
-  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="{icon_base}/apple-touch-icon-precomposed.png?v=8" />
-  <link rel="icon" type="image/svg+xml" href="{icon_base}/favicon.svg?v=8" />
-  <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=8" />
-  <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=8" />
+  <link rel="apple-touch-icon" href="{icon_base}/apple-touch-icon.png?v=9" />
+  <link rel="apple-touch-icon" sizes="180x180" href="{icon_base}/apple-touch-icon-180x180.png?v=9" />
+  <link rel="apple-touch-icon" sizes="167x167" href="{icon_base}/apple-touch-icon.png?v=9" />
+  <link rel="apple-touch-icon" sizes="152x152" href="{icon_base}/apple-touch-icon.png?v=9" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="{icon_base}/apple-touch-icon-precomposed.png?v=9" />
+  <link rel="icon" type="image/svg+xml" href="{icon_base}/favicon.svg?v=9" />
+  <link rel="icon" type="image/png" sizes="192x192" href="{icon_base}/icon-192.png?v=9" />
+  <link rel="icon" type="image/png" sizes="64x64" href="{icon_base}/favicon.png?v=9" />
   <link rel="manifest" href="{safe_manifest}" />
   <title>Olirm</title>
   <script type="application/ld+json">{{"@context":"https://schema.org","@type":"WebApplication","name":"Olirm","alternateName":"Olirm Voice AI","url":"https://olirm.pages.dev/","applicationCategory":"EducationalApplication","operatingSystem":"Web, iOS, Android, Windows, macOS","inLanguage":["en","ur"],"description":"Olirm is an AI voice guide and past-papers exam tutor for FAST-NUCES students, prioritizing Chiniot-Faisalabad (CFD) campus while supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English.","offers":{{"@type":"Offer","price":"0","priceCurrency":"USD"}}}}</script>
@@ -2984,9 +2984,6 @@ def render_mobile_call_html(
     }}
 
     @media (max-width: 680px) {{
-      .corner-brand-btn {{
-        display: none !important;
-      }}
       .top-bar {{
         width: calc(100% - 24px);
         max-width: 440px;
@@ -3046,16 +3043,16 @@ def render_mobile_call_html(
         transform: translateY(0) scale(1);
       }}
       .icon-rail {{
-        left: calc(50% + 26px);
+        left: 50%;
         top: auto;
         bottom: calc(12px + env(safe-area-inset-bottom, 0px));
         transform: translateX(-50%);
         flex-direction: row;
-        padding: 5px 8px;
+        padding: 5px 7px;
       }}
       .rail-btn {{
-        width: 38px;
-        height: 38px;
+        width: 36px;
+        height: 36px;
       }}
       .rail-top-group, .rail-mid-group, .rail-bottom-group {{
         flex-direction: row;
@@ -3337,11 +3334,19 @@ def render_mobile_call_html(
       box-shadow: var(--jelly-shadow-sm);
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease, background 0.18s ease;
     }}
-    /* --- Top-Right Corner Brand Button (moved from left rail) --- */
-    .corner-brand-btn {{
+    /* --- Corner Contact Brand Button (Top-Left Desktop / Bottom-Right Mobile) --- */
+    .corner-contact-wrap {{
       position: fixed;
       top: 16px;
-      right: 16px;
+      left: 16px;
+      z-index: 68;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      overflow: visible;
+    }}
+    .corner-brand-btn {{
+      position: relative;
       width: 46px;
       height: 46px;
       border-radius: 50%;
@@ -3349,7 +3354,7 @@ def render_mobile_call_html(
       display: grid;
       place-items: center;
       cursor: pointer;
-      z-index: 65;
+      flex-shrink: 0;
     }}
     .corner-brand-btn:hover {{
       transform: translateY(-1.5px) scale(1.06);
@@ -3357,23 +3362,104 @@ def render_mobile_call_html(
     .corner-brand-btn:active {{
       transform: translateY(1px) scale(0.95, 0.92);
     }}
+    .corner-brand-btn.is-active {{
+      border-color: #22c55e;
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.28), var(--jelly-shadow-sm);
+    }}
     .corner-brand-btn img {{
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
       object-fit: contain;
       display: block;
       pointer-events: none;
     }}
-    @media (max-width: 760px) {{
-      .corner-brand-btn {{
-        top: 12px;
+    .corner-contact-pop {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      overflow: visible;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(-10px) scale(0.92);
+      transition: opacity 0.2s ease, transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .corner-contact-pop.is-open {{
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(0) scale(1);
+    }}
+    .corner-contact-confirm {{
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #ffffff;
+      white-space: nowrap;
+      min-width: 144px;
+      border: 1px solid rgba(255, 255, 255, 0.36);
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 54%, #15803d 100%);
+      box-shadow:
+        inset 0 2.5px 3.5px rgba(255, 255, 255, 0.54),
+        inset 0 -3.5px 6px rgba(0, 0, 0, 0.26),
+        0 9px 22px rgba(22, 163, 74, 0.38);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }}
+    .corner-contact-confirm::before {{
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 10%;
+      right: 10%;
+      height: 36%;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.44) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+      z-index: 2;
+    }}
+    .corner-contact-pop .hold-toast {{
+      left: 50%;
+      right: auto;
+      transform: translateX(-50%) translateY(-4px) scale(0.94);
+    }}
+    .corner-contact-pop .hold-toast.is-visible {{
+      transform: translateX(-50%) translateY(0) scale(1);
+    }}
+    @media (max-width: 680px) {{
+      .corner-contact-wrap {{
+        top: auto;
+        left: auto;
         right: 12px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        gap: 0;
+      }}
+      .corner-brand-btn {{
         width: 42px;
         height: 42px;
       }}
       .corner-brand-btn img {{
-        width: 24px;
-        height: 24px;
+        width: 26px;
+        height: 26px;
+      }}
+      .corner-contact-pop {{
+        position: absolute;
+        right: 0;
+        left: auto;
+        bottom: calc(100% + 10px);
+        transform: translateY(8px) scale(0.92);
+      }}
+      .corner-contact-pop.is-open {{
+        transform: translateY(0) scale(1);
+      }}
+      .corner-contact-pop .hold-toast {{
+        top: auto;
+        bottom: calc(100% + 10px);
+        right: 0;
+        left: auto;
+        transform: translateY(4px) scale(0.94);
+      }}
+      .corner-contact-pop .hold-toast.is-visible {{
+        transform: translateY(0) scale(1);
       }}
     }}
     .paper-ai-icon-btn.is-active {{
@@ -3427,7 +3513,7 @@ def render_mobile_call_html(
     <header class="auth-topbar">
       <div class="auth-left-nav">
         <a href="./" class="brand-link">
-          <img src="{icon_base}favicon.svg?v=8" alt="" width="26" height="26" style="display:block;object-fit:contain;background:transparent;" />
+          <img src="{icon_base}/favicon.svg?v=9" alt="" width="26" height="26" style="display:block;object-fit:contain;background:transparent;" />
           Olirm
         </a>
       </div>
@@ -3608,13 +3694,22 @@ def render_mobile_call_html(
       </div>
     </section>
 
-    <footer class="auth-footnote">Olirm &mdash; The AI Agent &middot; &copy; 2026 Olirm. All rights reserved. &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
+    <footer class="auth-footnote">&copy; 2026 Olirm. All rights reserved. &middot; <a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></footer>
   </div>
 
   <main class="phone-shell hidden" id="appShell">
-    <button class="corner-brand-btn" id="railHomeBtn" type="button" title="Olirm Home" aria-label="Olirm Home">
-      <img class="rail-brand-img" src="{icon_base}favicon.svg?v=8" alt="Olirm" />
-    </button>
+    <div class="corner-contact-wrap" id="cornerContactWrap">
+      <button class="corner-brand-btn" id="railHomeBtn" type="button" title="Contact Olirm" aria-label="Contact Olirm" aria-expanded="false">
+        <img class="rail-brand-img" src="{icon_base}/favicon.svg?v=9" alt="Olirm" />
+      </button>
+      <div class="corner-contact-pop" id="cornerContactPop">
+        <button type="button" class="corner-contact-confirm hold-btn" id="cornerContactConfirmBtn" aria-label="Hold to contact Olirm via Gmail">
+          <span class="hold-fill" id="cornerContactFill" aria-hidden="true"></span>
+          <span class="hold-label" id="cornerContactLabel">Contact us</span>
+        </button>
+        <span class="hold-toast" id="cornerContactToast" role="status" aria-live="polite">Hold to confirm</span>
+      </div>
+    </div>
 
     <nav class="icon-rail" id="iconRail" aria-label="Sidebar navigation">
       <div class="rail-mid-group">
@@ -3665,7 +3760,7 @@ def render_mobile_call_html(
 
     <div class="top-bar">
       <span class="brand">
-        <img src="{icon_base}favicon.svg?v=8" alt="" width="22" height="22" style="display:block;object-fit:contain;" />
+        <img src="{icon_base}/favicon.svg?v=9" alt="" width="22" height="22" style="display:block;object-fit:contain;" />
         Olirm
       </span>
       <div class="top-pills">
@@ -4036,7 +4131,7 @@ def render_mobile_call_html(
     <aside class="paper-ai-box hidden" id="paperAiBox" role="dialog" aria-label="Olirm Paper AI Assistant">
       <div class="paper-ai-head">
         <div class="paper-ai-head-left">
-          <img src="{icon_base}favicon.svg?v=8" alt="" width="24" height="24" style="display:block;flex-shrink:0;" />
+          <img src="{icon_base}/favicon.svg?v=9" alt="" width="24" height="24" style="display:block;flex-shrink:0;" />
           <div class="paper-ai-head-meta">
             <span class="paper-ai-title">Olirm Paper AI</span>
             <span class="paper-ai-ctx" id="paperAiContextPill">Course Documents Assistant</span>
@@ -4065,6 +4160,7 @@ def render_mobile_call_html(
 </body>
 </html>
 """
+
 
 def render_mobile_call_js() -> str:
     """Return the standalone JavaScript bundle for Olirm (used inline locally or as docs/app.js)."""
@@ -5647,7 +5743,6 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       openRailPanel(activePanelName || "chats", false);
     }
 
-    if (railHomeBtn) railHomeBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleAccountPopover(false); });
     if (railResourcesBtn) railResourcesBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("resources", false); });
     if (resBackBtn) resBackBtn.addEventListener("click", () => showResourceFolders());
     if (resSearchInput) resSearchInput.addEventListener("input", () => renderResources());
@@ -8216,8 +8311,6 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       function drawWave(now) {
         requestAnimationFrame(drawWave);
         if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
-        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
-        if (!callLive && drawerOpen) return;
         if (!callLive && now && now - lastWaveTs < 33) return;
         lastWaveTs = now || performance.now();
         const w = waveCanvas.width;
@@ -8390,8 +8483,6 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       function renderFrame() {
         requestAnimationFrame(renderFrame);
         if (document.hidden || (appShell && appShell.classList.contains("hidden"))) return;
-        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
-        if (!callLive && drawerOpen) return;
         elapsed += 0.016;
         phase += 0.24;
         squish *= 0.90;
@@ -9262,8 +9353,6 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
           ctx.clearRect(0, 0, w, h);
           return;
         }
-        const drawerOpen = accountPopover && !accountPopover.classList.contains("hidden");
-        if (drawerOpen) return;
         if (now && now - lastAmbTs < 32) return;
         lastAmbTs = now || performance.now();
 
@@ -9522,6 +9611,12 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
       const wrap = document.getElementById("cornerLogoutWrap");
       const confirmBtn = document.getElementById("cornerLogoutConfirmBtn");
 
+      // 3. Corner Olirm logo -> opens green Hold-to-Confirm "Contact us" -> Gmail compose
+      const contactWrap = document.getElementById("cornerContactWrap");
+      const contactBtn = document.getElementById("railHomeBtn");
+      const contactPop = document.getElementById("cornerContactPop");
+      const contactConfirmBtn = document.getElementById("cornerContactConfirmBtn");
+
       function closeLogoutPop() {
         if (pop) pop.classList.remove("is-open");
         if (circleBtn) {
@@ -9530,16 +9625,39 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
         }
       }
 
+      function closeContactPop() {
+        if (contactPop) contactPop.classList.remove("is-open");
+        if (contactBtn) {
+          contactBtn.classList.remove("is-active");
+          contactBtn.setAttribute("aria-expanded", "false");
+        }
+      }
+
       if (circleBtn && pop) {
         circleBtn.addEventListener("click", (ev) => {
           ev.stopPropagation();
           const willOpen = !pop.classList.contains("is-open");
+          if (willOpen) closeContactPop();
           pop.classList.toggle("is-open", willOpen);
           circleBtn.classList.toggle("is-active", willOpen);
           circleBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
         });
         document.addEventListener("click", (ev) => {
           if (wrap && !wrap.contains(ev.target)) closeLogoutPop();
+        });
+      }
+
+      if (contactBtn && contactPop) {
+        contactBtn.addEventListener("click", (ev) => {
+          ev.stopPropagation();
+          const willOpen = !contactPop.classList.contains("is-open");
+          if (willOpen) closeLogoutPop();
+          contactPop.classList.toggle("is-open", willOpen);
+          contactBtn.classList.toggle("is-active", willOpen);
+          contactBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+        document.addEventListener("click", (ev) => {
+          if (contactWrap && !contactWrap.contains(ev.target)) closeContactPop();
         });
       }
 
@@ -9558,6 +9676,26 @@ _MOBILE_CALL_JS = r"""    if (window.top !== window.self) {
             closeLogoutPop();
             const realLogout = document.getElementById("logoutBtn");
             if (realLogout) realLogout.click();
+          },
+        }
+      );
+
+      wireHoldButton(
+        contactConfirmBtn,
+        document.getElementById("cornerContactFill"),
+        document.getElementById("cornerContactLabel"),
+        document.getElementById("cornerContactToast"),
+        {
+          holdMs: 900,
+          holdText: "Hold…",
+          doneText: "✓ Opening Gmail",
+          cancelToast: "Hold to confirm",
+          rearm: true,
+          onConfirm: () => {
+            closeContactPop();
+            const gmailUrl = "https://mail.google.com/mail/?view=cm&fs=1&to=olirm.support%40gmail.com&su=Olirm%20Support";
+            const opened = window.open(gmailUrl, "_blank", "noopener,noreferrer");
+            if (!opened) window.location.href = gmailUrl;
           },
         }
       );
