@@ -392,13 +392,204 @@
      Expressive Glossy Jet-Black Eyes with Double Catchlights
      ------------------------------------------------------------------------ */
 
-  function drawEyes(ctx, r, lookX, lookY, blink, widen) {
+  function drawHeartShape(ctx, s, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.38);
+    ctx.bezierCurveTo(-s * 0.95, -s * 0.25, -s * 0.55, -s * 0.98, 0, -s * 0.32);
+    ctx.bezierCurveTo(s * 0.55, -s * 0.98, s * 0.95, -s * 0.25, 0, s * 0.38);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawSparkStar(ctx, s, fill) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const rad = i % 2 === 0 ? s : s * 0.34;
+      const a = (Math.PI / 4) * i - Math.PI / 2;
+      if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+    }
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawCheeks(ctx, r, lookY, alpha) {
+    const cy = r * 0.18 + lookY * r * 0.08;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.fillStyle = "rgba(255, 110, 155, " + alpha.toFixed(2) + ")";
+      ctx.beginPath();
+      ctx.ellipse(side * r * 0.44, cy, r * 0.15, r * 0.085, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawEyes(ctx, r, lookX, lookY, blink, widen, emotion, t) {
     const sep = r * 0.30;
     const ey = -r * 0.06 + lookY * r * 0.14;
     const exBase = lookX * r * 0.18;
     const rx = r * 0.125 * (1 + widen * 0.10);
     const ryOpen = r * 0.185 * (1 + widen * 0.16);
     const ry = Math.max(r * 0.025, ryOpen * (1 - blink * 0.92));
+    const time = t || 0;
+
+    if (emotion === "happy") {
+      drawCheeks(ctx, r, lookY, 0.56);
+      ctx.save();
+      ctx.strokeStyle = "#06080d";
+      ctx.lineWidth = Math.max(2.6, r * 0.085);
+      ctx.lineCap = "round";
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(exBase + side * sep, ey + r * 0.05, r * 0.14, Math.PI * 1.12, Math.PI * 1.88);
+        ctx.stroke();
+      }
+      ctx.lineWidth = Math.max(2.2, r * 0.062);
+      ctx.beginPath();
+      ctx.arc(exBase * 0.7, ey + r * 0.24, r * 0.16, Math.PI * 0.14, Math.PI * 0.86);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (emotion === "love") {
+      drawCheeks(ctx, r, lookY, 0.68);
+      const beat = 1 + Math.sin(time * 16) * 0.13;
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(exBase + side * sep, ey + r * 0.02);
+        ctx.scale(beat, beat);
+        drawHeartShape(ctx, r * 0.21, "#ff2e7a");
+        ctx.translate(-r * 0.05, -r * 0.05);
+        drawHeartShape(ctx, r * 0.075, "rgba(255,255,255,0.78)");
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.strokeStyle = "#06080d";
+      ctx.lineWidth = Math.max(2.2, r * 0.058);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.arc(exBase * 0.7, ey + r * 0.25, r * 0.14, Math.PI * 0.15, Math.PI * 0.85);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (emotion === "wink") {
+      drawCheeks(ctx, r, lookY, 0.44);
+      ctx.save();
+      ctx.translate(exBase - sep, ey);
+      ctx.fillStyle = "#06080d";
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 1.12, r * 0.20, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath(); ctx.ellipse(-rx * 0.28, -r * 0.07, rx * 0.36, r * 0.055, -0.35, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = "#06080d";
+      ctx.lineWidth = Math.max(2.6, r * 0.082);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(exBase + sep - r * 0.12, ey - r * 0.08);
+      ctx.lineTo(exBase + sep + r * 0.12, ey + r * 0.01);
+      ctx.lineTo(exBase + sep - r * 0.12, ey + r * 0.10);
+      ctx.stroke();
+      ctx.lineWidth = Math.max(2.2, r * 0.058);
+      ctx.beginPath();
+      ctx.moveTo(exBase * 0.7 - r * 0.10, ey + r * 0.32);
+      ctx.quadraticCurveTo(exBase * 0.7 + r * 0.06, ey + r * 0.39, exBase * 0.7 + r * 0.19, ey + r * 0.25);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (emotion === "surprised") {
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(exBase + side * sep, ey - r * 0.02);
+        ctx.fillStyle = "#06080d";
+        ctx.beginPath(); ctx.ellipse(0, 0, rx * 1.24, r * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath(); ctx.arc(-rx * 0.30, -r * 0.09, rx * 0.38, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.82)";
+        ctx.beginPath(); ctx.arc(rx * 0.28, r * 0.09, rx * 0.17, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.fillStyle = "#06080d";
+      ctx.beginPath(); ctx.ellipse(exBase * 0.6, ey + r * 0.34, r * 0.095, r * 0.12, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,140,170,0.82)";
+      ctx.beginPath(); ctx.ellipse(exBase * 0.6, ey + r * 0.38, r * 0.055, r * 0.045, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return;
+    }
+    if (emotion === "excited") {
+      drawCheeks(ctx, r, lookY, 0.58);
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(exBase + side * sep, ey);
+        ctx.fillStyle = "#06080d";
+        ctx.beginPath(); ctx.ellipse(0, 0, rx * 1.18, r * 0.21, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(time * 2.6 * side);
+        drawSparkStar(ctx, r * 0.135, "#ffe45e");
+        ctx.restore();
+      }
+      ctx.save();
+      ctx.fillStyle = "#06080d";
+      ctx.beginPath(); ctx.arc(exBase * 0.7, ey + r * 0.24, r * 0.16, 0, Math.PI, false); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#ff7aa2";
+      ctx.beginPath(); ctx.ellipse(exBase * 0.7, ey + r * 0.34, r * 0.09, r * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      return;
+    }
+    if (emotion === "shy") {
+      drawCheeks(ctx, r, lookY, 0.80);
+      ctx.save();
+      ctx.strokeStyle = "#06080d";
+      ctx.lineWidth = Math.max(2.4, r * 0.072);
+      ctx.lineCap = "round";
+      for (const side of [-1, 1]) {
+        ctx.beginPath();
+        ctx.arc(exBase + side * sep, ey + r * 0.01, r * 0.11, Math.PI * 0.18, Math.PI * 0.82);
+        ctx.stroke();
+      }
+      ctx.lineWidth = Math.max(2, r * 0.052);
+      ctx.beginPath();
+      ctx.moveTo(exBase * 0.6 - r * 0.11, ey + r * 0.29);
+      ctx.quadraticCurveTo(exBase * 0.6 - r * 0.05, ey + r * 0.36, exBase * 0.6, ey + r * 0.29);
+      ctx.quadraticCurveTo(exBase * 0.6 + r * 0.05, ey + r * 0.36, exBase * 0.6 + r * 0.11, ey + r * 0.29);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
+    if (emotion === "dizzy") {
+      drawCheeks(ctx, r, lookY, 0.42);
+      ctx.save();
+      ctx.strokeStyle = "#06080d";
+      ctx.lineWidth = Math.max(2.2, r * 0.062);
+      ctx.lineCap = "round";
+      for (const side of [-1, 1]) {
+        ctx.save();
+        ctx.translate(exBase + side * sep, ey);
+        ctx.rotate(time * 9 * side);
+        ctx.beginPath();
+        for (let a = 0; a < Math.PI * 3.8; a += 0.28) {
+          const sr = (a / (Math.PI * 3.8)) * r * 0.16;
+          const px = Math.cos(a) * sr;
+          const py = Math.sin(a) * sr;
+          if (a === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.beginPath();
+      ctx.moveTo(exBase * 0.6 - r * 0.16, ey + r * 0.31);
+      ctx.bezierCurveTo(exBase * 0.6 - r * 0.06, ey + r * 0.22, exBase * 0.6 + r * 0.06, ey + r * 0.40, exBase * 0.6 + r * 0.16, ey + r * 0.31);
+      ctx.stroke();
+      ctx.restore();
+      return;
+    }
 
     for (const side of [-1, 1]) {
       const cx = exBase + side * sep;
@@ -442,7 +633,7 @@
      6 Bespoke 3D Role Mascot Renderers
      ------------------------------------------------------------------------ */
 
-  function drawSupportMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected) {
+  function drawSupportMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion) {
     // Overhead curved headphone headband (behind earcups)
     ctx.save();
     ctx.lineCap = "round";
@@ -468,7 +659,7 @@
 
     // Main translucent jelly sphere
     drawJellySphere(ctx, 0, 0, r, pal, 0.92, isSelected);
-    drawEyes(ctx, r, lookX, lookY, blink, widen);
+    drawEyes(ctx, r, lookX, lookY, blink, widen, emotion, t);
 
     // Left & Right 3D glossy headphone earcups
     drawGlossRoundRect(ctx, -r * 1.32, -r * 0.34, r * 0.42, r * 0.72, r * 0.21, pal);
@@ -496,7 +687,7 @@
     drawJellySphere(ctx, r * 0.26, r * 0.60, r * 0.145, pal, 0.96, false);
   }
 
-  function drawResearcherMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected) {
+  function drawResearcherMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion) {
     // Handle extending bottom-right behind lens ring
     ctx.save();
     ctx.rotate(-0.56);
@@ -505,7 +696,7 @@
 
     // Glowing honey-amber jelly body
     drawJellySphere(ctx, 0, 0, r * 0.95, pal, 0.86, isSelected);
-    drawEyes(ctx, r * 0.94, lookX, lookY, blink, widen);
+    drawEyes(ctx, r * 0.94, lookX, lookY, blink, widen, emotion, t);
 
     // Thick translucent magnifying glass ring wrapping body
     ctx.save();
@@ -544,7 +735,7 @@
     drawJellySphere(ctx, -r * 1.24, r * 0.68 + Math.sin(t * 1.8) * r * 0.1, r * 0.085, pal, 0.88, false);
   }
 
-  function drawCoderMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected) {
+  function drawCoderMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion) {
     // Chunky glossy translucent < > brackets flanking the body
     const bob = Math.sin(t * 2.2) * r * 0.04;
 
@@ -561,10 +752,10 @@
 
     // Main emerald-lime jelly sphere
     drawJellySphere(ctx, 0, 0, r * 0.96, pal, 0.92, isSelected);
-    drawEyes(ctx, r * 0.96, lookX, lookY, blink, widen);
+    drawEyes(ctx, r * 0.96, lookX, lookY, blink, widen, emotion, t);
   }
 
-  function drawDesignerMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected) {
+  function drawDesignerMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion) {
     // Floating glossy stylus/pen on right side
     ctx.save();
     ctx.translate(r * 1.16, -r * 0.06 + Math.sin(t * 2.4) * r * 0.06);
@@ -602,7 +793,7 @@
     drawJellySphere(ctx, 0, -r * 0.24, r * 0.10, pal, 0.96, false);
     ctx.restore();
 
-    drawEyes(ctx, r * 0.94, lookX, lookY, blink, widen);
+    drawEyes(ctx, r * 0.94, lookX, lookY, blink, widen, emotion, t);
 
     // Sleek translucent 3D studio glasses frame around eyes
     ctx.save();
@@ -621,7 +812,7 @@
     ctx.restore();
   }
 
-  function drawTranslatorMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected) {
+  function drawTranslatorMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion) {
     // Megaphone grip handle below
     ctx.save();
     drawGlossCapsule(ctx, r * 0.32, r * 0.36, r * 0.14, r * 1.18, r * 0.25, pal);
@@ -689,11 +880,11 @@
     drawJellySphere(ctx, -r * 0.08, r * 0.04, r * 0.94, pal, 0.94, isSelected);
     ctx.save();
     ctx.translate(-r * 0.08, r * 0.04);
-    drawEyes(ctx, r * 0.92, lookX, lookY, blink, widen);
+    drawEyes(ctx, r * 0.92, lookX, lookY, blink, widen, emotion, t);
     ctx.restore();
   }
 
-  function drawAnalystMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected) {
+  function drawAnalystMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion) {
     // 3 bobbing glossy 3D rounded chart bars around mascot
     const h1 = r * (0.58 + 0.14 * Math.sin(t * 2.2));
     const h2 = r * (0.86 + 0.14 * Math.sin(t * 2.6 + 1.1));
@@ -705,16 +896,16 @@
 
     // Main mint-teal translucent jelly body
     drawJellySphere(ctx, 0, 0, r * 0.96, pal, 0.92, isSelected);
-    drawEyes(ctx, r * 0.95, lookX, lookY, blink, widen);
+    drawEyes(ctx, r * 0.95, lookX, lookY, blink, widen, emotion, t);
   }
 
-  function drawMascotByRole(ctx, roleIdx, r, pal, t, lookX, lookY, blink, widen, isSelected) {
-    if (roleIdx === 0) drawSupportMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected);
-    else if (roleIdx === 1) drawResearcherMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected);
-    else if (roleIdx === 2) drawCoderMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected);
-    else if (roleIdx === 3) drawDesignerMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected);
-    else if (roleIdx === 4) drawTranslatorMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected);
-    else drawAnalystMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected);
+  function drawMascotByRole(ctx, roleIdx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion) {
+    if (roleIdx === 0) drawSupportMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion);
+    else if (roleIdx === 1) drawResearcherMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion);
+    else if (roleIdx === 2) drawCoderMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion);
+    else if (roleIdx === 3) drawDesignerMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion);
+    else if (roleIdx === 4) drawTranslatorMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion);
+    else drawAnalystMascot(ctx, r, pal, t, lookX, lookY, blink, widen, isSelected, emotion);
   }
 
   /* ------------------------------------------------------------------------
@@ -832,6 +1023,12 @@
           squishAmp: 0,
           squishPhase: i * 1.3,
           tilt: 0,
+          emotion: "",
+          emotionTimer: 0,
+          emotionDur: 1.55,
+          tapCount: 0,
+          lastTap: 0,
+          lastEmoIdx: -1,
           pal: {
             hi: p.hi.slice(),
             mid: p.mid.slice(),
@@ -853,10 +1050,22 @@
     };
 
     const droplets = [];
+    const emoParticles = [];
+    const EMOTIONS = ["happy", "love", "wink", "surprised", "excited", "shy"];
+    const ROLE_SFX = [
+      { base: 523.25, wave: "sine",     part: "note" },    // 0 Support
+      { base: 587.33, wave: "triangle", part: "sparkle" }, // 1 Researcher
+      { base: 493.88, wave: "triangle", part: "star" },    // 2 Coder
+      { base: 659.25, wave: "sine",     part: "sparkle" }, // 3 Designer
+      { base: 554.37, wave: "triangle", part: "heart" },   // 4 Translator
+      { base: 440.00, wave: "sine",     part: "bubble" }   // 5 Analyst
+    ];
 
     const pointer = {
       x: width * 0.5,
       y: height * 0.48,
+      downX: 0,
+      downY: 0,
       down: false,
       dragMode: null,
       dragAgentIdx: -1,
@@ -865,6 +1074,143 @@
     };
 
     let audioCtx = null;
+    function toneNote(freqStart, freqEnd, start, dur, wave, peak) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = wave || "sine";
+      osc.frequency.setValueAtTime(Math.max(80, freqStart), start);
+      if (freqEnd && freqEnd !== freqStart) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(80, freqEnd), start + dur);
+      }
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.linearRampToValueAtTime(peak, start + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.025);
+    }
+
+    function playEmotionSound(roleIdx, emotion) {
+      if (!state.soundEnabled) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const cfg = ROLE_SFX[roleIdx] || ROLE_SFX[0];
+        const b = cfg.base;
+        const w = cfg.wave;
+        const t0 = audioCtx.currentTime + 0.005;
+        if (emotion === "happy") {
+          toneNote(b * 0.9, b * 1.15, t0, 0.11, w, 0.085);
+          toneNote(b * 1.2, b * 1.5, t0 + 0.085, 0.13, w, 0.09);
+          toneNote(b * 1.5, b * 1.85, t0 + 0.175, 0.18, "sine", 0.075);
+        } else if (emotion === "love") {
+          toneNote(b, b * 1.02, t0, 0.34, "sine", 0.065);
+          toneNote(b * 1.25, b * 1.27, t0 + 0.04, 0.34, "sine", 0.06);
+          toneNote(b * 1.5, b * 1.52, t0 + 0.08, 0.38, "sine", 0.055);
+        } else if (emotion === "wink") {
+          toneNote(b * 1.05, b * 1.48, t0, 0.08, w, 0.085);
+          toneNote(b * 1.65, b * 1.72, t0 + 0.09, 0.19, "sine", 0.08);
+        } else if (emotion === "surprised") {
+          toneNote(b * 0.72, b * 1.85, t0, 0.18, "sine", 0.095);
+          toneNote(b * 1.85, b * 1.45, t0 + 0.17, 0.12, "sine", 0.06);
+        } else if (emotion === "excited") {
+          [1, 1.25, 1.5, 2].forEach((m, idx) => {
+            toneNote(b * m, b * m * 1.06, t0 + idx * 0.055, 0.14, w, 0.075);
+          });
+        } else if (emotion === "shy") {
+          toneNote(b * 1.15, b * 0.92, t0, 0.14, "sine", 0.075);
+          toneNote(b * 1.02, b * 1.22, t0 + 0.12, 0.2, "sine", 0.065);
+        } else if (emotion === "dizzy") {
+          const osc = audioCtx.createOscillator();
+          const lfo = audioCtx.createOscillator();
+          const lfoGain = audioCtx.createGain();
+          const gain = audioCtx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(b * 1.1, t0);
+          osc.frequency.exponentialRampToValueAtTime(b * 0.65, t0 + 0.42);
+          lfo.frequency.setValueAtTime(14, t0);
+          lfoGain.gain.setValueAtTime(52, t0);
+          lfo.connect(lfoGain);
+          lfoGain.connect(osc.frequency);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.linearRampToValueAtTime(0.08, t0 + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.44);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t0); lfo.start(t0);
+          osc.stop(t0 + 0.46); lfo.stop(t0 + 0.46);
+        }
+        if (roleIdx === 5) {
+          toneNote(280, 740, t0 + 0.01, 0.095, "sine", 0.06);
+        }
+      } catch (_) {}
+    }
+
+    function spawnEmoParticles(agent, emotion) {
+      const cfg = ROLE_SFX[agent.roleIndex] || ROLE_SFX[0];
+      const kindsByEmo = {
+        happy: ["sparkle", "note", cfg.part],
+        love: ["heart", "heart", "sparkle"],
+        wink: ["star", "sparkle", cfg.part],
+        surprised: ["bang", "sparkle", "bubble"],
+        excited: ["star", "sparkle", "heart"],
+        shy: ["heart", "bubble", "sparkle"],
+        dizzy: ["star", "bubble", "sparkle"]
+      };
+      const kinds = kindsByEmo[emotion] || ["sparkle", "star"];
+      const count = emotion === "excited" || emotion === "love" ? 9 : 7;
+      const baseR = agent.id === 0 ? baseMainRadius() : baseCloneRadius() * agent.scale;
+      for (let i = 0; i < count; i++) {
+        const ang = -Math.PI * 0.92 + (Math.PI * 0.84) * (i / Math.max(1, count - 1)) + (Math.random() - 0.5) * 0.35;
+        const spd = 72 + Math.random() * 64;
+        emoParticles.push({
+          kind: kinds[i % kinds.length],
+          x: agent.x + Math.cos(ang) * baseR * 0.65,
+          y: agent.y + Math.sin(ang) * baseR * 0.52 - baseR * 0.25,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 35,
+          size: (agent.id === 0 ? 10 : 7) + Math.random() * 6,
+          life: 1,
+          decay: 0.78 + Math.random() * 0.35,
+          rot: (Math.random() - 0.5) * 0.8,
+          sway: Math.random() * Math.PI * 2,
+          pal: ROLE_RGB[agent.roleIndex]
+        });
+      }
+      if (emoParticles.length > 48) emoParticles.splice(0, emoParticles.length - 48);
+    }
+
+    function triggerAgentReaction(idx) {
+      const a = state.agents[idx];
+      if (!a || !a.active) return;
+      const nowMs = performance.now();
+      if (nowMs - a.lastTap < 1800) a.tapCount += 1;
+      else a.tapCount = 1;
+      a.lastTap = nowMs;
+
+      let emo;
+      if (a.tapCount >= 4) {
+        emo = "dizzy";
+        a.tapCount = 0;
+      } else {
+        let ei = (a.lastEmoIdx + 1 + Math.floor(Math.random() * 2)) % EMOTIONS.length;
+        if (ei === a.lastEmoIdx) ei = (ei + 1) % EMOTIONS.length;
+        a.lastEmoIdx = ei;
+        emo = EMOTIONS[ei];
+      }
+      a.emotion = emo;
+      a.emotionDur = emo === "dizzy" ? 1.85 : 1.55;
+      a.emotionTimer = a.emotionDur;
+      a.squishAmp = 1.42;
+      a.vy -= idx === 0 ? 220 : 180;
+      canvas.dataset.lastEmotion = emo;
+      canvas.dataset.reactCount = String((Number(canvas.dataset.reactCount || 0) + 1));
+      spawnEmoParticles(a, emo);
+      playEmotionSound(a.roleIndex, emo);
+    }
     function playPop(freqStart, freqEnd, duration) {
       if (!state.soundEnabled) return;
       try {
@@ -1120,6 +1466,8 @@
 
       pointer.x = pt.x;
       pointer.y = pt.y;
+      pointer.downX = pt.x;
+      pointer.downY = pt.y;
       pointer.down = true;
 
       if (hit === 0) {
@@ -1200,19 +1548,23 @@
       canvas.classList.remove("is-dragging");
       try { canvas.releasePointerCapture(ev.pointerId); } catch (_) {}
 
+      const moved = Math.hypot(pointer.x - pointer.downX, pointer.y - pointer.downY);
+      const tappedIdx = pointer.dragAgentIdx;
       if (pointer.dragMode === "pull-main") {
         bud.active = false;
         state.agents[0].squishAmp = 1.05;
+        if (moved < 12) triggerAgentReaction(0);
       } else if (pointer.dragMode === "drag-clone") {
         const idx = pointer.dragAgentIdx;
         const a = state.agents[idx];
         if (a && a.active) {
           const dist = Math.hypot(a.x - state.agents[0].x, a.y - state.agents[0].y);
-          if (dist < MERGE_DIST_PX) {
+          if (dist < MERGE_DIST_PX && moved >= 12) {
             mergeClone(idx);
           } else {
             state.isMergingHover = false;
             emitState();
+            if (moved < 12 && tappedIdx >= 1) triggerAgentReaction(tappedIdx);
           }
         }
       }
@@ -1308,6 +1660,10 @@
         a.scale += (a.targetScale - a.scale) * Math.min(1, dt * 11);
         a.squishPhase += dt * 15;
         a.squishAmp *= Math.pow(0.08, dt);
+        if (a.emotionTimer > 0) {
+          a.emotionTimer = Math.max(0, a.emotionTimer - dt);
+          if (a.emotionTimer === 0) a.emotion = "";
+        }
 
         if (!(pointer.down && pointer.dragAgentIdx === i)) {
           const bob = Math.sin(elapsed * 2.1 + i * 1.7) * (i === 0 ? 7 : 5);
@@ -1372,12 +1728,14 @@
         const lookY = clamp((pointer.y - mainA.y) / (height * 0.35), -1, 1);
         const wob = Math.sin(mainA.squishPhase) * mainA.squishAmp * 0.095;
         const widen = bud.active ? 0.55 : 0;
+        const mEmo = mainA.emotionTimer > 0 ? mainA.emotion : "";
+        const mTiltExtra = mEmo === "dizzy" ? Math.sin(elapsed * 18) * 0.22 * (mainA.emotionTimer / mainA.emotionDur) : mEmo === "excited" ? Math.sin(elapsed * 22) * 0.10 : 0;
 
         ctx.save();
         ctx.translate(mainA.x, mainA.y);
-        ctx.rotate(mainA.tilt);
+        ctx.rotate(mainA.tilt + mTiltExtra);
         ctx.scale(1 + wob, 1 - wob);
-        drawMascotByRole(ctx, mainA.roleIndex, mainR, mainA.pal, elapsed, lookX, lookY, blinkVal, widen, false);
+        drawMascotByRole(ctx, mainA.roleIndex, mainR, mainA.pal, elapsed, lookX, lookY, blinkVal, widen, false, mEmo);
         ctx.restore();
       }
 
@@ -1389,12 +1747,14 @@
         const lookY = clamp((pointer.y - a.y) / (height * 0.35), -1, 1);
         const wob = Math.sin(a.squishPhase) * a.squishAmp * 0.11;
         const r = cloneR * a.scale;
+        const cEmo = a.emotionTimer > 0 ? a.emotion : "";
+        const cTiltExtra = cEmo === "dizzy" ? Math.sin(elapsed * 18) * 0.22 * (a.emotionTimer / a.emotionDur) : cEmo === "excited" ? Math.sin(elapsed * 22) * 0.10 : 0;
 
         ctx.save();
         ctx.translate(a.x, a.y);
-        ctx.rotate(a.tilt);
+        ctx.rotate(a.tilt + cTiltExtra);
         ctx.scale(1 + wob, 1 - wob);
-        drawMascotByRole(ctx, a.roleIndex, r, a.pal, elapsed + i, lookX, lookY, blinkVal, 0, state.selectedIndex === i);
+        drawMascotByRole(ctx, a.roleIndex, r, a.pal, elapsed + i, lookX, lookY, blinkVal, 0, state.selectedIndex === i, cEmo);
         ctx.restore();
       }
 
@@ -1402,6 +1762,70 @@
       for (let i = 0; i < droplets.length; i++) {
         const d = droplets[i];
         drawJellySphere(ctx, d.x, d.y, d.r, d.pal, clamp(d.life, 0, 0.92), false);
+      }
+
+      // 7. Floating emotion reaction particles (hearts, stars, sparkles, notes, bubbles, !)
+      for (let i = emoParticles.length - 1; i >= 0; i--) {
+        const p = emoParticles[i];
+        p.life -= dt * p.decay;
+        if (p.life <= 0) { emoParticles.splice(i, 1); continue; }
+        p.x += (p.vx + Math.sin(elapsed * 5 + p.sway) * 20) * dt;
+        p.y += p.vy * dt;
+        p.vy += 45 * dt;
+        p.vx *= Math.pow(0.25, dt);
+        const sc = Math.min(1, p.life * 2.2) * (0.68 + (1 - p.life) * 0.42);
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot + Math.sin(elapsed * 4 + p.sway) * 0.18);
+        ctx.scale(sc, sc);
+        ctx.globalAlpha = clamp(p.life * 1.15, 0, 1);
+        if (p.kind === "heart") {
+          drawHeartShape(ctx, p.size * 1.05, "#ff4d8d");
+          drawHeartShape(ctx, p.size * 0.52, "rgba(255,255,255,0.55)");
+        } else if (p.kind === "star") {
+          drawSparkStar(ctx, p.size * 1.05, "#ffe45e");
+          ctx.strokeStyle = "rgba(255,255,255,0.85)";
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+        } else if (p.kind === "sparkle") {
+          drawSparkStar(ctx, p.size * 0.95, "#ffffff");
+        } else if (p.kind === "note") {
+          ctx.fillStyle = "#ffffff";
+          ctx.strokeStyle = rgbaStr(p.pal.pDark, 0.9);
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(-2, 3, p.size * 0.45, p.size * 0.34, -0.35, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(p.size * 0.32, 2);
+          ctx.lineTo(p.size * 0.32, -p.size * 0.95);
+          ctx.lineTo(p.size * 0.92, -p.size * 0.7);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2.6;
+          ctx.lineCap = "round";
+          ctx.stroke();
+        } else if (p.kind === "bang") {
+          ctx.fillStyle = "#fff8dc";
+          ctx.strokeStyle = rgbaStr(p.pal.pDark, 0.9);
+          ctx.lineWidth = 2;
+          ctx.font = "900 " + Math.round(p.size * 1.85) + "px 'Fredoka', sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.strokeText("!", 0, 0);
+          ctx.fillText("!", 0, 0);
+        } else {
+          ctx.strokeStyle = "rgba(255,255,255,0.92)";
+          ctx.fillStyle = "rgba(255,255,255,0.28)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, p.size * 0.65, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.88)";
+          ctx.beginPath();
+          ctx.arc(-p.size * 0.22, -p.size * 0.22, p.size * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
       }
 
       syncBadges();

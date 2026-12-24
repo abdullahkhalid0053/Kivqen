@@ -2226,9 +2226,10 @@
       height: 240px;
       border-radius: 36px;
       background: transparent;
-      cursor: grab;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .orb-3d-wrap:active { cursor: grabbing; }
+    .orb-3d-wrap:active { cursor: pointer; transform: scale(0.96); }
     .orb-hud-ring { opacity: 0; pointer-events: none; }
     #nuvosCall3dCanvas {
       width: 268px;
@@ -3987,7 +3988,7 @@
 
     <section class="caller-stage">
       <div class="caller-backdrop-word" id="callerBackdropWord" aria-hidden="true">Azure</div>
-      <div class="orb-3d-wrap" id="orbWrap">
+      <div class="orb-3d-wrap" id="orbWrap" title="Tap me!" aria-label="Tap Olirm to interact">
         <svg class="orb-hud-ring" id="orbHudRing" viewBox="0 0 240 240" aria-hidden="true">
           <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 7" stroke-opacity="0.55" />
           <circle cx="120" cy="120" r="98" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="14 8" stroke-opacity="0.4" />
@@ -4082,6 +4083,6 @@
   </main>
 
   <script type="application/json" id="olirm-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=35" defer></script>
+  <script src="./app.js?v=36" defer></script>
 </body>
 </html>
