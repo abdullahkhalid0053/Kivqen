@@ -252,6 +252,9 @@ const idorDb = {
       bind(...params) {
         return {
           async first() {
+            if (sql.includes("INSERT INTO rate_limits")) {
+              return { hit_count: 1, window_start: params[1], blocked_until: null };
+            }
             if (sql.includes("FROM sessions s INNER JOIN users u")) {
               const s = dbState.sessions.find((x) => x.token_hash === params[0] && x.expires_at > params[1]);
               if (!s) return null;

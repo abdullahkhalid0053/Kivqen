@@ -375,19 +375,14 @@ class SecurityFixesTests(unittest.TestCase):
             try:
                 import PyQt6  # noqa: F401
             except ImportError:
-                pyqt = ModuleType("PyQt6")
-                qtcore = ModuleType("PyQt6.QtCore")
-                qtgui = ModuleType("PyQt6.QtGui")
-                qtwidgets = ModuleType("PyQt6.QtWidgets")
-                for attr in ("QBuffer", "QIODevice", "QRectF", "Qt"):
-                    setattr(qtcore, attr, object)
-                for attr in ("QColor", "QImage", "QLinearGradient", "QPainter", "QPen", "QPixmap", "QRadialGradient", "QFont"):
-                    setattr(qtgui, attr, object)
-                qtwidgets.QApplication = object
-                sys.modules["PyQt6"] = pyqt
-                sys.modules["PyQt6.QtCore"] = qtcore
-                sys.modules["PyQt6.QtGui"] = qtgui
-                sys.modules["PyQt6.QtWidgets"] = qtwidgets
+                class _StubModule(ModuleType):
+                    def __getattr__(self, _name: str) -> Any:
+                        return object
+
+                sys.modules["PyQt6"] = _StubModule("PyQt6")
+                sys.modules["PyQt6.QtCore"] = _StubModule("PyQt6.QtCore")
+                sys.modules["PyQt6.QtGui"] = _StubModule("PyQt6.QtGui")
+                sys.modules["PyQt6.QtWidgets"] = _StubModule("PyQt6.QtWidgets")
         from tools import install_shortcut
 
         payloads = [
