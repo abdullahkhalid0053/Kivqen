@@ -106,6 +106,18 @@ def build_ico(png_blobs: list[tuple[int, bytes]], out_path: Path) -> None:
             f.write(data)
 
 
+_SHORTCUT_PS_SCRIPT = """\
+$shell = New-Object -ComObject WScript.Shell
+$shortcut = $shell.CreateShortcut([string]$env:OLIRM_LNK_PATH)
+$shortcut.TargetPath = [string]$env:OLIRM_TARGET_PATH
+$shortcut.Arguments = [string]$env:OLIRM_ARGUMENTS
+$shortcut.WorkingDirectory = [string]$env:OLIRM_WORKING_DIR
+$shortcut.IconLocation = ([string]$env:OLIRM_ICON_LOCATION) + ',0'
+$shortcut.Description = [string]$env:OLIRM_DESCRIPTION
+$shortcut.Save()
+"""
+
+
 def _write_shortcut(
     lnk_path: Path,
     pythonw: Path,
@@ -116,18 +128,16 @@ def _write_shortcut(
 ) -> Path:
     """Create a Windows .lnk shortcut using WScript.Shell."""
     lnk_path.parent.mkdir(parents=True, exist_ok=True)
-    ps_script = f"""
-$shell = New-Object -ComObject WScript.Shell
-$shortcut = $shell.CreateShortcut('{str(lnk_path).replace("'", "''")}')
-$shortcut.TargetPath = '{str(pythonw).replace("'", "''")}'
-$shortcut.Arguments = '{arguments.replace("'", "''")}'
-$shortcut.WorkingDirectory = '{str(working_dir).replace("'", "''")}'
-$shortcut.IconLocation = '{str(ico_path).replace("'", "''")},0'
-$shortcut.Description = '{description.replace("'", "''")}'
-$shortcut.Save()
-"""
+    env = os.environ.copy()
+    env["OLIRM_LNK_PATH"] = str(lnk_path).replace("\x00", "")
+    env["OLIRM_TARGET_PATH"] = str(pythonw).replace("\x00", "")
+    env["OLIRM_ARGUMENTS"] = str(arguments).replace("\x00", "")
+    env["OLIRM_WORKING_DIR"] = str(working_dir).replace("\x00", "")
+    env["OLIRM_ICON_LOCATION"] = str(ico_path).replace("\x00", "")
+    env["OLIRM_DESCRIPTION"] = str(description).replace("\x00", "")
     res = subprocess.run(
-        ["powershell", "-NoProfile", "-Command", ps_script],
+        ["powershell", "-NoProfile", "-NonInteractive", "-Command", _SHORTCUT_PS_SCRIPT],
+        env=env,
         capture_output=True,
         text=True,
         timeout=15,

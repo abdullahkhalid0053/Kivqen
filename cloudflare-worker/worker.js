@@ -19,10 +19,27 @@ const DAILY_QUOTA_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DAILY_SESSION_QUOTA_PER_USER = 60;
 const DAILY_PAPER_AI_QUOTA_PER_USER = 80;
 const DAILY_TOOL_QUOTA_PER_USER = 200;
-const LOCKOUT_THRESHOLD = 4;
-const LOCKOUT_DURATION_MS = 2 * 60 * 60 * 1000;
+const LOCKOUT_THRESHOLD = 5;
+const LOCKOUT_DURATION_MS = 15 * 60 * 1000;
 const LOCKOUT_MESSAGE =
-  "Too many incorrect password attempts. Please try again after some time.";
+  "Too many incorrect password attempts from this network. Please wait a moment and try again.";
+const EMAIL_VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
+
+function computeLockoutDurationMs(attempts) {
+  const n = Number(attempts || 0);
+  if (n < LOCKOUT_THRESHOLD) return 0;
+  if (n < 8) return 60 * 1000;
+  if (n < 12) return 5 * 60 * 1000;
+  if (n < 16) return 15 * 60 * 1000;
+  return 30 * 60 * 1000;
+}
+
+function wantsBearerTokenResponse(request) {
+  if (!request || !request.headers) return false;
+  const mode = String(request.headers.get("X-Olirm-Auth-Mode") || "").trim().toLowerCase();
+  const hasOrigin = Boolean(String(request.headers.get("Origin") || "").trim());
+  return mode === "bearer" && !hasOrigin;
+}
 const MAX_MEMORIES_PER_USER = 120;
 const PROMPT_MEMORY_LIMIT = 60;
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -117,12 +134,18 @@ function generateCsrfToken() {
   return bytesToBase64Url(crypto.getRandomValues(new Uint8Array(24)));
 }
 
+function getCsrfSecret(env) {
+  const raw = String((env && (env.CSRF_SECRET || env.PASSWORD_PEPPER)) || "").trim();
+  if (!raw) {
+    throw new Error("CSRF signing secret is not configured.");
+  }
+  return "olirm-csrf-v1:" + raw;
+}
+
 async function deriveSessionCsrfToken(sessionToken, env) {
   const tok = String(sessionToken || "").trim();
   if (!tok) return generateCsrfToken();
-  const secret =
-    "olirm-csrf-v1:" +
-    String((env && (env.CSRF_SECRET || env.PASSWORD_PEPPER)) || "olirm-session-binding");
+  const secret = getCsrfSecret(env);
   const enc = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
@@ -205,6 +228,17 @@ function jsonResponseWithCookies(payload, status = 200, cookieList = [], extraHe
   return resp;
 }
 
+const PRE_AUTH_POST_PATHS = new Set([
+  "/api/auth/login",
+  "/api/auth/signup",
+  "/api/auth/google",
+  "/api/auth/apple",
+  "/api/auth/password-reset/request",
+  "/api/auth/password-reset/confirm",
+  "/api/auth/verify-email",
+  "/api/auth/verify-email/resend",
+]);
+
 async function verifyCsrfAndOrigin(request, url, env) {
   if (!request || request.method !== "POST") return { ok: true };
   if (url && url.pathname === "/api/auth/apple/callback") return { ok: true };
@@ -212,6 +246,9 @@ async function verifyCsrfAndOrigin(request, url, env) {
   const origin = String(request.headers.get("Origin") || "").trim();
   if (origin && !ALLOWED_ORIGINS.has(origin)) {
     return { ok: false, reason: "Untrusted Origin header" };
+  }
+  if (url && PRE_AUTH_POST_PATHS.has(url.pathname)) {
+    return { ok: true };
   }
 
   const bearer = extractBearerToken(request);
@@ -232,7 +269,16 @@ async function verifyCsrfAndOrigin(request, url, env) {
     if (!csrfCookie || !csrfHeader) {
       return { ok: false, reason: "Missing CSRF token" };
     }
-    const expectedCsrf = await deriveSessionCsrfToken(sessionCookie, env);
+    let expectedCsrf;
+    try {
+      expectedCsrf = await deriveSessionCsrfToken(sessionCookie, env);
+    } catch {
+      return {
+        ok: false,
+        status: 503,
+        reason: "Server CSRF protection is not configured.",
+      };
+    }
     const enc = new TextEncoder();
     const expectedBytes = enc.encode(expectedCsrf);
     if (
@@ -327,50 +373,57 @@ async function getClientIpHash(request) {
 async function enforceRateLimit(env, bucketKey, maxHits, windowMs) {
   if (!env || !env.DB || !bucketKey) return { allowed: true };
   const now = Date.now();
+  const limit = Math.max(0, Number(maxHits || 0));
+  const winMs = Math.max(1000, Number(windowMs || 60000));
   try {
+    // Single atomic D1 statement avoids SELECT-then-UPDATE TOCTOU races under parallel requests.
     const row = await env.DB.prepare(
-      "SELECT hit_count, window_start, blocked_until FROM rate_limits WHERE bucket_key = ?"
+      "INSERT INTO rate_limits (bucket_key, hit_count, window_start, blocked_until, updated_at) " +
+        "VALUES (?1, 1, ?2, CASE WHEN 1 > ?3 THEN ?2 + ?4 ELSE NULL END, ?2) " +
+        "ON CONFLICT(bucket_key) DO UPDATE SET " +
+          "window_start = CASE " +
+            "WHEN rate_limits.blocked_until IS NOT NULL AND ?2 < rate_limits.blocked_until THEN rate_limits.window_start " +
+            "WHEN (?2 - rate_limits.window_start) >= ?4 THEN ?2 " +
+            "ELSE rate_limits.window_start " +
+          "END, " +
+          "hit_count = CASE " +
+            "WHEN rate_limits.blocked_until IS NOT NULL AND ?2 < rate_limits.blocked_until THEN rate_limits.hit_count " +
+            "WHEN (?2 - rate_limits.window_start) >= ?4 THEN 1 " +
+            "ELSE rate_limits.hit_count + 1 " +
+          "END, " +
+          "blocked_until = CASE " +
+            "WHEN rate_limits.blocked_until IS NOT NULL AND ?2 < rate_limits.blocked_until THEN rate_limits.blocked_until " +
+            "WHEN (?2 - rate_limits.window_start) >= ?4 THEN (CASE WHEN 1 > ?3 THEN ?2 + ?4 ELSE NULL END) " +
+            "WHEN (rate_limits.hit_count + 1) > ?3 THEN rate_limits.window_start + ?4 " +
+            "ELSE NULL " +
+          "END, " +
+          "updated_at = ?2 " +
+        "RETURNING hit_count, window_start, blocked_until"
     )
-      .bind(bucketKey)
+      .bind(bucketKey, now, limit, winMs)
       .first();
 
-    if (row && row.blocked_until && now < Number(row.blocked_until)) {
-      const retryAfterSec = Math.max(1, Math.ceil((Number(row.blocked_until) - now) / 1000));
-      return { allowed: false, retryAfterSec };
-    }
-
-    let nextCount = 1;
-    let windowStart = now;
-    let blockedUntil = null;
-    if (row && now - Number(row.window_start || 0) < windowMs) {
-      windowStart = Number(row.window_start);
-      nextCount = Number(row.hit_count || 0) + 1;
-      if (nextCount > maxHits) {
-        blockedUntil = windowStart + windowMs;
-      }
-    }
-
-    await env.DB.prepare(
-      "INSERT INTO rate_limits (bucket_key, hit_count, window_start, blocked_until, updated_at) " +
-        "VALUES (?, ?, ?, ?, ?) " +
-        "ON CONFLICT(bucket_key) DO UPDATE SET hit_count = excluded.hit_count, window_start = excluded.window_start, blocked_until = excluded.blocked_until, updated_at = excluded.updated_at"
-    )
-      .bind(bucketKey, nextCount, windowStart, blockedUntil, now)
-      .run();
-
     if (Math.random() < 0.02) {
-      await env.DB.prepare("DELETE FROM rate_limits WHERE updated_at < ?")
+      env.DB.prepare("DELETE FROM rate_limits WHERE updated_at < ?")
         .bind(now - 24 * 60 * 60 * 1000)
-        .run();
+        .run()
+        .catch(() => {});
     }
 
-    if (blockedUntil) {
-      const retryAfterSec = Math.max(1, Math.ceil((blockedUntil - now) / 1000));
-      return { allowed: false, retryAfterSec };
+    if (row) {
+      const blockedUntil = row.blocked_until ? Number(row.blocked_until) : 0;
+      const hitCount = Number(row.hit_count || 0);
+      const winStart = Number(row.window_start || now);
+      if ((blockedUntil && now < blockedUntil) || hitCount > limit) {
+        const retryTarget = blockedUntil && now < blockedUntil ? blockedUntil : winStart + winMs;
+        const retryAfterSec = Math.max(1, Math.ceil((retryTarget - now) / 1000));
+        return { allowed: false, retryAfterSec, hitCount };
+      }
+      return { allowed: true, hitCount };
     }
-    return { allowed: true };
+    return { allowed: false, retryAfterSec: 15 };
   } catch {
-    const failClosed = /^(?:rl:login:|rl:signup:|rl:oauth:|rl:gauth:|rl:aauth:|rl:pwreset_|rl:chpw:|rl:admin:)/.test(
+    const failClosed = /^(?:rl:login:|rl:signup:|rl:oauth:|rl:gauth:|rl:aauth:|rl:pwreset_|rl:verify:|rl:chpw:|rl:admin:|rl:gemini:)/.test(
       String(bucketKey || "")
     );
     return failClosed ? { allowed: false, retryAfterSec: 15 } : { allowed: true };
@@ -485,6 +538,7 @@ function publicUserShape(row) {
     id: row.id,
     login_id: row.login_id,
     email: emailVal,
+    email_verified: Boolean(Number(row.email_verified) === 1 || row.email_verified === true),
     full_name: row.full_name || "",
     provider: row.provider || "password",
     role: row.role === "admin" ? "admin" : "user",
@@ -553,6 +607,37 @@ async function ensureSecuritySchema(env) {
       ).run();
     } catch {
       // Column already exists
+    }
+    try {
+      await env.DB.prepare(
+        "ALTER TABLE users ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 0"
+      ).run();
+    } catch {
+      // Column already exists
+    }
+    try {
+      await env.DB.prepare(
+        "ALTER TABLE users ADD COLUMN email_verification_required INTEGER NOT NULL DEFAULT 0"
+      ).run();
+    } catch {
+      // Column already exists
+    }
+    await env.DB.prepare(
+      "CREATE TABLE IF NOT EXISTS email_verification_tokens (" +
+        "token_hash TEXT PRIMARY KEY, " +
+        "user_id TEXT NOT NULL, " +
+        "email TEXT NOT NULL, " +
+        "expires_at INTEGER NOT NULL, " +
+        "used_at INTEGER, " +
+        "created_at INTEGER NOT NULL, " +
+        "FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE)"
+    ).run();
+    try {
+      await env.DB.prepare(
+        "CREATE INDEX IF NOT EXISTS idx_email_verif_user_id ON email_verification_tokens(user_id)"
+      ).run();
+    } catch {
+      // Index may already exist
     }
     securitySchemaReady = true;
   } catch {
@@ -695,6 +780,7 @@ async function detectAndLogNewLogin(env, request, user, ctx = null) {
 function isAdminUser(user, env) {
   if (!user) return false;
   if (user.role === "admin") return true;
+  if (user.email_verified !== true) return false;
   const adminCsv = String((env && env.ADMIN_EMAILS) || "").trim();
   if (!adminCsv) return false;
   const allowSet = new Set(
@@ -704,8 +790,7 @@ function isAdminUser(user, env) {
       .filter(Boolean)
   );
   const email = String(user.email || "").trim().toLowerCase();
-  const loginId = String(user.login_id || "").trim().toLowerCase();
-  return Boolean((email && allowSet.has(email)) || (loginId && allowSet.has(loginId)));
+  return Boolean(email && email.includes("@") && allowSet.has(email));
 }
 
 async function requireAdmin(request, env, ctx = null) {
@@ -794,20 +879,30 @@ async function requireAuth(request, env) {
   let row = null;
   try {
     row = await env.DB.prepare(
-      "SELECT u.id AS id, u.login_id AS login_id, u.email AS email, u.full_name AS full_name, u.provider AS provider, COALESCE(u.role, 'user') AS role, s.token_hash AS token_hash, s.expires_at AS expires_at " +
+      "SELECT u.id AS id, u.login_id AS login_id, u.email AS email, u.full_name AS full_name, u.provider AS provider, COALESCE(u.role, 'user') AS role, COALESCE(u.email_verified, 0) AS email_verified, COALESCE(u.email_verification_required, 0) AS email_verification_required, s.token_hash AS token_hash, s.expires_at AS expires_at " +
         "FROM sessions s INNER JOIN users u ON u.id = s.user_id " +
         "WHERE s.token_hash = ? AND s.expires_at > ?"
     )
       .bind(tokenHash, now)
       .first();
   } catch {
-    row = await env.DB.prepare(
-      "SELECT u.id AS id, u.login_id AS login_id, u.email AS email, u.full_name AS full_name, u.provider AS provider, s.token_hash AS token_hash, s.expires_at AS expires_at " +
-        "FROM sessions s INNER JOIN users u ON u.id = s.user_id " +
-        "WHERE s.token_hash = ? AND s.expires_at > ?"
-    )
-      .bind(tokenHash, now)
-      .first();
+    try {
+      row = await env.DB.prepare(
+        "SELECT u.id AS id, u.login_id AS login_id, u.email AS email, u.full_name AS full_name, u.provider AS provider, COALESCE(u.role, 'user') AS role, s.token_hash AS token_hash, s.expires_at AS expires_at " +
+          "FROM sessions s INNER JOIN users u ON u.id = s.user_id " +
+          "WHERE s.token_hash = ? AND s.expires_at > ?"
+      )
+        .bind(tokenHash, now)
+        .first();
+    } catch {
+      row = await env.DB.prepare(
+        "SELECT u.id AS id, u.login_id AS login_id, u.email AS email, u.full_name AS full_name, u.provider AS provider, s.token_hash AS token_hash, s.expires_at AS expires_at " +
+          "FROM sessions s INNER JOIN users u ON u.id = s.user_id " +
+          "WHERE s.token_hash = ? AND s.expires_at > ?"
+      )
+        .bind(tokenHash, now)
+        .first();
+    }
   }
   if (!row) return null;
   return {
@@ -917,9 +1012,9 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
       const nextName = user.full_name || displayName;
       // Prevent OAuth pre-hijacking: strip any prior password credentials & revoke all old sessions/reset tokens
       await env.DB.prepare(
-        "UPDATE users SET provider = ?, provider_sub = ?, email = COALESCE(email, ?), full_name = ?, password_hash = NULL, password_salt = NULL, updated_at = ? WHERE id = ?"
+        "UPDATE users SET provider = ?, provider_sub = ?, email = COALESCE(email, ?), full_name = ?, password_hash = NULL, password_salt = NULL, email_verified = ?, email_verification_required = 0, updated_at = ? WHERE id = ?"
       )
-        .bind(provider, String(sub), cleanEmail, nextName, now, user.id)
+        .bind(provider, String(sub), cleanEmail, nextName, emailVerified ? 1 : 0, now, user.id)
         .run();
       await env.DB.prepare("DELETE FROM sessions WHERE user_id = ?")
         .bind(user.id)
@@ -927,11 +1022,14 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
       await env.DB.prepare("DELETE FROM password_reset_tokens WHERE user_id = ?")
         .bind(user.id)
         .run();
-      await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ?")
-        .bind(cleanEmail)
+      await env.DB.prepare("DELETE FROM email_verification_tokens WHERE user_id = ?")
+        .bind(user.id)
+        .run();
+      await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ? OR login_id LIKE ?")
+        .bind(cleanEmail, cleanEmail + "#%")
         .run();
       user = await env.DB.prepare(
-        "SELECT id, login_id, full_name, provider FROM users WHERE id = ?"
+        "SELECT id, login_id, email, full_name, provider, COALESCE(role, 'user') AS role, COALESCE(email_verified, 0) AS email_verified FROM users WHERE id = ?"
       )
         .bind(user.id)
         .first();
@@ -940,9 +1038,10 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
 
   if (!user) {
     const userId = crypto.randomUUID();
+    const verifiedFlag = emailVerified ? 1 : 0;
     await env.DB.prepare(
-      "INSERT INTO users (id, login_id, email, full_name, password_hash, password_salt, provider, provider_sub, created_at, updated_at) " +
-        "VALUES (?, ?, ?, ?, NULL, NULL, ?, ?, ?, ?)"
+      "INSERT INTO users (id, login_id, email, full_name, password_hash, password_salt, provider, provider_sub, email_verified, email_verification_required, created_at, updated_at) " +
+        "VALUES (?, ?, ?, ?, NULL, NULL, ?, ?, ?, 0, ?, ?)"
     )
       .bind(
         userId,
@@ -951,6 +1050,7 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
         displayName || "Olirm User",
         provider,
         String(sub),
+        verifiedFlag,
         now,
         now
       )
@@ -958,8 +1058,11 @@ async function upsertOAuthUser(env, { provider, sub, email, fullName, emailVerif
     user = {
       id: userId,
       login_id: preferredLoginId,
+      email: cleanEmail || "",
       full_name: displayName || "Olirm User",
       provider,
+      role: "user",
+      email_verified: verifiedFlag,
     };
   }
 
@@ -972,6 +1075,7 @@ function handleAuthProviders(env) {
   const googleClientId = String(env.GOOGLE_CLIENT_ID || "").trim();
   const googleClientSecret = String(env.GOOGLE_CLIENT_SECRET || "").trim();
   const appleClientId = String(env.APPLE_CLIENT_ID || "").trim();
+  const turnstileSiteKey = String(env.TURNSTILE_SITE_KEY || "").trim();
   return jsonResponse({
     ok: true,
     google: {
@@ -983,6 +1087,10 @@ function handleAuthProviders(env) {
       enabled: Boolean(appleClientId),
       client_id: appleClientId,
       start_url: "/api/auth/apple/start",
+    },
+    turnstile: {
+      enabled: Boolean(turnstileSiteKey),
+      site_key: turnstileSiteKey,
     },
   });
 }
@@ -1222,7 +1330,7 @@ async function handleGoogleCallback(request, env, url, ctx = null) {
     return redirectWithHash(
       returnTo,
       {
-        auth_token: sessionToken,
+        auth_ok: "1",
         auth_theme: prefs.design_theme,
         auth_voice: prefs.voice_style,
         auth_mode: prefs.call_mode,
@@ -1361,7 +1469,7 @@ async function handleAppleCallback(request, env, ctx = null) {
     return redirectWithHash(
       returnTo,
       {
-        auth_token: sessionToken,
+        auth_ok: "1",
         auth_theme: prefs.design_theme,
         auth_voice: prefs.voice_style,
         auth_mode: prefs.call_mode,
@@ -1390,7 +1498,173 @@ function validateStrongPassword(password) {
   return "";
 }
 
-async function handleSignup(request, env) {
+function shouldEnforceEmailVerification(env) {
+  const flag = String((env && env.REQUIRE_EMAIL_VERIFICATION) || "").trim().toLowerCase();
+  if (flag === "false") return false;
+  if (flag === "true") return true;
+  const resendKey = String((env && env.RESEND_API_KEY) || "").trim();
+  const emailFrom = String((env && env.EMAIL_FROM) || "").trim();
+  return Boolean(resendKey && emailFrom);
+}
+
+async function createAndSendEmailVerification(env, userId, email, ctx = null) {
+  if (!env || !env.DB || !userId || !email) return { sent: false };
+  await ensureSecuritySchema(env);
+  const now = Date.now();
+  const rawToken = bytesToBase64Url(crypto.getRandomValues(new Uint8Array(32)));
+  const tokenHash = await sha256Hex(rawToken);
+  const expiresAt = now + EMAIL_VERIFICATION_TTL_MS;
+
+  await env.DB.prepare("DELETE FROM email_verification_tokens WHERE user_id = ?")
+    .bind(userId)
+    .run();
+  await env.DB.prepare(
+    "INSERT INTO email_verification_tokens (token_hash, user_id, email, expires_at, used_at, created_at) " +
+      "VALUES (?, ?, ?, ?, NULL, ?)"
+  )
+    .bind(tokenHash, userId, email, expiresAt, now)
+    .run();
+
+  const resendKey = String((env && env.RESEND_API_KEY) || "").trim();
+  const emailFrom = String((env && env.EMAIL_FROM) || "").trim();
+  if (!resendKey || !emailFrom) {
+    return { sent: false, token: rawToken };
+  }
+
+  const verifyLink = DEFAULT_APP_RETURN_URL + "voice-app.html#verify_token=" + encodeURIComponent(rawToken);
+  const emailTask = fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + resendKey,
+    },
+    body: JSON.stringify({
+      from: emailFrom,
+      to: [email],
+      subject: "Verify your Olirm email address",
+      text:
+        "Welcome to Olirm! Please verify your email address within 24 hours:\n\n" +
+        verifyLink +
+        "\n\nIf you did not create this account, you can safely ignore this email.",
+    }),
+    signal: AbortSignal.timeout(6000),
+  }).catch(() => {});
+  if (ctx && typeof ctx.waitUntil === "function") {
+    ctx.waitUntil(emailTask);
+  }
+  return { sent: true };
+}
+
+async function handleVerifyEmail(request, env, ctx = null) {
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: "Database binding missing." }, 500);
+  }
+  const ipHash = await getClientIpHash(request);
+  const rl = await enforceRateLimit(env, "rl:verify:ip:" + ipHash, 20, 15 * 60 * 1000);
+  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
+
+  const { data: body, errorResponse } = await parseJsonOrError(request);
+  if (errorResponse) return errorResponse;
+
+  const rawToken = String(body.token || "").trim();
+  if (!rawToken || rawToken.length < 20 || rawToken.length > 128) {
+    return jsonResponse(
+      { ok: false, error: "Verification link is invalid or has expired." },
+      400
+    );
+  }
+
+  await ensureSecuritySchema(env);
+  const now = Date.now();
+  const tokenHash = await sha256Hex(rawToken);
+  const row = await env.DB.prepare(
+    "SELECT token_hash, user_id, email, expires_at, used_at FROM email_verification_tokens WHERE token_hash = ?"
+  )
+    .bind(tokenHash)
+    .first();
+  if (!row || row.used_at !== null || now > Number(row.expires_at || 0)) {
+    return jsonResponse(
+      { ok: false, error: "Verification link is invalid or has expired." },
+      400
+    );
+  }
+
+  const consumeRes = await env.DB.prepare(
+    "UPDATE email_verification_tokens SET used_at = ? WHERE token_hash = ? AND used_at IS NULL AND expires_at >= ?"
+  )
+    .bind(now, tokenHash, now)
+    .run();
+  const changed = consumeRes && consumeRes.meta ? Number(consumeRes.meta.changes || 0) : 0;
+  if (changed < 1) {
+    return jsonResponse(
+      { ok: false, error: "Verification link is invalid or has expired." },
+      400
+    );
+  }
+
+  await env.DB.prepare(
+    "UPDATE users SET email_verified = 1, email_verification_required = 0, updated_at = ? WHERE id = ? AND email = ?"
+  )
+    .bind(now, row.user_id, row.email)
+    .run();
+
+  await recordSecurityEvent(
+    env,
+    request,
+    {
+      userId: row.user_id,
+      loginId: row.email,
+      eventType: "email_verified",
+      severity: "info",
+      details: "Email address verified via single-use token",
+    },
+    ctx
+  );
+
+  return jsonResponse({
+    ok: true,
+    message: "Your email is verified! You can now sign in to Olirm.",
+  });
+}
+
+async function handleResendVerification(request, env, ctx = null) {
+  if (!env.DB) {
+    return jsonResponse({ ok: false, error: "Database binding missing." }, 500);
+  }
+  const ipHash = await getClientIpHash(request);
+  const rlIp = await enforceRateLimit(env, "rl:verify:resend:ip:" + ipHash, 10, 15 * 60 * 1000);
+  if (!rlIp.allowed) return rateLimitResponse(rlIp.retryAfterSec);
+
+  const { data: body, errorResponse } = await parseJsonOrError(request);
+  if (errorResponse) return errorResponse;
+
+  const loginId = normalizeLoginId(body.login_id || body.email);
+  const genericMsg =
+    "If an unverified account exists for that email, a fresh verification link has been sent.";
+  if (!loginId || !loginId.includes("@")) {
+    return jsonResponse({ ok: true, message: genericMsg });
+  }
+  const rlAcct = await enforceRateLimit(env, "rl:verify:resend:id:" + loginId, 5, 15 * 60 * 1000);
+  if (!rlAcct.allowed) return rateLimitResponse(rlAcct.retryAfterSec);
+
+  const tsCheck = await verifyTurnstileToken(request, env, body.turnstile_token);
+  if (!tsCheck.ok) {
+    return jsonResponse({ ok: false, error: tsCheck.error }, 403);
+  }
+
+  await ensureSecuritySchema(env);
+  const user = await env.DB.prepare(
+    "SELECT id, login_id, email, provider, COALESCE(email_verified, 0) AS email_verified FROM users WHERE login_id = ?"
+  )
+    .bind(loginId)
+    .first();
+  if (user && user.provider === "password" && user.email && Number(user.email_verified) !== 1) {
+    await createAndSendEmailVerification(env, user.id, user.email, ctx);
+  }
+  return jsonResponse({ ok: true, message: genericMsg });
+}
+
+async function handleSignup(request, env, ctx = null) {
   if (!env.DB) {
     return jsonResponse({ ok: false, error: "Database binding missing." }, 500);
   }
@@ -1434,6 +1708,7 @@ async function handleSignup(request, env) {
     return jsonResponse({ ok: false, error: pwErr }, 400);
   }
 
+  await ensureSecuritySchema(env);
   const existing = await env.DB.prepare("SELECT id FROM users WHERE login_id = ?")
     .bind(loginId)
     .first();
@@ -1450,51 +1725,86 @@ async function handleSignup(request, env) {
   const now = Date.now();
   const userId = crypto.randomUUID();
   const email = loginId.includes("@") ? loginId : null;
+  const requireVerify = Boolean(email && shouldEnforceEmailVerification(env));
   const pepper = String((env && env.PASSWORD_PEPPER) || "");
   const { hashHex, saltHex } = await hashPassword(password, undefined, pepper);
 
   await env.DB.prepare(
-    "INSERT INTO users (id, login_id, email, full_name, password_hash, password_salt, provider, provider_sub, created_at, updated_at) " +
-      "VALUES (?, ?, ?, ?, ?, ?, 'password', NULL, ?, ?)"
+    "INSERT INTO users (id, login_id, email, full_name, password_hash, password_salt, provider, provider_sub, email_verified, email_verification_required, created_at, updated_at) " +
+      "VALUES (?, ?, ?, ?, ?, ?, 'password', NULL, 0, ?, ?, ?)"
   )
-    .bind(userId, loginId, email, fullName, hashHex, saltHex, now, now)
+    .bind(userId, loginId, email, fullName, hashHex, saltHex, email ? 1 : 0, now, now)
     .run();
 
-  await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ?")
-    .bind(loginId)
+  await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ? OR login_id LIKE ?")
+    .bind(loginId, loginId + "#%")
     .run();
 
   const createdUser = {
     id: userId,
     login_id: loginId,
     email: email || "",
+    email_verified: false,
     full_name: fullName,
     provider: "password",
     role: "user",
   };
   await ensureEmailAccountIdentityMemory(env, createdUser);
 
+  if (email) {
+    await createAndSendEmailVerification(env, userId, email, ctx);
+  }
+
+  if (requireVerify) {
+    await recordSecurityEvent(
+      env,
+      request,
+      {
+        userId,
+        loginId,
+        eventType: "signup_pending_verification",
+        severity: "info",
+        details: "Password account created; awaiting email verification",
+      },
+      ctx
+    );
+    return jsonResponse(
+      {
+        ok: true,
+        verification_required: true,
+        email,
+        message:
+          "Account created! Please check your email and click the verification link before signing in.",
+      },
+      201
+    );
+  }
+
   const token = await createSession(env, userId);
   const csrfToken = await deriveSessionCsrfToken(token, env);
-  await recordSecurityEvent(env, request, {
-    userId,
-    loginId,
-    eventType: "login_success",
-    severity: "info",
-    details: "Account created via password signup",
-  });
-  const preferences = await loadUserPreferences(env, userId);
-  return jsonResponseWithCookies(
+  await recordSecurityEvent(
+    env,
+    request,
     {
-      ok: true,
-      token,
-      csrf_token: csrfToken,
-      user: createdUser,
-      preferences,
+      userId,
+      loginId,
+      eventType: "login_success",
+      severity: "info",
+      details: "Account created via password signup",
     },
-    201,
-    buildSessionCookieHeaders(token, csrfToken)
+    ctx
   );
+  const preferences = await loadUserPreferences(env, userId);
+  const payload = {
+    ok: true,
+    csrf_token: csrfToken,
+    user: createdUser,
+    preferences,
+  };
+  if (wantsBearerTokenResponse(request)) {
+    payload.token = token;
+  }
+  return jsonResponseWithCookies(payload, 201, buildSessionCookieHeaders(token, csrfToken));
 }
 
 async function handleLogin(request, env, ctx = null) {
@@ -1517,10 +1827,6 @@ async function handleLogin(request, env, ctx = null) {
       400
     );
   }
-  const rlLoginAcct = await enforceRateLimit(env, "rl:login:id:" + loginId, 12, 15 * 60 * 1000);
-  if (!rlLoginAcct.allowed) {
-    return rateLimitResponse(rlLoginAcct.retryAfterSec);
-  }
   const tsCheck = await verifyTurnstileToken(request, env, body.turnstile_token);
   if (!tsCheck.ok) {
     return jsonResponse({ ok: false, locked: false, error: tsCheck.error }, 403);
@@ -1528,13 +1834,16 @@ async function handleLogin(request, env, ctx = null) {
 
   await ensureSecuritySchema(env);
   const now = Date.now();
+  // Scope failed-attempt lockout to (login_id + ip_hash) so an attacker cannot lock out the real user from another network.
+  const attemptKey = loginId + "#" + ipHash;
   const attemptRow = await env.DB.prepare(
     "SELECT failed_attempts, locked_until FROM login_attempts WHERE login_id = ?"
   )
-    .bind(loginId)
+    .bind(attemptKey)
     .first();
 
   if (attemptRow && attemptRow.locked_until && now < Number(attemptRow.locked_until)) {
+    const retryAfterSec = Math.max(1, Math.ceil((Number(attemptRow.locked_until) - now) / 1000));
     await recordSecurityEvent(
       env,
       request,
@@ -1542,26 +1851,38 @@ async function handleLogin(request, env, ctx = null) {
         loginId,
         eventType: "login_locked_attempt",
         severity: "warning",
-        details: "Login attempted while account is locked",
+        details: "Login attempted while this IP is temporarily cooled down",
       },
       ctx
     );
-    return jsonResponse({ ok: false, locked: true, error: LOCKOUT_MESSAGE }, 429);
+    return jsonResponse(
+      { ok: false, locked: true, error: LOCKOUT_MESSAGE },
+      429,
+      { "Retry-After": String(retryAfterSec) }
+    );
   }
 
   let user = null;
   try {
     user = await env.DB.prepare(
-      "SELECT id, login_id, email, full_name, password_hash, password_salt, provider, COALESCE(role, 'user') AS role FROM users WHERE login_id = ?"
+      "SELECT id, login_id, email, full_name, password_hash, password_salt, provider, COALESCE(role, 'user') AS role, COALESCE(email_verified, 0) AS email_verified, COALESCE(email_verification_required, 0) AS email_verification_required FROM users WHERE login_id = ?"
     )
       .bind(loginId)
       .first();
   } catch {
-    user = await env.DB.prepare(
-      "SELECT id, login_id, email, full_name, password_hash, password_salt, provider FROM users WHERE login_id = ?"
-    )
-      .bind(loginId)
-      .first();
+    try {
+      user = await env.DB.prepare(
+        "SELECT id, login_id, email, full_name, password_hash, password_salt, provider, COALESCE(role, 'user') AS role FROM users WHERE login_id = ?"
+      )
+        .bind(loginId)
+        .first();
+    } catch {
+      user = await env.DB.prepare(
+        "SELECT id, login_id, email, full_name, password_hash, password_salt, provider FROM users WHERE login_id = ?"
+      )
+        .bind(loginId)
+        .first();
+    }
   }
 
   const pepper = String((env && env.PASSWORD_PEPPER) || "");
@@ -1593,8 +1914,24 @@ async function handleLogin(request, env, ctx = null) {
   }
 
   if (passwordValid && user) {
+    if (
+      user.email &&
+      Number(user.email_verification_required) === 1 &&
+      Number(user.email_verified) !== 1 &&
+      shouldEnforceEmailVerification(env)
+    ) {
+      return jsonResponse(
+        {
+          ok: false,
+          locked: false,
+          verification_required: true,
+          error: "Please verify your email address before signing in. Check your inbox or resend the link.",
+        },
+        403
+      );
+    }
     await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ?")
-      .bind(loginId)
+      .bind(attemptKey)
       .run();
     const shaped = publicUserShape(user);
     await ensureEmailAccountIdentityMemory(env, shaped);
@@ -1602,36 +1939,51 @@ async function handleLogin(request, env, ctx = null) {
     const csrfToken = await deriveSessionCsrfToken(token, env);
     await detectAndLogNewLogin(env, request, shaped, ctx);
     const preferences = await loadUserPreferences(env, user.id);
-    return jsonResponseWithCookies(
-      {
-        ok: true,
-        token,
-        csrf_token: csrfToken,
-        user: shaped,
-        preferences,
-      },
-      200,
-      buildSessionCookieHeaders(token, csrfToken)
-    );
+    const payload = {
+      ok: true,
+      csrf_token: csrfToken,
+      user: shaped,
+      preferences,
+    };
+    if (wantsBearerTokenResponse(request)) {
+      payload.token = token;
+    }
+    return jsonResponseWithCookies(payload, 200, buildSessionCookieHeaders(token, csrfToken));
   }
 
   const prev =
     attemptRow && (!attemptRow.locked_until || now >= Number(attemptRow.locked_until))
-      ? attemptRow.locked_until && now >= Number(attemptRow.locked_until)
-        ? 0
-        : Number(attemptRow.failed_attempts || 0)
+      ? Number(attemptRow.failed_attempts || 0)
       : 0;
   const nextAttempts = prev + 1;
-  const isNowLocked = nextAttempts >= LOCKOUT_THRESHOLD;
-  const nextLockedUntil = isNowLocked ? now + LOCKOUT_DURATION_MS : null;
+  const cooldownMs = computeLockoutDurationMs(nextAttempts);
+  const isNowLocked = cooldownMs > 0;
+  const nextLockedUntil = isNowLocked ? now + cooldownMs : null;
 
   await env.DB.prepare(
     "INSERT INTO login_attempts (login_id, failed_attempts, locked_until, updated_at) " +
       "VALUES (?, ?, ?, ?) " +
       "ON CONFLICT(login_id) DO UPDATE SET failed_attempts = excluded.failed_attempts, locked_until = excluded.locked_until, updated_at = excluded.updated_at"
   )
-    .bind(loginId, nextAttempts, nextLockedUntil, now)
+    .bind(attemptKey, nextAttempts, nextLockedUntil, now)
     .run();
+
+  // Monitor distributed credential-stuffing across IPs without locking out the legitimate user on a clean network.
+  const acctFailRl = await enforceRateLimit(env, "rl:login:fail:id:" + loginId, 30, 15 * 60 * 1000);
+  if (!acctFailRl.allowed) {
+    await recordSecurityEvent(
+      env,
+      request,
+      {
+        userId: user ? user.id : null,
+        loginId,
+        eventType: "credential_stuffing_alert",
+        severity: "high",
+        details: "High volume of failed logins across IPs for this account",
+      },
+      ctx
+    );
+  }
 
   await recordSecurityEvent(
     env,
@@ -1642,14 +1994,18 @@ async function handleLogin(request, env, ctx = null) {
       eventType: isNowLocked ? "login_locked" : "login_failed",
       severity: isNowLocked ? "high" : "warning",
       details: isNowLocked
-        ? "Account locked after " + nextAttempts + " failed attempts"
+        ? "IP cooled down for " + Math.round(cooldownMs / 1000) + "s after " + nextAttempts + " failed attempts"
         : "Failed password attempt (" + nextAttempts + "/" + LOCKOUT_THRESHOLD + ")",
     },
     ctx
   );
 
   if (isNowLocked) {
-    return jsonResponse({ ok: false, locked: true, error: LOCKOUT_MESSAGE }, 429);
+    return jsonResponse(
+      { ok: false, locked: true, error: LOCKOUT_MESSAGE },
+      429,
+      { "Retry-After": String(Math.max(1, Math.ceil(cooldownMs / 1000))) }
+    );
   }
   return jsonResponse(
     {
@@ -1706,8 +2062,10 @@ async function handleGoogleAuth(request, env, ctx = null) {
     const csrfToken = await deriveSessionCsrfToken(token, env);
     await detectAndLogNewLogin(env, request, user, ctx);
     const preferences = await loadUserPreferences(env, user.id);
+    const respPayload = { ok: true, csrf_token: csrfToken, user, preferences };
+    if (wantsBearerTokenResponse(request)) respPayload.token = token;
     return jsonResponseWithCookies(
-      { ok: true, token, csrf_token: csrfToken, user, preferences },
+      respPayload,
       200,
       buildSessionCookieHeaders(token, csrfToken)
     );
@@ -1763,8 +2121,10 @@ async function handleAppleAuth(request, env, ctx = null) {
     const csrfToken = await deriveSessionCsrfToken(token, env);
     await detectAndLogNewLogin(env, request, user, ctx);
     const preferences = await loadUserPreferences(env, user.id);
+    const respPayload = { ok: true, csrf_token: csrfToken, user, preferences };
+    if (wantsBearerTokenResponse(request)) respPayload.token = token;
     return jsonResponseWithCookies(
-      { ok: true, token, csrf_token: csrfToken, user, preferences },
+      respPayload,
       200,
       buildSessionCookieHeaders(token, csrfToken)
     );
@@ -1782,7 +2142,11 @@ async function handleAuthMe(request, env) {
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   await ensureEmailAccountIdentityMemory(env, auth.user);
   const cookies = parseCookies(request);
@@ -1820,7 +2184,11 @@ async function handleLogout(request, env) {
 async function handleLogoutAll(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const rl = await enforceRateLimit(env, "rl:logoutall:u:" + auth.user.id, 10, 10 * 60 * 1000);
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
@@ -1991,8 +2359,8 @@ async function handlePasswordResetConfirm(request, env, ctx = null) {
     .bind(row.user_id)
     .first();
   if (uRow && uRow.login_id) {
-    await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ?")
-      .bind(uRow.login_id)
+    await env.DB.prepare("DELETE FROM login_attempts WHERE login_id = ? OR login_id LIKE ?")
+      .bind(uRow.login_id, uRow.login_id + "#%")
       .run();
   }
 
@@ -2093,7 +2461,11 @@ async function loadUserPreferences(env, userId) {
 async function handleUpdatePreferences(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const rl = await enforceRateLimit(env, "rl:prefs:u:" + auth.user.id, 60, 10 * 60 * 1000);
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
@@ -2214,13 +2586,14 @@ async function handleChangePassword(request, env) {
     .run();
   const newToken = await createSession(env, auth.user.id);
   const newCsrf = await deriveSessionCsrfToken(newToken, env);
+  const chpwPayload = {
+    ok: true,
+    csrf_token: newCsrf,
+    message: "Password updated. Other devices have been signed out.",
+  };
+  if (wantsBearerTokenResponse(request)) chpwPayload.token = newToken;
   return jsonResponseWithCookies(
-    {
-      ok: true,
-      token: newToken,
-      csrf_token: newCsrf,
-      message: "Password updated. Other devices have been signed out.",
-    },
+    chpwPayload,
     200,
     buildSessionCookieHeaders(newToken, newCsrf)
   );
@@ -2827,7 +3200,11 @@ async function runMultiModelConsensus(env, { systemPrompt, userPrompt, evidenceP
 async function handleMemoryExtract(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const [rl, rlDailyTool] = await Promise.all([
     enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000),
@@ -2918,7 +3295,11 @@ async function handleMemoryExtract(request, env) {
 async function handleMemoryList(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const rl = await enforceRateLimit(env, "rl:memlist:u:" + auth.user.id, 40, 10 * 60 * 1000);
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
@@ -4624,7 +5005,11 @@ async function pruneChatConversations(env, userId) {
 async function handleChatList(request, env, url) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const rl = await enforceRateLimit(env, "rl:chatlist:u:" + auth.user.id, 60, 10 * 60 * 1000);
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
@@ -4673,7 +5058,11 @@ async function handleChatList(request, env, url) {
 async function handleChatMessages(request, env, url) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const rl = await enforceRateLimit(env, "rl:chatmsg:u:" + auth.user.id, 80, 10 * 60 * 1000);
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
@@ -4711,7 +5100,11 @@ async function handleChatMessages(request, env, url) {
 async function handleChatCreate(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const rl = await enforceRateLimit(env, "rl:chatnew:u:" + auth.user.id, 40, 10 * 60 * 1000);
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
@@ -4748,7 +5141,11 @@ async function handleChatCreate(request, env) {
 async function handleChatSaveTurn(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const rl = await enforceRateLimit(env, "rl:chatsave:u:" + auth.user.id, 120, 10 * 60 * 1000);
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
@@ -4840,7 +5237,11 @@ async function handleChatSaveTurn(request, env) {
 async function handleChatDelete(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const rl = await enforceRateLimit(env, "rl:chatdel:u:" + auth.user.id, 60, 10 * 60 * 1000);
   if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
@@ -4891,7 +5292,11 @@ function sanitizePaperAnswerText(raw, maxLen = 6000) {
 async function handlePaperAiAsk(request, env) {
   const auth = await requireAuth(request, env);
   if (!auth) {
-    return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
+    return jsonResponseWithCookies(
+      { ok: false, error: "Unauthorized" },
+      401,
+      buildSessionCookieHeaders("", "", { clear: true })
+    );
   }
   const [rl, rlDailyPaper] = await Promise.all([
     enforceRateLimit(env, "rl:paperask:u:" + auth.user.id, 40, 10 * 60 * 1000),
@@ -5089,13 +5494,24 @@ export default {
         env,
         request,
         {
-          eventType: "csrf_blocked",
+          eventType: csrfCheck.status === 503 ? "csrf_misconfigured" : "csrf_blocked",
           severity: "high",
           details: csrfCheck.reason + " on " + url.pathname,
         },
         ctx
       );
-      return finish(jsonResponse({ ok: false, error: "CSRF validation failed." }, 403));
+      return finish(
+        jsonResponse(
+          {
+            ok: false,
+            error:
+              csrfCheck.status === 503
+                ? "Server security configuration incomplete."
+                : "CSRF validation failed.",
+          },
+          csrfCheck.status || 403
+        )
+      );
     }
 
     try {
@@ -5113,7 +5529,11 @@ export default {
       } else if (request.method === "POST" && url.pathname === "/api/auth/apple/callback") {
         resp = await handleAppleCallback(request, env, ctx);
       } else if (request.method === "POST" && url.pathname === "/api/auth/signup") {
-        resp = await handleSignup(request, env);
+        resp = await handleSignup(request, env, ctx);
+      } else if (request.method === "POST" && url.pathname === "/api/auth/verify-email") {
+        resp = await handleVerifyEmail(request, env, ctx);
+      } else if (request.method === "POST" && url.pathname === "/api/auth/verify-email/resend") {
+        resp = await handleResendVerification(request, env, ctx);
       } else if (request.method === "POST" && url.pathname === "/api/auth/login") {
         resp = await handleLogin(request, env, ctx);
       } else if (request.method === "POST" && url.pathname === "/api/auth/google") {
