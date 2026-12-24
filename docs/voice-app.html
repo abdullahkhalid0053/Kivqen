@@ -13,6 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Olirm" />
+  <meta name="application-name" content="Olirm" />
   <meta name="description" content="Olirm is an AI voice guide and past-papers exam tutor built for FAST-NUCES students — starting with Chiniot-Faisalabad (CFD) campus and supporting Islamabad, Lahore, Karachi, Peshawar, and Multan in Roman Urdu and English." />
   <meta name="google-site-verification" content="onrucWvuQEFOSKnWH4yiVoxwi9dhSm4-U3YOl2JhsNA" />
   <link rel="canonical" href="https://olirm.pages.dev/" />
@@ -3329,12 +3330,12 @@
           <form class="auth-form" id="loginForm" novalidate>
             <div class="field-group">
               <label class="field-label" for="loginIdInput">Email or Login ID</label>
-              <input class="field-input" id="loginIdInput" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com or username" required />
+              <input class="field-input" id="loginIdInput" name="username" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="you@example.com or username" required />
             </div>
             <div class="field-group">
               <label class="field-label" for="loginPasswordInput">Password</label>
               <div class="pw-wrap">
-                <input class="field-input" id="loginPasswordInput" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+                <input class="field-input" id="loginPasswordInput" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required />
                 <button class="pw-toggle" type="button" data-pw-target="loginPasswordInput">Show</button>
               </div>
             </div>
@@ -3882,7 +3883,7 @@
         <button class="drawer-close-btn" id="paperQuickAskCloseBtn" type="button" aria-label="Close prompt">&times;</button>
       </div>
       <form class="paper-quick-form" id="paperQuickAskForm">
-        <input class="paper-quick-input" id="paperQuickAskInput" type="text" placeholder="Ask anything about this paper..." autocomplete="off" />
+        <input class="paper-quick-input" id="paperQuickAskInput" type="text" placeholder="Ask anything about this document..." autocomplete="off" />
         <button class="paper-ai-mic-trigger" id="paperQuickAskMicBtn" type="button" title="Speak your question" aria-label="Speak your question">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         </button>
@@ -3897,7 +3898,7 @@
           <img src="./favicon.svg?v=8" alt="" width="24" height="24" style="display:block;flex-shrink:0;" />
           <div class="paper-ai-head-meta">
             <span class="paper-ai-title">Olirm Paper AI</span>
-            <span class="paper-ai-ctx" id="paperAiContextPill">Past Papers Assistant</span>
+            <span class="paper-ai-ctx" id="paperAiContextPill">Course Documents Assistant</span>
           </div>
         </div>
         <div class="paper-ai-head-btns">
@@ -3909,7 +3910,7 @@
       <div class="paper-ai-messages" id="paperAiMessages"></div>
       <div class="paper-ai-status" id="paperAiStatus" role="status" aria-live="polite"></div>
       <form class="paper-ai-composer" id="paperAiForm">
-        <textarea class="paper-ai-input" id="paperAiInput" rows="1" placeholder="Ask a question or ask for C++ code..."></textarea>
+        <textarea class="paper-ai-input" id="paperAiInput" rows="1" placeholder="Ask anything..."></textarea>
         <button class="paper-ai-mic-trigger" id="paperAiMicBtn" type="button" title="Ask by Voice" aria-label="Ask by Voice">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
         </button>
@@ -3919,6 +3920,6 @@
   </main>
 
   <script type="application/json" id="olirm-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=32" defer></script>
+  <script src="./app.js?v=33" defer></script>
 </body>
 </html>

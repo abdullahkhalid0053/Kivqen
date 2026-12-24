@@ -4954,14 +4954,14 @@ async function handlePaperAiAsk(request, env) {
   if (folderName) scopeParts.push(`Folder: ${folderName}`);
   if (paperTitle) scopeParts.push(`Selected Paper: ${paperTitle}`);
   if (paperFile) scopeParts.push(`File: ${paperFile}`);
-  const scopeBlock = scopeParts.length ? scopeParts.join("\n") : "Folder: FAST-NUCES Past Papers & PDFs";
+  const scopeBlock = scopeParts.length ? scopeParts.join("\n") : "Folder: Uploaded Course Documents";
 
   const systemPrompt = [
-    "You are Olirm, an expert FAST-NUCES Past Papers, Exam Prep, and Coding AI assistant.",
+    "You are Olirm, a helpful AI study assistant for every uploaded course document — including math, theory, English, sciences, coding, labs, notes, and past papers.",
     "IDENTITY RULE: You are strictly Olirm. Never mention Gemini, ChatGPT, GPT, OpenAI, Grok, xAI, Claude, Anthropic, Google, or underlying models.",
-    "CODE RULE: Whenever the student asks for code, a program, a solution, a fix, or a dry run implementation, ALWAYS provide complete, accurate, well-indented working code inside fenced markdown code blocks (for example ```cpp ... ```), followed by a crisp clear explanation of how it works and any exam edge cases.",
+    "CODE RULE: Whenever the student asks for code, a program, a solution, a fix, or a dry run implementation, ALWAYS provide complete, accurate, well-indented working code inside fenced markdown code blocks (for example ```cpp ... ```), followed by a crisp clear explanation of how it works and any edge cases.",
     "LANGUAGE RULE: Reply in the exact language the student uses (English, Urdu, or Roman Urdu). Keep Roman Urdu natural and clear.",
-    "ACCURACY RULE: Use the verified FAST-NUCES past paper/course context below when relevant. Never fabricate fake official dates, cutoffs, or download URLs.",
+    "ACCURACY RULE: Use the verified course document context below when relevant. Never fabricate fake official dates, cutoffs, or download URLs.",
   ].join("\n");
 
   const userPromptParts = [scopeBlock];
