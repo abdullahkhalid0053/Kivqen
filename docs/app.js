@@ -1327,7 +1327,7 @@
       const openLink = document.createElement("a"); openLink.className = "res-btn res-btn-primary";
       openLink.href = href; openLink.target = "_blank"; openLink.rel = "noopener"; openLink.textContent = "Open";
       const dlLink = document.createElement("a"); dlLink.className = "res-btn";
-      dlLink.href = href; dlLink.setAttribute("download", String(fileItem.file || "document.pdf")); dlLink.textContent = "Save";
+      dlLink.href = fileItem.download || href; dlLink.setAttribute("download", String(fileItem.file || "document.pdf")); dlLink.textContent = "Save";
       actions.appendChild(openLink); actions.appendChild(dlLink); meta.appendChild(actions); card.appendChild(meta);
       card.addEventListener("dblclick", (e) => {
         if (e.target && e.target.closest("a")) return;
@@ -1359,7 +1359,7 @@
         for (const folder of resourcesManifest.folders) {
           const fname = String(folder.name || "");
           for (const f of (folder.files || [])) {
-            const hay = (fname + " " + String(f.title || "") + " " + String(f.file || "")).toLowerCase();
+            const hay = (fname + " " + String(folder.subtitle || "") + " " + String(f.title || "") + " " + String(f.file || "")).toLowerCase();
             if (hay.includes(q)) { resFolderView.appendChild(buildPdfCard(f, fname)); matches += 1; }
           }
         }
@@ -1389,13 +1389,213 @@
       }
     }
 
+    function publicPaperGroups() {
+      return [
+        ["pf-exams", "PF Past Papers", "Programming Fundamentals · Theory & quizzes", "Programming%20Fundamentals", [
+          ["PF — Past Paper 1", 85, "past%20paper%201.pdf"],
+          ["PF — Past Paper 2", 77, "past%20paper%202.pdf"]
+        ]],
+        ["oop-exams", "OOP Past Papers", "Object Oriented Programming Mids, Finals & Solutions", "Object%20Oriented%20Porgamming", [
+          ["OOP — Mid-term I Solution", 159, "Mid-term%20I%20_Solution_.docx.pdf"],
+          ["OOP — Mid-term II Solution", 239, "Mid-term%20II%20_Solution_.pdf"],
+          ["OOP Mid I Spring 2020 Solution", 365, "OOP_MID%20I_Spring%202020%20_%20Solution.pdf"],
+          ["OOP — One Hour Test", 222, "One%20Hour%20Test.pdf"]
+        ]],
+        ["algorithms-exams", "Algorithms Past Papers", "Analysis of Algorithms", "Alanysis%20of%20Algorithms", [
+          ["Algorithms — Final 2019 Fall Paper", 493, "Final%202019%20Fall%20Paper.pdf"],
+          ["Algorithms — Final 2019 Fall Solution", 1113, "Final%202019%20Fall%20Soution.pdf"],
+          ["Algorithms — Final 2021 December Solution", 1323, "Final%202021%20December%20Solution.pdf"],
+          ["Algorithms — Final 2021 January Paper Solution", 1200, "Final%202021%20January%20Paper%20%2B%20Solution.pdf"],
+          ["Algorithms — Mid 1 2017 September Paper", 803, "Mid1%202017%20September%20Paper.pdf"],
+          ["Algorithms — Mid 1 2017 September Solution v1", 619, "Mid1%202017%20September%20Solution_v1.pdf"],
+          ["Algorithms — Mid 1 2018 October Paper Solution", 744, "Mid1%202018%20October%20Paper%20%2B%20Solution.pdf"],
+          ["Algorithms — Mid 1 2018 September Paper Solution", 560, "Mid1%202018%20September%20Paper%20%2B%20solution.pdf"],
+          ["Algorithms — Mid 1 2018 September Solution", 663, "Mid1%202018%20September%20Solution.pdf"],
+          ["Algorithms — Mid 1 2020 October Paper Solution", 2999, "Mid1%202020%20October%20Paper%20%2B%20Solution.pdf"],
+          ["Algorithms — Mid 1 2021 October Paper", 253, "Mid1%202021%20October%20Paper.pdf"],
+          ["Algorithms — Mid 1 2021 October Solution", 1214, "Mid1%202021%20October%20solution.pdf"],
+          ["Algorithms — Mid 2 2017 October Paper", 562, "Mid2%202017%20October%20Paper.pdf"],
+          ["Algorithms — Mid 2 2017 October Solution", 888, "Mid2%202017%20October%20Solution.pdf"],
+          ["Algorithms — Mid 2 2018 November Paper", 398, "Mid2%202018%20November%20Paper.pdf"],
+          ["Algorithms — Mid 2 2018 November Solution", 1027, "Mid2%202018%20November%20Solution.pdf"],
+          ["Algorithms — Mid 2 2019 November Paper", 364, "Mid2%202019%20November%20Paper.pdf"],
+          ["Algorithms — Mid 2 2019 November Solution", 424, "Mid2%202019%20November%20Solution.pdf"],
+          ["Algorithms — Mid 2 2020 November Paper", 556, "Mid2%202020%20November%20Paper.pdf"],
+          ["Algorithms — Mid 2 2020 November Solution", 894, "Mid2%202020%20November%20Solution.pdf"]
+        ]],
+        ["ai-exams", "AI Past Papers", "Artificial Intelligence", "Artificial%20Intelligence", [
+          ["AI Mid 2 Spring 2018", 4443, "AI%20MID%202%20SPRING%202018.pdf"],
+          ["AI — 2022 Mid 2 BSCS BSE 4 03 2022", 146, "AI%32%30%30%32_2022_Mid_2_BSCS_BSE_4_03_2022.docx.pdf"],
+          ["AI — Spring 2015-MT2-Solution", 634, "CS%2B401-AI-Spring%2B2015-MT2-sol.pdf"],
+          ["AI — Spring 2016-MT2-Solution", 158, "CS%2B401-AI-Spring%2B2016-MT2-Sol.pdf"],
+          ["AI — Spring 2017-MT2-Solution", 694, "CS%34%30%31-AI-Spring2017-MT2-Sol.pdf"],
+          ["AI — Solution MidTerm 1 Fall 2022", 388, "SOLUTION___AI%32%30%30%32____MidTerm_1_Fall2022.docx.pdf"],
+          ["AI — Mid Spring 2021 Mid 1", 109, "mid%20spring%202021%20mid%201.pdf"],
+          ["AI — Mid 2 Solution", 133, "mid2%20solution.pdf"]
+        ]],
+        ["cn-exams", "CN Past Papers", "Computer Networks", "Computer%20Networks", [
+          ["CN — Assignment-1", 147, "Assignment-1.pdf"],
+          ["CN Mid 1 Spring 2018", 5947, "CN%20MID%201%20Spring%202018%20%281%29.pdf"],
+          ["CN Mid II Spring 2018", 14667, "CN%20MID%20II%20Sring%202018.pdf"],
+          ["CN Mid 2 - Solution", 904, "CN%20Mid%202%20-%20Solution.pdf"],
+          ["CN - Assignment 4 (Solution)", 569, "Computer%20Networks%20-%20Assignment%204%20%28Solution%29.pdf"],
+          ["CN - Assignment 4", 130, "Computer%20Networks%20-%20Assignment%204.pdf"],
+          ["CN - Final with Solution", 1028, "Computer%20Networks%20-%20Final%20with%20Solution.pdf"],
+          ["CN - Homework 2 (Solution)", 334, "Computer%20Networks%20-%20Homework%202%20%28Solution%29.pdf"],
+          ["CN - Past Paper", 154, "Computer%20Networks%20-%20Past%20Paper.pdf"],
+          ["CN - Practice Exam", 271, "Computer%20Networks%20-%20Practice%20Exam.pdf"],
+          ["CN - Solution Paper 2012", 221, "Computer%20Networks%20-%20Solution%20Paper%202012.pdf"],
+          ["CN Finals - Spring 2015", 1267, "Computer%20Networks%20Finals%20-%20Spring%202015.pdf"],
+          ["CN Mid 1 - Solution", 1219, "Computer%20Networks%20Mid%201%20-%20Solution.pdf"],
+          ["CN Mid 2 - Solution Paper", 18414, "Computer%20Networks%20Mid%202%20-%20Solution%20Paper.pdf"],
+          ["CN — Mid 2 Solved", 328, "Mid_2_Solved.pdf"],
+          ["CN — Quiz I Solution", 1025, "Quiz%20I%20Solution.pdf"],
+          ["CN — Final", 373, "final.pdf"],
+          ["CN — Mid 1", 83, "mid%201.pdf"],
+          ["CN — Mid 2", 402, "mid%202.pdf"],
+          ["CN — Past Mid 2 Paper", 403, "past%20mid2%20paper.pdf"]
+        ]],
+        ["coal-exams", "COAL Past Papers", "Computer Organization and Assembly Language (COAL)", "Computer%20Organization%20and%20Assembly%20Language%20%28COAL%29", [
+          ["COAL Final Fall 20(Solution)", 438, "COAL%20Final_Fall20%28Solution%29.pdf"],
+          ["COAL Mid 2 Fall 20 Solution", 423, "COAL%20MID%202_Fall20_Solution.pdf"],
+          ["COAL Mid II Spring 19 Solution", 448, "COAL%2BMID%2BII_SPRING19_SOL.pdf"],
+          ["COAL Final Spring 2020", 310, "COAL_Final_Spring2020.pdf"],
+          ["COAL — Quiz III GR1 Paper B Spring 19 Solution", 404, "Quiz%2BIII_GR1%2B_Paper%2BB__Spring19_Solution.pdf"],
+          ["COAL — Quiz III GR2 GR3 Paper A Spring 19 Solution", 335, "Quiz%2BIII_GR2_GR3%2B_Paper%2BA__Spring19_Solution.pdf"],
+          ["COAL — Quiz III GR2 GR3 Paper B Spring 19 Solution", 332, "Quiz%2BIII_GR2_GR3%2B_Paper%2BB__Spring19_Solution.pdf"],
+          ["COAL — Quiz II GR1 Paper B Spring 19", 166, "Quiz%2BII_GR1%2B_Paper%2BB__Spring19.pdf"],
+          ["COAL — Quiz II GR2 Paper A Spring 19", 163, "Quiz%2BII_GR2%2B_Paper%2BA__Spring19.pdf"],
+          ["COAL — Quiz II GR3 Paper A Spring 19", 165, "Quiz%2BII_GR3%2B_Paper%2BA__Spring19.pdf"],
+          ["coal Final Paper Spring 2017", 2432, "coal%20final%20paper%20spring%202017.pdf"]
+        ]],
+        ["db-exams", "DB Past Papers", "Database Systems", "Database%20Systems", [
+          ["DB Final Fall 2015 Solution-1", 651, "DB_Final_Fall2015_Solution-1.pdf"],
+          ["DB — Database Systems Final - Fall 2018", 462, "Database%20Systems%20Final%20-%20Fall%202018.pdf"],
+          ["DB — Database Systems Past Paper", 421, "Database%20Systems%20Past%20Paper.pdf"],
+          ["DB — DatabaseSystemsFinal-Fall 2018 Solution", 463, "DatabaseSystemsFinal-Fall2018_SOLUTION_.pdf"]
+        ]],
+        ["deep-learning-exams", "Deep Learning Past Papers", "Deep Learning with Perception", "Deep%20Learning%20with%20Perception", [
+          ["Deep Learning — Mid 1", 219, "MID1.pdf"]
+        ]],
+        ["de-exams", "DE Past Papers", "Differential Equations", "Differential%20Equations", [
+          ["DE Final Spring 2020", 251, "DE%20Final%20Spring%202020.pdf"]
+        ]],
+        ["dld-exams", "DLD Past Papers", "Digital Logic Design", "Digital%20Logic%20Design", [
+          ["DLD Mid-1 Exam Sp-19-KEY", 331, "DLD%20Mid-1%20Exam%20Sp-19-KEY.pdf"],
+          ["DLD — Final 2020 DLD", 634, "Final%202020%20DLD.pdf"]
+        ]],
+        ["ecc-exams", "ECC Past Papers", "Exams & study materials", "ECC", [
+          ["ECC — Final (Final Version)", 552, "Final%20%28Final%20Version%29.pdf"],
+          ["ECC — Final Exam ECC Theory", 703, "Final%20Exam%20ECC%20Theory.pdf"]
+        ]],
+        ["ecc-lab-exams", "ECC Lab Past Papers", "Exams & study materials", "ECC", [
+          ["ECC Lab — Final Exam ECC Lab", 473, "Final%20Exam%20ECC%20Lab.pdf"],
+          ["ECC Lab — FinalLab(Final Version)", 479, "FinalLab%28Final%20Version%29.pdf"]
+        ]],
+        ["ir-exams", "IR Past Papers", "Information Retrieval", "Information%20Retrieval", [
+          ["IR — Final Exam - Spring 2020-Solution", 1058, "CS%33%31%37-IR-Final%20Exam%20-%20Spring%202020-sol.pdf"],
+          ["IR — Final Exam - Spring 2018 -Solution", 885, "CS%33%31%37-IR-FinalExam%2B-%2BSpring%2B2018%2B-Sol.pdf"],
+          ["IR — Midterm II- Spring 2018 -Solution", 626, "CS%33%31%37-IR-Midterm%2BII-%2BSpring%2B2018%2B-Sol.pdf"],
+          ["IR — Midterm-I Spring 2022-Solution", 565, "CS%34%30%35%31-IR-Midterm-I%20Spring%202022-sol.pdf"],
+          ["IR — IRTM-M2-Fall 2017-Solution", 357, "CS%35%36%37-IRTM-M2-Fall%2B2017-sol.pdf"],
+          ["IR — IR TM-Final Exam2015-Solution", 153, "CS%35%36%37-IR_TM-FinalExam2015-sol.pdf"],
+          ["IR — IR TM-Final Exam2016-Solution", 187, "CS%35%36%37-IR_TM-FinalExam2016-sol%20%281%29.pdf"],
+          ["IR — IR TM-M2-Fall 2016-Solution", 138, "CS%35%36%37-IR_TM-M2-Fall%2B2016-sol.pdf"],
+          ["IR — IR TM-M2-Solution", 111, "CS%35%36%37-IR_TM-M2-solution.pdf"],
+          ["IR — Mid 1 Fall 2014", 123, "MID%201%20FaLL%202014.pdf"],
+          ["IR — Mid 1 Fall 2016", 128, "MID%201%20FaLL%202016.pdf"],
+          ["IR — Mid 1 Fall 2017", 761, "MID%201%20FaLL%202017.pdf"],
+          ["IR — Mid 1 Spring 2018", 719, "MID%201%20SPRING%202018.pdf"]
+        ]],
+        ["infosec-exams", "InfoSec Past Papers", "Information Security", "Information%20Security", [
+          ["InfoSec — IS Mid 2 Fall 2021 Solution", 320, "CS%33%30%30%32%20IS%20Mid2%20Fall%202021%20solution.pdf"],
+          ["InfoSec — Midterm 2 - Solution", 225, "Midterm%202%20-%20Solution.pdf"]
+        ]],
+        ["nc-exams", "NC Past Papers", "Numerical Computing", "NUMERICAL%20COMPUTING", [
+          ["NC — Final-NC-2020", 580, "Final-NC-2020.pdf"]
+        ]],
+        ["ncys-exams", "NCYS Past Papers", "Network and Cyber Security", "Ncys", [
+          ["NCYS — Network and cyber security", 1397, "Network%20and%20cyber%20security.pdf"]
+        ]],
+        ["os-exams", "OS Past Papers", "Operating Systems", "Operating%20Systems", [
+          ["OS — FINALEXAM", 400, "CS%32%30%35-FINALEXAM.pdf"],
+          ["OS — Final 2020 Solution", 337, "Final%202020%20Solution.pdf"],
+          ["OS — Mid # 2 - Solution", 867, "Mid%20%23%202%20-%20Solution.pdf"],
+          ["OS Mid 1 - Exam", 164, "OS%20Mid%201%20-%20Exam.pdf"],
+          ["OS Mid 1", 126, "OS_Mid1.pdf"],
+          ["OS — Paper Final-2020", 494, "Paper_Final-2020.pdf"],
+          ["OS — Solve-Mid 1-OS-Spring 2022", 688, "Solve-Mid1-OS-Spring2022.docx.pdf"]
+        ]],
+        ["pdc-exams", "PDC Past Papers", "Parallel and Distributed Computing", "Parallel%20and%20Distributed%20Computing", [
+          ["PDC — Mid # 2 Solution", 727, "Mid%20%23%202%20Solution.pdf"],
+          ["PDC — Solution PDC Final Fall 2021", 1124, "Solution%20PDC%20final%20fall2021.pdf"]
+        ]],
+        ["stats-exams", "Stats Past Papers", "Probability & Statistics", "Probability%20%26%20Statistics", [
+          ["Stats — Mid-2 Solution and Paper", 2146, "Mid-2%20Solution%20and%20Paper.pdf"],
+          ["Stats — Prob Notes", 4857, "Prob%20Notes.pdf"]
+        ]],
+        ["ppit-exams", "PPIT Past Papers", "Professional Practices in IT", "Professional%20Practices%20in%20IT", [
+          ["PPIT — Final Paper 2025", 2424, "Final%20Paper%202025.pdf"]
+        ]],
+        ["se-exams", "SE Past Papers", "Software Engineering", "Software%20Engineering", [
+          ["SE — Mid 1 Exam Solution", 122, "Mid1_%20exam_solutiom.pdf"],
+          ["SE — Mid 2 Exam Solution", 228, "Mid2_%20exam_solution.pdf"]
+        ]],
+        ["toa-exams", "TOA Past Papers", "Theory of Automata", "Theory%20of%20Automata", [
+          ["TOA — Final Paper Automata", 756, "Final%20Paper%20Automata.pdf"],
+          ["TOA — MidTwoExam(ToA) Fall 2017", 914, "MidTwoExam%28ToA%29_Fall2017%20%281%29%20%281%29.pdf"],
+          ["TOA Final Exam Spring 2022", 1190, "TOA%20FInal%20Exam%20Spring%202022.pdf"],
+          ["TOA Final 2021 Deficiency", 306, "TOA%20Final%202021%20Deficiency.pdf"],
+          ["TOA Final 2021 Solution", 612, "TOA%20Final%202021%20Solution.pdf"],
+          ["TOA Final Exam Spring 2022 Solution", 4802, "TOA%20Final%20Exam%20Spring%202022%20Solution.pdf"],
+          ["TOA Mid 2 Spring 2021", 884, "TOA_mid2_Spring2021%20%283%29.pdf"],
+          ["ToA example Questions", 1836, "ToA%20example%20Questions.pdf"]
+        ]]
+      ];
+    }
+
+    function buildPaperLibrary(manifest) {
+      const folders = manifest.folders.map(folder => ({ ...folder, files: [...folder.files] }));
+      const pf = folders.find(folder => folder.id === "pf-exams");
+      if (pf && !folders.some(folder => folder.id === "pf-lab-exams")) {
+        const labFiles = pf.files.filter(item => /^PF_Lab_/i.test(item.file));
+        pf.name = "PF Past Papers";
+        pf.subtitle = "Programming Fundamentals · Theory & quizzes";
+        pf.files = pf.files.filter(item => !labFiles.includes(item));
+        folders.splice(folders.indexOf(pf) + 1, 0, {
+          id: "pf-lab-exams", name: "PF Lab Past Papers",
+          subtitle: "Programming Fundamentals · Lab mids & finals", files: labFiles
+        });
+      }
+
+      // Link to a fixed public archive revision without copying or changing local resources.
+      const archive = "codewith-usama/PastPaper-FAST-NUCES";
+      const revision = "5b500ddfa00387021c57801936eace92c0356c02";
+      for (const [id, name, subtitle, directory, papers] of publicPaperGroups()) {
+        let folder = folders.find(item => item.id === id);
+        if (!folder) {
+          folder = { id, name, subtitle, files: [] };
+          folders.push(folder);
+        }
+        for (const [title, size_kb, filename] of papers) {
+          const source = `${revision}/${directory}/${filename}`;
+          folder.files.push({
+            title, size_kb, file: `${title}.pdf`,
+            path: `https://github.com/${archive}/blob/${source}`,
+            download: `https://raw.githubusercontent.com/${archive}/${source}`
+          });
+        }
+      }
+      return { ...manifest, folders };
+    }
+
     async function loadResourcesManifest() {
       if (resourcesManifest || resourcesLoading) { renderResources(); return; }
       resourcesLoading = true; renderResources();
       try {
         const resp = await fetch("./resources/manifest.json", { cache: "no-store" });
         if (!resp.ok) throw new Error("manifest " + resp.status);
-        resourcesManifest = await resp.json();
+        resourcesManifest = buildPaperLibrary(await resp.json());
       } catch (_) { resourcesManifest = null; }
       finally { resourcesLoading = false; renderResources(); }
     }
