@@ -197,6 +197,8 @@
       dockRoleLabel.textContent = selRole.dockLabel;
       dockMergeBtn.classList.toggle("hidden", st.cloneCount === 0);
       dockMergeBtn.textContent = st.selectedIndex > 0 ? "Merge" : "Merge all";
+      const controlDockEl = dockMergeBtn.closest(".control-dock");
+      if (controlDockEl) controlDockEl.classList.toggle("has-clones", st.cloneCount > 0);
 
       // Update popover active highlight
       rolePopover.querySelectorAll(".role-popover-item").forEach((item) => {

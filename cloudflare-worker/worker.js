@@ -4508,10 +4508,57 @@ function sanitizeChatContent(raw) {
   return cleaned;
 }
 
-function buildChatTitle(rawText) {
-  const s = sanitizeChatContent(rawText);
-  if (!s) return "Voice Conversation";
-  return s.length > 52 ? s.slice(0, 52).trim() + "..." : s;
+const SHORT_CHAT_TITLE_POOL = [
+  "Nova Chat", "Echo Note", "Lumen Talk", "Pulse Log", "Orbit Chat",
+  "Aria Note", "Vibe Talk", "Breeze Log", "Prism Chat", "Aura Note",
+  "Solara Talk", "Tide Log", "Quill Note", "Kite Chat", "Spark Talk",
+  "Drift Log", "Halo Chat", "Lyric Note", "Crest Talk", "Sora Log",
+];
+const CHAT_TITLE_STOP_WORDS = new Set([
+  "hey", "hi", "hello", "yo", "hola", "salam", "assalam", "assalamualaikum", "alaikum",
+  "olirm", "umm", "uh", "hmm", "ah", "oh", "well", "so", "like", "just", "actually",
+  "please", "plz", "thanks", "thank", "you", "your", "yours", "are", "is", "am", "was",
+  "were", "be", "been", "being", "what", "whats", "who", "whos", "how", "hows", "when",
+  "where", "why", "which", "can", "cant", "cannot", "could", "would", "should", "will",
+  "shall", "do", "does", "did", "dont", "have", "has", "had", "hear", "hearing", "say",
+  "saying", "said", "talk", "talking", "speak", "speaking", "tell", "me", "my", "mine",
+  "i", "im", "ive", "we", "our", "us", "it", "its", "this", "that", "these", "those",
+  "there", "here", "the", "a", "an", "and", "or", "but", "if", "to", "for", "of", "in",
+  "on", "at", "by", "with", "from", "about", "want", "need", "know", "help", "give",
+  "show", "make", "good", "morning", "evening", "afternoon", "night", "today", "now",
+  "right", "voice", "conversation", "new", "chat", "ok", "okay", "yeah", "yes", "no",
+]);
+
+function buildChatTitle(rawText, seedId = "") {
+  let s = sanitizeChatContent(rawText);
+  const isPaper = /^paper\s*ai\s*[:·-]/i.test(s);
+  s = s.replace(/^paper\s*ai\s*[:·-]\s*/i, "").replace(/\.{2,}$/g, "");
+  const cleaned = s.replace(/['’]s\b/gi, "").replace(/[^a-zA-Z0-9+\s]/g, " ");
+  const words = cleaned
+    .split(/\s+/)
+    .filter((w) => w.length >= 2 && !CHAT_TITLE_STOP_WORDS.has(w.toLowerCase()));
+  if (words.length > 0) {
+    const chosen = [];
+    for (const w of words) {
+      const lower = w.toLowerCase();
+      const tw = ["fast", "gpa", "pf", "oop", "dsa", "dbms", "os", "ai", "ml", "cn", "cfd", "pdf", "api", "sql", "cpp", "c++"].includes(lower)
+        ? lower.toUpperCase()
+        : lower.charAt(0).toUpperCase() + lower.slice(1);
+      const next = chosen.concat(tw).join(" ");
+      if (next.length > (isPaper ? 16 : 21) || chosen.length >= (isPaper ? 2 : 3)) break;
+      if (!chosen.some((x) => x.toLowerCase() === tw.toLowerCase())) chosen.push(tw);
+    }
+    if (chosen.length > 0) {
+      return isPaper ? "Paper · " + chosen.join(" ") : chosen.join(" ");
+    }
+  }
+  let h = 2166136261;
+  const seed = String(seedId || s || "olirm");
+  for (let i = 0; i < seed.length; i++) {
+    h ^= seed.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return SHORT_CHAT_TITLE_POOL[Math.abs(h >>> 0) % SHORT_CHAT_TITLE_POOL.length];
 }
 
 function parseJsonObjectFromLlm(raw) {
@@ -4790,7 +4837,7 @@ async function handleChatSaveTurn(request, env) {
   if (!conv) {
     conversationId = crypto.randomUUID();
     const createdAt = await nextConversationTimestamp(env, auth.user.id, now);
-    title = buildChatTitle(userText || assistantText);
+    title = buildChatTitle(userText || assistantText, conversationId);
     await env.DB.prepare(
       "INSERT INTO chat_conversations (id, user_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"
     )
@@ -4799,7 +4846,7 @@ async function handleChatSaveTurn(request, env) {
   } else {
     title = String(conv.title || "Voice Conversation");
     if ((title === "New Conversation" || title === "Voice Conversation") && userText && userText !== CHAT_REDACTED_TEXT) {
-      title = buildChatTitle(userText);
+      title = buildChatTitle(userText, conversationId);
       await env.DB.prepare(
         "UPDATE chat_conversations SET title = ?, updated_at = ? WHERE id = ? AND user_id = ?"
       )
@@ -5012,7 +5059,7 @@ async function handlePaperAiAsk(request, env) {
     conversationId = crypto.randomUUID();
     const createdAt = await nextConversationTimestamp(env, auth.user.id, now);
     const label = paperTitle || folderName || question;
-    title = buildChatTitle("Paper AI: " + label);
+    title = buildChatTitle("Paper AI: " + label, conversationId);
     await env.DB.prepare(
       "INSERT INTO chat_conversations (id, user_id, title, created_at, updated_at) VALUES (?, ?, ?, ?, ?)"
     )

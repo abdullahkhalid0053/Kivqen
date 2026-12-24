@@ -120,3 +120,7 @@ nuvos/
 - **Wake Word (`Olirm`):** Toggle in the sidebar; pops Olirm to Full Screen when addressed at the start of a phrase.
 - **Switch Brain & API Key:** Click **Brain: Gemini** to toggle between Gemini and local Ollama (`qwen2.5:7b`), or **Gemini API Key & Model** to update your key/model live.
 - **Two-Tier Safety Gate:** Safe actions run immediately; destructive actions (deleting files, killing processes, registry edits, mutating PowerShell, shutdown/sleep, organizing folders, outgoing calls/messages) pause for spoken **`"Confirm"` / `"Yes"` / `"Haan"` / `"ہاں"`** or clicking **Confirm**.
+
+## Support
+
+For questions or support, email [olirm.support@gmail.com](mailto:olirm.support@gmail.com).

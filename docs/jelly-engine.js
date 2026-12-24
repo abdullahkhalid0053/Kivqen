@@ -1180,7 +1180,7 @@
         const a = state.agents[pointer.dragAgentIdx];
         if (a && a.active) {
           a.x = clamp(pt.x + pointer.offX, 64, width - 64);
-          a.y = clamp(pt.y + pointer.offY, 64, height - 76);
+          a.y = clamp(pt.y + pointer.offY, 64, height - 108);
           a.homeX = a.x;
           a.homeY = a.y;
           a.relX = a.x - centerX();
