@@ -922,6 +922,42 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "PF Final Exam (Fall-2023)",
+          "file": "PF_Final_Exam_(Fall-2023).pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_(Fall-2023).pdf",
+          "size_kb": 3589,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "PF Mid 2 (Fall 2025)",
+          "file": "PF_Mid_2_(Fall_2025).pdf",
+          "path": "./resources/pf-exams/PF_Mid_2_(Fall_2025).pdf",
+          "size_kb": 5967,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "PF Mid I (Fall 2025)",
+          "file": "PF_Mid_I_(Fall_2025).pdf",
+          "path": "./resources/pf-exams/PF_Mid_I_(Fall_2025).pdf",
+          "size_kb": 4412,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "PF Sessional 1 (Fall-2024)",
+          "file": "PF_Sessional_1_(Fall-2024).pdf",
+          "path": "./resources/pf-exams/PF_Sessional_1_(Fall-2024).pdf",
+          "size_kb": 1600,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -1027,6 +1063,15 @@
           "size_kb": 339,
           "campuses": [
             "karachi"
+          ]
+        },
+        {
+          "title": "Functional English Sessionals (Fall-23) (BS-CS)",
+          "file": "Functional_English_Sessionals_(Fall-23)_(BS-CS).pdf",
+          "path": "./resources/functional-english/Functional_English_Sessionals_(Fall-23)_(BS-CS).pdf",
+          "size_kb": 14695,
+          "campuses": [
+            "islamabad"
           ]
         }
       ]
@@ -1725,6 +1770,105 @@
           "file": "OOP_Sessional-II_(Solution)_Fall-2020.pdf",
           "path": "./resources/oop-exams/OOP_Sessional-II_(Solution)_Fall-2020.pdf",
           "size_kb": 443,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP FINAL (SPRING-2025)",
+          "file": "OOP_FINAL_(SPRING-2025).pdf",
+          "path": "./resources/oop-exams/OOP_FINAL_(SPRING-2025).pdf",
+          "size_kb": 23099,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP Final (FALL 2025)",
+          "file": "OOP_Final_(FALL_2025).pdf",
+          "path": "./resources/oop-exams/OOP_Final_(FALL_2025).pdf",
+          "size_kb": 10486,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP Final Exam (Spring-2022)",
+          "file": "OOP_Final_Exam_(Spring-2022).pdf",
+          "path": "./resources/oop-exams/OOP_Final_Exam_(Spring-2022).pdf",
+          "size_kb": 2280,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP Sessional Fall-2023",
+          "file": "OOP_Sessional_Fall-2023.pdf",
+          "path": "./resources/oop-exams/OOP_Sessional_Fall-2023.pdf",
+          "size_kb": 4277,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP Sessional I (Spring 2026)",
+          "file": "OOP_Sessional_I_(Spring_2026).pdf",
+          "path": "./resources/oop-exams/OOP_Sessional_I_(Spring_2026).pdf",
+          "size_kb": 1955,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP Sessional II (Spring 2026)",
+          "file": "OOP_Sessional_II_(Spring_2026).pdf",
+          "path": "./resources/oop-exams/OOP_Sessional_II_(Spring_2026).pdf",
+          "size_kb": 10460,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP Sessional-1",
+          "file": "OOP_Sessional-1.pdf",
+          "path": "./resources/oop-exams/OOP_Sessional-1.pdf",
+          "size_kb": 1769,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP Sessional-II (Solution)",
+          "file": "OOP_Sessional-II_(Solution).pdf",
+          "path": "./resources/oop-exams/OOP_Sessional-II_(Solution).pdf",
+          "size_kb": 1105,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP Sessional-II (Spring-2024)",
+          "file": "OOP_Sessional-II_(Spring-2024).pdf",
+          "path": "./resources/oop-exams/OOP_Sessional-II_(Spring-2024).pdf",
+          "size_kb": 8369,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP sessional 1(Fall 2025)",
+          "file": "OOP_sessional_1(Fall_2025).pdf",
+          "path": "./resources/oop-exams/OOP_sessional_1(Fall_2025).pdf",
+          "size_kb": 5118,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OOP sessional 2(Fall 2025)",
+          "file": "OOP_sessional_2(Fall_2025).pdf",
+          "path": "./resources/oop-exams/OOP_sessional_2(Fall_2025).pdf",
+          "size_kb": 4902,
           "campuses": [
             "islamabad"
           ]
@@ -2552,6 +2696,42 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "Algo Final Exam (Solution) (Fall-2023)",
+          "file": "Algo_Final_Exam_(Solution)_(Fall-2023).pdf",
+          "path": "./resources/algo-exams/Algo_Final_Exam_(Solution)_(Fall-2023).pdf",
+          "size_kb": 3755,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Algo Final Exam",
+          "file": "Algo_Final_Exam.pdf",
+          "path": "./resources/algo-exams/Algo_Final_Exam.pdf",
+          "size_kb": 701,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Algorithms Final Past-Paper-2025",
+          "file": "Algorithms_Final_Past-Paper-2025.pdf",
+          "path": "./resources/algo-exams/Algorithms_Final_Past-Paper-2025.pdf",
+          "size_kb": 2462,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DAA Sessional-I (Fall-2025)",
+          "file": "DAA_Sessional-I_(Fall-2025).pdf",
+          "path": "./resources/algo-exams/DAA_Sessional-I_(Fall-2025).pdf",
+          "size_kb": 3210,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -3153,6 +3333,87 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "Fall-24 OS-Lab Sessional",
+          "file": "Fall-24_OS-Lab_Sessional.pdf",
+          "path": "./resources/os-exams/Fall-24_OS-Lab_Sessional.pdf",
+          "size_kb": 1445,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Fall-24 CS OS Sessional-2",
+          "file": "Fall-24_CS_OS_Sessional-2.pdf",
+          "path": "./resources/os-exams/Fall-24_CS_OS_Sessional-2.pdf",
+          "size_kb": 5774,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OS Final Exam (Spring-2022)",
+          "file": "OS_Final_Exam_(Spring-2022).pdf",
+          "path": "./resources/os-exams/OS_Final_Exam_(Spring-2022).pdf",
+          "size_kb": 7339,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OS Final Exam (Student Solution) (Spring-2024)",
+          "file": "OS_Final_Exam_(Student_Solution)_(Spring-2024).pdf",
+          "path": "./resources/os-exams/OS_Final_Exam_(Student_Solution)_(Spring-2024).pdf",
+          "size_kb": 5227,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OS Sessional (Fall-2023)",
+          "file": "OS_Sessional_(Fall-2023).pdf",
+          "path": "./resources/os-exams/OS_Sessional_(Fall-2023).pdf",
+          "size_kb": 5058,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OS Sessional-I (Fall-2025)",
+          "file": "OS_Sessional-I_(Fall-2025).pdf",
+          "path": "./resources/os-exams/OS_Sessional-I_(Fall-2025).pdf",
+          "size_kb": 1145,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OS Sessional-I (Spring-2023)",
+          "file": "OS_Sessional-I_(Spring-2023).pdf",
+          "path": "./resources/os-exams/OS_Sessional-I_(Spring-2023).pdf",
+          "size_kb": 5822,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OS Sessional-II (Spring 2025)",
+          "file": "OS_Sessional-II_(Spring_2025).pdf",
+          "path": "./resources/os-exams/OS_Sessional-II_(Spring_2025).pdf",
+          "size_kb": 2126,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "OS Sessional-II (Spring-2023)",
+          "file": "OS_Sessional-II_(Spring-2023).pdf",
+          "path": "./resources/os-exams/OS_Sessional-II_(Spring-2023).pdf",
+          "size_kb": 6376,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -3202,6 +3463,33 @@
           "file": "PPIT_Sessional-II_(Fall-2024).pdf",
           "path": "./resources/ppit-exams/PPIT_Sessional-II_(Fall-2024).pdf",
           "size_kb": 4099,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 24F PPIT Mid1 Student Solution",
+          "file": "CS_24F_PPIT_Mid1_Student_Solution.pdf",
+          "path": "./resources/ppit-exams/CS_24F_PPIT_Mid1_Student_Solution.pdf",
+          "size_kb": 1183,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 25F PPIT Mid2 Student Solution(Section B)",
+          "file": "CS_25F_PPIT_Mid2_Student_Solution(Section_B).pdf",
+          "path": "./resources/ppit-exams/CS_25F_PPIT_Mid2_Student_Solution(Section_B).pdf",
+          "size_kb": 2471,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "PPIT Final Exam (Fall-2024)",
+          "file": "PPIT_Final_Exam_(Fall-2024).pdf",
+          "path": "./resources/ppit-exams/PPIT_Final_Exam_(Fall-2024).pdf",
+          "size_kb": 2088,
           "campuses": [
             "islamabad"
           ]
@@ -3410,6 +3698,60 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "AP Sessional-I Fall-2023",
+          "file": "AP_Sessional-I_Fall-2023.pdf",
+          "path": "./resources/applied-physics-exams/AP_Sessional-I_Fall-2023.pdf",
+          "size_kb": 1207,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "AP Sessional-II Fall-2023",
+          "file": "AP_Sessional-II_Fall-2023.pdf",
+          "path": "./resources/applied-physics-exams/AP_Sessional-II_Fall-2023.pdf",
+          "size_kb": 1654,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "AP sessional 2 (Fall-2024)",
+          "file": "AP_sessional_2_(Fall-2024).pdf",
+          "path": "./resources/applied-physics-exams/AP_sessional_2_(Fall-2024).pdf",
+          "size_kb": 1925,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Applied Physics Final Exam (Fall-2025)",
+          "file": "Applied_Physics_Final_Exam_(Fall-2025).pdf",
+          "path": "./resources/applied-physics-exams/Applied_Physics_Final_Exam_(Fall-2025).pdf",
+          "size_kb": 2288,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Applied Physics Sessional-I (Solution) (Fall-2018)",
+          "file": "Applied_Physics_Sessional-I_(Solution)_(Fall-2018).pdf",
+          "path": "./resources/applied-physics-exams/Applied_Physics_Sessional-I_(Solution)_(Fall-2018).pdf",
+          "size_kb": 6152,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Applied Physics Sessionals (Fall-23) (BS-CS)",
+          "file": "Applied_Physics_Sessionals_(Fall-23)_(BS-CS).pdf",
+          "path": "./resources/applied-physics-exams/Applied_Physics_Sessionals_(Fall-23)_(BS-CS).pdf",
+          "size_kb": 6646,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -3579,6 +3921,42 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "Calculus Final Exam (Solution) (Fall-2018)",
+          "file": "Calculus_Final_Exam_(Solution)_(Fall-2018).pdf",
+          "path": "./resources/calculus-exams/Calculus_Final_Exam_(Solution)_(Fall-2018).pdf",
+          "size_kb": 889,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Calculus Sessional Exams (Fall-23) (BS-CS)",
+          "file": "Calculus_Sessional_Exams_(Fall-23)_(BS-CS).pdf",
+          "path": "./resources/calculus-exams/Calculus_Sessional_Exams_(Fall-23)_(BS-CS).pdf",
+          "size_kb": 9040,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Calculus Sessional-I Fall-2023",
+          "file": "Calculus_Sessional-I_Fall-2023.pdf",
+          "path": "./resources/calculus-exams/Calculus_Sessional-I_Fall-2023.pdf",
+          "size_kb": 1394,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Calculus Sessional-II Fall-2023",
+          "file": "Calculus_Sessional-II_Fall-2023.pdf",
+          "path": "./resources/calculus-exams/Calculus_Sessional-II_Fall-2023.pdf",
+          "size_kb": 1459,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -3716,6 +4094,51 @@
           "file": "Islamix_Studies_Final_Exam_(Fall-2020).pdf",
           "path": "./resources/islamic-studies-exams/Islamix_Studies_Final_Exam_(Fall-2020).pdf",
           "size_kb": 621,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Islamiat Sessionals (Fall-23) (BS-CS)",
+          "file": "Islamiat_Sessionals_(Fall-23)_(BS-CS).pdf",
+          "path": "./resources/islamic-studies-exams/Islamiat_Sessionals_(Fall-23)_(BS-CS).pdf",
+          "size_kb": 10209,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Islamic Studies Final Exam (Fall 2025)",
+          "file": "Islamic_Studies_Final_Exam_(Fall_2025).pdf",
+          "path": "./resources/islamic-studies-exams/Islamic_Studies_Final_Exam_(Fall_2025).pdf",
+          "size_kb": 295,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Islamic Studies sessional-I (Spring-2025)",
+          "file": "Islamic_Studies_sessional-I_(Spring-2025).pdf",
+          "path": "./resources/islamic-studies-exams/Islamic_Studies_sessional-I_(Spring-2025).pdf",
+          "size_kb": 576,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Islamic Studies sessional-II (Spring-2025)",
+          "file": "Islamic_Studies_sessional-II_(Spring-2025).pdf",
+          "path": "./resources/islamic-studies-exams/Islamic_Studies_sessional-II_(Spring-2025).pdf",
+          "size_kb": 1197,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Islamix Studies Sessional-I (BS-DS) (Spring-2024)",
+          "file": "Islamix_Studies_Sessional-I_(BS-DS)_(Spring-2024).pdf",
+          "path": "./resources/islamic-studies-exams/Islamix_Studies_Sessional-I_(BS-DS)_(Spring-2024).pdf",
+          "size_kb": 1147,
           "campuses": [
             "islamabad"
           ]
@@ -3978,6 +4401,42 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "DLD-Lab sessional (Spring-2025)",
+          "file": "DLD-Lab_sessional_(Spring-2025).pdf",
+          "path": "./resources/digital-logic-design-exams/DLD-Lab_sessional_(Spring-2025).pdf",
+          "size_kb": 913,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DLD Mid Exam (Fall-2019)",
+          "file": "DLD_Mid_Exam_(Fall-2019).pdf",
+          "path": "./resources/digital-logic-design-exams/DLD_Mid_Exam_(Fall-2019).pdf",
+          "size_kb": 1188,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DLD sessional 1 (Spring-2025)",
+          "file": "DLD_sessional_1_(Spring-2025).pdf",
+          "path": "./resources/digital-logic-design-exams/DLD_sessional_1_(Spring-2025).pdf",
+          "size_kb": 1298,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DLD sessional-II (Spring-2025)",
+          "file": "DLD_sessional-II_(Spring-2025).pdf",
+          "path": "./resources/digital-logic-design-exams/DLD_sessional-II_(Spring-2025).pdf",
+          "size_kb": 1600,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -3993,6 +4452,33 @@
           "size_kb": 288,
           "campuses": [
             "karachi"
+          ]
+        },
+        {
+          "title": "EXP Writing Sessional-I (Spring-2024)",
+          "file": "EXP_Writing_Sessional-I_(Spring-2024).pdf",
+          "path": "./resources/expo-writing-exams/EXP_Writing_Sessional-I_(Spring-2024).pdf",
+          "size_kb": 9926,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Expo writing Sessional 1 (Spring-2025)",
+          "file": "Expo_writing_Sessional_1_(Spring-2025).pdf",
+          "path": "./resources/expo-writing-exams/Expo_writing_Sessional_1_(Spring-2025).pdf",
+          "size_kb": 8166,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Expository Writing Mid I (Spring 2026)",
+          "file": "Expository_Writing_Mid_I_(Spring_2026).pdf",
+          "path": "./resources/expo-writing-exams/Expository_Writing_Mid_I_(Spring_2026).pdf",
+          "size_kb": 15141,
+          "campuses": [
+            "islamabad"
           ]
         }
       ]
@@ -4070,6 +4556,33 @@
           "file": "Pakistan_Studies_Final_(Spring-2020).pdf",
           "path": "./resources/ideology-constitution-of-pakistan-exams/Pakistan_Studies_Final_(Spring-2020).pdf",
           "size_kb": 564,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Ideology Sessional I Fall 2025",
+          "file": "Ideology_Sessional_I_Fall_2025.pdf",
+          "path": "./resources/ideology-constitution-of-pakistan-exams/Ideology_Sessional_I_Fall_2025.pdf",
+          "size_kb": 1662,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Pakistan Studies Final (Solution) (Spring-2020)",
+          "file": "Pakistan_Studies_Final_(Solution)_(Spring-2020).pdf",
+          "path": "./resources/ideology-constitution-of-pakistan-exams/Pakistan_Studies_Final_(Solution)_(Spring-2020).pdf",
+          "size_kb": 7693,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Pakistan Studies Final Exam (Fall 2025)",
+          "file": "Pakistan_Studies_Final_Exam_(Fall_2025).pdf",
+          "path": "./resources/ideology-constitution-of-pakistan-exams/Pakistan_Studies_Final_Exam_(Fall_2025).pdf",
+          "size_kb": 378,
           "campuses": [
             "islamabad"
           ]
@@ -4203,6 +4716,42 @@
           "file": "MVC_Sessional_II_(Spring_2026).pdf",
           "path": "./resources/multivariable-calculus-exams/MVC_Sessional_II_(Spring_2026).pdf",
           "size_kb": 169,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "MV Calculus Final Exam (Spring-2024)",
+          "file": "MV_Calculus_Final_Exam_(Spring-2024).pdf",
+          "path": "./resources/multivariable-calculus-exams/MV_Calculus_Final_Exam_(Spring-2024).pdf",
+          "size_kb": 239,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "MV Calculus Sessional-I (Spring-2024)",
+          "file": "MV_Calculus_Sessional-I_(Spring-2024).pdf",
+          "path": "./resources/multivariable-calculus-exams/MV_Calculus_Sessional-I_(Spring-2024).pdf",
+          "size_kb": 231,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "MV Calculus Sessional-II (Spring-2024)",
+          "file": "MV_Calculus_Sessional-II_(Spring-2024).pdf",
+          "path": "./resources/multivariable-calculus-exams/MV_Calculus_Sessional-II_(Spring-2024).pdf",
+          "size_kb": 182,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "MVC Sessional II (Spring 26)",
+          "file": "MVC_Sessional_II_(Spring_26).pdf",
+          "path": "./resources/multivariable-calculus-exams/MVC_Sessional_II_(Spring_26).pdf",
+          "size_kb": 2552,
           "campuses": [
             "islamabad"
           ]
@@ -4561,6 +5110,87 @@
           "file": "COAL_Sessional-II_(Solution)_(Spring-2024).pdf",
           "path": "./resources/coal-exams/COAL_Sessional-II_(Solution)_(Spring-2024).pdf",
           "size_kb": 162,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "COAL Final Exam (Fall-2022)",
+          "file": "COAL_Final_Exam_(Fall-2022).pdf",
+          "path": "./resources/coal-exams/COAL_Final_Exam_(Fall-2022).pdf",
+          "size_kb": 654,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "COAL Mid Exam (Summer-2023)",
+          "file": "COAL_Mid_Exam_(Summer-2023).pdf",
+          "path": "./resources/coal-exams/COAL_Mid_Exam_(Summer-2023).pdf",
+          "size_kb": 1688,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "COAL Sessional-I (Fall-2023)",
+          "file": "COAL_Sessional-I_(Fall-2023).pdf",
+          "path": "./resources/coal-exams/COAL_Sessional-I_(Fall-2023).pdf",
+          "size_kb": 1532,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "COAL Sessional-I (Fall-2024)",
+          "file": "COAL_Sessional-I_(Fall-2024).pdf",
+          "path": "./resources/coal-exams/COAL_Sessional-I_(Fall-2024).pdf",
+          "size_kb": 3268,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "COAL Sessional-I (Solution) (Spring-2024)",
+          "file": "COAL_Sessional-I_(Solution)_(Spring-2024).pdf",
+          "path": "./resources/coal-exams/COAL_Sessional-I_(Solution)_(Spring-2024).pdf",
+          "size_kb": 892,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "COAL Sessional-I (Spring-2023) (BS-AI)",
+          "file": "COAL_Sessional-I_(Spring-2023)_(BS-AI).pdf",
+          "path": "./resources/coal-exams/COAL_Sessional-I_(Spring-2023)_(BS-AI).pdf",
+          "size_kb": 472,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "COAL Sessional-II (Fall-2022)",
+          "file": "COAL_Sessional-II_(Fall-2022).pdf",
+          "path": "./resources/coal-exams/COAL_Sessional-II_(Fall-2022).pdf",
+          "size_kb": 2060,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "COAL Sessional-II (Fall-2023)",
+          "file": "COAL_Sessional-II_(Fall-2023).pdf",
+          "path": "./resources/coal-exams/COAL_Sessional-II_(Fall-2023).pdf",
+          "size_kb": 2377,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "COAL-Sessional-II (Spring-2023) (BS-AI) (Q-1 Q-2)",
+          "file": "COAL-Sessional-II_(Spring-2023)_(BS-AI)_(Q-1_Q-2).pdf",
+          "path": "./resources/coal-exams/COAL-Sessional-II_(Spring-2023)_(BS-AI)_(Q-1_Q-2).pdf",
+          "size_kb": 330,
           "campuses": [
             "islamabad"
           ]
@@ -4967,6 +5597,51 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "CS 24F DS Mid2 Student Solution",
+          "file": "CS_24F_DS_Mid2_Student_Solution.pdf",
+          "path": "./resources/data-structures-exams/CS_24F_DS_Mid2_Student_Solution.pdf",
+          "size_kb": 6834,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 25F DS Mid2",
+          "file": "CS_25F_DS_Mid2.pdf",
+          "path": "./resources/data-structures-exams/CS_25F_DS_Mid2.pdf",
+          "size_kb": 3004,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Data Structures Sessional-I (Fall-2023)",
+          "file": "Data_Structures_Sessional-I_(Fall-2023).pdf",
+          "path": "./resources/data-structures-exams/Data_Structures_Sessional-I_(Fall-2023).pdf",
+          "size_kb": 3651,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Data Structures Sessional-I (Spring 2026)",
+          "file": "Data_Structures_Sessional-I_(Spring_2026).pdf",
+          "path": "./resources/data-structures-exams/Data_Structures_Sessional-I_(Spring_2026).pdf",
+          "size_kb": 1563,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Data structures sessional 2 Spring 2026",
+          "file": "Data_structures_sessional_2_Spring_2026.pdf",
+          "path": "./resources/data-structures-exams/Data_structures_sessional_2_Spring_2026.pdf",
+          "size_kb": 3371,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -5217,6 +5892,15 @@
           "campuses": [
             "karachi"
           ]
+        },
+        {
+          "title": "Discrete Structures Sessional-II (BS-AI-DS) (Spring-2024)",
+          "file": "Discrete_Structures_Sessional-II_(BS-AI-DS)_(Spring-2024).pdf",
+          "path": "./resources/discrete-structures-exams/Discrete_Structures_Sessional-II_(BS-AI-DS)_(Spring-2024).pdf",
+          "size_kb": 498,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -5422,6 +6106,15 @@
           "campuses": [
             "karachi"
           ]
+        },
+        {
+          "title": "LinearAlgebra Sessional 1(Fall-2025)",
+          "file": "LinearAlgebra_Sessional_1(Fall-2025).pdf",
+          "path": "./resources/linear-algebra-exams/LinearAlgebra_Sessional_1(Fall-2025).pdf",
+          "size_kb": 1864,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -5453,6 +6146,15 @@
           "size_kb": 11103,
           "campuses": [
             "karachi"
+          ]
+        },
+        {
+          "title": "Civics sessional-1 (Spring-2025)",
+          "file": "Civics_sessional-1_(Spring-2025).pdf",
+          "path": "./resources/civics-community-engagement-exams/Civics_sessional-1_(Spring-2025).pdf",
+          "size_kb": 1290,
+          "campuses": [
+            "islamabad"
           ]
         }
       ]
@@ -5530,6 +6232,24 @@
           "file": "CA_Final_Solution_Spring-2026.pdf",
           "path": "./resources/computer-architecture-exams/CA_Final_Solution_Spring-2026.pdf",
           "size_kb": 766,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CA Sessional-I SP26",
+          "file": "CA_Sessional-I_SP26.pdf",
+          "path": "./resources/computer-architecture-exams/CA_Sessional-I_SP26.pdf",
+          "size_kb": 4891,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CA Sessional-II SP26",
+          "file": "CA_Sessional-II_SP26.pdf",
+          "path": "./resources/computer-architecture-exams/CA_Sessional-II_SP26.pdf",
+          "size_kb": 4205,
           "campuses": [
             "islamabad"
           ]
@@ -5798,6 +6518,69 @@
           "file": "CS_23S_Prob_Mid1_Solution.pdf",
           "path": "./resources/probability-statistics-exams/CS_23S_Prob_Mid1_Solution.pdf",
           "size_kb": 510,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 23S Prob Mid2 Solution",
+          "file": "CS_23S_Prob_Mid2_Solution.pdf",
+          "path": "./resources/probability-statistics-exams/CS_23S_Prob_Mid2_Solution.pdf",
+          "size_kb": 2677,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 24S Prob Mid1 Solution",
+          "file": "CS_24S_Prob_Mid1_Solution.pdf",
+          "path": "./resources/probability-statistics-exams/CS_24S_Prob_Mid1_Solution.pdf",
+          "size_kb": 1017,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 24S Prob Mid2 Solution",
+          "file": "CS_24S_Prob_Mid2_Solution.pdf",
+          "path": "./resources/probability-statistics-exams/CS_24S_Prob_Mid2_Solution.pdf",
+          "size_kb": 3678,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CY 23F Prob Mid1 Student Solution",
+          "file": "CY_23F_Prob_Mid1_Student_Solution.pdf",
+          "path": "./resources/probability-statistics-exams/CY_23F_Prob_Mid1_Student_Solution.pdf",
+          "size_kb": 1238,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Probability Final Exam (Solution) (Spring-2023)",
+          "file": "Probability_Final_Exam_(Solution)_(Spring-2023).pdf",
+          "path": "./resources/probability-statistics-exams/Probability_Final_Exam_(Solution)_(Spring-2023).pdf",
+          "size_kb": 2914,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Probability Sessional-I (Spring-2025)",
+          "file": "Probability_Sessional-I_(Spring-2025).pdf",
+          "path": "./resources/probability-statistics-exams/Probability_Sessional-I_(Spring-2025).pdf",
+          "size_kb": 1801,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Probability Sessional-II (Fall-2023) (BS-AI)",
+          "file": "Probability_Sessional-II_(Fall-2023)_(BS-AI).pdf",
+          "path": "./resources/probability-statistics-exams/Probability_Sessional-II_(Fall-2023)_(BS-AI).pdf",
+          "size_kb": 470,
           "campuses": [
             "islamabad"
           ]
@@ -6136,6 +6919,42 @@
           "file": "TOA_Sessional-II_Solution_(Fall-2025).pdf",
           "path": "./resources/theory-of-automata-exams/TOA_Sessional-II_Solution_(Fall-2025).pdf",
           "size_kb": 1193,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Automata Sessional-I (Solution) (Fall-2014)",
+          "file": "Automata_Sessional-I_(Solution)_(Fall-2014).pdf",
+          "path": "./resources/theory-of-automata-exams/Automata_Sessional-I_(Solution)_(Fall-2014).pdf",
+          "size_kb": 410,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Automata Sessional-I (Solution) (Fall-2020)",
+          "file": "Automata_Sessional-I_(Solution)_(Fall-2020).pdf",
+          "path": "./resources/theory-of-automata-exams/Automata_Sessional-I_(Solution)_(Fall-2020).pdf",
+          "size_kb": 232,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 24F Automata Mid2 Student Solution",
+          "file": "CS_24F_Automata_Mid2_Student_Solution.pdf",
+          "path": "./resources/theory-of-automata-exams/CS_24F_Automata_Mid2_Student_Solution.pdf",
+          "size_kb": 2498,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "TOA Sessional-I (Fall-2025)",
+          "file": "TOA_Sessional-I_(Fall-2025).pdf",
+          "path": "./resources/theory-of-automata-exams/TOA_Sessional-I_(Fall-2025).pdf",
+          "size_kb": 1287,
           "campuses": [
             "islamabad"
           ]
@@ -6551,6 +7370,51 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "CNET Final Exam (Spring-2023)",
+          "file": "CNET_Final_Exam_(Spring-2023).pdf",
+          "path": "./resources/computer-networks-exams/CNET_Final_Exam_(Spring-2023).pdf",
+          "size_kb": 1546,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CNET Sessional-2 Fall2025",
+          "file": "CNET_Sessional-2_Fall2025.pdf",
+          "path": "./resources/computer-networks-exams/CNET_Sessional-2_Fall2025.pdf",
+          "size_kb": 5732,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CNET Sessional-I (Fall-2025)",
+          "file": "CNET_Sessional-I_(Fall-2025).pdf",
+          "path": "./resources/computer-networks-exams/CNET_Sessional-I_(Fall-2025).pdf",
+          "size_kb": 3238,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CNET Sessional-I (Spring-2025)",
+          "file": "CNET_Sessional-I_(Spring-2025).pdf",
+          "path": "./resources/computer-networks-exams/CNET_Sessional-I_(Spring-2025).pdf",
+          "size_kb": 339,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CNET Sessional-II (Spring-2025)",
+          "file": "CNET_Sessional-II_(Spring-2025).pdf",
+          "path": "./resources/computer-networks-exams/CNET_Sessional-II_(Spring-2025).pdf",
+          "size_kb": 635,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -6909,6 +7773,114 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "CS 23F DB Mid1 Student Solution",
+          "file": "CS_23F_DB_Mid1_Student_Solution.pdf",
+          "path": "./resources/database-systems-exams/CS_23F_DB_Mid1_Student_Solution.pdf",
+          "size_kb": 3086,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 23S DB Mid2",
+          "file": "CS_23S_DB_Mid2.pdf",
+          "path": "./resources/database-systems-exams/CS_23S_DB_Mid2.pdf",
+          "size_kb": 3943,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 24S DB Final Solution",
+          "file": "CS_24S_DB_Final_Solution.pdf",
+          "path": "./resources/database-systems-exams/CS_24S_DB_Final_Solution.pdf",
+          "size_kb": 2368,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DB Final (Spring-2025)",
+          "file": "DB_Final_(Spring-2025).pdf",
+          "path": "./resources/database-systems-exams/DB_Final_(Spring-2025).pdf",
+          "size_kb": 15878,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DB Final Exam (Spring-2023)",
+          "file": "DB_Final_Exam_(Spring-2023).pdf",
+          "path": "./resources/database-systems-exams/DB_Final_Exam_(Spring-2023).pdf",
+          "size_kb": 3820,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DB Sessional-I (Student Solution) (Spring-2022) (BS-CS).pdf",
+          "file": "DB_Sessional-I_(Student_Solution)_(Spring-2022)_(BS-CS).pdf.pdf",
+          "path": "./resources/database-systems-exams/DB_Sessional-I_(Student_Solution)_(Spring-2022)_(BS-CS).pdf.pdf",
+          "size_kb": 5040,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DB Sessional-I (Student Solution) (Spring-2023) (BS-CS)",
+          "file": "DB_Sessional-I_(Student_Solution)_(Spring-2023)_(BS-CS).pdf",
+          "path": "./resources/database-systems-exams/DB_Sessional-I_(Student_Solution)_(Spring-2023)_(BS-CS).pdf",
+          "size_kb": 5400,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DB Sessional-II (Spring-2018)",
+          "file": "DB_Sessional-II_(Spring-2018).pdf",
+          "path": "./resources/database-systems-exams/DB_Sessional-II_(Spring-2018).pdf",
+          "size_kb": 2484,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DB Sessional-I (Spring-2023) (BS-AI)",
+          "file": "DB_Sessional-I_(Spring-2023)_(BS-AI).pdf",
+          "path": "./resources/database-systems-exams/DB_Sessional-I_(Spring-2023)_(BS-AI).pdf",
+          "size_kb": 4088,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DB Sessional-II (Spring-2023) (BS-AI)",
+          "file": "DB_Sessional-II_(Spring-2023)_(BS-AI).pdf",
+          "path": "./resources/database-systems-exams/DB_Sessional-II_(Spring-2023)_(BS-AI).pdf",
+          "size_kb": 840,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Fall-24 CS DB Sessional-1",
+          "file": "Fall-24_CS_DB_Sessional-1.pdf",
+          "path": "./resources/database-systems-exams/Fall-24_CS_DB_Sessional-1.pdf",
+          "size_kb": 7237,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Fall-24 CS DB Sessional-2",
+          "file": "Fall-24_CS_DB_Sessional-2.pdf",
+          "path": "./resources/database-systems-exams/Fall-24_CS_DB_Sessional-2.pdf",
+          "size_kb": 9463,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -7080,6 +8052,60 @@
           "file": "SDA_Final_Solution_(Fall-2025).pdf",
           "path": "./resources/software-design-analysis-exams/SDA_Final_Solution_(Fall-2025).pdf",
           "size_kb": 659,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 24F SDA Final Student Solution",
+          "file": "CS_24F_SDA_Final_Student_Solution.pdf",
+          "path": "./resources/software-design-analysis-exams/CS_24F_SDA_Final_Student_Solution.pdf",
+          "size_kb": 15026,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "SDA Final (Fall-2025)",
+          "file": "SDA_Final_(Fall-2025).pdf",
+          "path": "./resources/software-design-analysis-exams/SDA_Final_(Fall-2025).pdf",
+          "size_kb": 2585,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "SDA Final Exam (Solution) (Fall-2022)",
+          "file": "SDA_Final_Exam_(Solution)_(Fall-2022).pdf",
+          "path": "./resources/software-design-analysis-exams/SDA_Final_Exam_(Solution)_(Fall-2022).pdf",
+          "size_kb": 3764,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "SDA Sessional 2 SP26 BS(CS)",
+          "file": "SDA_Sessional_2_SP26_BS(CS).pdf",
+          "path": "./resources/software-design-analysis-exams/SDA_Sessional_2_SP26_BS(CS).pdf",
+          "size_kb": 2277,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "SDA Sessional-I (Fall-2025)",
+          "file": "SDA_Sessional-I_(Fall-2025).pdf",
+          "path": "./resources/software-design-analysis-exams/SDA_Sessional-I_(Fall-2025).pdf",
+          "size_kb": 2247,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "SDA Sessional-II (Fall-2025)",
+          "file": "SDA_Sessional-II_(Fall-2025).pdf",
+          "path": "./resources/software-design-analysis-exams/SDA_Sessional-II_(Fall-2025).pdf",
+          "size_kb": 1414,
           "campuses": [
             "islamabad"
           ]
@@ -7484,6 +8510,78 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "AI LAB FINAL F2024",
+          "file": "AI_LAB_FINAL_F2024.pdf",
+          "path": "./resources/artificial-intelligence-exams/AI_LAB_FINAL_F2024.pdf",
+          "size_kb": 1570,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "AI LAB QUIZ SP26",
+          "file": "AI_LAB_QUIZ_SP26.pdf",
+          "path": "./resources/artificial-intelligence-exams/AI_LAB_QUIZ_SP26.pdf",
+          "size_kb": 4705,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "AI lab final s2025",
+          "file": "AI_lab_final_s2025.pdf",
+          "path": "./resources/artificial-intelligence-exams/AI_lab_final_s2025.pdf",
+          "size_kb": 4970,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "AI Final Exam (Spring-2023)",
+          "file": "AI_Final_Exam_(Spring-2023).pdf",
+          "path": "./resources/artificial-intelligence-exams/AI_Final_Exam_(Spring-2023).pdf",
+          "size_kb": 5952,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "AI Sessional-I (Solution) (Spring-2024) (BS-CS)",
+          "file": "AI_Sessional-I_(Solution)_(Spring-2024)_(BS-CS).pdf",
+          "path": "./resources/artificial-intelligence-exams/AI_Sessional-I_(Solution)_(Spring-2024)_(BS-CS).pdf",
+          "size_kb": 285,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "AI Sessional-I (Solution) (Spring-2025)",
+          "file": "AI_Sessional-I_(Solution)_(Spring-2025).pdf",
+          "path": "./resources/artificial-intelligence-exams/AI_Sessional-I_(Solution)_(Spring-2025).pdf",
+          "size_kb": 1679,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "AI Sessional-II (Solution) (Spring-2024) (BS-CS)",
+          "file": "AI_Sessional-II_(Solution)_(Spring-2024)_(BS-CS).pdf",
+          "path": "./resources/artificial-intelligence-exams/AI_Sessional-II_(Solution)_(Spring-2024)_(BS-CS).pdf",
+          "size_kb": 1217,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "AI Sessional-II (Spring-2023) (BS-AI)",
+          "file": "AI_Sessional-II_(Spring-2023)_(BS-AI).pdf",
+          "path": "./resources/artificial-intelligence-exams/AI_Sessional-II_(Spring-2023)_(BS-AI).pdf",
+          "size_kb": 2823,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -7578,6 +8676,33 @@
           "file": "CC_Final_Solution_Spring2026_BSCS.pdf",
           "path": "./resources/compiler-construction-exams/CC_Final_Solution_Spring2026_BSCS.pdf",
           "size_kb": 563,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CC Final SP25 Part B Solution",
+          "file": "CC_Final_SP25_Part_B_Solution.pdf",
+          "path": "./resources/compiler-construction-exams/CC_Final_SP25_Part_B_Solution.pdf",
+          "size_kb": 9111,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CC Sessional-I SP26",
+          "file": "CC_Sessional-I_SP26.pdf",
+          "path": "./resources/compiler-construction-exams/CC_Sessional-I_SP26.pdf",
+          "size_kb": 1721,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CC Sessional-II SP26",
+          "file": "CC_Sessional-II_SP26.pdf",
+          "path": "./resources/compiler-construction-exams/CC_Sessional-II_SP26.pdf",
+          "size_kb": 6902,
           "campuses": [
             "islamabad"
           ]
@@ -7827,6 +8952,33 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "SE Final Exam (Spring-2024)",
+          "file": "SE_Final_Exam_(Spring-2024).pdf",
+          "path": "./resources/software-engineering-exams/SE_Final_Exam_(Spring-2024).pdf",
+          "size_kb": 1592,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "SE Sessional-I (Spring-2024)",
+          "file": "SE_Sessional-I_(Spring-2024).pdf",
+          "path": "./resources/software-engineering-exams/SE_Sessional-I_(Spring-2024).pdf",
+          "size_kb": 3042,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "SE Sessional-II (Spring-2024)",
+          "file": "SE_Sessional-II_(Spring-2024).pdf",
+          "path": "./resources/software-engineering-exams/SE_Sessional-II_(Spring-2024).pdf",
+          "size_kb": 884,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -8023,6 +9175,42 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "CS 24F TBW Mid2 Solution",
+          "file": "CS_24F_TBW_Mid2_Solution.pdf",
+          "path": "./resources/technical-business-writing-exams/CS_24F_TBW_Mid2_Solution.pdf",
+          "size_kb": 3395,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "TBW Sessional-I (Fall-2023)",
+          "file": "TBW_Sessional-I_(Fall-2023).pdf",
+          "path": "./resources/technical-business-writing-exams/TBW_Sessional-I_(Fall-2023).pdf",
+          "size_kb": 2015,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "TBW Sessional-I (Spring-2025)",
+          "file": "TBW_Sessional-I_(Spring-2025).pdf",
+          "path": "./resources/technical-business-writing-exams/TBW_Sessional-I_(Spring-2025).pdf",
+          "size_kb": 4192,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "TBW Sessional-II (Spring 2025)",
+          "file": "TBW_Sessional-II_(Spring_2025).pdf",
+          "path": "./resources/technical-business-writing-exams/TBW_Sessional-II_(Spring_2025).pdf",
+          "size_kb": 5085,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -8111,6 +9299,42 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "CS 25F InfoSec Mid1 Solution",
+          "file": "CS_25F_InfoSec_Mid1_Solution.pdf",
+          "path": "./resources/information-security-exams/CS_25F_InfoSec_Mid1_Solution.pdf",
+          "size_kb": 23254,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 25F InfoSec Mid2 Partial Solution",
+          "file": "CS_25F_InfoSec_Mid2_Partial_Solution.pdf",
+          "path": "./resources/information-security-exams/CS_25F_InfoSec_Mid2_Partial_Solution.pdf",
+          "size_kb": 21201,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Info Sec Sessional-II (Fall-2023)",
+          "file": "Info_Sec_Sessional-II_(Fall-2023).pdf",
+          "path": "./resources/information-security-exams/Info_Sec_Sessional-II_(Fall-2023).pdf",
+          "size_kb": 2540,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Info Sec Sessional-II (Fall-2024)",
+          "file": "Info_Sec_Sessional-II_(Fall-2024).pdf",
+          "path": "./resources/information-security-exams/Info_Sec_Sessional-II_(Fall-2024).pdf",
+          "size_kb": 379,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -8140,6 +9364,15 @@
           "file": "Differential_Equations_Final_Exam_(Spring-2020).pdf",
           "path": "./resources/differential-equations-exams/Differential_Equations_Final_Exam_(Spring-2020).pdf",
           "size_kb": 682,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Differential Equations Final Exam (Solution) (Spring-2020)",
+          "file": "Differential_Equations_Final_Exam_(Solution)_(Spring-2020).pdf",
+          "path": "./resources/differential-equations-exams/Differential_Equations_Final_Exam_(Solution)_(Spring-2020).pdf",
+          "size_kb": 2944,
           "campuses": [
             "islamabad"
           ]
@@ -8200,6 +9433,33 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "CS 23F German Mid1 Student Solution",
+          "file": "CS_23F_German_Mid1_Student_Solution.pdf",
+          "path": "./resources/german-language-exams/CS_23F_German_Mid1_Student_Solution.pdf",
+          "size_kb": 3509,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "German Language Exam (Fall-2024)",
+          "file": "German_Language_Exam_(Fall-2024).pdf",
+          "path": "./resources/german-language-exams/German_Language_Exam_(Fall-2024).pdf",
+          "size_kb": 1792,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "German Language Sessional-II (Fall-2023)",
+          "file": "German_Language_Sessional-II_(Fall-2023).pdf",
+          "path": "./resources/german-language-exams/German_Language_Sessional-II_(Fall-2023).pdf",
+          "size_kb": 1870,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -8232,6 +9492,24 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "ANN Sessional-I (Spring-2023)",
+          "file": "ANN_Sessional-I_(Spring-2023).pdf",
+          "path": "./resources/artificial-neural-networks-exams/ANN_Sessional-I_(Spring-2023).pdf",
+          "size_kb": 124,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "ANN Sessional-II (Spring-2023)",
+          "file": "ANN_Sessional-II_(Spring-2023).pdf",
+          "path": "./resources/artificial-neural-networks-exams/ANN_Sessional-II_(Spring-2023).pdf",
+          "size_kb": 1430,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -8245,6 +9523,33 @@
           "file": "DIP_Final_Exam_(Solution)_(Fall-2023).pdf",
           "path": "./resources/digital-image-processing-exams/DIP_Final_Exam_(Solution)_(Fall-2023).pdf",
           "size_kb": 1059,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DIP Final Solution Spring2026 BSCS",
+          "file": "DIP_Final_Solution_Spring2026_BSCS.pdf",
+          "path": "./resources/digital-image-processing-exams/DIP_Final_Solution_Spring2026_BSCS.pdf",
+          "size_kb": 3985,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DIP Sessional-I (Spring-2024)",
+          "file": "DIP_Sessional-I_(Spring-2024).pdf",
+          "path": "./resources/digital-image-processing-exams/DIP_Sessional-I_(Spring-2024).pdf",
+          "size_kb": 1244,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "DIP Sessional-II (Solution) (Spring-2024)",
+          "file": "DIP_Sessional-II_(Solution)_(Spring-2024).pdf",
+          "path": "./resources/digital-image-processing-exams/DIP_Sessional-II_(Solution)_(Spring-2024).pdf",
+          "size_kb": 1887,
           "campuses": [
             "islamabad"
           ]
@@ -8334,6 +9639,69 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "NLP Final Exam (Fall-2023)",
+          "file": "NLP_Final_Exam_(Fall-2023).pdf",
+          "path": "./resources/natural-language-processing-exams/NLP_Final_Exam_(Fall-2023).pdf",
+          "size_kb": 4761,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "NLP Final Exam (Spring-2024)",
+          "file": "NLP_Final_Exam_(Spring-2024).pdf",
+          "path": "./resources/natural-language-processing-exams/NLP_Final_Exam_(Spring-2024).pdf",
+          "size_kb": 582,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "NLP Sessional-I (Fall-2024)(BS-CS)",
+          "file": "NLP_Sessional-I_(Fall-2024)(BS-CS).pdf",
+          "path": "./resources/natural-language-processing-exams/NLP_Sessional-I_(Fall-2024)(BS-CS).pdf",
+          "size_kb": 132,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "NLP Sessional-I (Fall-2024)(CS)",
+          "file": "NLP_Sessional-I_(Fall-2024)(CS).pdf",
+          "path": "./resources/natural-language-processing-exams/NLP_Sessional-I_(Fall-2024)(CS).pdf",
+          "size_kb": 1452,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "NLP Sessional-I (Spring2022)",
+          "file": "NLP_Sessional-I_(Spring2022).pdf",
+          "path": "./resources/natural-language-processing-exams/NLP_Sessional-I_(Spring2022).pdf",
+          "size_kb": 579,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "NLP Sessional-II (Fall-2024)(CS)",
+          "file": "NLP_Sessional-II_(Fall-2024)(CS).pdf",
+          "path": "./resources/natural-language-processing-exams/NLP_Sessional-II_(Fall-2024)(CS).pdf",
+          "size_kb": 1311,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "NLP Sessional-II (Spring2022)",
+          "file": "NLP_Sessional-II_(Spring2022).pdf",
+          "path": "./resources/natural-language-processing-exams/NLP_Sessional-II_(Spring2022).pdf",
+          "size_kb": 1698,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -8404,6 +9772,24 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "Numerical Computing Final Exam (Spring-2023)",
+          "file": "Numerical_Computing_Final_Exam_(Spring-2023).pdf",
+          "path": "./resources/numerical-computing-exams/Numerical_Computing_Final_Exam_(Spring-2023).pdf",
+          "size_kb": 1615,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Numerical Computing Sessional-I (Solution) (Spring-2023 Part-2)",
+          "file": "Numerical_Computing_Sessional-I_(Solution)_(Spring-2023_Part-2).pdf",
+          "path": "./resources/numerical-computing-exams/Numerical_Computing_Sessional-I_(Solution)_(Spring-2023_Part-2).pdf",
+          "size_kb": 309,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -8456,6 +9842,33 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "PDC Final Exam (Part-B)(Spring-2023)",
+          "file": "PDC_Final_Exam_(Part-B)(Spring-2023).pdf",
+          "path": "./resources/pdc-exams/PDC_Final_Exam_(Part-B)(Spring-2023).pdf",
+          "size_kb": 5560,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "PDC Sessional-II (Spring-22)",
+          "file": "PDC_Sessional-II_(Spring-22).pdf",
+          "path": "./resources/pdc-exams/PDC_Sessional-II_(Spring-22).pdf",
+          "size_kb": 742,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "PDC Sessional-II (Spring-24)",
+          "file": "PDC_Sessional-II_(Spring-24).pdf",
+          "path": "./resources/pdc-exams/PDC_Sessional-II_(Spring-24).pdf",
+          "size_kb": 7824,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -8469,6 +9882,33 @@
           "file": "SMD_Final_Solution_(Fall-2025).pdf",
           "path": "./resources/software-for-mobile-devices-exams/SMD_Final_Solution_(Fall-2025).pdf",
           "size_kb": 2017,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 25S SMD Final Solution",
+          "file": "CS_25S_SMD_Final_Solution.pdf",
+          "path": "./resources/software-for-mobile-devices-exams/CS_25S_SMD_Final_Solution.pdf",
+          "size_kb": 2398,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 25S SMD Mid2 Student Solution",
+          "file": "CS_25S_SMD_Mid2_Student_Solution.pdf",
+          "path": "./resources/software-for-mobile-devices-exams/CS_25S_SMD_Mid2_Student_Solution.pdf",
+          "size_kb": 1551,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "SMD Sessional-II (Fall-2025)",
+          "file": "SMD_Sessional-II_(Fall-2025).pdf",
+          "path": "./resources/software-for-mobile-devices-exams/SMD_Sessional-II_(Fall-2025).pdf",
+          "size_kb": 1567,
           "campuses": [
             "islamabad"
           ]
@@ -8548,6 +9988,24 @@
           "file": "Statistical_Modeling_Sessional-II_(Fall-2023)_(Solution).pdf",
           "path": "./resources/statistical-modeling-exams/Statistical_Modeling_Sessional-II_(Fall-2023)_(Solution).pdf",
           "size_kb": 544,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Statistical Modeling Sessional-I (Fall-2023) (Solution",
+          "file": "Statistical_Modeling_Sessional-I_(Fall-2023)_(Solution.pdf",
+          "path": "./resources/statistical-modeling-exams/Statistical_Modeling_Sessional-I_(Fall-2023)_(Solution.pdf",
+          "size_kb": 3815,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Statistical Modeling Sessional-II (Spring-2023)",
+          "file": "Statistical_Modeling_Sessional-II_(Spring-2023).pdf",
+          "path": "./resources/statistical-modeling-exams/Statistical_Modeling_Sessional-II_(Spring-2023).pdf",
+          "size_kb": 4690,
           "campuses": [
             "islamabad"
           ]
@@ -8811,6 +10269,24 @@
           "campuses": [
             "islamabad"
           ]
+        },
+        {
+          "title": "MLOPs Sessional-I (Fall-2024)",
+          "file": "MLOPs_Sessional-I_(Fall-2024).pdf",
+          "path": "./resources/mlops-exams/MLOPs_Sessional-I_(Fall-2024).pdf",
+          "size_kb": 79,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "MLOps Sessional-II (Fall-2024)",
+          "file": "MLOps_Sessional-II_(Fall-2024).pdf",
+          "path": "./resources/mlops-exams/MLOps_Sessional-II_(Fall-2024).pdf",
+          "size_kb": 1127,
+          "campuses": [
+            "islamabad"
+          ]
         }
       ]
     },
@@ -8858,6 +10334,215 @@
           "file": "CS_26S_Tech_Mgmt_Final_Solution.pdf",
           "path": "./resources/technology-management-exams/CS_26S_Tech_Mgmt_Final_Solution.pdf",
           "size_kb": 5,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 26S Tech Mgmt Mid1 Student Solution",
+          "file": "CS_26S_Tech_Mgmt_Mid1_Student_Solution.pdf",
+          "path": "./resources/technology-management-exams/CS_26S_Tech_Mgmt_Mid1_Student_Solution.pdf",
+          "size_kb": 3047,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 26S Tech Mgmt Mid2 Solution",
+          "file": "CS_26S_Tech_Mgmt_Mid2_Solution.pdf",
+          "path": "./resources/technology-management-exams/CS_26S_Tech_Mgmt_Mid2_Solution.pdf",
+          "size_kb": 1302,
+          "campuses": [
+            "islamabad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "freelancing-exams",
+      "name": "Freelancing",
+      "subtitle": "Past Papers",
+      "files": [
+        {
+          "title": "CS 23F Freelancing Sec A B Mid1 Student Solution",
+          "file": "CS_23F_Freelancing_Sec_A_B_Mid1_Student_Solution.pdf",
+          "path": "./resources/freelancing-exams/CS_23F_Freelancing_Sec_A_B_Mid1_Student_Solution.pdf",
+          "size_kb": 2770,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Freelancing Sessional-I (Student Solution) (Spring-2025)",
+          "file": "Freelancing_Sessional-I_(Student_Solution)_(Spring-2025).pdf",
+          "path": "./resources/freelancing-exams/Freelancing_Sessional-I_(Student_Solution)_(Spring-2025).pdf",
+          "size_kb": 1061,
+          "campuses": [
+            "islamabad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marketing-management-exams",
+      "name": "Marketing Management",
+      "subtitle": "Past Papers",
+      "files": [
+        {
+          "title": "Marketing Management Sessional-II (Solution) (Fall-2023)",
+          "file": "Marketing_Management_Sessional-II_(Solution)_(Fall-2023).pdf",
+          "path": "./resources/marketing-management-exams/Marketing_Management_Sessional-II_(Solution)_(Fall-2023).pdf",
+          "size_kb": 5824,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Marketing Management Sessional-II (Spring-2023)",
+          "file": "Marketing_Management_Sessional-II_(Spring-2023).pdf",
+          "path": "./resources/marketing-management-exams/Marketing_Management_Sessional-II_(Spring-2023).pdf",
+          "size_kb": 3887,
+          "campuses": [
+            "islamabad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fom-exams",
+      "name": "FOM",
+      "subtitle": "Past Papers",
+      "files": [
+        {
+          "title": "FOM Sessional-I (Spring-2025)",
+          "file": "FOM_Sessional-I_(Spring-2025).pdf",
+          "path": "./resources/fom-exams/FOM_Sessional-I_(Spring-2025).pdf",
+          "size_kb": 2119,
+          "campuses": [
+            "islamabad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowledge-representation-reasoning-exams",
+      "name": "Knowledge Representation and Reasoning",
+      "subtitle": "Past Papers",
+      "files": [
+        {
+          "title": "KRR Sessional-II (Fall-2022)",
+          "file": "KRR_Sessional-II_(Fall-2022).pdf",
+          "path": "./resources/knowledge-representation-reasoning-exams/KRR_Sessional-II_(Fall-2022).pdf",
+          "size_kb": 6005,
+          "campuses": [
+            "islamabad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cloud-computing-exams",
+      "name": "Cloud Computing",
+      "subtitle": "Past Papers",
+      "files": [
+        {
+          "title": "CS 26S Cloud Computing Final Student Solution",
+          "file": "CS_26S_Cloud_Computing_Final_Student_Solution.pdf",
+          "path": "./resources/cloud-computing-exams/CS_26S_Cloud_Computing_Final_Student_Solution.pdf",
+          "size_kb": 6133,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "CS 26S Cloud Computing Mid1 Student Solution",
+          "file": "CS_26S_Cloud_Computing_Mid1_Student_Solution.pdf",
+          "path": "./resources/cloud-computing-exams/CS_26S_Cloud_Computing_Mid1_Student_Solution.pdf",
+          "size_kb": 3450,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Cloud Computing Sessional-I (Fall-2024)",
+          "file": "Cloud_Computing_Sessional-I_(Fall-2024).pdf",
+          "path": "./resources/cloud-computing-exams/Cloud_Computing_Sessional-I_(Fall-2024).pdf",
+          "size_kb": 2375,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Cloud Computing Sessional-I (Spring-2025)",
+          "file": "Cloud_Computing_Sessional-I_(Spring-2025).pdf",
+          "path": "./resources/cloud-computing-exams/Cloud_Computing_Sessional-I_(Spring-2025).pdf",
+          "size_kb": 4128,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "Cloud Computing Sessional-II (Subjective)(Spring-2025)",
+          "file": "Cloud_Computing_Sessional-II_(Subjective)(Spring-2025).pdf",
+          "path": "./resources/cloud-computing-exams/Cloud_Computing_Sessional-II_(Subjective)(Spring-2025).pdf",
+          "size_kb": 73,
+          "campuses": [
+            "islamabad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "web-dev-exams",
+      "name": "Web Dev",
+      "subtitle": "Past Papers",
+      "files": [
+        {
+          "title": "WEB SP²⁶ Sessional-II",
+          "file": "WEB_SP²⁶_Sessional-II.pdf",
+          "path": "./resources/web-dev-exams/WEB_SP²⁶_Sessional-II.pdf",
+          "size_kb": 2729,
+          "campuses": [
+            "islamabad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "user-experience-engineering-exams",
+      "name": "User Experience Engineering",
+      "subtitle": "Past Papers",
+      "files": [
+        {
+          "title": "User Experience Engineering Sessional-I (Spring-2025)",
+          "file": "User_Experience_Engineering_Sessional-I_(Spring-2025).pdf",
+          "path": "./resources/user-experience-engineering-exams/User_Experience_Engineering_Sessional-I_(Spring-2025).pdf",
+          "size_kb": 2387,
+          "campuses": [
+            "islamabad"
+          ]
+        },
+        {
+          "title": "User Experience Engineering Sessional-II (Subjective)(Spring-2025)",
+          "file": "User_Experience_Engineering_Sessional-II_(Subjective)(Spring-2025).pdf",
+          "path": "./resources/user-experience-engineering-exams/User_Experience_Engineering_Sessional-II_(Subjective)(Spring-2025).pdf",
+          "size_kb": 135,
+          "campuses": [
+            "islamabad"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "it-in-business-exams",
+      "name": "IT in Business",
+      "subtitle": "Past Papers",
+      "files": [
+        {
+          "title": "IT in Business Final Exam (Spring-2024)",
+          "file": "IT_in_Business_Final_Exam_(Spring-2024).pdf",
+          "path": "./resources/it-in-business-exams/IT_in_Business_Final_Exam_(Spring-2024).pdf",
+          "size_kb": 336,
           "campuses": [
             "islamabad"
           ]
