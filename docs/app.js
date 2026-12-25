@@ -255,11 +255,11 @@
     const railResourcesBtn = document.getElementById("railResourcesBtn");
     const resSearchInput = document.getElementById("resSearchInput");
     const resCampusHead = document.getElementById("resCampusHead");
-    const resCampusBackBtn = document.getElementById("resCampusBackBtn");
     const resCampusTitle = document.getElementById("resCampusTitle");
     const resFolderView = document.getElementById("resFolderView");
     const resFilesView = document.getElementById("resFilesView");
     const resBackBtn = document.getElementById("resBackBtn");
+    const resCampusHomeBtn = document.getElementById("resCampusHomeBtn");
     const resFolderTitle = document.getElementById("resFolderTitle");
     const resFilesHost = document.getElementById("resFilesHost");
     const railDesignBtn = document.getElementById("railDesignBtn");
@@ -1573,6 +1573,11 @@
         if (!campuses.length) appendResourceEmpty(resFolderView, "No campus folders are available yet.");
         return;
       }
+      const campusBack = document.createElement("button");
+      campusBack.type = "button"; campusBack.className = "chat-back-btn res-campus-back-inline";
+      campusBack.textContent = "\u2190 Back to campuses";
+      campusBack.addEventListener("click", showResourceCampuses);
+      resFolderView.appendChild(campusBack);
       const hint = document.createElement("div"); hint.className = "res-folder-hint";
       hint.textContent = `Choose a course to see its past papers from ${campus ? campus.name : "this campus"}.`;
       resFolderView.appendChild(hint);
@@ -1680,7 +1685,7 @@
 
     if (railResourcesBtn) railResourcesBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("resources", false); });
     if (resBackBtn) resBackBtn.addEventListener("click", () => showResourceFolders());
-    if (resCampusBackBtn) resCampusBackBtn.addEventListener("click", () => showResourceCampuses());
+    if (resCampusHomeBtn) resCampusHomeBtn.addEventListener("click", () => showResourceCampuses());
     if (resSearchInput) resSearchInput.addEventListener("input", () => renderResources());
     if (railDesignBtn) railDesignBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("design", false); });
     if (railVoiceBtn) railVoiceBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("voice", false); });
