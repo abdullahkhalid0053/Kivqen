@@ -1,33 +1,987 @@
 {
   "folders": [
     {
+      "id": "ai-exams",
+      "name": "Artificial Intelligence Past Papers",
+      "subtitle": "AI Exams & Solutions",
+      "files": [
+        {
+          "title": "2022 Mid 2 BSCS BSE 4 03 2022 docx",
+          "file": "2022 Mid 2 BSCS BSE 4 03 2022 docx.pdf",
+          "path": "./resources/ai-exams/2022 Mid 2 BSCS BSE 4 03 2022 docx.pdf",
+          "size_kb": 146
+        },
+        {
+          "title": "AI MID 2 SP",
+          "file": "AI MID 2 SP.pdf",
+          "path": "./resources/ai-exams/AI MID 2 SP.pdf",
+          "size_kb": 4443
+        },
+        {
+          "title": "AI Sp MT2 Sol",
+          "file": "AI Sp MT2 Sol_a446664c7a8471fe2c149b183f491f69.pdf",
+          "path": "./resources/ai-exams/AI Sp MT2 Sol_a446664c7a8471fe2c149b183f491f69.pdf",
+          "size_kb": 158
+        },
+        {
+          "title": "AI Sp MT2 Sol",
+          "file": "AI Sp MT2 Sol_cbf383e2706eeb637b34a10b4b31877e.pdf",
+          "path": "./resources/ai-exams/AI Sp MT2 Sol_cbf383e2706eeb637b34a10b4b31877e.pdf",
+          "size_kb": 694
+        },
+        {
+          "title": "AI Sp MT2 sol",
+          "file": "AI Sp MT2 sol.pdf",
+          "path": "./resources/ai-exams/AI Sp MT2 sol.pdf",
+          "size_kb": 634
+        },
+        {
+          "title": "SOLUTION MidTerm 1 docx",
+          "file": "SOLUTION MidTerm 1 docx.pdf",
+          "path": "./resources/ai-exams/SOLUTION MidTerm 1 docx.pdf",
+          "size_kb": 388
+        },
+        {
+          "title": "mid sp mid 1",
+          "file": "mid sp mid 1.pdf",
+          "path": "./resources/ai-exams/mid sp mid 1.pdf",
+          "size_kb": 109
+        },
+        {
+          "title": "mid2 solution",
+          "file": "mid2 solution.pdf",
+          "path": "./resources/ai-exams/mid2 solution.pdf",
+          "size_kb": 133
+        }
+      ]
+    },
+    {
+      "id": "algo-exams",
+      "name": "Analysis of Algorithms Past Papers",
+      "subtitle": "Design & Analysis of Algorithms Exams",
+      "files": [
+        {
+          "title": "Design & Analysis of Algorithms Final Exam (Fall 2019)",
+          "file": "Algorithms_Final_Fall_2019.pdf",
+          "path": "./resources/algo-exams/Algorithms_Final_Fall_2019.pdf",
+          "size_kb": 1356
+        },
+        {
+          "title": "F December Solution",
+          "file": "F December Solution.pdf",
+          "path": "./resources/algo-exams/F December Solution.pdf",
+          "size_kb": 1323
+        },
+        {
+          "title": "F Fall Paper",
+          "file": "F Fall Paper.pdf",
+          "path": "./resources/algo-exams/F Fall Paper.pdf",
+          "size_kb": 493
+        },
+        {
+          "title": "F Fall Soution",
+          "file": "F Fall Soution.pdf",
+          "path": "./resources/algo-exams/F Fall Soution.pdf",
+          "size_kb": 1113
+        },
+        {
+          "title": "F January Paper Solution",
+          "file": "F January Paper Solution.pdf",
+          "path": "./resources/algo-exams/F January Paper Solution.pdf",
+          "size_kb": 1200
+        },
+        {
+          "title": "Mid1 2017 September Paper",
+          "file": "Mid1 2017 September Paper.pdf",
+          "path": "./resources/algo-exams/Mid1 2017 September Paper.pdf",
+          "size_kb": 803
+        },
+        {
+          "title": "Mid1 2017 September Solution v1",
+          "file": "Mid1 2017 September Solution v1.pdf",
+          "path": "./resources/algo-exams/Mid1 2017 September Solution v1.pdf",
+          "size_kb": 619
+        },
+        {
+          "title": "Mid1 2018 October Paper Solution",
+          "file": "Mid1 2018 October Paper Solution.pdf",
+          "path": "./resources/algo-exams/Mid1 2018 October Paper Solution.pdf",
+          "size_kb": 744
+        },
+        {
+          "title": "Mid1 2018 September Paper solution",
+          "file": "Mid1 2018 September Paper solution.pdf",
+          "path": "./resources/algo-exams/Mid1 2018 September Paper solution.pdf",
+          "size_kb": 560
+        },
+        {
+          "title": "Mid1 2018 September Solution",
+          "file": "Mid1 2018 September Solution.pdf",
+          "path": "./resources/algo-exams/Mid1 2018 September Solution.pdf",
+          "size_kb": 663
+        },
+        {
+          "title": "Mid1 2020 October Paper Solution",
+          "file": "Mid1 2020 October Paper Solution.pdf",
+          "path": "./resources/algo-exams/Mid1 2020 October Paper Solution.pdf",
+          "size_kb": 2999
+        },
+        {
+          "title": "Mid1 2021 October Paper",
+          "file": "Mid1 2021 October Paper.pdf",
+          "path": "./resources/algo-exams/Mid1 2021 October Paper.pdf",
+          "size_kb": 253
+        },
+        {
+          "title": "Mid1 2021 October solution",
+          "file": "Mid1 2021 October solution.pdf",
+          "path": "./resources/algo-exams/Mid1 2021 October solution.pdf",
+          "size_kb": 1214
+        },
+        {
+          "title": "Mid2 2017 October Paper",
+          "file": "Mid2 2017 October Paper.pdf",
+          "path": "./resources/algo-exams/Mid2 2017 October Paper.pdf",
+          "size_kb": 562
+        },
+        {
+          "title": "Mid2 2017 October Solution",
+          "file": "Mid2 2017 October Solution.pdf",
+          "path": "./resources/algo-exams/Mid2 2017 October Solution.pdf",
+          "size_kb": 888
+        },
+        {
+          "title": "Mid2 2018 November Paper",
+          "file": "Mid2 2018 November Paper.pdf",
+          "path": "./resources/algo-exams/Mid2 2018 November Paper.pdf",
+          "size_kb": 398
+        },
+        {
+          "title": "Mid2 2018 November Solution",
+          "file": "Mid2 2018 November Solution.pdf",
+          "path": "./resources/algo-exams/Mid2 2018 November Solution.pdf",
+          "size_kb": 1027
+        },
+        {
+          "title": "Mid2 2019 November Paper",
+          "file": "Mid2 2019 November Paper.pdf",
+          "path": "./resources/algo-exams/Mid2 2019 November Paper.pdf",
+          "size_kb": 364
+        },
+        {
+          "title": "Mid2 2019 November Solution",
+          "file": "Mid2 2019 November Solution.pdf",
+          "path": "./resources/algo-exams/Mid2 2019 November Solution.pdf",
+          "size_kb": 424
+        },
+        {
+          "title": "Mid2 2020 November Paper",
+          "file": "Mid2 2020 November Paper.pdf",
+          "path": "./resources/algo-exams/Mid2 2020 November Paper.pdf",
+          "size_kb": 556
+        },
+        {
+          "title": "Mid2 2020 November Solution",
+          "file": "Mid2 2020 November Solution.pdf",
+          "path": "./resources/algo-exams/Mid2 2020 November Solution.pdf",
+          "size_kb": 894
+        }
+      ]
+    },
+    {
+      "id": "cn-exams",
+      "name": "Computer Networks Past Papers",
+      "subtitle": "Computer Networks Exams & Solutions",
+      "files": [
+        {
+          "title": "Assignment 1",
+          "file": "Assignment 1.pdf",
+          "path": "./resources/cn-exams/Assignment 1.pdf",
+          "size_kb": 147
+        },
+        {
+          "title": "CN MID 1 Sp (1)",
+          "file": "CN MID 1 Sp (1).pdf",
+          "path": "./resources/cn-exams/CN MID 1 Sp (1).pdf",
+          "size_kb": 5947
+        },
+        {
+          "title": "CN MID II S",
+          "file": "CN MID II S.pdf",
+          "path": "./resources/cn-exams/CN MID II S.pdf",
+          "size_kb": 14667
+        },
+        {
+          "title": "CN Mid 2 Solution",
+          "file": "CN Mid 2 Solution.pdf",
+          "path": "./resources/cn-exams/CN Mid 2 Solution.pdf",
+          "size_kb": 904
+        },
+        {
+          "title": "Computer Networks Assignment 4",
+          "file": "Computer Networks Assignment 4.pdf",
+          "path": "./resources/cn-exams/Computer Networks Assignment 4.pdf",
+          "size_kb": 130
+        },
+        {
+          "title": "Computer Networks Assignment 4 (Solution)",
+          "file": "Computer Networks Assignment 4 (Solution).pdf",
+          "path": "./resources/cn-exams/Computer Networks Assignment 4 (Solution).pdf",
+          "size_kb": 569
+        },
+        {
+          "title": "Computer Networks Final with Solution",
+          "file": "Computer Networks Final with Solution.pdf",
+          "path": "./resources/cn-exams/Computer Networks Final with Solution.pdf",
+          "size_kb": 1028
+        },
+        {
+          "title": "Computer Networks Finals Sp",
+          "file": "Computer Networks Finals Sp.pdf",
+          "path": "./resources/cn-exams/Computer Networks Finals Sp.pdf",
+          "size_kb": 1267
+        },
+        {
+          "title": "Computer Networks Homework 2 (Solution)",
+          "file": "Computer Networks Homework 2 (Solution).pdf",
+          "path": "./resources/cn-exams/Computer Networks Homework 2 (Solution).pdf",
+          "size_kb": 334
+        },
+        {
+          "title": "Computer Networks Mid 1 Solution",
+          "file": "Computer Networks Mid 1 Solution.pdf",
+          "path": "./resources/cn-exams/Computer Networks Mid 1 Solution.pdf",
+          "size_kb": 1219
+        },
+        {
+          "title": "Computer Networks Mid 2 Solution Paper",
+          "file": "Computer Networks Mid 2 Solution Paper.pdf",
+          "path": "./resources/cn-exams/Computer Networks Mid 2 Solution Paper.pdf",
+          "size_kb": 18414
+        },
+        {
+          "title": "Computer Networks Past Paper",
+          "file": "Computer Networks Past Paper.pdf",
+          "path": "./resources/cn-exams/Computer Networks Past Paper.pdf",
+          "size_kb": 154
+        },
+        {
+          "title": "Computer Networks Practice Exam",
+          "file": "Computer Networks Practice Exam.pdf",
+          "path": "./resources/cn-exams/Computer Networks Practice Exam.pdf",
+          "size_kb": 271
+        },
+        {
+          "title": "Computer Networks Solution P",
+          "file": "Computer Networks Solution P.pdf",
+          "path": "./resources/cn-exams/Computer Networks Solution P.pdf",
+          "size_kb": 221
+        },
+        {
+          "title": "Mid 2 Solved",
+          "file": "Mid 2 Solved.pdf",
+          "path": "./resources/cn-exams/Mid 2 Solved.pdf",
+          "size_kb": 328
+        },
+        {
+          "title": "Quiz I Solution",
+          "file": "Quiz I Solution.pdf",
+          "path": "./resources/cn-exams/Quiz I Solution.pdf",
+          "size_kb": 1025
+        },
+        {
+          "title": "final",
+          "file": "final.pdf",
+          "path": "./resources/cn-exams/final.pdf",
+          "size_kb": 373
+        },
+        {
+          "title": "mid 1",
+          "file": "mid 1.pdf",
+          "path": "./resources/cn-exams/mid 1.pdf",
+          "size_kb": 83
+        },
+        {
+          "title": "mid 2",
+          "file": "mid 2.pdf",
+          "path": "./resources/cn-exams/mid 2.pdf",
+          "size_kb": 402
+        },
+        {
+          "title": "past mid2 paper",
+          "file": "past mid2 paper.pdf",
+          "path": "./resources/cn-exams/past mid2 paper.pdf",
+          "size_kb": 403
+        }
+      ]
+    },
+    {
+      "id": "coal-exams",
+      "name": "COAL Past Papers",
+      "subtitle": "COAL Exams & Solutions",
+      "files": [
+        {
+          "title": "COAL Final Fall20(Solution)",
+          "file": "COAL Final Fall20(Solution).pdf",
+          "path": "./resources/coal-exams/COAL Final Fall20(Solution).pdf",
+          "size_kb": 438
+        },
+        {
+          "title": "COAL Final Sp",
+          "file": "COAL Final Sp.pdf",
+          "path": "./resources/coal-exams/COAL Final Sp.pdf",
+          "size_kb": 310
+        },
+        {
+          "title": "COAL MID 2 Fall20 Solution",
+          "file": "COAL MID 2 Fall20 Solution.pdf",
+          "path": "./resources/coal-exams/COAL MID 2 Fall20 Solution.pdf",
+          "size_kb": 423
+        },
+        {
+          "title": "COAL MID II SPRING19 SOL",
+          "file": "COAL MID II SPRING19 SOL.pdf",
+          "path": "./resources/coal-exams/COAL MID II SPRING19 SOL.pdf",
+          "size_kb": 448
+        },
+        {
+          "title": "Quiz II GR1 Paper B Spring19",
+          "file": "Quiz II GR1 Paper B Spring19.pdf",
+          "path": "./resources/coal-exams/Quiz II GR1 Paper B Spring19.pdf",
+          "size_kb": 166
+        },
+        {
+          "title": "Quiz II GR2 Paper A Spring19",
+          "file": "Quiz II GR2 Paper A Spring19.pdf",
+          "path": "./resources/coal-exams/Quiz II GR2 Paper A Spring19.pdf",
+          "size_kb": 163
+        },
+        {
+          "title": "Quiz II GR3 Paper A Spring19",
+          "file": "Quiz II GR3 Paper A Spring19.pdf",
+          "path": "./resources/coal-exams/Quiz II GR3 Paper A Spring19.pdf",
+          "size_kb": 165
+        },
+        {
+          "title": "Quiz III GR1 Paper B Spring19 Solution",
+          "file": "Quiz III GR1 Paper B Spring19 Solution.pdf",
+          "path": "./resources/coal-exams/Quiz III GR1 Paper B Spring19 Solution.pdf",
+          "size_kb": 404
+        },
+        {
+          "title": "Quiz III GR2 GR3 Paper A Spring19 Solution",
+          "file": "Quiz III GR2 GR3 Paper A Spring19 Solution.pdf",
+          "path": "./resources/coal-exams/Quiz III GR2 GR3 Paper A Spring19 Solution.pdf",
+          "size_kb": 335
+        },
+        {
+          "title": "Quiz III GR2 GR3 Paper B Spring19 Solution",
+          "file": "Quiz III GR2 GR3 Paper B Spring19 Solution.pdf",
+          "path": "./resources/coal-exams/Quiz III GR2 GR3 Paper B Spring19 Solution.pdf",
+          "size_kb": 332
+        },
+        {
+          "title": "coal final paper sp",
+          "file": "coal final paper sp.pdf",
+          "path": "./resources/coal-exams/coal final paper sp.pdf",
+          "size_kb": 2432
+        }
+      ]
+    },
+    {
+      "id": "db-exams",
+      "name": "Database Systems Past Papers",
+      "subtitle": "Database Systems Exams",
+      "files": [
+        {
+          "title": "DB Final Solution 1",
+          "file": "DB Final Solution 1.pdf",
+          "path": "./resources/db-exams/DB Final Solution 1.pdf",
+          "size_kb": 651
+        },
+        {
+          "title": "Database Systems Final",
+          "file": "Database Systems Final.pdf",
+          "path": "./resources/db-exams/Database Systems Final.pdf",
+          "size_kb": 462
+        },
+        {
+          "title": "Database Systems Past Paper",
+          "file": "Database Systems Past Paper.pdf",
+          "path": "./resources/db-exams/Database Systems Past Paper.pdf",
+          "size_kb": 421
+        },
+        {
+          "title": "DatabaseSystemsFinal SOLUTION",
+          "file": "DatabaseSystemsFinal SOLUTION.pdf",
+          "path": "./resources/db-exams/DatabaseSystemsFinal SOLUTION.pdf",
+          "size_kb": 463
+        }
+      ]
+    },
+    {
+      "id": "de-exams",
+      "name": "DE Past Papers",
+      "subtitle": "DE Exams & Solutions",
+      "files": [
+        {
+          "title": "DE Final Sp",
+          "file": "DE Final Sp.pdf",
+          "path": "./resources/de-exams/DE Final Sp.pdf",
+          "size_kb": 251
+        }
+      ]
+    },
+    {
+      "id": "dl-exams",
+      "name": "DL Past Papers",
+      "subtitle": "DL Exams & Solutions",
+      "files": [
+        {
+          "title": "MID1",
+          "file": "MID1.pdf",
+          "path": "./resources/dl-exams/MID1.pdf",
+          "size_kb": 219
+        }
+      ]
+    },
+    {
+      "id": "dld-exams",
+      "name": "Digital Logic Design Past Papers",
+      "subtitle": "DLD Exams & Solutions",
+      "files": [
+        {
+          "title": "DLD Mid 1 Exam Sp 19 KEY",
+          "file": "DLD Mid 1 Exam Sp 19 KEY.pdf",
+          "path": "./resources/dld-exams/DLD Mid 1 Exam Sp 19 KEY.pdf",
+          "size_kb": 331
+        },
+        {
+          "title": "F DLD",
+          "file": "F DLD.pdf",
+          "path": "./resources/dld-exams/F DLD.pdf",
+          "size_kb": 634
+        }
+      ]
+    },
+    {
+      "id": "ecc-exams",
+      "name": "ECC Past Papers",
+      "subtitle": "ECC Exams & Solutions",
+      "files": [
+        {
+          "title": "Final (Final Version)",
+          "file": "Final (Final Version).pdf",
+          "path": "./resources/ecc-exams/Final (Final Version).pdf",
+          "size_kb": 552
+        },
+        {
+          "title": "Final Exam ECC Lab",
+          "file": "Final Exam ECC Lab.pdf",
+          "path": "./resources/ecc-exams/Final Exam ECC Lab.pdf",
+          "size_kb": 473
+        },
+        {
+          "title": "Final Exam ECC Theory",
+          "file": "Final Exam ECC Theory.pdf",
+          "path": "./resources/ecc-exams/Final Exam ECC Theory.pdf",
+          "size_kb": 703
+        },
+        {
+          "title": "FinalLab(Final Version)",
+          "file": "FinalLab(Final Version).pdf",
+          "path": "./resources/ecc-exams/FinalLab(Final Version).pdf",
+          "size_kb": 479
+        }
+      ]
+    },
+    {
+      "id": "functional-english",
+      "name": "Functional English Past Papers",
+      "subtitle": "Midterm, Sessional-II & Lab Final",
+      "files": [
+        {
+          "title": "Functional English Lab Final (Fall 2023)",
+          "file": "Functional_English_Lab_Final_Fall_2023.pdf",
+          "path": "./resources/functional-english/Functional_English_Lab_Final_Fall_2023.pdf",
+          "size_kb": 1647
+        },
+        {
+          "title": "Functional English Midterm-2 (Fall 2023)",
+          "file": "Functional_English_Midterm_2_Fall_2023.pdf",
+          "path": "./resources/functional-english/Functional_English_Midterm_2_Fall_2023.pdf",
+          "size_kb": 1217
+        },
+        {
+          "title": "Functional English Sessional-II (Fall 2024)",
+          "file": "Functional_English_Sessional_II_Fall_2024.pdf",
+          "path": "./resources/functional-english/Functional_English_Sessional_II_Fall_2024.pdf",
+          "size_kb": 1697
+        }
+      ]
+    },
+    {
+      "id": "ir-exams",
+      "name": "Information Retrieval Past Papers",
+      "subtitle": "Information Retrieval Exams & Solutions",
+      "files": [
+        {
+          "title": "IR Final Exam Sp sol",
+          "file": "IR Final Exam Sp sol.pdf",
+          "path": "./resources/ir-exams/IR Final Exam Sp sol.pdf",
+          "size_kb": 1058
+        },
+        {
+          "title": "IR FinalExam Sp Sol",
+          "file": "IR FinalExam Sp Sol.pdf",
+          "path": "./resources/ir-exams/IR FinalExam Sp Sol.pdf",
+          "size_kb": 885
+        },
+        {
+          "title": "IR Midterm I Sp sol",
+          "file": "IR Midterm I Sp sol.pdf",
+          "path": "./resources/ir-exams/IR Midterm I Sp sol.pdf",
+          "size_kb": 565
+        },
+        {
+          "title": "IR Midterm II Sp Sol",
+          "file": "IR Midterm II Sp Sol.pdf",
+          "path": "./resources/ir-exams/IR Midterm II Sp Sol.pdf",
+          "size_kb": 626
+        },
+        {
+          "title": "IR TM Final sol",
+          "file": "IR TM Final sol.pdf",
+          "path": "./resources/ir-exams/IR TM Final sol.pdf",
+          "size_kb": 153
+        },
+        {
+          "title": "IR TM Final sol (1)",
+          "file": "IR TM Final sol (1).pdf",
+          "path": "./resources/ir-exams/IR TM Final sol (1).pdf",
+          "size_kb": 187
+        },
+        {
+          "title": "IR TM M2 sol",
+          "file": "IR TM M2 sol.pdf",
+          "path": "./resources/ir-exams/IR TM M2 sol.pdf",
+          "size_kb": 138
+        },
+        {
+          "title": "IR TM M2 solution",
+          "file": "IR TM M2 solution.pdf",
+          "path": "./resources/ir-exams/IR TM M2 solution.pdf",
+          "size_kb": 111
+        },
+        {
+          "title": "IRTM M2 sol",
+          "file": "IRTM M2 sol.pdf",
+          "path": "./resources/ir-exams/IRTM M2 sol.pdf",
+          "size_kb": 357
+        },
+        {
+          "title": "MID 1",
+          "file": "MID 1.pdf",
+          "path": "./resources/ir-exams/MID 1.pdf",
+          "size_kb": 123
+        },
+        {
+          "title": "MID 1",
+          "file": "MID 1_04247cdb20f0cc9eeada25f8dd9a0fb3.pdf",
+          "path": "./resources/ir-exams/MID 1_04247cdb20f0cc9eeada25f8dd9a0fb3.pdf",
+          "size_kb": 761
+        },
+        {
+          "title": "MID 1",
+          "file": "MID 1_5bd9413b8442f910d2182d9d5a7f1584.pdf",
+          "path": "./resources/ir-exams/MID 1_5bd9413b8442f910d2182d9d5a7f1584.pdf",
+          "size_kb": 128
+        },
+        {
+          "title": "MID 1 SP",
+          "file": "MID 1 SP.pdf",
+          "path": "./resources/ir-exams/MID 1 SP.pdf",
+          "size_kb": 719
+        }
+      ]
+    },
+    {
+      "id": "is-exams",
+      "name": "Information Systems Past Papers",
+      "subtitle": "Information Systems Exams & Solutions",
+      "files": [
+        {
+          "title": "IS Mid2 solution",
+          "file": "IS Mid2 solution.pdf",
+          "path": "./resources/is-exams/IS Mid2 solution.pdf",
+          "size_kb": 320
+        },
+        {
+          "title": "Midterm 2 Solution",
+          "file": "Midterm 2 Solution.pdf",
+          "path": "./resources/is-exams/Midterm 2 Solution.pdf",
+          "size_kb": 225
+        }
+      ]
+    },
+    {
+      "id": "nc-exams",
+      "name": "NC Past Papers",
+      "subtitle": "NC Exams & Solutions",
+      "files": [
+        {
+          "title": "Final",
+          "file": "Final.pdf",
+          "path": "./resources/nc-exams/Final.pdf",
+          "size_kb": 580
+        }
+      ]
+    },
+    {
+      "id": "ncys-exams",
+      "name": "Network & Cyber Security Past Papers",
+      "subtitle": "Network & Cyber Security Exams",
+      "files": [
+        {
+          "title": "Network and cyber security",
+          "file": "Network and cyber security.pdf",
+          "path": "./resources/ncys-exams/Network and cyber security.pdf",
+          "size_kb": 1397
+        }
+      ]
+    },
+    {
+      "id": "oop-exams",
+      "name": "OOP Past Papers",
+      "subtitle": "Object Oriented Programming Mids, Finals & Solutions",
+      "files": [
+        {
+          "title": "Mid term I Solution docx",
+          "file": "Mid term I Solution docx.pdf",
+          "path": "./resources/oop-exams/Mid term I Solution docx.pdf",
+          "size_kb": 159
+        },
+        {
+          "title": "Mid term II Solution",
+          "file": "Mid term II Solution.pdf",
+          "path": "./resources/oop-exams/Mid term II Solution.pdf",
+          "size_kb": 239
+        },
+        {
+          "title": "OOP / CP Final Exam (Spring 2012)",
+          "file": "OOP_CP_Final_Spring_2012.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Spring_2012.pdf",
+          "size_kb": 1933
+        },
+        {
+          "title": "OOP / CP Final Exam (Spring 2014)",
+          "file": "OOP_CP_Final_Spring_2014.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Spring_2014.pdf",
+          "size_kb": 2093
+        },
+        {
+          "title": "OOP / CP Final Exam (Spring 2017)",
+          "file": "OOP_CP_Final_Spring_2017.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Spring_2017.pdf",
+          "size_kb": 954
+        },
+        {
+          "title": "OOP / CP Final Exam Solution (Spring 2013)",
+          "file": "OOP_CP_Final_Solution_2013.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Solution_2013.pdf",
+          "size_kb": 1732
+        },
+        {
+          "title": "OOP / CP Final Exam Solution (Spring 2015)",
+          "file": "OOP_CP_Final_Solution_Spring_2015.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Solution_Spring_2015.pdf",
+          "size_kb": 4174
+        },
+        {
+          "title": "OOP / CP Final Part I + Solution (Fall 2018)",
+          "file": "OOP_CP_Final_Part_I_Fall_2018.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Part_I_Fall_2018.pdf",
+          "size_kb": 974
+        },
+        {
+          "title": "OOP / CP Final Part II + Solution (Fall 2018)",
+          "file": "OOP_CP_Final_Part_II_Fall_2018.pdf",
+          "path": "./resources/oop-exams/OOP_CP_Final_Part_II_Fall_2018.pdf",
+          "size_kb": 1670
+        },
+        {
+          "title": "OOP Final Exam (Classic Archive)",
+          "file": "OOP_Final_Spring_2002.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2002.pdf",
+          "size_kb": 923
+        },
+        {
+          "title": "OOP Final Exam (Fall 2019)",
+          "file": "OOP_Final_Fall_2019.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Fall_2019.pdf",
+          "size_kb": 2912
+        },
+        {
+          "title": "OOP Final Exam (Fall 2023)",
+          "file": "OOP_Final_Fall_2023.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Fall_2023.pdf",
+          "size_kb": 2600
+        },
+        {
+          "title": "OOP Final Exam (Spring 2018)",
+          "file": "OOP_Final_Spring_2018.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2018.pdf",
+          "size_kb": 3300
+        },
+        {
+          "title": "OOP Final Exam (Spring 2021)",
+          "file": "OOP_Final_Spring_2021.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2021.pdf",
+          "size_kb": 5003
+        },
+        {
+          "title": "OOP Final Exam (Spring 2023)",
+          "file": "OOP_Final_Spring_2023.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2023.pdf",
+          "size_kb": 2882
+        },
+        {
+          "title": "OOP Final Exam (Spring 2024)",
+          "file": "OOP_Final_Spring_2024.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2024.pdf",
+          "size_kb": 3338
+        },
+        {
+          "title": "OOP Final Exam (Spring 2025)",
+          "file": "OOP_Final_Spring_2025.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2025.pdf",
+          "size_kb": 3976
+        },
+        {
+          "title": "OOP Final Exam (Summer 2023)",
+          "file": "OOP_Final_Summer_2023.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Summer_2023.pdf",
+          "size_kb": 1661
+        },
+        {
+          "title": "OOP Final Exam — Partial Solution (Spring 2024)",
+          "file": "OOP_Final_Spring_2024_Partial_Solution.pdf",
+          "path": "./resources/oop-exams/OOP_Final_Spring_2024_Partial_Solution.pdf",
+          "size_kb": 2442
+        },
+        {
+          "title": "OOP MID I Sp Solution",
+          "file": "OOP MID I Sp Solution.pdf",
+          "path": "./resources/oop-exams/OOP MID I Sp Solution.pdf",
+          "size_kb": 365
+        },
+        {
+          "title": "OOP Midterm-1 (2020)",
+          "file": "OOP_Mid_1_2020.pdf",
+          "path": "./resources/oop-exams/OOP_Mid_1_2020.pdf",
+          "size_kb": 1465
+        },
+        {
+          "title": "OOP Midterm-1 Solution (2020)",
+          "file": "OOP_Mid_1_2020_Solution.pdf",
+          "path": "./resources/oop-exams/OOP_Mid_1_2020_Solution.pdf",
+          "size_kb": 1749
+        },
+        {
+          "title": "One Hour Test",
+          "file": "One Hour Test.pdf",
+          "path": "./resources/oop-exams/One Hour Test.pdf",
+          "size_kb": 222
+        }
+      ]
+    },
+    {
+      "id": "oop-lab-exams",
+      "name": "OOP Lab Past Papers",
+      "subtitle": "Object Oriented Programming Lab Mids & Finals",
+      "files": [
+        {
+          "title": "OOP / CP Lab Final Exam (Summer 2017)",
+          "file": "OOP_CP_Lab_Final_Summer_2017.pdf",
+          "path": "./resources/oop-lab-exams/OOP_CP_Lab_Final_Summer_2017.pdf",
+          "size_kb": 962
+        },
+        {
+          "title": "OOP Lab Final Exam (Fall 2019)",
+          "file": "OOP_Lab_Final_Fall_2019.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Fall_2019.pdf",
+          "size_kb": 1010
+        },
+        {
+          "title": "OOP Lab Final Exam (Fall 2020)",
+          "file": "OOP_Lab_Final_Fall_2020.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Fall_2020.pdf",
+          "size_kb": 1703
+        },
+        {
+          "title": "OOP Lab Final Exam (Fall 2021)",
+          "file": "OOP_Lab_Final_Fall_2021.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Fall_2021.pdf",
+          "size_kb": 1325
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2019)",
+          "file": "OOP_Lab_Final_Spring_2019.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2019.pdf",
+          "size_kb": 1214
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2021)",
+          "file": "OOP_Lab_Final_Spring_2021.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2021.pdf",
+          "size_kb": 1254
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2023)",
+          "file": "OOP_Lab_Final_Spring_2023.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2023.pdf",
+          "size_kb": 1927
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2024)",
+          "file": "OOP_Lab_Final_Spring_2024.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2024.pdf",
+          "size_kb": 961
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2025)",
+          "file": "OOP_Lab_Final_Spring_2025.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2025.pdf",
+          "size_kb": 1038
+        },
+        {
+          "title": "OOP Lab Final Exam (Spring 2026)",
+          "file": "OOP_Lab_Final_Spring_2026.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2026.pdf",
+          "size_kb": 1241
+        },
+        {
+          "title": "OOP Lab Midterm (Spring 2024)",
+          "file": "OOP_Lab_Mid_Spring_2024.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Mid_Spring_2024.pdf",
+          "size_kb": 1196
+        },
+        {
+          "title": "OOP Lab Midterm (Spring 2025)",
+          "file": "OOP_Lab_Mid_Spring_2025.pdf",
+          "path": "./resources/oop-lab-exams/OOP_Lab_Mid_Spring_2025.pdf",
+          "size_kb": 1269
+        }
+      ]
+    },
+    {
+      "id": "os-exams",
+      "name": "Operating Systems Past Papers",
+      "subtitle": "Operating Systems Midterms & Finals",
+      "files": [
+        {
+          "title": "F Solution",
+          "file": "F Solution.pdf",
+          "path": "./resources/os-exams/F Solution.pdf",
+          "size_kb": 337
+        },
+        {
+          "title": "FINALEXAM",
+          "file": "FINALEXAM.pdf",
+          "path": "./resources/os-exams/FINALEXAM.pdf",
+          "size_kb": 400
+        },
+        {
+          "title": "Mid # 2 Solution",
+          "file": "Mid # 2 Solution.pdf",
+          "path": "./resources/os-exams/Mid # 2 Solution.pdf",
+          "size_kb": 867
+        },
+        {
+          "title": "OS Mid 1 Exam",
+          "file": "OS Mid 1 Exam.pdf",
+          "path": "./resources/os-exams/OS Mid 1 Exam.pdf",
+          "size_kb": 164
+        },
+        {
+          "title": "OS Mid1",
+          "file": "OS Mid1.pdf",
+          "path": "./resources/os-exams/OS Mid1.pdf",
+          "size_kb": 126
+        },
+        {
+          "title": "Operating Systems Final Exam (Spring 2020)",
+          "file": "Operating_Systems_Final_Spring_2020.pdf",
+          "path": "./resources/os-exams/Operating_Systems_Final_Spring_2020.pdf",
+          "size_kb": 1234
+        },
+        {
+          "title": "Paper F",
+          "file": "Paper F.pdf",
+          "path": "./resources/os-exams/Paper F.pdf",
+          "size_kb": 494
+        },
+        {
+          "title": "Solve Mid1 OS Sp docx",
+          "file": "Solve Mid1 OS Sp docx.pdf",
+          "path": "./resources/os-exams/Solve Mid1 OS Sp docx.pdf",
+          "size_kb": 688
+        }
+      ]
+    },
+    {
+      "id": "pdc-exams",
+      "name": "PDC Past Papers",
+      "subtitle": "PDC Exams & Solutions",
+      "files": [
+        {
+          "title": "Mid # 2 Solution",
+          "file": "Mid # 2 Solution.pdf",
+          "path": "./resources/pdc-exams/Mid # 2 Solution.pdf",
+          "size_kb": 727
+        },
+        {
+          "title": "Solution PDC final",
+          "file": "Solution PDC final.pdf",
+          "path": "./resources/pdc-exams/Solution PDC final.pdf",
+          "size_kb": 1124
+        }
+      ]
+    },
+    {
       "id": "pf-exams",
       "name": "PF Past Papers & Lab Exams",
       "subtitle": "Midterms, Sessionals, Quizzes & Lab Finals",
       "files": [
         {
-          "title": "PF Final Exam \u2014 Objective Solution (Fall 2025)",
-          "file": "PF_Final_Exam_Objective_Solution_Fall_2025.pdf",
-          "path": "./resources/pf-exams/PF_Final_Exam_Objective_Solution_Fall_2025.pdf",
-          "size_kb": 159
-        },
-        {
-          "title": "PF Final Exam \u2014 Subjective Solution (Fall 2025)",
-          "file": "PF_Final_Exam_Subjective_Solution_Fall_2025.pdf",
-          "path": "./resources/pf-exams/PF_Final_Exam_Subjective_Solution_Fall_2025.pdf",
-          "size_kb": 450
-        },
-        {
-          "title": "Conway's Game of Life \u2014 2D Arrays Quiz",
+          "title": "Conway's Game of Life — 2D Arrays Quiz",
           "file": "Conways_Game_of_Life_2D_Arrays_Quiz.pdf",
           "path": "./resources/pf-exams/Conways_Game_of_Life_2D_Arrays_Quiz.pdf",
           "size_kb": 31
         },
         {
-          "title": "PF Lab Mid (Fall 2018)",
-          "file": "PF_Lab_Mid_Fall_2018.pdf",
-          "path": "./resources/pf-exams/PF_Lab_Mid_Fall_2018.pdf",
-          "size_kb": 576
+          "title": "PF Final Exam (Spring 2018)",
+          "file": "PF_Final_Exam_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Spring_2018.pdf",
+          "size_kb": 624
+        },
+        {
+          "title": "PF Final Exam Solution (Spring 2018)",
+          "file": "PF_Final_Exam_Solution_Spring_2018.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Solution_Spring_2018.pdf",
+          "size_kb": 144
+        },
+        {
+          "title": "PF Final Exam — Objective Solution (Fall 2025)",
+          "file": "PF_Final_Exam_Objective_Solution_Fall_2025.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Objective_Solution_Fall_2025.pdf",
+          "size_kb": 159
+        },
+        {
+          "title": "PF Final Exam — Subjective Solution (Fall 2025)",
+          "file": "PF_Final_Exam_Subjective_Solution_Fall_2025.pdf",
+          "path": "./resources/pf-exams/PF_Final_Exam_Subjective_Solution_Fall_2025.pdf",
+          "size_kb": 450
         },
         {
           "title": "PF Lab Final (Fall 2018)",
@@ -48,22 +1002,34 @@
           "size_kb": 1139
         },
         {
+          "title": "PF Lab Final — CS (Fall 2021)",
+          "file": "PF_Lab_Final_Fall_2021_CS.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Final_Fall_2021_CS.pdf",
+          "size_kb": 945
+        },
+        {
+          "title": "PF Lab Final — DS/SE (Fall 2021)",
+          "file": "PF_Lab_Final_Fall_2021_DS_SE.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Final_Fall_2021_DS_SE.pdf",
+          "size_kb": 997
+        },
+        {
+          "title": "PF Lab Mid (Fall 2018)",
+          "file": "PF_Lab_Mid_Fall_2018.pdf",
+          "path": "./resources/pf-exams/PF_Lab_Mid_Fall_2018.pdf",
+          "size_kb": 576
+        },
+        {
           "title": "PF Lab Midterm (Fall 2021)",
           "file": "PF_Lab_Midterm_Fall_2021.pdf",
           "path": "./resources/pf-exams/PF_Lab_Midterm_Fall_2021.pdf",
           "size_kb": 496
         },
         {
-          "title": "PF Lab Final \u2014 CS (Fall 2021)",
-          "file": "PF_Lab_Final_Fall_2021_CS.pdf",
-          "path": "./resources/pf-exams/PF_Lab_Final_Fall_2021_CS.pdf",
-          "size_kb": 945
-        },
-        {
-          "title": "PF Lab Final \u2014 DS/SE (Fall 2021)",
-          "file": "PF_Lab_Final_Fall_2021_DS_SE.pdf",
-          "path": "./resources/pf-exams/PF_Lab_Final_Fall_2021_DS_SE.pdf",
-          "size_kb": 997
+          "title": "PF Midterm-I (Fall 2020)",
+          "file": "PF_Midterm_I_Fall_2020.pdf",
+          "path": "./resources/pf-exams/PF_Midterm_I_Fall_2020.pdf",
+          "size_kb": 2028
         },
         {
           "title": "PF Sessional-1 (Spring 2018)",
@@ -84,273 +1050,16 @@
           "size_kb": 116
         },
         {
-          "title": "PF Final Exam (Spring 2018)",
-          "file": "PF_Final_Exam_Spring_2018.pdf",
-          "path": "./resources/pf-exams/PF_Final_Exam_Spring_2018.pdf",
-          "size_kb": 624
+          "title": "past paper 1",
+          "file": "past paper 1.pdf",
+          "path": "./resources/pf-exams/past paper 1.pdf",
+          "size_kb": 85
         },
         {
-          "title": "PF Final Exam Solution (Spring 2018)",
-          "file": "PF_Final_Exam_Solution_Spring_2018.pdf",
-          "path": "./resources/pf-exams/PF_Final_Exam_Solution_Spring_2018.pdf",
-          "size_kb": 144
-        },
-        {
-          "title": "PF Midterm-I (Fall 2020)",
-          "file": "PF_Midterm_I_Fall_2020.pdf",
-          "path": "./resources/pf-exams/PF_Midterm_I_Fall_2020.pdf",
-          "size_kb": 2028
-        }
-      ]
-    },
-    {
-      "id": "functional-english",
-      "name": "Functional English Past Papers",
-      "subtitle": "Midterm, Sessional-II & Lab Final",
-      "files": [
-        {
-          "title": "Functional English Midterm-2 (Fall 2023)",
-          "file": "Functional_English_Midterm_2_Fall_2023.pdf",
-          "path": "./resources/functional-english/Functional_English_Midterm_2_Fall_2023.pdf",
-          "size_kb": 1217
-        },
-        {
-          "title": "Functional English Lab Final (Fall 2023)",
-          "file": "Functional_English_Lab_Final_Fall_2023.pdf",
-          "path": "./resources/functional-english/Functional_English_Lab_Final_Fall_2023.pdf",
-          "size_kb": 1647
-        },
-        {
-          "title": "Functional English Sessional-II (Fall 2024)",
-          "file": "Functional_English_Sessional_II_Fall_2024.pdf",
-          "path": "./resources/functional-english/Functional_English_Sessional_II_Fall_2024.pdf",
-          "size_kb": 1697
-        }
-      ]
-    },
-    {
-      "id": "oop-exams",
-      "name": "OOP Past Papers",
-      "subtitle": "Object Oriented Programming Mids, Finals & Solutions",
-      "files": [
-        {
-          "title": "OOP Final Exam (Spring 2025)",
-          "file": "OOP_Final_Spring_2025.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Spring_2025.pdf",
-          "size_kb": 3976
-        },
-        {
-          "title": "OOP Final Exam (Spring 2024)",
-          "file": "OOP_Final_Spring_2024.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Spring_2024.pdf",
-          "size_kb": 3338
-        },
-        {
-          "title": "OOP Final Exam \u2014 Partial Solution (Spring 2024)",
-          "file": "OOP_Final_Spring_2024_Partial_Solution.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Spring_2024_Partial_Solution.pdf",
-          "size_kb": 2442
-        },
-        {
-          "title": "OOP Final Exam (Fall 2023)",
-          "file": "OOP_Final_Fall_2023.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Fall_2023.pdf",
-          "size_kb": 2600
-        },
-        {
-          "title": "OOP Final Exam (Spring 2023)",
-          "file": "OOP_Final_Spring_2023.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Spring_2023.pdf",
-          "size_kb": 2882
-        },
-        {
-          "title": "OOP Final Exam (Summer 2023)",
-          "file": "OOP_Final_Summer_2023.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Summer_2023.pdf",
-          "size_kb": 1661
-        },
-        {
-          "title": "OOP Final Exam (Spring 2021)",
-          "file": "OOP_Final_Spring_2021.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Spring_2021.pdf",
-          "size_kb": 5003
-        },
-        {
-          "title": "OOP Final Exam (Fall 2019)",
-          "file": "OOP_Final_Fall_2019.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Fall_2019.pdf",
-          "size_kb": 2912
-        },
-        {
-          "title": "OOP Final Exam (Spring 2018)",
-          "file": "OOP_Final_Spring_2018.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Spring_2018.pdf",
-          "size_kb": 3300
-        },
-        {
-          "title": "OOP / CP Final Part I + Solution (Fall 2018)",
-          "file": "OOP_CP_Final_Part_I_Fall_2018.pdf",
-          "path": "./resources/oop-exams/OOP_CP_Final_Part_I_Fall_2018.pdf",
-          "size_kb": 974
-        },
-        {
-          "title": "OOP / CP Final Part II + Solution (Fall 2018)",
-          "file": "OOP_CP_Final_Part_II_Fall_2018.pdf",
-          "path": "./resources/oop-exams/OOP_CP_Final_Part_II_Fall_2018.pdf",
-          "size_kb": 1670
-        },
-        {
-          "title": "OOP / CP Final Exam (Spring 2017)",
-          "file": "OOP_CP_Final_Spring_2017.pdf",
-          "path": "./resources/oop-exams/OOP_CP_Final_Spring_2017.pdf",
-          "size_kb": 954
-        },
-        {
-          "title": "OOP / CP Final Exam Solution (Spring 2015)",
-          "file": "OOP_CP_Final_Solution_Spring_2015.pdf",
-          "path": "./resources/oop-exams/OOP_CP_Final_Solution_Spring_2015.pdf",
-          "size_kb": 4174
-        },
-        {
-          "title": "OOP / CP Final Exam (Spring 2014)",
-          "file": "OOP_CP_Final_Spring_2014.pdf",
-          "path": "./resources/oop-exams/OOP_CP_Final_Spring_2014.pdf",
-          "size_kb": 2093
-        },
-        {
-          "title": "OOP / CP Final Exam Solution (Spring 2013)",
-          "file": "OOP_CP_Final_Solution_2013.pdf",
-          "path": "./resources/oop-exams/OOP_CP_Final_Solution_2013.pdf",
-          "size_kb": 1732
-        },
-        {
-          "title": "OOP / CP Final Exam (Spring 2012)",
-          "file": "OOP_CP_Final_Spring_2012.pdf",
-          "path": "./resources/oop-exams/OOP_CP_Final_Spring_2012.pdf",
-          "size_kb": 1933
-        },
-        {
-          "title": "OOP Final Exam (Classic Archive)",
-          "file": "OOP_Final_Spring_2002.pdf",
-          "path": "./resources/oop-exams/OOP_Final_Spring_2002.pdf",
-          "size_kb": 923
-        },
-        {
-          "title": "OOP Midterm-1 (2020)",
-          "file": "OOP_Mid_1_2020.pdf",
-          "path": "./resources/oop-exams/OOP_Mid_1_2020.pdf",
-          "size_kb": 1465
-        },
-        {
-          "title": "OOP Midterm-1 Solution (2020)",
-          "file": "OOP_Mid_1_2020_Solution.pdf",
-          "path": "./resources/oop-exams/OOP_Mid_1_2020_Solution.pdf",
-          "size_kb": 1749
-        }
-      ]
-    },
-    {
-      "id": "oop-lab-exams",
-      "name": "OOP Lab Past Papers",
-      "subtitle": "Object Oriented Programming Lab Mids & Finals",
-      "files": [
-        {
-          "title": "OOP Lab Final Exam (Spring 2026)",
-          "file": "OOP_Lab_Final_Spring_2026.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2026.pdf",
-          "size_kb": 1241
-        },
-        {
-          "title": "OOP Lab Final Exam (Spring 2025)",
-          "file": "OOP_Lab_Final_Spring_2025.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2025.pdf",
-          "size_kb": 1038
-        },
-        {
-          "title": "OOP Lab Midterm (Spring 2025)",
-          "file": "OOP_Lab_Mid_Spring_2025.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Mid_Spring_2025.pdf",
-          "size_kb": 1269
-        },
-        {
-          "title": "OOP Lab Final Exam (Spring 2024)",
-          "file": "OOP_Lab_Final_Spring_2024.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2024.pdf",
-          "size_kb": 961
-        },
-        {
-          "title": "OOP Lab Midterm (Spring 2024)",
-          "file": "OOP_Lab_Mid_Spring_2024.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Mid_Spring_2024.pdf",
-          "size_kb": 1196
-        },
-        {
-          "title": "OOP Lab Final Exam (Spring 2023)",
-          "file": "OOP_Lab_Final_Spring_2023.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2023.pdf",
-          "size_kb": 1927
-        },
-        {
-          "title": "OOP Lab Final Exam (Fall 2021)",
-          "file": "OOP_Lab_Final_Fall_2021.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Fall_2021.pdf",
-          "size_kb": 1325
-        },
-        {
-          "title": "OOP Lab Final Exam (Spring 2021)",
-          "file": "OOP_Lab_Final_Spring_2021.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2021.pdf",
-          "size_kb": 1254
-        },
-        {
-          "title": "OOP Lab Final Exam (Fall 2020)",
-          "file": "OOP_Lab_Final_Fall_2020.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Fall_2020.pdf",
-          "size_kb": 1703
-        },
-        {
-          "title": "OOP Lab Final Exam (Fall 2019)",
-          "file": "OOP_Lab_Final_Fall_2019.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Fall_2019.pdf",
-          "size_kb": 1010
-        },
-        {
-          "title": "OOP Lab Final Exam (Spring 2019)",
-          "file": "OOP_Lab_Final_Spring_2019.pdf",
-          "path": "./resources/oop-lab-exams/OOP_Lab_Final_Spring_2019.pdf",
-          "size_kb": 1214
-        },
-        {
-          "title": "OOP / CP Lab Final Exam (Summer 2017)",
-          "file": "OOP_CP_Lab_Final_Summer_2017.pdf",
-          "path": "./resources/oop-lab-exams/OOP_CP_Lab_Final_Summer_2017.pdf",
-          "size_kb": 962
-        }
-      ]
-    },
-    {
-      "id": "algo-exams",
-      "name": "Analysis of Algorithms Past Papers",
-      "subtitle": "Design & Analysis of Algorithms Exams",
-      "files": [
-        {
-          "title": "Design & Analysis of Algorithms Final Exam (Fall 2019)",
-          "file": "Algorithms_Final_Fall_2019.pdf",
-          "path": "./resources/algo-exams/Algorithms_Final_Fall_2019.pdf",
-          "size_kb": 1356
-        }
-      ]
-    },
-    {
-      "id": "os-exams",
-      "name": "Operating Systems Past Papers",
-      "subtitle": "Operating Systems Midterms & Finals",
-      "files": [
-        {
-          "title": "Operating Systems Final Exam (Spring 2020)",
-          "file": "Operating_Systems_Final_Spring_2020.pdf",
-          "path": "./resources/os-exams/Operating_Systems_Final_Spring_2020.pdf",
-          "size_kb": 1234
+          "title": "past paper 2",
+          "file": "past paper 2.pdf",
+          "path": "./resources/pf-exams/past paper 2.pdf",
+          "size_kb": 77
         }
       ]
     },
@@ -360,10 +1069,109 @@
       "subtitle": "Professional Practices in IT Exams",
       "files": [
         {
+          "title": "Final P",
+          "file": "Final P.pdf",
+          "path": "./resources/ppit-exams/Final P.pdf",
+          "size_kb": 2424
+        },
+        {
           "title": "Professional Practices in IT Final Exam (Fall 2025)",
           "file": "Professional_Practices_IT_Final_Fall_2025.pdf",
           "path": "./resources/ppit-exams/Professional_Practices_IT_Final_Fall_2025.pdf",
           "size_kb": 2280
+        }
+      ]
+    },
+    {
+      "id": "ps-exams",
+      "name": "PS Past Papers",
+      "subtitle": "PS Exams & Solutions",
+      "files": [
+        {
+          "title": "Mid 2 Solution and Paper",
+          "file": "Mid 2 Solution and Paper.pdf",
+          "path": "./resources/ps-exams/Mid 2 Solution and Paper.pdf",
+          "size_kb": 2146
+        },
+        {
+          "title": "Prob Notes",
+          "file": "Prob Notes.pdf",
+          "path": "./resources/ps-exams/Prob Notes.pdf",
+          "size_kb": 4857
+        }
+      ]
+    },
+    {
+      "id": "se-exams",
+      "name": "Software Engineering Past Papers",
+      "subtitle": "Software Engineering Exams & Solutions",
+      "files": [
+        {
+          "title": "Mid1 exam solutiom",
+          "file": "Mid1 exam solutiom.pdf",
+          "path": "./resources/se-exams/Mid1 exam solutiom.pdf",
+          "size_kb": 122
+        },
+        {
+          "title": "Mid2 exam solution",
+          "file": "Mid2 exam solution.pdf",
+          "path": "./resources/se-exams/Mid2 exam solution.pdf",
+          "size_kb": 228
+        }
+      ]
+    },
+    {
+      "id": "toa-exams",
+      "name": "Theory of Automata Past Papers",
+      "subtitle": "Theory of Automata Exams & Solutions",
+      "files": [
+        {
+          "title": "Final Paper Automata",
+          "file": "Final Paper Automata.pdf",
+          "path": "./resources/toa-exams/Final Paper Automata.pdf",
+          "size_kb": 756
+        },
+        {
+          "title": "MidTwoExam(ToA) (1) (1)",
+          "file": "MidTwoExam(ToA) (1) (1).pdf",
+          "path": "./resources/toa-exams/MidTwoExam(ToA) (1) (1).pdf",
+          "size_kb": 914
+        },
+        {
+          "title": "TOA F Deficiency",
+          "file": "TOA F Deficiency.pdf",
+          "path": "./resources/toa-exams/TOA F Deficiency.pdf",
+          "size_kb": 306
+        },
+        {
+          "title": "TOA F Solution",
+          "file": "TOA F Solution.pdf",
+          "path": "./resources/toa-exams/TOA F Solution.pdf",
+          "size_kb": 612
+        },
+        {
+          "title": "TOA FInal Exam Sp",
+          "file": "TOA FInal Exam Sp.pdf",
+          "path": "./resources/toa-exams/TOA FInal Exam Sp.pdf",
+          "size_kb": 1190
+        },
+        {
+          "title": "TOA Final Exam Sp Solution",
+          "file": "TOA Final Exam Sp Solution.pdf",
+          "path": "./resources/toa-exams/TOA Final Exam Sp Solution.pdf",
+          "size_kb": 4802
+        },
+        {
+          "title": "TOA mid2 Sp (3)",
+          "file": "TOA mid2 Sp (3).pdf",
+          "path": "./resources/toa-exams/TOA mid2 Sp (3).pdf",
+          "size_kb": 884
+        },
+        {
+          "title": "ToA example Questions",
+          "file": "ToA example Questions.pdf",
+          "path": "./resources/toa-exams/ToA example Questions.pdf",
+          "size_kb": 1836
         }
       ]
     }
