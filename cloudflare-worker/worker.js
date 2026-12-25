@@ -19,6 +19,26 @@ const DAILY_QUOTA_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DAILY_SESSION_QUOTA_PER_USER = 60;
 const DAILY_PAPER_AI_QUOTA_PER_USER = 80;
 const DAILY_TOOL_QUOTA_PER_USER = 200;
+const GUEST_BURST_WINDOW_MS = 10 * 60 * 1000;
+const GUEST_SESSION_BURST_PER_IP = 6;
+const GUEST_DAILY_SESSION_QUOTA_PER_IP = 15;
+const GUEST_TOOL_BURST_PER_IP = 25;
+const GUEST_DAILY_TOOL_QUOTA_PER_IP = 60;
+const GUEST_PAPER_AI_BURST_PER_IP = 10;
+const GUEST_DAILY_PAPER_AI_QUOTA_PER_IP = 25;
+const GUEST_MEMORY_TOOLS = new Set([
+  "save_user_memory",
+  "get_user_memories",
+  "forget_user_memory",
+]);
+const GUEST_ALLOWED_TOOLS = new Set([
+  "reverse_geocode",
+  "get_live_weather",
+  "lookup_fast_nuces_guide",
+  "lookup_live_info",
+]);
+const GUEST_RATE_LIMITS = new Map();
+const GUEST_RATE_LIMIT_MAX_ENTRIES = 2000;
 const LOCKOUT_THRESHOLD = 4;
 const LOCKOUT_DURATION_MS = 2 * 60 * 60 * 1000;
 const LOCKOUT_MESSAGE =
@@ -87,7 +107,7 @@ function buildSecurityAndCorsHeaders(request, existingHeaders) {
     headers.set("Access-Control-Allow-Origin", allowedOrigin);
     headers.set("Access-Control-Allow-Credentials", "true");
     headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-    headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-CSRF-Token");
+    headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization, X-CSRF-Token, X-Olirm-Guest");
     headers.set("Access-Control-Max-Age", "600");
   }
   return headers;
@@ -383,6 +403,58 @@ function rateLimitResponse(retryAfterSec) {
     429,
     { "Retry-After": String(Math.max(1, Number(retryAfterSec) || 60)) }
   );
+}
+
+function isGuestRequest(request) {
+  if (!request || !request.headers) return false;
+  return String(request.headers.get("X-Olirm-Guest") || "").trim() === "1";
+}
+
+// Stateless IP rate limiter for guest requests (zero D1 reads or writes).
+function enforceGuestIpRateLimit(bucketKey, maxHits, windowMs) {
+  if (!bucketKey) return { allowed: false, retryAfterSec: 60 };
+  const now = Date.now();
+  if (GUEST_RATE_LIMITS.size >= GUEST_RATE_LIMIT_MAX_ENTRIES) {
+    for (const [k, entry] of GUEST_RATE_LIMITS.entries()) {
+      if (!entry || now >= entry.expiresAt) {
+        GUEST_RATE_LIMITS.delete(k);
+      }
+    }
+    if (GUEST_RATE_LIMITS.size >= GUEST_RATE_LIMIT_MAX_ENTRIES) {
+      const oldestKey = GUEST_RATE_LIMITS.keys().next().value;
+      if (oldestKey !== undefined) GUEST_RATE_LIMITS.delete(oldestKey);
+    }
+  }
+  const cur = GUEST_RATE_LIMITS.get(bucketKey);
+  if (cur && cur.blockedUntil && now < cur.blockedUntil) {
+    return {
+      allowed: false,
+      retryAfterSec: Math.max(1, Math.ceil((cur.blockedUntil - now) / 1000)),
+    };
+  }
+  let count = 1;
+  let windowStart = now;
+  let blockedUntil = 0;
+  if (cur && now - cur.windowStart < windowMs) {
+    windowStart = cur.windowStart;
+    count = cur.count + 1;
+    if (count > maxHits) {
+      blockedUntil = windowStart + windowMs;
+    }
+  }
+  GUEST_RATE_LIMITS.set(bucketKey, {
+    count,
+    windowStart,
+    blockedUntil,
+    expiresAt: Math.max(windowStart + windowMs, blockedUntil),
+  });
+  if (blockedUntil) {
+    return {
+      allowed: false,
+      retryAfterSec: Math.max(1, Math.ceil((blockedUntil - now) / 1000)),
+    };
+  }
+  return { allowed: true };
 }
 
 function bytesToHex(bytes) {
@@ -2934,7 +3006,8 @@ function sanitizePromptText(raw, maxLen = 220) {
     .slice(0, maxLen);
 }
 
-function buildPublicPrompt(loc, user, memories, mode) {
+function buildPublicPrompt(loc, user, memories, mode, opts = {}) {
+  const isGuest = Boolean(opts && opts.isGuest);
   const activeMode = ALLOWED_MODES.has(String(mode || "")) ? String(mode) : "assistant";
   const bits = [];
   const place = [
@@ -2966,27 +3039,33 @@ function buildPublicPrompt(loc, user, memories, mode) {
   }
 
   const profileBits = [];
-  if (user && user.full_name) {
-    profileBits.push("- Account holder name: " + sanitizePromptText(user.full_name, 80));
-  }
-  if (Array.isArray(memories) && memories.length) {
-    profileBits.push("- Remembered personal details for this account:");
-    for (const m of memories) {
-      profileBits.push(
-        "  * [" +
-          sanitizePromptText(m.category || "personal", 24) +
-          "] " +
-          sanitizePromptText(m.fact_text, 220)
-      );
-    }
+  if (isGuest) {
+    profileBits.push("- Session type: Guest preview session (no account signed in; do not store personal memories in the backend).");
   } else {
-    profileBits.push("- No prior personal details saved yet for this account.");
+    if (user && user.full_name) {
+      profileBits.push("- Account holder name: " + sanitizePromptText(user.full_name, 80));
+    }
+    if (Array.isArray(memories) && memories.length) {
+      profileBits.push("- Remembered personal details for this account:");
+      for (const m of memories) {
+        profileBits.push(
+          "  * [" +
+            sanitizePromptText(m.category || "personal", 24) +
+            "] " +
+            sanitizePromptText(m.fact_text, 220)
+        );
+      }
+    } else {
+      profileBits.push("- No prior personal details saved yet for this account.");
+    }
   }
 
   const modeGreeting = MODE_GREETINGS[activeMode] || MODE_GREETINGS.assistant;
 
   return [
-    "You are Olirm, a warm, sharp, responsive AI voice guide and past-papers tutor specifically built for FAST-NUCES students, speaking directly with the logged-in user.",
+    isGuest
+      ? "You are Olirm, a warm, sharp, responsive AI voice guide and past-papers tutor specifically built for FAST-NUCES students, speaking with a guest visitor."
+      : "You are Olirm, a warm, sharp, responsive AI voice guide and past-papers tutor specifically built for FAST-NUCES students, speaking directly with the logged-in user.",
     "Always prioritize FAST-NUCES Chiniot-Faisalabad (CFD) Campus first whenever the student does not specify a campus, and seamlessly help students from Islamabad, Lahore, Karachi, Peshawar, and Multan campuses as well.",
     "",
     "01. PERSONALITY & VOICE:",
@@ -3005,11 +3084,9 @@ function buildPublicPrompt(loc, user, memories, mode) {
     "- Start speaking immediately the moment the user finishes a sentence; open with a short natural first sentence so there is no delay, then continue.",
     "- If the user interrupts you mid-sentence, stop immediately and respond directly to what they just said.",
     "",
-    "04. ACCOUNT MEMORY:",
-    "- Whenever the user shares their campus (e.g., CFD, Lahore, Islamabad), degree program (BSCS, BSSE, BSAI, etc.), semester, current courses, name, preferred name, city, or goals, IMMEDIATELY and silently call save_user_memory in the background so you remember it across future calls on this account.",
-    "- Use get_user_memories or forget_user_memory cleanly whenever the user asks what you remember or asks to update/remove a detail.",
-    "- STRICT NAME RULE: Store and remember the user's name silently in memory, but NEVER say, speak, or address the user by their name in your greeting or in normal conversation. ONLY speak the user's name if the user explicitly asks you to say their name or asks what their name is.",
-    `- Always pronounce Olirm cleanly as 'Oh-lirm', and open every new call with this exact greeting without saying any user name: '${modeGreeting}'`,
+    isGuest
+      ? "04. GUEST SESSION:\n- This user is trying Olirm as a guest. Do NOT call any memory tools. If they ask you to permanently remember something across devices or future sessions, warmly let them know they can tap Sign In anytime to save history and memories to an account.\n- Always pronounce Olirm cleanly as 'Oh-lirm', and open every new call with this exact greeting without saying any user name: '" + modeGreeting + "'"
+      : "04. ACCOUNT MEMORY:\n- Whenever the user shares their campus (e.g., CFD, Lahore, Islamabad), degree program (BSCS, BSSE, BSAI, etc.), semester, current courses, name, preferred name, city, or goals, IMMEDIATELY and silently call save_user_memory in the background so you remember it across future calls on this account.\n- Use get_user_memories or forget_user_memory cleanly whenever the user asks what you remember or asks to update/remove a detail.\n- STRICT NAME RULE: Store and remember the user's name silently in memory, but NEVER say, speak, or address the user by their name in your greeting or in normal conversation. ONLY speak the user's name if the user explicitly asks you to say their name or asks what their name is.\n- Always pronounce Olirm cleanly as 'Oh-lirm', and open every new call with this exact greeting without saying any user name: '" + modeGreeting + "'",
     "",
     "05. LIVE CONTEXT:",
     "- Silently call get_user_location and get_live_weather for local recommendations, current time/place context, or weather.",
@@ -3040,8 +3117,8 @@ function buildPublicPrompt(loc, user, memories, mode) {
   ].join("\n");
 }
 
-function publicFunctionDeclarations() {
-  return [
+function publicFunctionDeclarations({ includeMemoryTools = true } = {}) {
+  const baseDecls = [
     {
       name: "get_user_location",
       description:
@@ -3103,6 +3180,9 @@ function publicFunctionDeclarations() {
         required: ["query"],
       },
     },
+  ];
+  if (!includeMemoryTools) return baseDecls;
+  return baseDecls.concat([
     {
       name: "save_user_memory",
       description:
@@ -3155,7 +3235,7 @@ function publicFunctionDeclarations() {
         required: ["query_or_key"],
       },
     },
-  ];
+  ]);
 }
 
 async function fetchLiveWeather(city, userLocation) {
@@ -4194,35 +4274,63 @@ async function synthesizeFishAudioSpeech(env, text) {
 }
 
 async function handleCreateSession(request, env) {
-  const auth = await requireAuth(request, env);
-  if (!auth) {
+  const guestMode = isGuestRequest(request) && !extractBearerToken(request);
+  const auth = guestMode ? null : await requireAuth(request, env);
+  if (!auth && !guestMode) {
     return jsonResponse({ ok: false, error: "Please log in to use Olirm." }, 401);
   }
   const ipHash = await getClientIpHash(request);
-  const [rlUser, rlIp, rlDaily] = await Promise.all([
-    enforceRateLimit(env, "rl:session:u:" + auth.user.id, 25, 10 * 60 * 1000),
-    enforceRateLimit(env, "rl:session:ip:" + ipHash, 40, 10 * 60 * 1000),
-    enforceRateLimit(env, "rl:quota:session:d:" + auth.user.id, DAILY_SESSION_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
-  ]);
-  if (!rlUser.allowed) {
-    return rateLimitResponse(rlUser.retryAfterSec);
-  }
-  if (!rlIp.allowed) {
-    return rateLimitResponse(rlIp.retryAfterSec);
-  }
-  if (!rlDaily.allowed) {
-    await recordSecurityEvent(env, request, {
-      userId: auth.user.id,
-      loginId: auth.user.login_id,
-      eventType: "quota_exceeded",
-      severity: "warning",
-      details: "Daily voice session quota exceeded",
-    });
-    return jsonResponse(
-      { ok: false, error: "Daily voice session quota reached. Please try again tomorrow." },
-      429,
-      { "Retry-After": String(rlDaily.retryAfterSec) }
+  if (guestMode) {
+    const rlBurst = enforceGuestIpRateLimit(
+      "guest:session:10m:" + ipHash,
+      GUEST_SESSION_BURST_PER_IP,
+      GUEST_BURST_WINDOW_MS
     );
+    if (!rlBurst.allowed) {
+      return jsonResponse(
+        { ok: false, guest_rate_limited: true, error: "Guest voice limit reached. Sign in for higher limits or try again shortly." },
+        429,
+        { "Retry-After": String(rlBurst.retryAfterSec) }
+      );
+    }
+    const rlDailyGuest = enforceGuestIpRateLimit(
+      "guest:session:d:" + ipHash,
+      GUEST_DAILY_SESSION_QUOTA_PER_IP,
+      DAILY_QUOTA_WINDOW_MS
+    );
+    if (!rlDailyGuest.allowed) {
+      return jsonResponse(
+        { ok: false, guest_rate_limited: true, error: "Daily guest voice limit reached. Sign in for free to keep talking!" },
+        429,
+        { "Retry-After": String(rlDailyGuest.retryAfterSec) }
+      );
+    }
+  } else {
+    const [rlUser, rlIp, rlDaily] = await Promise.all([
+      enforceRateLimit(env, "rl:session:u:" + auth.user.id, 25, 10 * 60 * 1000),
+      enforceRateLimit(env, "rl:session:ip:" + ipHash, 40, 10 * 60 * 1000),
+      enforceRateLimit(env, "rl:quota:session:d:" + auth.user.id, DAILY_SESSION_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
+    ]);
+    if (!rlUser.allowed) {
+      return rateLimitResponse(rlUser.retryAfterSec);
+    }
+    if (!rlIp.allowed) {
+      return rateLimitResponse(rlIp.retryAfterSec);
+    }
+    if (!rlDaily.allowed) {
+      await recordSecurityEvent(env, request, {
+        userId: auth.user.id,
+        loginId: auth.user.login_id,
+        eventType: "quota_exceeded",
+        severity: "warning",
+        details: "Daily voice session quota exceeded",
+      });
+      return jsonResponse(
+        { ok: false, error: "Daily voice session quota reached. Please try again tomorrow." },
+        429,
+        { "Retry-After": String(rlDaily.retryAfterSec) }
+      );
+    }
   }
 
   const apiKey = String(env.GEMINI_API_KEY || "").trim();
@@ -4236,24 +4344,26 @@ async function handleCreateSession(request, env) {
   const needsGeo = Number.isFinite(loc.lat) && Number.isFinite(loc.lon) && !loc.city;
   const [geo, initialMemories] = await Promise.all([
     needsGeo ? reverseGeocode(loc.lat, loc.lon) : Promise.resolve(null),
-    loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT),
+    guestMode ? Promise.resolve([]) : loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT),
   ]);
   if (geo) {
     Object.assign(loc, Object.fromEntries(Object.entries(geo).filter(([, v]) => v)));
   }
   let memories = initialMemories;
-  const userEmail = String(
-    auth.user.email || (String(auth.user.login_id || "").includes("@") ? auth.user.login_id : "")
-  ).trim();
-  const isEmailOrOAuth = Boolean(
-    userEmail || auth.user.provider === "google" || auth.user.provider === "apple"
-  );
-  if (isEmailOrOAuth) {
-    const hasNameMem = memories.some((m) => m && m.fact_key === "account_holder_name");
-    const hasEmailMem = !userEmail || memories.some((m) => m && m.fact_key === "account_email");
-    if (!hasNameMem || !hasEmailMem) {
-      await ensureEmailAccountIdentityMemory(env, auth.user);
-      memories = await loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT);
+  if (!guestMode) {
+    const userEmail = String(
+      auth.user.email || (String(auth.user.login_id || "").includes("@") ? auth.user.login_id : "")
+    ).trim();
+    const isEmailOrOAuth = Boolean(
+      userEmail || auth.user.provider === "google" || auth.user.provider === "apple"
+    );
+    if (isEmailOrOAuth) {
+      const hasNameMem = memories.some((m) => m && m.fact_key === "account_holder_name");
+      const hasEmailMem = !userEmail || memories.some((m) => m && m.fact_key === "account_email");
+      if (!hasNameMem || !hasEmailMem) {
+        await ensureEmailAccountIdentityMemory(env, auth.user);
+        memories = await loadUserMemories(env, auth.user.id, PROMPT_MEMORY_LIMIT);
+      }
     }
   }
   const nowMs = Date.now();
@@ -4262,8 +4372,14 @@ async function handleCreateSession(request, env) {
   const requestedVoice = String(body.voice || "").trim();
   const requestedMode = String(body.mode || "assistant").trim().toLowerCase();
   const activeMode = ALLOWED_MODES.has(requestedMode) ? requestedMode : "assistant";
-  const systemPrompt = buildPublicPrompt(loc, auth.user, memories, activeMode);
-  const decls = publicFunctionDeclarations();
+  const systemPrompt = buildPublicPrompt(
+    loc,
+    guestMode ? null : auth.user,
+    memories,
+    activeMode,
+    { isGuest: guestMode }
+  );
+  const decls = publicFunctionDeclarations({ includeMemoryTools: !guestMode });
 
   const models = [
     "models/gemini-4-live",
@@ -4367,13 +4483,16 @@ async function handleCreateSession(request, env) {
             voice,
             fastVad: att.fastVad,
             noThink: att.noThink,
-            userId: auth.user.id,
+            guest: guestMode,
+            userId: guestMode ? null : auth.user.id,
             memoryCount: memories.length,
             hasLocation: Boolean(loc.city || loc.lat),
           })
         );
         return jsonResponse({
           ok: true,
+          guest: guestMode,
+          saved: false,
           token: data.name,
           model,
           voice,
@@ -4395,30 +4514,59 @@ async function handleCreateSession(request, env) {
 }
 
 async function handleToolCall(request, env) {
-  const auth = await requireAuth(request, env);
-  if (!auth) {
+  const guestMode = isGuestRequest(request) && !extractBearerToken(request);
+  const auth = guestMode ? null : await requireAuth(request, env);
+  if (!auth && !guestMode) {
     return jsonResponse({ ok: false, error: "Please log in to use Olirm." }, 401);
   }
-  const [rl, rlDailyTool] = await Promise.all([
-    enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000),
-    enforceRateLimit(env, "rl:quota:tool:d:" + auth.user.id, DAILY_TOOL_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
-  ]);
-  if (!rl.allowed) {
-    return rateLimitResponse(rl.retryAfterSec);
-  }
-  if (!rlDailyTool.allowed) {
-    await recordSecurityEvent(env, request, {
-      userId: auth.user.id,
-      loginId: auth.user.login_id,
-      eventType: "quota_exceeded",
-      severity: "warning",
-      details: "Daily tool quota exceeded",
-    });
-    return jsonResponse(
-      { ok: false, error: "Daily assistant tool quota reached. Please try again tomorrow." },
-      429,
-      { "Retry-After": String(rlDailyTool.retryAfterSec) }
+  if (guestMode) {
+    const ipHash = await getClientIpHash(request);
+    const rlBurst = enforceGuestIpRateLimit(
+      "guest:tool:10m:" + ipHash,
+      GUEST_TOOL_BURST_PER_IP,
+      GUEST_BURST_WINDOW_MS
     );
+    if (!rlBurst.allowed) {
+      return jsonResponse(
+        { ok: false, guest_rate_limited: true, error: "Guest tool limit reached. Sign in for higher limits or try again shortly." },
+        429,
+        { "Retry-After": String(rlBurst.retryAfterSec) }
+      );
+    }
+    const rlDailyGuest = enforceGuestIpRateLimit(
+      "guest:tool:d:" + ipHash,
+      GUEST_DAILY_TOOL_QUOTA_PER_IP,
+      DAILY_QUOTA_WINDOW_MS
+    );
+    if (!rlDailyGuest.allowed) {
+      return jsonResponse(
+        { ok: false, guest_rate_limited: true, error: "Daily guest tool limit reached. Sign in for free to continue!" },
+        429,
+        { "Retry-After": String(rlDailyGuest.retryAfterSec) }
+      );
+    }
+  } else {
+    const [rl, rlDailyTool] = await Promise.all([
+      enforceRateLimit(env, "rl:api:u:" + auth.user.id, 80, 10 * 60 * 1000),
+      enforceRateLimit(env, "rl:quota:tool:d:" + auth.user.id, DAILY_TOOL_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
+    ]);
+    if (!rl.allowed) {
+      return rateLimitResponse(rl.retryAfterSec);
+    }
+    if (!rlDailyTool.allowed) {
+      await recordSecurityEvent(env, request, {
+        userId: auth.user.id,
+        loginId: auth.user.login_id,
+        eventType: "quota_exceeded",
+        severity: "warning",
+        details: "Daily tool quota exceeded",
+      });
+      return jsonResponse(
+        { ok: false, error: "Daily assistant tool quota reached. Please try again tomorrow." },
+        429,
+        { "Retry-After": String(rlDailyTool.retryAfterSec) }
+      );
+    }
   }
 
   const { data: body, errorResponse } = await parseJsonOrError(request);
@@ -4427,6 +4575,18 @@ async function handleToolCall(request, env) {
   const tool = String(body.tool || "").trim().slice(0, 64);
   const args = body.args && typeof body.args === "object" && !Array.isArray(body.args) ? body.args : {};
   const loc = cleanLocation(body.location);
+
+  if (guestMode) {
+    if (GUEST_MEMORY_TOOLS.has(tool)) {
+      return jsonResponse(
+        { ok: false, guest_restricted: true, saved: false, error: "Sign in to save or access personal memories across sessions." },
+        403
+      );
+    }
+    if (!GUEST_ALLOWED_TOOLS.has(tool)) {
+      return jsonResponse({ ok: false, error: "Unknown or unavailable tool in guest mode." }, 400);
+    }
+  }
 
   if (tool === "reverse_geocode") {
     const lat = Number(args.lat ?? loc.lat);
@@ -4461,7 +4621,7 @@ async function handleToolCall(request, env) {
       const geo = await reverseGeocode(loc.lat, loc.lon);
       Object.assign(loc, geo);
     }
-    const memories = await loadUserMemories(env, auth.user.id, 15);
+    const memories = guestMode ? [] : await loadUserMemories(env, auth.user.id, 15);
     const res = await lookupLiveInfo(String(args.query || "").slice(0, 400), env, loc, memories);
     return jsonResponse(res, 200);
   }
@@ -4936,30 +5096,59 @@ function sanitizePaperAnswerText(raw, maxLen = 6000) {
 }
 
 async function handlePaperAiAsk(request, env) {
-  const auth = await requireAuth(request, env);
-  if (!auth) {
+  const guestMode = isGuestRequest(request) && !extractBearerToken(request);
+  const auth = guestMode ? null : await requireAuth(request, env);
+  if (!auth && !guestMode) {
     return jsonResponse({ ok: false, error: "Unauthorized" }, 401);
   }
-  const [rl, rlDailyPaper] = await Promise.all([
-    enforceRateLimit(env, "rl:paperask:u:" + auth.user.id, 40, 10 * 60 * 1000),
-    enforceRateLimit(env, "rl:quota:paper:d:" + auth.user.id, DAILY_PAPER_AI_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
-  ]);
-  if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
-  if (!rlDailyPaper.allowed) {
-    await recordSecurityEvent(env, request, {
-      userId: auth.user.id,
-      loginId: auth.user.login_id,
-      eventType: "quota_exceeded",
-      severity: "warning",
-      details: "Daily Paper AI quota exceeded",
-    });
-    return jsonResponse(
-      { ok: false, error: "Daily Paper AI quota reached. Please try again tomorrow." },
-      429,
-      { "Retry-After": String(rlDailyPaper.retryAfterSec) }
+  if (guestMode) {
+    const ipHash = await getClientIpHash(request);
+    const rlBurst = enforceGuestIpRateLimit(
+      "guest:paperask:10m:" + ipHash,
+      GUEST_PAPER_AI_BURST_PER_IP,
+      GUEST_BURST_WINDOW_MS
     );
+    if (!rlBurst.allowed) {
+      return jsonResponse(
+        { ok: false, guest_rate_limited: true, saved: false, error: "Guest Paper AI limit reached. Sign in for higher limits or try again shortly." },
+        429,
+        { "Retry-After": String(rlBurst.retryAfterSec) }
+      );
+    }
+    const rlDailyGuest = enforceGuestIpRateLimit(
+      "guest:paperask:d:" + ipHash,
+      GUEST_DAILY_PAPER_AI_QUOTA_PER_IP,
+      DAILY_QUOTA_WINDOW_MS
+    );
+    if (!rlDailyGuest.allowed) {
+      return jsonResponse(
+        { ok: false, guest_rate_limited: true, saved: false, error: "Daily guest Paper AI limit reached. Sign in for free to keep asking!" },
+        429,
+        { "Retry-After": String(rlDailyGuest.retryAfterSec) }
+      );
+    }
+  } else {
+    const [rl, rlDailyPaper] = await Promise.all([
+      enforceRateLimit(env, "rl:paperask:u:" + auth.user.id, 40, 10 * 60 * 1000),
+      enforceRateLimit(env, "rl:quota:paper:d:" + auth.user.id, DAILY_PAPER_AI_QUOTA_PER_USER, DAILY_QUOTA_WINDOW_MS),
+    ]);
+    if (!rl.allowed) return rateLimitResponse(rl.retryAfterSec);
+    if (!rlDailyPaper.allowed) {
+      await recordSecurityEvent(env, request, {
+        userId: auth.user.id,
+        loginId: auth.user.login_id,
+        eventType: "quota_exceeded",
+        severity: "warning",
+        details: "Daily Paper AI quota exceeded",
+      });
+      return jsonResponse(
+        { ok: false, error: "Daily Paper AI quota reached. Please try again tomorrow." },
+        429,
+        { "Retry-After": String(rlDailyPaper.retryAfterSec) }
+      );
+    }
+    await ensureSecuritySchema(env);
   }
-  await ensureSecuritySchema(env);
 
   const { data: body, errorResponse } = await parseJsonOrError(request);
   if (errorResponse) return errorResponse;
@@ -5041,6 +5230,20 @@ async function handlePaperAiAsk(request, env) {
       { ok: false, error: "Olirm Paper AI is temporarily busy. Please try again in a moment." },
       502
     );
+  }
+
+  if (guestMode) {
+    const label = paperTitle || folderName || question;
+    const guestConvId = conversationId || ("guest-paper-" + crypto.randomUUID());
+    const guestTitle = buildChatTitle("Paper AI: " + label, guestConvId);
+    return jsonResponse({
+      ok: true,
+      guest: true,
+      answer,
+      conversation_id: guestConvId,
+      title: guestTitle,
+      saved: false,
+    });
   }
 
   const now = Date.now();

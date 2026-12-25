@@ -3432,6 +3432,277 @@
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.38) 100%);
       border-top: 1px solid rgba(255, 255, 255, 0.72);
     }
+
+    /* ===== Guest Mode UI (Continue as Guest, Header Badge/Sign In, Local Bookmarks & Gentle Prompt) ===== */
+    .auth-guest-wrap {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(22, 20, 18, 0.10);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+    }
+    .guest-continue-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.96rem;
+      font-weight: 600;
+      color: #161412;
+      background: var(--jelly-glass);
+      border: 1.5px solid rgba(22, 20, 18, 0.16);
+      box-shadow: var(--jelly-shadow-sm);
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .guest-continue-btn:hover {
+      transform: translateY(-1.5px) scale(1.015);
+      border-color: #1a4ed8;
+      box-shadow: 0 8px 20px rgba(26, 78, 216, 0.14);
+    }
+    .guest-continue-btn:active {
+      transform: translateY(1px) scale(0.97);
+    }
+    .auth-guest-note {
+      margin: 0;
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 500;
+      line-height: 1.4;
+      color: rgba(22, 20, 18, 0.62);
+    }
+    .guest-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(217, 119, 6, 0.34);
+      background: linear-gradient(180deg, rgba(254, 243, 199, 0.96) 0%, rgba(253, 230, 138, 0.88) 100%);
+      color: #92400e;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: inset 0 1.5px 2px rgba(255, 255, 255, 0.9), 0 4px 10px rgba(146, 64, 14, 0.10);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .guest-badge:hover {
+      transform: scale(1.04);
+    }
+    .guest-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #d97706;
+      flex-shrink: 0;
+    }
+    .top-signin-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(22, 20, 18, 0.14);
+      background: var(--jelly-glass);
+      color: #161412;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      box-shadow: var(--jelly-shadow-sm);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.18s ease;
+    }
+    .top-signin-btn:hover {
+      transform: translateY(-1px) scale(1.03);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .guest-drawer-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 13px;
+      border: 1px solid rgba(217, 119, 6, 0.28);
+      background: linear-gradient(180deg, rgba(255, 251, 235, 0.92) 0%, rgba(254, 243, 199, 0.72) 100%);
+      color: #78350f;
+      font-size: 11.2px;
+      font-weight: 600;
+      line-height: 1.35;
+      flex-shrink: 0;
+    }
+    .guest-sync-btn {
+      flex-shrink: 0;
+      border: 1px solid rgba(217, 119, 6, 0.42);
+      border-radius: 999px;
+      padding: 4px 10px;
+      background: #ffffff;
+      color: #92400e;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .guest-sync-btn:hover {
+      background: #fef3c7;
+      transform: scale(1.03);
+    }
+    .res-filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .res-tab-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: var(--jelly-rim);
+      background: var(--jelly-glass);
+      color: #161412;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--jelly-shadow-sm);
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .res-tab-btn.is-active {
+      border-color: rgba(255, 255, 255, 0.36);
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 80%, #ffffff) 0%, var(--accent) 56%, var(--accent-dark) 100%);
+      color: #ffffff;
+      box-shadow: var(--jelly-accent-shadow);
+    }
+    .res-bookmark-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: var(--jelly-rim);
+      background: var(--jelly-glass);
+      color: rgba(22, 20, 18, 0.64);
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: var(--jelly-shadow-sm);
+      transition: transform 0.16s ease, color 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+    .res-bookmark-btn:hover {
+      border-color: #d97706;
+      color: #d97706;
+    }
+    .res-bookmark-btn.is-bookmarked {
+      border-color: rgba(217, 119, 6, 0.55);
+      background: linear-gradient(180deg, rgba(254, 243, 199, 0.96) 0%, rgba(253, 230, 138, 0.88) 100%);
+      color: #b45309;
+    }
+    .guest-prompt-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.32);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      z-index: 135;
+    }
+    .guest-prompt-modal {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(396px, calc(100vw - 28px));
+      padding: 20px 20px 18px;
+      border-radius: 26px;
+      background: var(--jelly-glass-panel);
+      backdrop-filter: blur(18px) saturate(1.42);
+      -webkit-backdrop-filter: blur(18px) saturate(1.42);
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        inset 0 3px 5px rgba(255, 255, 255, 0.96),
+        0 28px 64px rgba(14, 34, 72, 0.28);
+      z-index: 140;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: #161412;
+    }
+    .guest-prompt-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .guest-prompt-title {
+      margin: 0;
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #161412;
+      line-height: 1.2;
+    }
+    .guest-prompt-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      line-height: 1.5;
+      color: rgba(22, 20, 18, 0.74);
+      font-weight: 500;
+    }
+    .guest-prompt-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .guest-prompt-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .guest-prompt-stay {
+      border: none;
+      background: transparent;
+      color: rgba(22, 20, 18, 0.66);
+      font-family: "Fredoka", ui-rounded, "Segoe UI", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 6px 10px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .guest-prompt-stay:hover {
+      color: #161412;
+    }
+    @media (max-width: 680px) {
+      .guest-badge {
+        padding: 4px 8px;
+        font-size: 0.7rem;
+      }
+      .top-signin-btn {
+        padding: 6px 10px;
+        font-size: 0.76rem;
+      }
+    }
   </style>
 </head>
 <body data-theme="light">
@@ -3506,6 +3777,11 @@
             Don't have an account?
             <button class="auth-link-btn" id="switchToSignupLink" type="button">Sign up</button>
           </p>
+
+          <div class="auth-guest-wrap">
+            <button class="guest-continue-btn" id="guestContinueBtn" type="button">Continue as Guest</button>
+            <p class="auth-guest-note">Try Past Papers, FAST Guide &amp; Paper AI right away &mdash; saved locally on this device.</p>
+          </div>
         </div>
 
         <div class="hidden" id="resetRequestPane">
@@ -3618,6 +3894,11 @@
             Already have an account?
             <button class="auth-link-btn" id="switchToLoginLink" type="button">Log in</button>
           </p>
+
+          <div class="auth-guest-wrap">
+            <button class="guest-continue-btn" id="guestContinueSignupBtn" type="button">Continue as Guest</button>
+            <p class="auth-guest-note">Explore Past Papers, FAST Guide &amp; Paper AI without creating an account.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -3693,6 +3974,8 @@
       </span>
       <div class="top-pills">
         <span class="top-mode-chip" id="topModeChip">FAST Guide</span>
+        <button type="button" class="guest-badge hidden" id="guestBadgePill" title="Guest session (stored locally)" aria-label="Guest mode details">Guest</button>
+        <button type="button" class="top-signin-btn hidden" id="topSignInBtn" aria-label="Sign in or create an account">Sign In</button>
         <span class="timer-pill hidden" id="timerPill">00:00</span>
         <div class="hold-pill-wrap">
           <button type="button" class="top-home-pill hold-btn" id="topHomeHoldBtn" data-hold-href="./" aria-label="Hold to return to Olirm website">
@@ -3713,6 +3996,10 @@
 
       <div class="hidden" id="panelChats" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
         <div id="chatListView" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
+          <div class="guest-drawer-banner hidden" id="guestChatSyncBanner">
+            <span>Guest chats are saved locally on this device.</span>
+            <button type="button" class="guest-sync-btn" id="guestChatSyncBtn">Save to Account</button>
+          </div>
           <div class="chat-toolbar">
             <input class="chat-search-input" id="chatSearchInput" type="search" placeholder="Search your chats..." aria-label="Search your chats" />
           </div>
@@ -3735,8 +4022,16 @@
       </div>
 
       <div class="hidden" id="panelResources" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
+        <div class="guest-drawer-banner hidden" id="guestResSyncBanner">
+          <span>Bookmarks are saved locally in this browser.</span>
+          <button type="button" class="guest-sync-btn" id="guestResSyncBtn">Sync across devices</button>
+        </div>
         <div class="chat-toolbar">
           <input class="chat-search-input" id="resSearchInput" type="search" placeholder="Filter campuses..." aria-label="Filter campuses" />
+        </div>
+        <div class="res-filter-tabs" id="resBookmarkTabs" role="tablist" aria-label="Past papers view">
+          <button type="button" class="res-tab-btn is-active" id="resTabAllBtn" role="tab" aria-selected="true">All Papers</button>
+          <button type="button" class="res-tab-btn" id="resTabSavedBtn" role="tab" aria-selected="false">Bookmarked (<span id="resBookmarkCount">0</span>)</button>
         </div>
         <div class="chat-thread-head hidden" id="resCampusHead">
           <span class="chat-thread-title" id="resCampusTitle">Campus</span>
@@ -3988,6 +4283,13 @@
           <button class="acc-logout-btn" id="logoutBtn" type="button">Log Out</button>
           <button class="acc-danger-btn" id="logoutAllBtn" type="button">Log Out All Devices</button>
         </div>
+        <div class="acc-sec hidden" id="drawerGuestActions">
+          <div class="acc-label">Guest Session</div>
+          <p class="acc-msg" style="margin:0;">You're exploring Olirm as a guest. Preferences, bookmarked papers, and recent chats stay locally on this device.</p>
+          <button class="acc-action-btn" id="guestDrawerSignInBtn" type="button">Sign In</button>
+          <button class="acc-logout-btn" id="guestDrawerSignupBtn" type="button">Create Account</button>
+          <button class="acc-danger-btn" id="guestClearLocalBtn" type="button">Clear Local Guest Data</button>
+        </div>
       </div>
     </aside>
 
@@ -4085,9 +4387,26 @@
         <button class="paper-ai-send" id="paperAiSendBtn" type="submit">Send</button>
       </form>
     </aside>
+
+    <!-- Gentle Account-Only Prompt for Guests (keeps current guest session intact) -->
+    <div class="guest-prompt-backdrop hidden" id="guestPromptBackdrop"></div>
+    <div class="guest-prompt-modal hidden" id="guestPromptModal" role="dialog" aria-modal="true" aria-labelledby="guestPromptTitle">
+      <div class="guest-prompt-head">
+        <h2 class="guest-prompt-title" id="guestPromptTitle">Save &amp; sync with an account</h2>
+        <button class="drawer-close-btn" id="guestPromptCloseBtn" type="button" aria-label="Close prompt">&times;</button>
+      </div>
+      <p class="guest-prompt-desc" id="guestPromptDesc">Sign in or create a free Olirm account to save your chat history permanently and sync bookmarks across devices. Your current guest session will stay intact.</p>
+      <div class="guest-prompt-actions">
+        <div class="guest-prompt-row">
+          <button type="button" class="acc-action-btn" id="guestPromptSignInBtn">Sign In</button>
+          <button type="button" class="acc-logout-btn" id="guestPromptSignupBtn">Create Account</button>
+        </div>
+        <button type="button" class="guest-prompt-stay" id="guestPromptStayBtn">Continue as Guest</button>
+      </div>
+    </div>
   </main>
 
   <script type="application/json" id="olirm-config">{"token": "", "mode": "public_assistant", "ownerName": "", "contactName": "", "purpose": "", "voice": "Achernar", "backendUrl": "auto", "authRequired": true}</script>
-  <script src="./app.js?v=36" defer></script>
+  <script src="./app.js?v=37" defer></script>
 </body>
 </html>

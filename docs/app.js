@@ -39,6 +39,12 @@
     const hudTicksGroup = document.getElementById("hudTicksGroup");
 
     const THEME_STORAGE_KEY = "nuvos_design_theme";
+    const GUEST_MODE_STORAGE_KEY = "olirm_guest_mode";
+    const GUEST_BOOKMARKS_STORAGE_KEY = "olirm_guest_bookmarks_v1";
+    const GUEST_CHATS_STORAGE_KEY = "olirm_guest_chats_v1";
+    const MAX_GUEST_CHATS = 10;
+    let guestMode = false;
+    let resViewTab = "all";
     const THEME_META_COLORS = {
       light: "#78c4f4",
       cosmic: "#9f7aea",
@@ -203,6 +209,7 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") {
+        if (typeof closeGuestPrompt === "function") closeGuestPrompt();
         if (typeof toggleAccountPopover === "function") toggleAccountPopover(false);
       }
     });
@@ -285,6 +292,30 @@
     const changePwSubmitBtn = document.getElementById("changePwSubmitBtn");
     const changePwMsg = document.getElementById("changePwMsg");
     const logoutAllBtn = document.getElementById("logoutAllBtn");
+    const guestBadgePill = document.getElementById("guestBadgePill");
+    const topSignInBtn = document.getElementById("topSignInBtn");
+    const cornerLogoutWrap = document.getElementById("cornerLogoutWrap");
+    const drawerGuestActions = document.getElementById("drawerGuestActions");
+    const guestDrawerSignInBtn = document.getElementById("guestDrawerSignInBtn");
+    const guestDrawerSignupBtn = document.getElementById("guestDrawerSignupBtn");
+    const guestClearLocalBtn = document.getElementById("guestClearLocalBtn");
+    const guestChatSyncBanner = document.getElementById("guestChatSyncBanner");
+    const guestChatSyncBtn = document.getElementById("guestChatSyncBtn");
+    const guestResSyncBanner = document.getElementById("guestResSyncBanner");
+    const guestResSyncBtn = document.getElementById("guestResSyncBtn");
+    const resTabAllBtn = document.getElementById("resTabAllBtn");
+    const resTabSavedBtn = document.getElementById("resTabSavedBtn");
+    const resBookmarkCount = document.getElementById("resBookmarkCount");
+    const guestPromptBackdrop = document.getElementById("guestPromptBackdrop");
+    const guestPromptModal = document.getElementById("guestPromptModal");
+    const guestPromptTitle = document.getElementById("guestPromptTitle");
+    const guestPromptDesc = document.getElementById("guestPromptDesc");
+    const guestPromptCloseBtn = document.getElementById("guestPromptCloseBtn");
+    const guestPromptSignInBtn = document.getElementById("guestPromptSignInBtn");
+    const guestPromptSignupBtn = document.getElementById("guestPromptSignupBtn");
+    const guestPromptStayBtn = document.getElementById("guestPromptStayBtn");
+    const guestContinueBtn = document.getElementById("guestContinueBtn");
+    const guestContinueSignupBtn = document.getElementById("guestContinueSignupBtn");
 
     let activePanelName = "";
     let activeConversationId = "";
@@ -294,8 +325,191 @@
     let isConnectingCall = false;
 
     function getPrefsStorageKey(userId) {
+      if (guestMode && !userId) return "olirm_prefs_guest";
       const uid = String(userId || (currentUser && currentUser.id) || "").trim();
       return uid ? "olirm_prefs_" + uid : "";
+    }
+
+    function isStoredGuestMode() {
+      try {
+        return localStorage.getItem(GUEST_MODE_STORAGE_KEY) === "1";
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function setStoredGuestMode(enabled) {
+      guestMode = Boolean(enabled);
+      try {
+        if (guestMode) localStorage.setItem(GUEST_MODE_STORAGE_KEY, "1");
+        else localStorage.removeItem(GUEST_MODE_STORAGE_KEY);
+      } catch (_) {}
+    }
+
+    function getBookmarksStorageKey() {
+      if (guestMode) return GUEST_BOOKMARKS_STORAGE_KEY;
+      const uid = String((currentUser && currentUser.id) || "").trim();
+      return uid ? "olirm_bookmarks_" + uid : GUEST_BOOKMARKS_STORAGE_KEY;
+    }
+
+    function loadBookmarkedPapers() {
+      try {
+        const raw = localStorage.getItem(getBookmarksStorageKey());
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((x) => x && typeof x === "object" && x.key) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveBookmarkedPapers(list) {
+      const clean = Array.isArray(list) ? list.slice(0, 100) : [];
+      try {
+        localStorage.setItem(getBookmarksStorageKey(), JSON.stringify(clean));
+      } catch (_) {}
+      updateBookmarkCountUi(clean.length);
+    }
+
+    function getPaperBookmarkKey(fileItem, folderLabel) {
+      const p = String((fileItem && fileItem.path) || "").trim();
+      if (p) return p;
+      return String(folderLabel || "") + "::" + String((fileItem && (fileItem.file || fileItem.title)) || "");
+    }
+
+    function isPaperBookmarked(key) {
+      if (!key) return false;
+      return loadBookmarkedPapers().some((b) => b.key === key);
+    }
+
+    function togglePaperBookmark(fileItem, folderLabel) {
+      const key = getPaperBookmarkKey(fileItem, folderLabel);
+      if (!key) return false;
+      const items = loadBookmarkedPapers();
+      const idx = items.findIndex((b) => b.key === key);
+      let bookmarked = false;
+      if (idx !== -1) {
+        items.splice(idx, 1);
+        bookmarked = false;
+      } else {
+        items.unshift({
+          key,
+          title: String((fileItem && (fileItem.title || fileItem.file)) || "PDF"),
+          file: String((fileItem && fileItem.file) || "document.pdf"),
+          path: String((fileItem && fileItem.path) || ""),
+          size_kb: Number((fileItem && fileItem.size_kb) || 0),
+          folderLabel: String(folderLabel || currentResourceContextName() || "Past Papers"),
+          saved_at: Date.now(),
+        });
+        bookmarked = true;
+      }
+      saveBookmarkedPapers(items);
+      return bookmarked;
+    }
+
+    function updateBookmarkCountUi(countOverride) {
+      if (!resBookmarkCount) return;
+      const n = typeof countOverride === "number" ? countOverride : loadBookmarkedPapers().length;
+      resBookmarkCount.textContent = String(n);
+    }
+
+    function loadGuestChats() {
+      try {
+        const raw = localStorage.getItem(GUEST_CHATS_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed
+          .filter((c) => c && typeof c === "object" && c.id && Array.isArray(c.messages))
+          .sort((a, b) => Number(b.updated_at || b.created_at || 0) - Number(a.updated_at || a.created_at || 0))
+          .slice(0, MAX_GUEST_CHATS);
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveGuestChats(list) {
+      const trimmed = (Array.isArray(list) ? list : [])
+        .sort((a, b) => Number(b.updated_at || b.created_at || 0) - Number(a.updated_at || a.created_at || 0))
+        .slice(0, MAX_GUEST_CHATS);
+      try {
+        localStorage.setItem(GUEST_CHATS_STORAGE_KEY, JSON.stringify(trimmed));
+      } catch (_) {}
+      return trimmed;
+    }
+
+    function appendGuestChatTurn(convId, titleSeed, userText, assistantText) {
+      const uTxt = String(userText || "").trim();
+      const aTxt = String(assistantText || "").trim();
+      if (!uTxt && !aTxt) return { conversation_id: convId || "", title: "" };
+      const now = Date.now();
+      const chats = loadGuestChats();
+      let conv = convId ? chats.find((c) => c.id === convId) : null;
+      if (!conv) {
+        const newId = convId || ("guest-" + now + "-" + Math.random().toString(36).slice(2, 8));
+        const rawTitle = String(titleSeed || uTxt || aTxt || "Guest Chat").slice(0, 80);
+        conv = {
+          id: newId,
+          title: rawTitle,
+          created_at: now,
+          updated_at: now,
+          messages: [],
+        };
+        chats.unshift(conv);
+      }
+      if (uTxt) conv.messages.push({ role: "user", content: uTxt, created_at: now });
+      if (aTxt) conv.messages.push({ role: "assistant", content: aTxt, created_at: now + 1 });
+      if (conv.messages.length > 60) {
+        conv.messages = conv.messages.slice(-60);
+      }
+      conv.updated_at = now + 1;
+      saveGuestChats(chats);
+      return { conversation_id: conv.id, title: conv.title };
+    }
+
+    function deleteGuestChat(convId) {
+      if (!convId) return;
+      const chats = loadGuestChats().filter((c) => c.id !== convId);
+      saveGuestChats(chats);
+    }
+
+    function openGuestPrompt(title, description) {
+      if (!guestPromptModal) return;
+      if (guestPromptTitle) {
+        guestPromptTitle.textContent = title || "Save & sync with an account";
+      }
+      if (guestPromptDesc) {
+        guestPromptDesc.textContent =
+          description ||
+          "Sign in or create a free Olirm account to save your chat history permanently and sync bookmarks across devices. Your current guest session will stay intact.";
+      }
+      if (guestPromptBackdrop) guestPromptBackdrop.classList.remove("hidden");
+      guestPromptModal.classList.remove("hidden");
+    }
+
+    function closeGuestPrompt() {
+      if (guestPromptBackdrop) guestPromptBackdrop.classList.add("hidden");
+      if (guestPromptModal) guestPromptModal.classList.add("hidden");
+    }
+
+    function updateGuestContinueLabels() {
+      const label = isStoredGuestMode() ? "Back to Guest Session" : "Continue as Guest";
+      if (guestContinueBtn) guestContinueBtn.textContent = label;
+      if (guestContinueSignupBtn) guestContinueSignupBtn.textContent = label;
+    }
+
+    function syncGuestUiChrome() {
+      const isGuest = Boolean(guestMode);
+      if (guestBadgePill) guestBadgePill.classList.toggle("hidden", !isGuest);
+      if (topSignInBtn) topSignInBtn.classList.toggle("hidden", !isGuest);
+      if (cornerLogoutWrap) cornerLogoutWrap.classList.toggle("hidden", isGuest || !AUTH_REQUIRED);
+      if (drawerAuthActions) drawerAuthActions.classList.toggle("hidden", isGuest || !AUTH_REQUIRED);
+      if (drawerGuestActions) drawerGuestActions.classList.toggle("hidden", !isGuest);
+      if (guestChatSyncBanner) guestChatSyncBanner.classList.toggle("hidden", !isGuest);
+      if (guestResSyncBanner) guestResSyncBanner.classList.toggle("hidden", !isGuest);
+      if (changePwSection && isGuest) changePwSection.classList.add("hidden");
+      updateBookmarkCountUi();
+      updateGuestContinueLabels();
     }
 
     function saveScopedPreferences(userId) {
@@ -355,7 +569,7 @@
     }
 
     function syncUserPreferencesToServer() {
-      if (!AUTH_REQUIRED || !authToken) return;
+      if (guestMode || !AUTH_REQUIRED || !authToken) return;
       const tok = authToken;
       const edgeBase = authEdgeBase || getDefaultEdgeOrigin();
       fetchWithTimeout(`${edgeBase}/api/user/preferences`, {
@@ -559,21 +773,30 @@
       try {
         let payload = preloadedData;
         if (!payload || !Array.isArray(payload.messages)) {
-          if (!AUTH_REQUIRED || !authToken) return;
-          const edgeBase = await ensureAuthEdgeBase();
-          if (!edgeBase) return;
-          const resp = await fetchWithTimeout(`${edgeBase}/api/chats/messages?conversation_id=${encodeURIComponent(convId)}`, {
-            credentials: "include",
-            headers: buildApiHeaders(false, authToken),
-            cache: "no-store",
-          }, 5000);
-          if (resp.status === 401) { handleExpiredSession(); return; }
-          if (!resp.ok) return;
-          const data = await resp.json();
-          payload = {
-            conversation: data.conversation || { id: convId, title: fallbackTitle || "Conversation" },
-            messages: Array.isArray(data.messages) ? data.messages : [],
-          };
+          if (guestMode) {
+            const localConv = loadGuestChats().find((c) => c.id === convId);
+            if (!localConv) return;
+            payload = {
+              conversation: { id: localConv.id, title: localConv.title || fallbackTitle || "Guest Chat" },
+              messages: Array.isArray(localConv.messages) ? localConv.messages : [],
+            };
+          } else {
+            if (!AUTH_REQUIRED || !authToken) return;
+            const edgeBase = await ensureAuthEdgeBase();
+            if (!edgeBase) return;
+            const resp = await fetchWithTimeout(`${edgeBase}/api/chats/messages?conversation_id=${encodeURIComponent(convId)}`, {
+              credentials: "include",
+              headers: buildApiHeaders(false, authToken),
+              cache: "no-store",
+            }, 5000);
+            if (resp.status === 401) { handleExpiredSession(); return; }
+            if (!resp.ok) return;
+            const data = await resp.json();
+            payload = {
+              conversation: data.conversation || { id: convId, title: fallbackTitle || "Conversation" },
+              messages: Array.isArray(data.messages) ? data.messages : [],
+            };
+          }
         }
         const conv = payload.conversation || { id: convId, title: fallbackTitle || "Conversation" };
         const text = formatChatTranscriptText(conv, payload.messages);
@@ -750,7 +973,19 @@
     }
 
     async function deleteChatConversation(convId) {
-      if (!convId || !AUTH_REQUIRED || !authToken) return;
+      if (!convId) return;
+      if (guestMode) {
+        deleteGuestChat(convId);
+        if (activeConversationId === convId) activeConversationId = "";
+        if (viewingConversationId === convId) {
+          viewingConversationId = "";
+          showChatListMode();
+        }
+        const q = (chatSearchInput && chatSearchInput.value || "").trim();
+        loadChatConversations(q);
+        return;
+      }
+      if (!AUTH_REQUIRED || !authToken) return;
       try {
         const edgeBase = await ensureAuthEdgeBase();
         if (!edgeBase) return;
@@ -774,6 +1009,38 @@
 
     async function loadChatConversations(query = "") {
       if (!chatListHost) return;
+      if (guestMode) {
+        const q = String(query || "").trim().toLowerCase();
+        const chats = loadGuestChats();
+        const filtered = q
+          ? chats.filter((c) => {
+              if (String(c.title || "").toLowerCase().includes(q)) return true;
+              return (c.messages || []).some((m) => String(m.content || "").toLowerCase().includes(q));
+            })
+          : chats;
+        if (!filtered.length) {
+          renderChatEmpty(
+            q
+              ? "No local guest chats match that search."
+              : "No local chats yet. Try FAST Guide or Paper AI — up to 10 recent guest chats stay saved right in this browser."
+          );
+          return;
+        }
+        const mapped = filtered.map((c) => {
+          const msgs = Array.isArray(c.messages) ? c.messages : [];
+          const last = msgs[msgs.length - 1];
+          return {
+            id: c.id,
+            title: c.title || "Guest Chat",
+            preview: last ? String(last.content || "").slice(0, 90) : "Open to view messages",
+            message_count: msgs.length,
+            created_at: c.created_at,
+            updated_at: c.updated_at || c.created_at,
+          };
+        });
+        renderChatRows(mapped);
+        return;
+      }
       if (!AUTH_REQUIRED || !authToken) {
         renderChatEmpty("Sign in to view your personal conversation history.");
         return;
@@ -808,6 +1075,46 @@
       loading.textContent = "Loading messages...";
       chatBubblesHost.appendChild(loading);
       showChatThreadMode();
+      if (guestMode) {
+        const localConv = loadGuestChats().find((c) => c.id === convId);
+        chatBubblesHost.textContent = "";
+        if (!localConv) {
+          const errDiv = document.createElement("div");
+          errDiv.className = "chat-empty";
+          errDiv.textContent = "This local guest chat could not be found.";
+          chatBubblesHost.appendChild(errDiv);
+          return;
+        }
+        if (localConv.title && chatThreadTitle) {
+          chatThreadTitle.textContent = String(localConv.title);
+        }
+        const msgs = Array.isArray(localConv.messages) ? localConv.messages : [];
+        viewingConversationData = {
+          conversation: { id: localConv.id, title: localConv.title || fallbackTitle || "Guest Chat" },
+          messages: msgs,
+        };
+        if (!msgs.length) {
+          const empty = document.createElement("div");
+          empty.className = "chat-empty";
+          empty.textContent = "No messages in this conversation yet.";
+          chatBubblesHost.appendChild(empty);
+          return;
+        }
+        msgs.forEach((msg) => {
+          const b = document.createElement("div");
+          b.className = "chat-bubble " + (msg.role === "user" ? "user" : "assistant");
+          const txt = document.createElement("div");
+          renderRichTextInto(txt, String(msg.content || ""));
+          const meta = document.createElement("div");
+          meta.className = "chat-bubble-meta";
+          meta.textContent = (msg.role === "user" ? "You" : "Olirm") + (msg.created_at ? " · " + formatShortTime(msg.created_at) : "");
+          b.appendChild(txt);
+          b.appendChild(meta);
+          chatBubblesHost.appendChild(b);
+        });
+        chatBubblesHost.scrollTop = chatBubblesHost.scrollHeight;
+        return;
+      }
       try {
         const edgeBase = await ensureAuthEdgeBase();
         if (!edgeBase || !authToken) return;
@@ -1186,8 +1493,8 @@
     async function sendPaperAiQuestion(rawQuestion) {
       const question = String(rawQuestion || "").trim();
       if (!question || paperAiBusy) return;
-      if (!AUTH_REQUIRED || !authToken) {
-        appendPaperAiBubble("assistant", "Please sign in to ask Olirm Paper AI.", true);
+      if (AUTH_REQUIRED && !authToken && !guestMode) {
+        appendPaperAiBubble("assistant", "Please sign in or continue as guest to ask Olirm Paper AI.", true);
         return;
       }
       paperAiBusy = true;
@@ -1201,8 +1508,8 @@
         if (!edgeBase) throw new Error("Server unreachable right now.");
         const resp = await fetchWithTimeout(`${edgeBase}/api/papers/ask`, {
           method: "POST",
-          credentials: "include",
-          headers: buildApiHeaders(true, authToken),
+          credentials: guestMode ? "omit" : "include",
+          headers: buildApiHeaders(true, guestMode ? "" : authToken),
           body: JSON.stringify({
             conversation_id: paperAiConversationId,
             folder_name: paperAiContext.folderName,
@@ -1214,10 +1521,30 @@
         }, 20000);
         if (resp.status === 401) {
           if (thinkingEl && thinkingEl.parentNode) thinkingEl.parentNode.removeChild(thinkingEl);
-          handleExpiredSession();
+          if (guestMode) {
+            appendPaperAiBubble("assistant", "Sign in to continue using Paper AI right now.", true);
+            openGuestPrompt(
+              "Sign in to continue with Paper AI",
+              "Your current guest session is still intact. Sign in or create a free account to continue asking Paper AI."
+            );
+          } else {
+            handleExpiredSession();
+          }
           return;
         }
         const data = await resp.json().catch(() => ({}));
+        if (resp.status === 429 && guestMode) {
+          if (thinkingEl) {
+            thinkingEl.classList.add("error");
+            thinkingEl.textContent = data.error || "Guest Paper AI limit reached. Sign in for higher limits!";
+          }
+          setPaperAiStatus("Sign in for higher limits.");
+          openGuestPrompt(
+            "Guest Paper AI limit reached",
+            data.error || "You've reached the guest Paper AI preview limit. Sign in or create a free account for higher daily limits and synced chat history."
+          );
+          return;
+        }
         if (!resp.ok || !data.ok || !data.answer) {
           throw new Error(data.error || "Unable to get an answer right now.");
         }
@@ -1230,7 +1557,24 @@
           appendPaperAiBubble("assistant", String(data.answer));
         }
         if (paperAiMessages) paperAiMessages.scrollTop = paperAiMessages.scrollHeight;
-        setPaperAiStatus(data.saved ? "Saved to Chat History ✓" : "");
+        if (guestMode) {
+          const isFirstTurn = paperAiMessagesList.length <= 2;
+          const storedUserMsg = isFirstTurn && paperAiContext.paperTitle
+            ? `[Paper: ${paperAiContext.paperTitle}]\n${question}`
+            : isFirstTurn && paperAiContext.folderName
+            ? `[Folder: ${paperAiContext.folderName}]\n${question}`
+            : question;
+          const savedLocal = appendGuestChatTurn(
+            paperAiConversationId,
+            data.title || ("Paper AI: " + (paperAiContext.paperTitle || paperAiContext.folderName || question)),
+            storedUserMsg,
+            String(data.answer)
+          );
+          if (savedLocal.conversation_id) paperAiConversationId = savedLocal.conversation_id;
+          setPaperAiStatus("Saved locally on this device ✓");
+        } else {
+          setPaperAiStatus(data.saved ? "Saved to Chat History ✓" : "");
+        }
         speakPaperAiText(data.answer);
       } catch (err) {
         if (thinkingEl) {
@@ -1435,13 +1779,32 @@
       info.textContent = (folderLabel ? folderLabel + " · " : "") + formatPdfSize(fileItem.size_kb); meta.appendChild(info);
       const actions = document.createElement("div"); actions.className = "res-actions";
       const href = String(fileItem.path || "");
+      const bookmarkKey = getPaperBookmarkKey(fileItem, folderLabel);
+      const bmBtn = document.createElement("button");
+      bmBtn.type = "button";
+      const alreadyBm = isPaperBookmarked(bookmarkKey);
+      bmBtn.className = "res-bookmark-btn" + (alreadyBm ? " is-bookmarked" : "");
+      bmBtn.textContent = alreadyBm ? "★" : "☆";
+      bmBtn.title = alreadyBm ? "Remove bookmark" : "Bookmark paper locally";
+      bmBtn.setAttribute("aria-label", alreadyBm ? "Remove bookmark" : "Bookmark paper");
+      bmBtn.setAttribute("aria-pressed", alreadyBm ? "true" : "false");
+      bmBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const nowBm = togglePaperBookmark(fileItem, folderLabel || currentResourceContextName());
+        bmBtn.classList.toggle("is-bookmarked", nowBm);
+        bmBtn.textContent = nowBm ? "★" : "☆";
+        bmBtn.title = nowBm ? "Remove bookmark" : "Bookmark paper locally";
+        bmBtn.setAttribute("aria-label", nowBm ? "Remove bookmark" : "Bookmark paper");
+        bmBtn.setAttribute("aria-pressed", nowBm ? "true" : "false");
+        if (resViewTab === "bookmarked") renderResources();
+      });
       const openLink = document.createElement("a"); openLink.className = "res-btn res-btn-primary";
       openLink.href = href; openLink.target = "_blank"; openLink.rel = "noopener"; openLink.textContent = "Open";
       const dlLink = document.createElement("a"); dlLink.className = "res-btn";
       dlLink.href = href; dlLink.setAttribute("download", String(fileItem.file || "document.pdf")); dlLink.textContent = "Save";
-      actions.appendChild(openLink); actions.appendChild(dlLink); meta.appendChild(actions); card.appendChild(meta);
+      actions.appendChild(bmBtn); actions.appendChild(openLink); actions.appendChild(dlLink); meta.appendChild(actions); card.appendChild(meta);
       card.addEventListener("dblclick", (e) => {
-        if (e.target && e.target.closest("a")) return;
+        if (e.target && e.target.closest("a, button")) return;
         e.stopPropagation();
         openPaperQuickAsk(fileItem, folderLabel || currentResourceContextName());
       });
@@ -1510,8 +1873,55 @@
       renderResources();
     }
 
+    function setResourceViewTab(tab) {
+      resViewTab = tab === "bookmarked" ? "bookmarked" : "all";
+      if (resTabAllBtn) {
+        resTabAllBtn.classList.toggle("is-active", resViewTab === "all");
+        resTabAllBtn.setAttribute("aria-selected", resViewTab === "all" ? "true" : "false");
+      }
+      if (resTabSavedBtn) {
+        resTabSavedBtn.classList.toggle("is-active", resViewTab === "bookmarked");
+        resTabSavedBtn.setAttribute("aria-selected", resViewTab === "bookmarked" ? "true" : "false");
+      }
+      renderResources();
+    }
+
     function renderResources() {
       if (!resFolderView || !resFilesHost) return;
+      updateBookmarkCountUi();
+      if (resViewTab === "bookmarked") {
+        if (resCampusHead) resCampusHead.classList.add("hidden");
+        resFilesView.classList.add("hidden");
+        resFolderView.classList.remove("hidden");
+        resFolderView.textContent = "";
+        if (resSearchInput) {
+          resSearchInput.placeholder = "Filter bookmarked papers...";
+          resSearchInput.setAttribute("aria-label", "Filter bookmarked papers");
+        }
+        const q = (resSearchInput && resSearchInput.value || "").trim().toLowerCase();
+        const saved = loadBookmarkedPapers().filter((b) => {
+          if (!q) return true;
+          const hay = (String(b.title || "") + " " + String(b.file || "") + " " + String(b.folderLabel || "")).toLowerCase();
+          return hay.includes(q);
+        });
+        if (!saved.length) {
+          appendResourceEmpty(
+            resFolderView,
+            q
+              ? "No bookmarked papers match that filter."
+              : "No bookmarked papers yet. Tap ☆ on any past paper to save it locally here."
+          );
+          return;
+        }
+        const hint = document.createElement("div");
+        hint.className = "res-folder-hint";
+        hint.textContent = "Double-click any bookmarked paper to ask Olirm AI about it.";
+        resFolderView.appendChild(hint);
+        for (const item of saved) {
+          resFolderView.appendChild(buildPdfCard(item, item.folderLabel || ""));
+        }
+        return;
+      }
       if (!resourcesManifest || !Array.isArray(resourcesManifest.folders)) {
         if (resCampusHead) resCampusHead.classList.add("hidden");
         resFolderView.textContent = "";
@@ -1649,13 +2059,14 @@
       if (panelName === "voice") {
         refreshPickerChips();
         if (changePwSection) {
-          const isLocalPw = Boolean(currentUser && currentUser.provider === "password");
+          const isLocalPw = !guestMode && Boolean(currentUser && currentUser.provider === "password");
           changePwSection.classList.toggle("hidden", !isLocalPw);
         }
       } else if (panelName === "mode") {
         refreshPickerChips();
       } else if (panelName === "account") {
-        if (drawerAuthActions) drawerAuthActions.classList.toggle("hidden", !AUTH_REQUIRED);
+        if (drawerAuthActions) drawerAuthActions.classList.toggle("hidden", guestMode || !AUTH_REQUIRED);
+        if (drawerGuestActions) drawerGuestActions.classList.toggle("hidden", !guestMode);
       } else if (panelName === "resources") {
         loadResourcesManifest();
       } else if (isChat) {
@@ -1684,6 +2095,8 @@
     }
 
     if (railResourcesBtn) railResourcesBtn.addEventListener("click", (e) => { e.stopPropagation(); openRailPanel("resources", false); });
+    if (resTabAllBtn) resTabAllBtn.addEventListener("click", (e) => { e.stopPropagation(); setResourceViewTab("all"); });
+    if (resTabSavedBtn) resTabSavedBtn.addEventListener("click", (e) => { e.stopPropagation(); setResourceViewTab("bookmarked"); });
     if (resBackBtn) resBackBtn.addEventListener("click", () => showResourceFolders());
     if (resCampusHomeBtn) resCampusHomeBtn.addEventListener("click", () => showResourceCampuses());
     if (resSearchInput) resSearchInput.addEventListener("input", () => renderResources());
@@ -2526,8 +2939,13 @@
     let turnAssistantTranscript = "";
 
     function saveTurnToChatHistory(uTxt, aTxt) {
-      if (activeTransport !== "edge" || !activeEdgeUrl || !authToken) return;
       if (!uTxt && !aTxt) return;
+      if (guestMode) {
+        const res = appendGuestChatTurn(activeConversationId, uTxt || aTxt, uTxt, aTxt);
+        if (res && res.conversation_id) activeConversationId = String(res.conversation_id);
+        return;
+      }
+      if (activeTransport !== "edge" || !activeEdgeUrl || !authToken) return;
       try {
         fetch(`${activeEdgeUrl}/api/chats/messages`, {
           method: "POST",
@@ -2556,6 +2974,7 @@
       turnUserTranscript = "";
       turnAssistantTranscript = "";
       saveTurnToChatHistory(uTxt, aTxt);
+      if (guestMode) return;
       if (activeTransport !== "edge" || !activeEdgeUrl || !authToken || uTxt.length < 6) return;
       try {
         fetch(`${activeEdgeUrl}/api/memory/extract`, {
@@ -2630,11 +3049,14 @@
     async function callEdgeTool(sessionUrl, tool, args) {
       const r = await fetch(`${sessionUrl}/api/tool`, {
         method: "POST",
-        credentials: "include",
-        headers: buildApiHeaders(true, authToken),
+        credentials: guestMode ? "omit" : "include",
+        headers: buildApiHeaders(true, guestMode ? "" : authToken),
         body: JSON.stringify({ tool, args: args || {}, location: cachedLocation }),
       });
       if (r.status === 401 && AUTH_REQUIRED) {
+        if (guestMode) {
+          return { ok: false, error: "Sign in to access this feature." };
+        }
         handleExpiredSession();
         return { ok: false, error: "Please log in to continue." };
       }
@@ -2671,9 +3093,17 @@
           } else if (name === "lookup_live_info") {
             result = await callEdgeTool(sessionUrl, "lookup_live_info", args);
           } else if (name === "save_user_memory" || name === "get_user_memories" || name === "forget_user_memory") {
-            result = await callEdgeTool(sessionUrl, name, args);
-            if (name === "save_user_memory" && result && result.ok) {
-              knownMemoryCount += 1;
+            if (guestMode) {
+              result = {
+                ok: false,
+                guest_restricted: true,
+                error: "Personal memory across calls requires a free Olirm account. Your guest session remains active.",
+              };
+            } else {
+              result = await callEdgeTool(sessionUrl, name, args);
+              if (name === "save_user_memory" && result && result.ok) {
+                knownMemoryCount += 1;
+              }
             }
           }
         } catch (err) {
@@ -2891,12 +3321,12 @@
       activeSessionAbort = window.AbortController ? new AbortController() : null;
       let sResp = null;
       let lastFetchErr = null;
-      const sessionHeaders = buildApiHeaders(true, authToken);
+      const sessionHeaders = buildApiHeaders(true, guestMode ? "" : authToken);
       for (let attempt = 0; attempt < 2; attempt++) {
         try {
           const fetchOpts = {
             method: "POST",
-            credentials: "include",
+            credentials: guestMode ? "omit" : "include",
             headers: sessionHeaders,
             body: JSON.stringify({
               location: cachedLocation,
@@ -2906,7 +3336,7 @@
           };
           if (activeSessionAbort) fetchOpts.signal = activeSessionAbort.signal;
           sResp = await fetch(`${activeEdgeUrl}/api/session`, fetchOpts);
-          if (sResp.status === 401) break;
+          if (sResp.status === 401 || sResp.status === 429) break;
           if (sResp.ok) break;
         } catch (fetchErr) {
           if (fetchErr && fetchErr.name === "AbortError") {
@@ -2964,6 +3394,14 @@
           const sResp = sessionResult ? sessionResult.sResp : null;
           if (!sResp) throw (sessionResult && sessionResult.lastFetchErr) || new Error("Reconnect failed");
           if (sResp.status === 401 && AUTH_REQUIRED) {
+            if (guestMode) {
+              endCall(false, "Sign in to reconnect voice.");
+              openGuestPrompt(
+                "Sign in to keep talking",
+                "Your guest session is still intact. Sign in or create a free account to continue your voice session."
+              );
+              return;
+            }
             handleExpiredSession();
             return;
           }
@@ -3266,7 +3704,7 @@
         let edgeModel = "";
         let stream = null;
         if (activeTransport === "edge") {
-          if (AUTH_REQUIRED && !authToken) {
+          if (AUTH_REQUIRED && !authToken && !guestMode) {
             const m = await micPromise;
             if (m && !m.__micErr) stopStreamTracks(m);
             showAuthScreen("login", "Please log in to continue.", "info");
@@ -3289,8 +3727,21 @@
           const lastFetchErr = sessionResult ? sessionResult.lastFetchErr : null;
           if (!sResp) throw lastFetchErr || new Error("Unable to reach voice server");
           if (sResp.status === 401 && AUTH_REQUIRED) {
+            if (guestMode) {
+              openGuestPrompt(
+                "Sign in to start live voice",
+                "Your guest session and local bookmarks stay intact. Sign in or create a free account to unlock live voice calls."
+              );
+              throw new Error("Sign in to use live voice calls.");
+            }
             handleExpiredSession();
             throw new Error("Please log in to continue.");
+          }
+          if (sResp.status === 429 && guestMode) {
+            const errBody = await sResp.json().catch(() => ({}));
+            const msg = errBody.error || "Guest voice limit reached. Sign in for higher limits!";
+            openGuestPrompt("Guest voice limit reached", msg);
+            throw new Error(msg);
           }
           if (!sResp.ok) throw new Error("Unable to initialize voice session");
           const sData = await sResp.json();
@@ -3509,8 +3960,14 @@
       const headers = {};
       if (withJson) headers["Content-Type"] = "application/json";
       const tok = tokOverride === null ? authToken : tokOverride;
-      if (tok) headers["Authorization"] = "Bearer " + tok;
-      if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+      if (tok) {
+        headers["Authorization"] = "Bearer " + tok;
+        if (csrfToken) headers["X-CSRF-Token"] = csrfToken;
+      } else if (guestMode) {
+        headers["X-Olirm-Guest"] = "1";
+      } else if (csrfToken) {
+        headers["X-CSRF-Token"] = csrfToken;
+      }
       return headers;
     }
 
@@ -3571,9 +4028,11 @@
     }
 
     function showAuthScreen(pane = "login", bannerMsg = "", bannerKind = "info") {
+      closeGuestPrompt();
       if (appShell) appShell.classList.add("hidden");
       if (authShell) authShell.classList.remove("hidden");
       switchAuthPane(pane);
+      updateGuestContinueLabels();
       const targetEl =
         pane === "signup"
           ? signupMessage
@@ -3585,8 +4044,45 @@
       if (bannerMsg) showAuthBanner(targetEl, bannerMsg, bannerKind);
     }
 
+    function openAuthFromGuest(pane = "login") {
+      closeGuestPrompt();
+      if (typeof toggleAccountPopover === "function") toggleAccountPopover(false);
+      teardownAudioAndMic("guest-open-auth");
+      showAuthScreen(pane);
+    }
+
+    function enterGuestMode() {
+      const enteringFromHidden = Boolean(appShell && appShell.classList.contains("hidden"));
+      setStoredGuestMode(true);
+      currentUser = null;
+      const guestPrefs = loadScopedPreferences("guest");
+      if (guestPrefs) {
+        applyUserPreferences(guestPrefs, "guest", enteringFromHidden);
+      } else {
+        modeVoices = {
+          assistant: MODE_CONFIG.assistant.defaultVoice,
+          tutor: MODE_CONFIG.tutor.defaultVoice,
+          translator: MODE_CONFIG.translator.defaultVoice,
+        };
+        selectedCallMode = "assistant";
+        selectedVoice = MODE_CONFIG.assistant.defaultVoice;
+        applyDesignTheme("light", false, enteringFromHidden);
+        refreshPickerChips();
+      }
+      closeGuestPrompt();
+      if (authChecking) authChecking.classList.add("hidden");
+      if (authShell) authShell.classList.add("hidden");
+      if (appShell) appShell.classList.remove("hidden");
+      if (railLogoutBtn) railLogoutBtn.classList.add("hidden");
+      syncGuestUiChrome();
+      if (!callLive && !isConnectingCall && statusText) {
+        statusText.textContent = "Tap Start Call to talk";
+      }
+    }
+
     function performLogoutFlow(pane = "login", bannerMsg = "", bannerKind = "info", reason = "logout", apiPath = "") {
       const tok = authToken;
+      setStoredGuestMode(false);
       if (typeof toggleAccountPopover === "function") toggleAccountPopover(false);
       // Immediately hide #appShell and reveal #authShell BEFORE resetting theme/state (zero flash)
       showAuthScreen(pane, bannerMsg, bannerKind);
@@ -3608,11 +4104,13 @@
     }
 
     function handleExpiredSession() {
+      if (guestMode) return;
       performLogoutFlow("login", "Please log in to continue.", "info", "session-expired", "");
     }
 
     function enterApp(user, serverPrefs) {
       const enteringFromHidden = Boolean(appShell && appShell.classList.contains("hidden"));
+      setStoredGuestMode(false);
       currentUser = user || null;
       if (user) setStoredUser(user);
       if (serverPrefs) {
@@ -3633,15 +4131,14 @@
           refreshPickerChips();
         }
       }
+      closeGuestPrompt();
       if (authChecking) authChecking.classList.add("hidden");
       if (authShell) authShell.classList.add("hidden");
       if (appShell) appShell.classList.remove("hidden");
-      if (drawerAuthActions) {
-        drawerAuthActions.classList.toggle("hidden", !AUTH_REQUIRED);
-      }
       if (railLogoutBtn) {
         railLogoutBtn.classList.toggle("hidden", !AUTH_REQUIRED);
       }
+      syncGuestUiChrome();
       if (!callLive && !isConnectingCall && statusText) {
         statusText.textContent = "Tap Start Call to talk";
       }
@@ -3786,6 +4283,69 @@
     if (googleSignupBtn) googleSignupBtn.addEventListener("click", () => handleSocialAuthClick("google"));
     if (appleLoginBtn) appleLoginBtn.addEventListener("click", () => handleSocialAuthClick("apple"));
     if (appleSignupBtn) appleSignupBtn.addEventListener("click", () => handleSocialAuthClick("apple"));
+    if (guestContinueBtn) guestContinueBtn.addEventListener("click", () => enterGuestMode());
+    if (guestContinueSignupBtn) guestContinueSignupBtn.addEventListener("click", () => enterGuestMode());
+    if (guestBadgePill) {
+      guestBadgePill.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openRailPanel("account", false);
+      });
+    }
+    if (topSignInBtn) {
+      topSignInBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openAuthFromGuest("login");
+      });
+    }
+    if (guestDrawerSignInBtn) {
+      guestDrawerSignInBtn.addEventListener("click", () => openAuthFromGuest("login"));
+    }
+    if (guestDrawerSignupBtn) {
+      guestDrawerSignupBtn.addEventListener("click", () => openAuthFromGuest("signup"));
+    }
+    if (guestClearLocalBtn) {
+      guestClearLocalBtn.addEventListener("click", () => {
+        try {
+          localStorage.removeItem(GUEST_BOOKMARKS_STORAGE_KEY);
+          localStorage.removeItem(GUEST_CHATS_STORAGE_KEY);
+          localStorage.removeItem("olirm_prefs_guest");
+        } catch (_) {}
+        activeConversationId = "";
+        viewingConversationId = "";
+        viewingConversationData = null;
+        if (typeof resetPaperAiState === "function") resetPaperAiState();
+        updateBookmarkCountUi(0);
+        if (activePanelName === "resources") renderResources();
+        if (activePanelName === "chats") loadChatConversations("");
+        setStoredGuestMode(false);
+        if (typeof toggleAccountPopover === "function") toggleAccountPopover(false);
+        showAuthScreen("login", "Local guest data cleared.", "info");
+      });
+    }
+    if (guestChatSyncBtn) {
+      guestChatSyncBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openGuestPrompt(
+          "Save chat history permanently",
+          "Guest chats only stay in this browser. Sign in or create a free Olirm account to save your chats permanently and access them on any device — your current guest session stays intact."
+        );
+      });
+    }
+    if (guestResSyncBtn) {
+      guestResSyncBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openGuestPrompt(
+          "Sync bookmarks across devices",
+          "Guest bookmarks are saved locally on this device. Sign in or create a free Olirm account to keep your study history and account preferences synced everywhere — your current guest session stays intact."
+        );
+      });
+    }
+    if (guestPromptBackdrop) guestPromptBackdrop.addEventListener("click", (e) => { e.stopPropagation(); closeGuestPrompt(); });
+    if (guestPromptModal) guestPromptModal.addEventListener("click", (e) => e.stopPropagation());
+    if (guestPromptCloseBtn) guestPromptCloseBtn.addEventListener("click", () => closeGuestPrompt());
+    if (guestPromptStayBtn) guestPromptStayBtn.addEventListener("click", () => closeGuestPrompt());
+    if (guestPromptSignInBtn) guestPromptSignInBtn.addEventListener("click", () => openAuthFromGuest("login"));
+    if (guestPromptSignupBtn) guestPromptSignupBtn.addEventListener("click", () => openAuthFromGuest("signup"));
 
     if (loginForm) {
       loginForm.addEventListener("submit", async (e) => {
@@ -4131,15 +4691,15 @@
     }
 
     function checkCookieSessionInBackground(edgeBase) {
-      if (!edgeBase || !AUTH_REQUIRED || authToken) return;
+      if (!edgeBase || !AUTH_REQUIRED || authToken || guestMode) return;
       fetchWithTimeout(`${edgeBase}/api/auth/me`, {
         credentials: "include",
         cache: "no-store",
       }, 3500)
         .then(async (res) => {
-          if (authToken || !res.ok) return;
+          if (authToken || guestMode || !res.ok) return;
           const data = await res.json();
-          if (authToken) return;
+          if (authToken || guestMode) return;
           if (data.csrf_token) setStoredCsrf(data.csrf_token);
           if (data.ok && data.user) {
             enterApp(data.user, data.preferences);
@@ -4165,6 +4725,11 @@
 
       if (authToken) {
         enterWithTokenAndPrefs(edgeBase, authToken, hashResult.hashPrefs);
+        return;
+      }
+
+      if (!hashResult.error && isStoredGuestMode()) {
+        enterGuestMode();
         return;
       }
 
