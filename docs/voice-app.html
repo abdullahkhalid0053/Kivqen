@@ -3735,7 +3735,11 @@
 
       <div class="hidden" id="panelResources" style="display:flex;flex-direction:column;gap:10px;flex:1;min-height:0;">
         <div class="chat-toolbar">
-          <input class="chat-search-input" id="resSearchInput" type="search" placeholder="Filter folders &amp; PDFs..." aria-label="Filter folders and PDFs" />
+          <input class="chat-search-input" id="resSearchInput" type="search" placeholder="Filter campuses..." aria-label="Filter campuses" />
+        </div>
+        <div class="chat-thread-head hidden" id="resCampusHead">
+          <button class="chat-back-btn" id="resCampusBackBtn" type="button">&larr; Campuses</button>
+          <span class="chat-thread-title" id="resCampusTitle">Campus</span>
         </div>
         <div id="resFolderView" class="res-list">
           <div class="chat-empty">Loading PDF folders...</div>
